@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-11-28T08:01:30.447409+09:00",
+  "generated_at": "2026-11-29T06:56:05.553617+09:00",
   "stats": {
     "categories": 10,
-    "reports": 102,
-    "nodes": 435,
-    "edges": 550,
+    "reports": 103,
+    "nodes": 438,
+    "edges": 553,
     "concepts": 33,
     "concept_edges": 158,
     "semantic_edges": 0
@@ -782,6 +782,13 @@
       "label": "미디어 리터러시와 사회 변화",
       "level": 3,
       "main_category": "언어·미디어·지식"
+    },
+    {
+      "id": "detail:39b16fcb68b8d87e",
+      "type": "detail",
+      "label": "도시 열섬 완화 기술과 정책 사례",
+      "level": 3,
+      "main_category": "자연·환경·지리"
     },
     {
       "id": "detail:3b365774a37949fa",
@@ -3631,6 +3638,23 @@
       "pdf_url": "outputs/20261128_psychological_resilience_Report.pdf"
     },
     {
+      "id": "report:rpt-20261129-urban-heat-island-and-cl",
+      "type": "report",
+      "label": "도시 열섬 현상과 기후변화 대응: 뜨거워지는 도시 공간의 미래",
+      "level": 4,
+      "report_id": "rpt-20261129-urban-heat-island-and-cl",
+      "date": "2026-11-29",
+      "main_category": "자연·환경·지리",
+      "category_path": [
+        "자연·환경·지리",
+        "기후",
+        "도시기후학",
+        "도시 열섬 완화 기술과 정책 사례"
+      ],
+      "html_url": "outputs/20261129_urban_heat_island_and_cl_Report.html",
+      "pdf_url": "outputs/20261129_urban_heat_island_and_cl_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4289,6 +4313,13 @@
       "main_category": "자연·환경·지리"
     },
     {
+      "id": "sub:dc7b02c95d8b5712",
+      "type": "sub",
+      "label": "도시기후학",
+      "level": 2,
+      "main_category": "자연·환경·지리"
+    },
+    {
       "id": "sub:e277562a60432994",
       "type": "sub",
       "label": "원소 분류 체계",
@@ -4563,6 +4594,20 @@
       "id": "edge:0d7d55cfea5b6cd1",
       "source": "sub:aa99a5bde5efdccf",
       "target": "detail:2118f5b04a1d2bf0",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:0dd50d85af5de660",
+      "source": "sub:dc7b02c95d8b5712",
+      "target": "detail:39b16fcb68b8d87e",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:0e801c406f4085ed",
+      "source": "detail:39b16fcb68b8d87e",
+      "target": "report:rpt-20261129-urban-heat-island-and-cl",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -6271,6 +6316,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:6187fd3c3e6d24e5",
+      "source": "middle:fe9cff16be2ddb97",
+      "target": "sub:dc7b02c95d8b5712",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:625088b777510f75",

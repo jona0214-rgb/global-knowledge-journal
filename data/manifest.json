@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-11-28T08:01:30.447409+09:00",
+  "last_updated": "2026-11-29T06:56:05.553617+09:00",
   "reports": [
+    {
+      "date": "2026-11-29",
+      "title": "도시 열섬 현상과 기후변화 대응: 뜨거워지는 도시 공간의 미래",
+      "subtitle": "도시의 기후 변화를 이해하고 지속 가능한 미래를 모색하다",
+      "main_category": "자연·환경·지리",
+      "mid_category": "기후",
+      "sub_category": "도시기후학",
+      "detail_category": "도시 열섬 완화 기술과 정책 사례",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261129_urban_heat_island_and_cl_Report.html",
+      "pdf_path": "outputs/20261129_urban_heat_island_and_cl_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261129_urban_heat_island_and_cl_Report.html",
+      "pdf_url": "outputs/20261129_urban_heat_island_and_cl_Report.pdf",
+      "report_id": "rpt-20261129-urban-heat-island-and-cl"
+    },
     {
       "date": "2026-11-28",
       "title": "심리적 회복탄력성: 스트레스 상황에서 정신 건강을 지키는 심리메커니즘은",

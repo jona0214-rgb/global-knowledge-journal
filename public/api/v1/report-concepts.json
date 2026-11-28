@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-11-28T08:01:30.447409+09:00",
+  "generated_at": "2026-11-29T06:56:05.553617+09:00",
   "stats": {
-    "reports": 102,
-    "tags": 3798,
+    "reports": 103,
+    "tags": 3838,
     "shared_concepts": 33,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -55759,6 +55759,586 @@
             {
               "reference": "further_reading[1].title",
               "matched_text": "『The Road to Resilience』"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261129-urban-heat-island-and-cl",
+      "date": "2026-11-29",
+      "title": "도시 열섬 현상과 기후변화 대응: 뜨거워지는 도시 공간의 미래",
+      "main_category": "자연·환경·지리",
+      "tags": [
+        {
+          "tag_id": "tag-980d3f6161a7719a",
+          "label": "기후변화",
+          "normalized_label": "기후변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "기후변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-db2e1dd68744d5df",
+          "label": "녹지 공간",
+          "normalized_label": "녹지 공간",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "녹지 공간"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-855c8b2404e051f0",
+          "label": "도시 설계",
+          "normalized_label": "도시 설계",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "도시 설계"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c41a016dec7f0240",
+          "label": "도시 열섬",
+          "normalized_label": "도시 열섬",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Urban Heat Island"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "도시 열섬"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "도시 열섬(Urban Heat Island)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a16eb22579ce8db1",
+          "label": "에너지 절약",
+          "normalized_label": "에너지 절약",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "에너지 절약"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4948cd53e9928005",
+          "label": "적응 정책",
+          "normalized_label": "적응 정책",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "적응 정책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a6ed3548dc511465",
+          "label": "환경 지속가능성",
+          "normalized_label": "환경 지속가능성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "환경 지속가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-470bbe0bb26c4603",
+          "label": "쿨링 기술",
+          "normalized_label": "쿨링 기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "쿨링 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d4024cccf46ce094",
+          "label": "스마트 시티",
+          "normalized_label": "스마트 시티",
+          "type": "method",
+          "weight": 0.98,
+          "aliases": [
+            "Smart City"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "스마트 시티(Smart City)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dfc55f5e812bd02e",
+          "label": "기후 정의",
+          "normalized_label": "기후 정의",
+          "type": "problem",
+          "weight": 0.98,
+          "aliases": [
+            "Climate Justice"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "기후 정의(Climate Justice)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bad579ebc624760e",
+          "label": "쿨 루프",
+          "normalized_label": "쿨 루프",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [
+            "Cool Roof"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "쿨 루프(Cool Roof)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bc4690380cba93d3",
+          "label": "기후",
+          "normalized_label": "기후",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "기후"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e48ee87539bf925d",
+          "label": "도시기후학",
+          "normalized_label": "도시기후학",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "도시기후학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4d2dde199597cb3f",
+          "label": "도시 열섬 완화 기술과 정책 사례",
+          "normalized_label": "도시 열섬 완화 기술과 정책 사례",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "도시 열섬 완화 기술과 정책 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-18e25d766cdc56fd",
+          "label": "세계기상기구(WMO) 기후변화 보고서",
+          "normalized_label": "세계기상기구(WMO) 기후변화 보고서",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "세계기상기구(WMO) 기후변화 보고서"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-618ffca16bb786ec",
+          "label": "대기 온도 상승 및 열섬 형성",
+          "normalized_label": "대기 온도 상승 및 열섬 형성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "대기 온도 상승 및 열섬 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-64e7fe31bd313af0",
+          "label": "도시화와 인공 표면 증가",
+          "normalized_label": "도시화와 인공 표면 증가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "도시화와 인공 표면 증가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b7ef1c56ffc15fe8",
+          "label": "완화 기술 및 정책 도입",
+          "normalized_label": "완화 기술 및 정책 도입",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "완화 기술 및 정책 도입"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cdc188f9f8e8d258",
+          "label": "태양열 흡수 및 열 축적",
+          "normalized_label": "태양열 흡수 및 열 축적",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "태양열 흡수 및 열 축적"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b93389d88d4e0b5c",
+          "label": "효과 평가 및 재조정",
+          "normalized_label": "효과 평가 및 재조정",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "효과 평가 및 재조정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-25faee7f2f8b0073",
+          "label": "도시 열섬 관리의 기준과 정책 체계 변화",
+          "normalized_label": "도시 열섬 관리의 기준과 정책 체계 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "도시 열섬 관리의 기준과 정책 체계 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1bfe2799fab32cdc",
+          "label": "도시 열섬 발생의 구조와 완화 기술 발전",
+          "normalized_label": "도시 열섬 발생의 구조와 완화 기술 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "도시 열섬 발생의 구조와 완화 기술 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0c57c19ecae1aedf",
+          "label": "도시 열섬 현상을 이해하기 위한 핵심 개념과 용어",
+          "normalized_label": "도시 열섬 현상을 이해하기 위한 핵심 개념과 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "도시 열섬 현상을 이해하기 위한 핵심 개념과 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9fbfa58acbaa25d3",
+          "label": "도시 열섬 현상의 부상과 기후변화 대응의 중요성",
+          "normalized_label": "도시 열섬 현상의 부상과 기후변화 대응의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "도시 열섬 현상의 부상과 기후변화 대응의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8f66d7d116464e2e",
+          "label": "도시 열섬 현상의 사회문화적·기술적·정책적 함의",
+          "normalized_label": "도시 열섬 현상의 사회문화적·기술적·정책적 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "도시 열섬 현상의 사회문화적·기술적·정책적 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8a7546d4f1aeff6a",
+          "label": "도시 열섬 현상의 역사적 기원과 인식의 발전",
+          "normalized_label": "도시 열섬 현상의 역사적 기원과 인식의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "도시 열섬 현상의 역사적 기원과 인식의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cf901cb220875fb6",
+          "label": "도시 열섬과 기후변화 대응의 핵심 쟁점과 심화 이해",
+          "normalized_label": "도시 열섬과 기후변화 대응의 핵심 쟁점과 심화 이해",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "도시 열섬과 기후변화 대응의 핵심 쟁점과 심화 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-24bba1131d6d2604",
+          "label": "도시 열섬이 생활과 문화에 끼친 영향",
+          "normalized_label": "도시 열섬이 생활과 문화에 끼친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "도시 열섬이 생활과 문화에 끼친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1feb8a9f643f5847",
+          "label": "싱가포르의 도시 열섬 완화 전략과 지속가능한 도시 모델",
+          "normalized_label": "싱가포르의 도시 열섬 완화 전략과 지속가능한 도시 모델",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "싱가포르의 도시 열섬 완화 전략과 지속가능한 도시 모델"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b3f763784de67075",
+          "label": "현대 도시 열섬 대응의 현황과 변화",
+          "normalized_label": "현대 도시 열섬 대응의 현황과 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 도시 열섬 대응의 현황과 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-86ed66aab96149e5",
+          "label": "현대 쟁점과 미래 도시를 위한 과제",
+          "normalized_label": "현대 쟁점과 미래 도시를 위한 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 쟁점과 미래 도시를 위한 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-444bbd6ca956c454",
+          "label": "도시 열섬 및 기후변화 대응 정책 보고서",
+          "normalized_label": "도시 열섬 및 기후변화 대응 정책 보고서",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "도시 열섬 및 기후변화 대응 정책 보고서"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-30e0747269e90153",
+          "label": "도시 열섬 완화 기술 비교",
+          "normalized_label": "도시 열섬 완화 기술 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 도시 열섬 완화 기술 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5027b922351b37b1",
+          "label": "싱가포르 도시 열섬 완화 정책 특징",
+          "normalized_label": "싱가포르 도시 열섬 완화 정책 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 싱가포르 도시 열섬 완화 정책 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4c1bbe9951738cdb",
+          "label": "현대 도시 열섬 문제의 주요 쟁점",
+          "normalized_label": "현대 도시 열섬 문제의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 도시 열섬 문제의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6a2c03c86c48dc15",
+          "label": "『기후 변화와 사회 정의』",
+          "normalized_label": "『기후 변화와 사회 정의』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『기후 변화와 사회 정의』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a5d355e16deb9e1f",
+          "label": "『기후변화 정책학』",
+          "normalized_label": "『기후변화 정책학』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[4].title",
+              "matched_text": "『기후변화 정책학』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-43666f51ca42a9b4",
+          "label": "『녹색 인프라 디자인』",
+          "normalized_label": "『녹색 인프라 디자인』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "『녹색 인프라 디자인』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-77dccea7d2043619",
+          "label": "『도시의 기후와 환경관리』",
+          "normalized_label": "『도시의 기후와 환경관리』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『도시의 기후와 환경관리』"
             }
           ]
         }
