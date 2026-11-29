@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-11-29T06:56:05.553617+09:00",
+  "last_updated": "2026-11-30T07:03:11.215675+09:00",
   "reports": [
+    {
+      "date": "2026-11-30",
+      "title": "종이문화의 확산과 지식 전파: 인쇄술 이전의 기록과 저장 방식",
+      "subtitle": "종이가 지식과 문화를 전파하는 매개체로 자리잡기까지 인류의 기록과 저장 방식 변화",
+      "main_category": "역사·문화",
+      "mid_category": "문화",
+      "sub_category": "문자와 기록",
+      "detail_category": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261130_paper_culture_spread_and_Report.html",
+      "pdf_path": "outputs/20261130_paper_culture_spread_and_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261130_paper_culture_spread_and_Report.html",
+      "pdf_url": "outputs/20261130_paper_culture_spread_and_Report.pdf",
+      "report_id": "rpt-20261130-paper-culture-spread-and"
+    },
     {
       "date": "2026-11-29",
       "title": "도시 열섬 현상과 기후변화 대응: 뜨거워지는 도시 공간의 미래",

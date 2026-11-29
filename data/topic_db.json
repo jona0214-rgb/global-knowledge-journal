@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2325,6 +2325,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261129_urban_heat_island_and_cl_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261129_urban_heat_island_and_cl_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261130-paper-culture-spread-and-knowledge-diffusion-pre",
+      "date": "2026-11-30",
+      "title": "종이문화의 확산과 지식 전파: 인쇄술 이전의 기록과 저장 방식",
+      "main_category": "역사·문화",
+      "mid_category": "문화",
+      "sub_category": "문자와 기록",
+      "detail_category": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "종이문화",
+        "지식 전파",
+        "기록 매체",
+        "인쇄술 이전",
+        "종이 제작",
+        "문서 보존",
+        "사회 변화",
+        "문화 전파"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261130_paper_culture_spread_and_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261130_paper_culture_spread_and_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2341,9 +2364,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "자연·환경·지리",
-    "next_main_category": "역사·문화",
-    "next_index": 7,
+    "last_main_category": "역사·문화",
+    "next_main_category": "예술·디자인",
+    "next_index": 8,
     "completed_cycles": 10,
     "published_counts": {
       "인문·철학": 11,
@@ -2353,12 +2376,11 @@
       "기술·공학": 11,
       "생명·건강": 10,
       "자연·환경·지리": 10,
-      "역사·문화": 11,
+      "역사·문화": 12,
       "예술·디자인": 10,
       "언어·미디어·지식": 11
     },
     "recent_main_categories": [
-      "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
@@ -2367,7 +2389,8 @@
       "과학·수학",
       "기술·공학",
       "생명·건강",
-      "자연·환경·지리"
+      "자연·환경·지리",
+      "역사·문화"
     ]
   },
   "candidate_pool": [
@@ -3667,6 +3690,56 @@
       "mid_category": "의학",
       "sub_category": "미생물학",
       "detail_category": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "원예와 정원의 사회문화사: 인간은 어떻게 식물과 함께 공간을 가꾸어왔나",
+      "main_category": "역사·문화",
+      "mid_category": "역사",
+      "sub_category": "문화사",
+      "detail_category": "정원과 원예의 역사적 의미와 사회적 역할",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "고대 교역로를 따라 만나는 생활용품의 이동과 변용",
+      "main_category": "역사·문화",
+      "mid_category": "문명",
+      "sub_category": "교역과 생활문화",
+      "detail_category": "고대 문명 간 교류를 통한 생활용품의 유통과 변천",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",
+      "main_category": "역사·문화",
+      "mid_category": "역사",
+      "sub_category": "건축문화",
+      "detail_category": "전통 건축에서 재료 선택과 건축기술의 사회문화적 가치",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "종이문화의 확산과 지식 전파: 인쇄술 이전의 기록과 저장 방식",
+      "main_category": "역사·문화",
+      "mid_category": "문화",
+      "sub_category": "문자와 기록",
+      "detail_category": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향",
+      "priority": 1.0,
+      "status": "used",
+      "source": "api_generated"
+    },
+    {
+      "topic": "의류 생산과 천 문화: 섬유기술이 만든 역사적 변혁",
+      "main_category": "역사·문화",
+      "mid_category": "문명",
+      "sub_category": "생활문화",
+      "detail_category": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
       "priority": 1.0,
       "status": "candidate",
       "source": "api_generated"

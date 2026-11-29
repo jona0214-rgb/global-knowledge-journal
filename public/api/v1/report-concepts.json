@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-11-29T06:56:05.553617+09:00",
+  "generated_at": "2026-11-30T07:03:11.215675+09:00",
   "stats": {
-    "reports": 103,
-    "tags": 3838,
+    "reports": 104,
+    "tags": 3875,
     "shared_concepts": 33,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -56343,6 +56343,548 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261130-paper-culture-spread-and",
+      "date": "2026-11-30",
+      "title": "종이문화의 확산과 지식 전파: 인쇄술 이전의 기록과 저장 방식",
+      "main_category": "역사·문화",
+      "tags": [
+        {
+          "tag_id": "tag-77f664677c556430",
+          "label": "기록 매체",
+          "normalized_label": "기록 매체",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "기록 매체"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "기록 매체"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cc4e64bfe52c7270",
+          "label": "문서 보존",
+          "normalized_label": "문서 보존",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "문서 보존"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c6a1d68f61428739",
+          "label": "문화 전파",
+          "normalized_label": "문화 전파",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "문화 전파"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7b0e29d4ac90cc53",
+          "label": "사회 변화",
+          "normalized_label": "사회 변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-df98029f18bb3216",
+          "label": "인쇄술 이전",
+          "normalized_label": "인쇄술 이전",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "인쇄술 이전"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "인쇄술 이전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dd2d1932653fdfe8",
+          "label": "종이 제작",
+          "normalized_label": "종이 제작",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "종이 제작"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9e11fb3927d6ff70",
+          "label": "종이문화",
+          "normalized_label": "종이문화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "종이문화"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "종이문화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e9566b7d89e7e1d4",
+          "label": "지식 전파",
+          "normalized_label": "지식 전파",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "지식 전파"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "지식 전파"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ab95d5290d81eb78",
+          "label": "문화",
+          "normalized_label": "문화",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "문화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-677472edf146a944",
+          "label": "문자와 기록",
+          "normalized_label": "문자와 기록",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "문자와 기록"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-88d37739c3f84794",
+          "label": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향",
+          "normalized_label": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "종이와 기록 매체의 발전이 사회와 문화에 끼친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c1a0054064cce09a",
+          "label": "쑨옌타오",
+          "normalized_label": "쑨옌타오",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "쑨옌타오, 『중국 종이혁명의 역사』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-73964de5f5d3f9e9",
+          "label": "기록 매체로서의 종이 활용 증가",
+          "normalized_label": "기록 매체로서의 종이 활용 증가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "기록 매체로서의 종이 활용 증가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c43e31cf9d21ce90",
+          "label": "문서 관리와 분류 체계 발전",
+          "normalized_label": "문서 관리와 분류 체계 발전",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "문서 관리와 분류 체계 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d794227e8cf8450",
+          "label": "사회문화 전반의 지식 확산",
+          "normalized_label": "사회문화 전반의 지식 확산",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "사회문화 전반의 지식 확산"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-928f37d898049bde",
+          "label": "종이 발명의 기술적 혁신",
+          "normalized_label": "종이 발명의 기술적 혁신",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "종이 발명의 기술적 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-17da393125f6a18f",
+          "label": "현대 기록문화와 디지털 융합",
+          "normalized_label": "현대 기록문화와 디지털 융합",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "현대 기록문화와 디지털 융합"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1d1ce12f29f9b35f",
+          "label": "기본 개념과 핵심 용어 정리",
+          "normalized_label": "기본 개념과 핵심 용어 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 개념과 핵심 용어 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fb96ce9013b2a648",
+          "label": "문서 기준과 관리 방식의 변화",
+          "normalized_label": "문서 기준과 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "문서 기준과 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-22bcd51b1724f4cc",
+          "label": "종이 제작 기술과 기록 매체의 작동 구조",
+          "normalized_label": "종이 제작 기술과 기록 매체의 작동 구조",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "종이 제작 기술과 기록 매체의 작동 구조"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c648f2c55bf2d6cb",
+          "label": "종이문화 확산과 기록 매체 변화가 개인과 사회에 주는 의미",
+          "normalized_label": "종이문화 확산과 기록 매체 변화가 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "종이문화 확산과 기록 매체 변화가 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f9c617f8da4a2ead",
+          "label": "종이문화 확산과 지식 전파 핵심 쟁점과 분석 방향",
+          "normalized_label": "종이문화 확산과 지식 전파 핵심 쟁점과 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "종이문화 확산과 지식 전파 핵심 쟁점과 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0861dfe89cf58e30",
+          "label": "종이문화가 생활과 사회에 미친 영향",
+          "normalized_label": "종이문화가 생활과 사회에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "종이문화가 생활과 사회에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2677702c28463f86",
+          "label": "종이문화의 등장과 기록 방식의 전환 배경",
+          "normalized_label": "종이문화의 등장과 기록 방식의 전환 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "종이문화의 등장과 기록 방식의 전환 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9bc74f9acbf8884a",
+          "label": "종이와 기록 매체의 역사적 기원",
+          "normalized_label": "종이와 기록 매체의 역사적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "종이와 기록 매체의 역사적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-03feb875845d694a",
+          "label": "중국 당나라 시대의 종이 활용과 지식 전파 사례",
+          "normalized_label": "중국 당나라 시대의 종이 활용과 지식 전파 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "중국 당나라 시대의 종이 활용과 지식 전파 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e6ab077eaf2d0f24",
+          "label": "현대 사회에서 인쇄술 이전 기록 매체의 의미와 과제",
+          "normalized_label": "현대 사회에서 인쇄술 이전 기록 매체의 의미와 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 사회에서 인쇄술 이전 기록 매체의 의미와 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f88dc13c752d3263",
+          "label": "현대적 관점에서 본 기록문화의 쟁점과 미래 전망",
+          "normalized_label": "현대적 관점에서 본 기록문화의 쟁점과 미래 전망",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대적 관점에서 본 기록문화의 쟁점과 미래 전망"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-91acf0ebed831804",
+          "label": "중국 종이혁명의 역사",
+          "normalized_label": "중국 종이혁명의 역사",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "중국 종이혁명의 역사"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-25b689a1468ef843",
+          "label": "당나라 종이문화 사례 특징",
+          "normalized_label": "당나라 종이문화 사례 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 당나라 종이문화 사례 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b4727204c97f385e",
+          "label": "인쇄술 이전 기록 문화의 현대 쟁점",
+          "normalized_label": "인쇄술 이전 기록 문화의 현대 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 인쇄술 이전 기록 문화의 현대 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-16cceb1ce3701f74",
+          "label": "종이문화와 기록 관련 더 읽을거리 및 확장 주제",
+          "normalized_label": "종이문화와 기록 관련 더 읽을거리 및 확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 종이문화와 기록 관련 더 읽을거리 및 확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0b3ff2f885a23b2d",
+          "label": "주요 기록 매체 비교",
+          "normalized_label": "주요 기록 매체 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 주요 기록 매체 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7b2f97314ff52e20",
+          "label": "『기록과 기억』",
+          "normalized_label": "『기록과 기억』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "『기록과 기억』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6d7e66cb5011133c",
+          "label": "『동아시아 문자의 전파』",
+          "normalized_label": "『동아시아 문자의 전파』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『동아시아 문자의 전파』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a2bdac40cee95075",
+          "label": "『종이와 기록 문화』",
+          "normalized_label": "『종이와 기록 문화』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『종이와 기록 문화』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e28b461e72185c68",
+          "label": "기록 매체 기술의 사회적 영향",
+          "normalized_label": "기록 매체 기술의 사회적 영향",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "기록 매체 기술의 사회적 영향"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -58519,6 +59061,48 @@
       ]
     },
     {
+      "concept_id": "con-7b0e29d4ac90cc53",
+      "label": "사회 변화",
+      "normalized_label": "사회 변화",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 3,
+      "main_categories": [
+        "언어·미디어·지식",
+        "역사·문화",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261030-media-literacy-education",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "사회 변화"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261031-ethical-consumption-indi",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회 변화"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261130-paper-culture-spread-and",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회 변화"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-c556fc0525a5c693",
       "label": "소비자 행동",
       "normalized_label": "소비자 행동",
@@ -58900,38 +59484,6 @@
             {
               "reference": "keywords[6]",
               "matched_text": "빛 공해"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-7b0e29d4ac90cc53",
-      "label": "사회 변화",
-      "normalized_label": "사회 변화",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 2,
-      "main_categories": [
-        "언어·미디어·지식",
-        "인문·철학"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261030-media-literacy-education",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "사회 변화"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261031-ethical-consumption-indi",
-          "evidence": [
-            {
-              "reference": "keywords[6]",
-              "matched_text": "사회 변화"
             }
           ]
         }
