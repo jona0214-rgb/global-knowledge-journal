@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-11-30T07:03:11.215675+09:00",
+  "generated_at": "2026-12-01T14:12:42.446005+09:00",
   "stats": {
     "categories": 10,
-    "reports": 104,
-    "nodes": 441,
-    "edges": 557,
-    "concepts": 33,
-    "concept_edges": 159,
+    "reports": 105,
+    "nodes": 445,
+    "edges": 563,
+    "concepts": 34,
+    "concept_edges": 162,
     "semantic_edges": 0
   },
   "nodes": [
@@ -313,6 +313,20 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "concept:con-77239bbcd5f6194e",
+      "type": "concept",
+      "label": "감정 조절",
+      "level": 5,
+      "concept_id": "con-77239bbcd5f6194e",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "생명·건강",
+        "예술·디자인"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "concept:con-79fcdfdd9a5c2871",
       "type": "concept",
       "label": "문화 융합",
@@ -438,7 +452,7 @@
       "level": 5,
       "concept_id": "con-9c3ea3b0f43b9c79",
       "concept_type": "mechanism",
-      "report_count": 7,
+      "report_count": 8,
       "main_categories": [
         "경제·경영",
         "언어·미디어·지식",
@@ -923,6 +937,13 @@
       "label": "비정규직, 프리랜서 증가와 노동법 개혁",
       "level": 3,
       "main_category": "사회·정치·법"
+    },
+    {
+      "id": "detail:634b021e45d89f34",
+      "type": "detail",
+      "label": "음악과 감성의 상관관계 연구",
+      "level": 3,
+      "main_category": "예술·디자인"
     },
     {
       "id": "detail:69d5c894ab264248",
@@ -3680,6 +3701,23 @@
       "pdf_url": "outputs/20261130_paper_culture_spread_and_Report.pdf"
     },
     {
+      "id": "report:rpt-20261201-eumgak-and-gamjeong",
+      "type": "report",
+      "label": "음악과 감정: 음계와 리듬이 인간의 정서를 어떻게 형성하는가",
+      "level": 4,
+      "report_id": "rpt-20261201-eumgak-and-gamjeong",
+      "date": "2026-12-01",
+      "main_category": "예술·디자인",
+      "category_path": [
+        "예술·디자인",
+        "음악",
+        "음악 이론과 정서",
+        "음악과 감성의 상관관계 연구"
+      ],
+      "html_url": "outputs/20261201_eumgak_and_gamjeong_Report.html",
+      "pdf_url": "outputs/20261201_eumgak_and_gamjeong_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4324,6 +4362,13 @@
       "main_category": "인문·철학"
     },
     {
+      "id": "sub:d7999b4794cb9327",
+      "type": "sub",
+      "label": "음악 이론과 정서",
+      "level": 2,
+      "main_category": "예술·디자인"
+    },
+    {
       "id": "sub:d8ece351df04595a",
       "type": "sub",
       "label": "어휘의 표준화",
@@ -4477,6 +4522,13 @@
       "id": "edge:0281d654fdc83e9b",
       "source": "detail:c2bb96b5c51e1a7e",
       "target": "report:rpt-20261113-oriental-philosophy-noth",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:03f1c566430faf4d",
+      "source": "middle:55bdeec0654c0d72",
+      "target": "sub:d7999b4794cb9327",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -6270,6 +6322,13 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:5cfefac935bb15db",
+      "source": "detail:634b021e45d89f34",
+      "target": "report:rpt-20261201-eumgak-and-gamjeong",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:5d576c510e1e3e92",
       "source": "report:rpt-20260822-philosophy-of-probabilit",
       "target": "concept:con-22940219024d252e",
@@ -6696,6 +6755,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:703c54d1cb41ff2b",
+      "source": "report:rpt-20261201-eumgak-and-gamjeong",
+      "target": "concept:con-9c3ea3b0f43b9c79",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "sections[9].body[0]",
+          "matched_text": "추천 시스템"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:70a60c9a6f36606e",
       "source": "category:758a7b1ee4fe67cf",
       "target": "middle:7cd3173ab73dc489",
@@ -6966,6 +7040,13 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:7a25518a6fcb1f13",
+      "source": "sub:d7999b4794cb9327",
+      "target": "detail:634b021e45d89f34",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:7a4951924081bab6",
       "source": "detail:322412f670ebbefb",
       "target": "report:rpt-20261023-corporate-brand-value-me",
@@ -7121,6 +7202,21 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:82a6c6c0f2f61fe3",
+      "source": "report:rpt-20261128-psychological-resilience",
+      "target": "concept:con-77239bbcd5f6194e",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[7]",
+          "matched_text": "감정 조절"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:82ba482299d61d7a",
@@ -8646,6 +8742,21 @@
       "target": "detail:857748ab54dcd802",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:bada1d6a60b6ea55",
+      "source": "report:rpt-20261201-eumgak-and-gamjeong",
+      "target": "concept:con-77239bbcd5f6194e",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[7]",
+          "matched_text": "감정 조절"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:bb04658de9c7899f",

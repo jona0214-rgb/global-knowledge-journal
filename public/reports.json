@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-01",
+    "title": "음악과 감정: 음계와 리듬이 인간의 정서를 어떻게 형성하는가",
+    "subtitle": "음악이 음계와 리듬을 통해 인간의 감정에 미치는 심리적 메커니즘 탐구",
+    "main_category": "예술·디자인",
+    "mid_category": "음악",
+    "sub_category": "음악 이론과 정서",
+    "detail_category": "음악과 감성의 상관관계 연구",
+    "taxonomy_version": "2.0",
+    "html_path": "outputs/20261201_eumgak_and_gamjeong_Report.html",
+    "pdf_path": "outputs/20261201_eumgak_and_gamjeong_Report.pdf",
+    "status": "published_api",
+    "html_url": "outputs/20261201_eumgak_and_gamjeong_Report.html",
+    "pdf_url": "outputs/20261201_eumgak_and_gamjeong_Report.pdf",
+    "report_id": "rpt-20261201-eumgak-and-gamjeong"
+  },
+  {
     "date": "2026-11-30",
     "title": "종이문화의 확산과 지식 전파: 인쇄술 이전의 기록과 저장 방식",
     "subtitle": "종이가 지식과 문화를 전파하는 매개체로 자리잡기까지 인류의 기록과 저장 방식 변화",

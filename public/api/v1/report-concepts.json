@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-11-30T07:03:11.215675+09:00",
+  "generated_at": "2026-12-01T14:12:42.446005+09:00",
   "stats": {
-    "reports": 104,
-    "tags": 3875,
-    "shared_concepts": 33,
+    "reports": 105,
+    "tags": 3912,
+    "shared_concepts": 34,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -56885,6 +56885,554 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261201-eumgak-and-gamjeong",
+      "date": "2026-12-01",
+      "title": "음악과 감정: 음계와 리듬이 인간의 정서를 어떻게 형성하는가",
+      "main_category": "예술·디자인",
+      "tags": [
+        {
+          "tag_id": "tag-77239bbcd5f6194e",
+          "label": "감정 조절",
+          "normalized_label": "감정 조절",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "감정 조절"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b85f4fb3a4634481",
+          "label": "리듬",
+          "normalized_label": "리듬",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "rhythm"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "리듬"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "리듬(rhythm)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-be022429338e9b0e",
+          "label": "음계",
+          "normalized_label": "음계",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "scale"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "음계"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "음계(scale)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2131c14465c69d72",
+          "label": "음악과 감정",
+          "normalized_label": "음악과 감정",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "음악과 감정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6f3a1274401ad8a5",
+          "label": "정서 형성",
+          "normalized_label": "정서 형성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "정서 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-47be80daafea5ae1",
+          "label": "감성 반응",
+          "normalized_label": "감성 반응",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "감성 반응"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a465d88fd2f748d6",
+          "label": "음악 심리학",
+          "normalized_label": "음악 심리학",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [
+            "music psychology"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "음악 심리학"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "음악 심리학(music psychology)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-396bf95425b70516",
+          "label": "음악 이론",
+          "normalized_label": "음악 이론",
+          "type": "method",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "음악 이론"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-00449424ee451113",
+          "label": "정서",
+          "normalized_label": "정서",
+          "type": "mechanism",
+          "weight": 0.98,
+          "aliases": [
+            "emotion"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "정서(emotion)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b32341ffb8a00cf1",
+          "label": "음악",
+          "normalized_label": "음악",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "음악"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c88d68591df96dc5",
+          "label": "음악 이론과 정서",
+          "normalized_label": "음악 이론과 정서",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "음악 이론과 정서"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a425cde9b6bbbaae",
+          "label": "음악과 감성의 상관관계 연구",
+          "normalized_label": "음악과 감성의 상관관계 연구",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "음악과 감성의 상관관계 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ebad9508a47def4f",
+          "label": "레이첼 포울스",
+          "normalized_label": "레이첼 포울스",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "음악 심리학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "레이첼 포울스(음악 심리학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6c59b47556c5c2cf",
+          "label": "감정적 반응 유도",
+          "normalized_label": "감정적 반응 유도",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "감정적 반응 유도"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5f2f58cdced9b3a2",
+          "label": "리듬과 박자의 패턴",
+          "normalized_label": "리듬과 박자의 패턴",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "리듬과 박자의 패턴"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9850dca7e377e55d",
+          "label": "사회문화적 감성 교류",
+          "normalized_label": "사회문화적 감성 교류",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "사회문화적 감성 교류"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6df1119e2e97f09e",
+          "label": "음계와 음정의 구성",
+          "normalized_label": "음계와 음정의 구성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "음계와 음정의 구성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afc432fa5103f24e",
+          "label": "청각 신호의 뇌 처리",
+          "normalized_label": "청각 신호의 뇌 처리",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "청각 신호의 뇌 처리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b1c7b772caee7c98",
+          "label": "감정 표현의 기준과 음악 평가 방식의 변화",
+          "normalized_label": "감정 표현의 기준과 음악 평가 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "감정 표현의 기준과 음악 평가 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3e81fc23ab4ac0e2",
+          "label": "바로크 시대 음악과 감정: 헨델의 오라토리오와 감동 전달",
+          "normalized_label": "바로크 시대 음악과 감정: 헨델의 오라토리오와 감동 전달",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "바로크 시대 음악과 감정: 헨델의 오라토리오와 감동 전달"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b97a989170219ec4",
+          "label": "오늘날 음악과 감정 연구의 현황과 주요 동향",
+          "normalized_label": "오늘날 음악과 감정 연구의 현황과 주요 동향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "오늘날 음악과 감정 연구의 현황과 주요 동향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ff1adc0644534e96",
+          "label": "음계와 리듬의 구조 및 작동 원리",
+          "normalized_label": "음계와 리듬의 구조 및 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "음계와 리듬의 구조 및 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8a1861db9f7ed11",
+          "label": "음악과 감정 연구가 개인과 사회에 던지는 의미",
+          "normalized_label": "음악과 감정 연구가 개인과 사회에 던지는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "음악과 감정 연구가 개인과 사회에 던지는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0ef3f91168565a83",
+          "label": "음악과 감정 연구의 역사적 출발점",
+          "normalized_label": "음악과 감정 연구의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "음악과 감정 연구의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5c1df7a9eac296b3",
+          "label": "음악과 감정 연구의 핵심 질문과 심화 항목 안내",
+          "normalized_label": "음악과 감정 연구의 핵심 질문과 심화 항목 안내",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "음악과 감정 연구의 핵심 질문과 심화 항목 안내"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3c08479cbd7789db",
+          "label": "음악과 감정을 잇는 기본 개념: 음계, 리듬, 정서",
+          "normalized_label": "음악과 감정을 잇는 기본 개념: 음계, 리듬, 정서",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "음악과 감정을 잇는 기본 개념: 음계, 리듬, 정서"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d8cfe4d3cca003f5",
+          "label": "음악과 감정의 밀접한 관계, 그 중요성과 현대적 재조명",
+          "normalized_label": "음악과 감정의 밀접한 관계, 그 중요성과 현대적 재조명",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "음악과 감정의 밀접한 관계, 그 중요성과 현대적 재조명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e9400c7c7679c060",
+          "label": "음악이 사회문화에 미친 정서적 영향",
+          "normalized_label": "음악이 사회문화에 미친 정서적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "음악이 사회문화에 미친 정서적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fb4149bad46a4c66",
+          "label": "현대 쟁점과 음악과 감정 연구의 미래 과제",
+          "normalized_label": "현대 쟁점과 음악과 감정 연구의 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 쟁점과 음악과 감정 연구의 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1ab3cbdbc302c899",
+          "label": "The Psychology of Music",
+          "normalized_label": "The Psychology of Music",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "The Psychology of Music"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f603fb19896a006e",
+          "label": "음계와 리듬에 따른 감정 반응 비교",
+          "normalized_label": "음계와 리듬에 따른 감정 반응 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 음계와 리듬에 따른 감정 반응 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-154c0fa3cea7b6a4",
+          "label": "음악과 감정 연구 관련 도서·키워드·확장 주제",
+          "normalized_label": "음악과 감정 연구 관련 도서·키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 음악과 감정 연구 관련 도서·키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-270f686c997cb0d7",
+          "label": "헨델 오라토리오의 음악적 요소와 감정 표현",
+          "normalized_label": "헨델 오라토리오의 음악적 요소와 감정 표현",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 헨델 오라토리오의 음악적 요소와 감정 표현"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2c1f97543c92773a",
+          "label": "현대 음악과 감정 연구의 주요 쟁점",
+          "normalized_label": "현대 음악과 감정 연구의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 음악과 감정 연구의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-711dbdb5422b3897",
+          "label": "『감성의 선율』",
+          "normalized_label": "『감성의 선율』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『감성의 선율』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-89fceb0aa3a6d9ac",
+          "label": "『음악과 뇌의 감정』",
+          "normalized_label": "『음악과 뇌의 감정』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『음악과 뇌의 감정』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-78405b50d1de7d2b",
+          "label": "음악 심리학 연구",
+          "normalized_label": "음악 심리학 연구",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "음악 심리학 연구"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -58543,7 +59091,7 @@
       "normalized_label": "선택과 프레이밍",
       "type": "mechanism",
       "provenance": "curated-pattern-rule",
-      "report_count": 7,
+      "report_count": 8,
       "main_categories": [
         "경제·경영",
         "언어·미디어·지식",
@@ -58643,6 +59191,15 @@
             {
               "reference": "sections[9].body[1]",
               "matched_text": "정보 편향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261201-eumgak-and-gamjeong",
+          "evidence": [
+            {
+              "reference": "sections[9].body[0]",
+              "matched_text": "추천 시스템"
             }
           ]
         }
@@ -59228,6 +59785,38 @@
             {
               "reference": "keywords[7]",
               "matched_text": "지속 가능성"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-77239bbcd5f6194e",
+      "label": "감정 조절",
+      "normalized_label": "감정 조절",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "생명·건강",
+        "예술·디자인"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261128-psychological-resilience",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "감정 조절"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261201-eumgak-and-gamjeong",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "감정 조절"
             }
           ]
         }

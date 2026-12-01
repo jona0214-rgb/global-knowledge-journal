@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2348,6 +2348,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261130_paper_culture_spread_and_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261130_paper_culture_spread_and_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261201-eumgak-and-gamjeong",
+      "date": "2026-12-01",
+      "title": "음악과 감정: 음계와 리듬이 인간의 정서를 어떻게 형성하는가",
+      "main_category": "예술·디자인",
+      "mid_category": "음악",
+      "sub_category": "음악 이론과 정서",
+      "detail_category": "음악과 감성의 상관관계 연구",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "음악과 감정",
+        "음계",
+        "리듬",
+        "정서 형성",
+        "음악 심리학",
+        "감성 반응",
+        "음악 이론",
+        "감정 조절"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261201_eumgak_and_gamjeong_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261201_eumgak_and_gamjeong_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2364,9 +2387,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "역사·문화",
-    "next_main_category": "예술·디자인",
-    "next_index": 8,
+    "last_main_category": "예술·디자인",
+    "next_main_category": "언어·미디어·지식",
+    "next_index": 9,
     "completed_cycles": 10,
     "published_counts": {
       "인문·철학": 11,
@@ -2377,11 +2400,10 @@
       "생명·건강": 10,
       "자연·환경·지리": 10,
       "역사·문화": 12,
-      "예술·디자인": 10,
+      "예술·디자인": 11,
       "언어·미디어·지식": 11
     },
     "recent_main_categories": [
-      "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
@@ -2390,7 +2412,8 @@
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
-      "역사·문화"
+      "역사·문화",
+      "예술·디자인"
     ]
   },
   "candidate_pool": [
@@ -3461,7 +3484,7 @@
       "sub_category": "음악 이론과 정서",
       "detail_category": "음악과 감성의 상관관계 연구",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {
