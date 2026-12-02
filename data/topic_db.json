@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2394,6 +2394,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261202_multilingual_society_lan_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261202_multilingual_society_lan_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261203-religious-rituals-sacred-space-meaning-social-ro",
+      "date": "2026-12-03",
+      "title": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
+      "main_category": "인문·철학",
+      "mid_category": "종교와 인간 이해",
+      "sub_category": "의례 연구",
+      "detail_category": "의례 공간과 공동체 정체성 형성의 상관성",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "신성한 공간",
+        "종교 의례",
+        "사회적 역할",
+        "공동체 정체성",
+        "의례 공간",
+        "문화 인류학",
+        "종교 사회학",
+        "공간 상징성"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261203_religious_rituals_sacred_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261203_religious_rituals_sacred_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2410,12 +2433,12 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "언어·미디어·지식",
-    "next_main_category": "인문·철학",
-    "next_index": 0,
+    "last_main_category": "인문·철학",
+    "next_main_category": "사회·정치·법",
+    "next_index": 1,
     "completed_cycles": 11,
     "published_counts": {
-      "인문·철학": 11,
+      "인문·철학": 12,
       "사회·정치·법": 10,
       "경제·경영": 10,
       "과학·수학": 10,
@@ -2427,7 +2450,6 @@
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "인문·철학",
       "사회·정치·법",
       "경제·경영",
       "과학·수학",
@@ -2436,7 +2458,8 @@
       "자연·환경·지리",
       "역사·문화",
       "예술·디자인",
-      "언어·미디어·지식"
+      "언어·미디어·지식",
+      "인문·철학"
     ]
   },
   "candidate_pool": [
@@ -3557,7 +3580,7 @@
       "sub_category": "의례 연구",
       "detail_category": "의례 공간과 공동체 정체성 형성의 상관성",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

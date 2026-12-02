@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-02T21:51:03.557131+09:00",
+  "generated_at": "2026-12-03T00:10:35.231088+09:00",
   "stats": {
     "categories": 10,
-    "reports": 106,
-    "nodes": 448,
-    "edges": 566,
-    "concepts": 34,
-    "concept_edges": 162,
+    "reports": 107,
+    "nodes": 452,
+    "edges": 571,
+    "concepts": 35,
+    "concept_edges": 164,
     "semantic_edges": 0
   },
   "nodes": [
@@ -531,6 +531,20 @@
       "report_count": 3,
       "main_categories": [
         "경제·경영",
+        "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-d6f02665c14c0f66",
+      "type": "concept",
+      "label": "공동체 정체성",
+      "level": 5,
+      "concept_id": "con-d6f02665c14c0f66",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "역사·문화",
         "인문·철학"
       ],
       "provenance": "exact-normalized-tag"
@@ -1285,6 +1299,13 @@
       "id": "detail:ea0f93e5e39b2dbd",
       "type": "detail",
       "label": "근대 사회변동에 따른 개인과 집단 개념의 변모",
+      "level": 3,
+      "main_category": "인문·철학"
+    },
+    {
+      "id": "detail:ea75e1e3f2b7d237",
+      "type": "detail",
+      "label": "의례 공간과 공동체 정체성 형성의 상관성",
       "level": 3,
       "main_category": "인문·철학"
     },
@@ -3742,6 +3763,23 @@
       "pdf_url": "outputs/20261202_multilingual_society_lan_Report.pdf"
     },
     {
+      "id": "report:rpt-20261203-religious-rituals-sacred",
+      "type": "report",
+      "label": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
+      "level": 4,
+      "report_id": "rpt-20261203-religious-rituals-sacred",
+      "date": "2026-12-03",
+      "main_category": "인문·철학",
+      "category_path": [
+        "인문·철학",
+        "종교와 인간 이해",
+        "의례 연구",
+        "의례 공간과 공동체 정체성 형성의 상관성"
+      ],
+      "html_url": "outputs/20261203_religious_rituals_sacred_Report.html",
+      "pdf_url": "outputs/20261203_religious_rituals_sacred_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4090,6 +4128,13 @@
       "label": "국제 무역",
       "level": 2,
       "main_category": "경제·경영"
+    },
+    {
+      "id": "sub:6d51b0d9d778ea4e",
+      "type": "sub",
+      "label": "의례 연구",
+      "level": 2,
+      "main_category": "인문·철학"
     },
     {
       "id": "sub:6e86a1e020e410cb",
@@ -6697,6 +6742,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:6c0bdcfb535957c1",
+      "source": "middle:c658cad92d6979ae",
+      "target": "sub:6d51b0d9d778ea4e",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:6d283024531869e7",
       "source": "report:rpt-20261031-ethical-consumption-indi",
       "target": "concept:con-f20453856f0bc62f",
@@ -6934,6 +6986,33 @@
         {
           "reference": "sections[9].body[2]",
           "matched_text": "공정성"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:73b621d51da16f11",
+      "source": "report:rpt-20261203-religious-rituals-sacred",
+      "target": "concept:con-f6b070ac3797aa0b",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "subtitle",
+          "matched_text": "정체성"
+        },
+        {
+          "reference": "abstract",
+          "matched_text": "정체성"
+        },
+        {
+          "reference": "keywords[3]",
+          "matched_text": "정체성"
+        },
+        {
+          "reference": "term_box.items[1].description",
+          "matched_text": "정체성"
         }
       ],
       "provenance": "curated-pattern-rule"
@@ -7469,6 +7548,25 @@
       "target": "detail:10a203a3095d20e4",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:8b2f67580d2b2a6f",
+      "source": "report:rpt-20261203-religious-rituals-sacred",
+      "target": "concept:con-d6f02665c14c0f66",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[3]",
+          "matched_text": "공동체 정체성"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "공동체 정체성(Community Identity)"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:8b39a6c3e9cc8ed7",
@@ -8575,6 +8673,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:b212b0ddf665698e",
+      "source": "detail:ea75e1e3f2b7d237",
+      "target": "report:rpt-20261203-religious-rituals-sacred",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:b257f64064d6ebc3",
       "source": "detail:2851239fd1c86e32",
       "target": "report:rpt-20261116-star-evolution-hydrogen",
@@ -8916,6 +9021,25 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:bd698d2cc119b7ee",
+      "source": "report:rpt-20261018-jeontong-eumak-and-muyon",
+      "target": "concept:con-d6f02665c14c0f66",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "공동체 정체성"
+        },
+        {
+          "reference": "term_box.items[3].term",
+          "matched_text": "공동체 정체성"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:bdd2788b9c33a67c",
       "source": "report:rpt-20261029-dance-and-body-expressio",
       "target": "concept:con-f6b070ac3797aa0b",
@@ -9060,6 +9184,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:c16e7d30b77eb855",
+      "source": "sub:6d51b0d9d778ea4e",
+      "target": "detail:ea75e1e3f2b7d237",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:c24e0aa50683fb80",
@@ -10157,33 +10288,6 @@
       "target": "middle:205f4adc8f23b507",
       "kind": "hierarchy",
       "relation_type": "contains"
-    },
-    {
-      "id": "edge:ea8ed7dfaccf7c10",
-      "source": "report:rpt-20261010-language-diversity-conse",
-      "target": "concept:con-f6b070ac3797aa0b",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 1.0,
-      "evidence": [
-        {
-          "reference": "abstract",
-          "matched_text": "정체성"
-        },
-        {
-          "reference": "sections[0].body[3]",
-          "matched_text": "정체성"
-        },
-        {
-          "reference": "sections[5].body[0]",
-          "matched_text": "정체성"
-        },
-        {
-          "reference": "sections[8].body[1]",
-          "matched_text": "정체성"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
     },
     {
       "id": "edge:eb1601b3d1d3931a",

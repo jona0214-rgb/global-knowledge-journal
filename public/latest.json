@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-02",
-  "title": "다중언어 사회의 언어 정책과 교육: 언어 다양성 보호와 사회 통합의 균형점",
-  "subtitle": "언어 다양성 보존과 사회적 통합을 위한 정책과 교육의 조화 모색",
-  "main_category": "언어·미디어·지식",
-  "mid_category": "언어",
-  "sub_category": "언어정책",
-  "detail_category": "언어 다양성과 교육 정책의 역할",
+  "date": "2026-12-03",
+  "title": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
+  "subtitle": "의례 공간이 공동체 정체성 형성과 사회 기능에 미치는 영향 탐구",
+  "main_category": "인문·철학",
+  "mid_category": "종교와 인간 이해",
+  "sub_category": "의례 연구",
+  "detail_category": "의례 공간과 공동체 정체성 형성의 상관성",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261202_multilingual_society_lan_Report.html",
-  "pdf_path": "outputs/20261202_multilingual_society_lan_Report.pdf",
+  "html_path": "outputs/20261203_religious_rituals_sacred_Report.html",
+  "pdf_path": "outputs/20261203_religious_rituals_sacred_Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261202_multilingual_society_lan_Report.html",
-  "pdf_url": "outputs/20261202_multilingual_society_lan_Report.pdf",
-  "report_id": "rpt-20261202-multilingual-society-lan"
+  "html_url": "outputs/20261203_religious_rituals_sacred_Report.html",
+  "pdf_url": "outputs/20261203_religious_rituals_sacred_Report.pdf",
+  "report_id": "rpt-20261203-religious-rituals-sacred"
 }

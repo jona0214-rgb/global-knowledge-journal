@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-02T21:51:03.557131+09:00",
+  "generated_at": "2026-12-03T00:10:35.231088+09:00",
   "stats": {
-    "reports": 106,
-    "tags": 3947,
-    "shared_concepts": 34,
+    "reports": 107,
+    "tags": 3984,
+    "shared_concepts": 35,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -57947,6 +57947,552 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261203-religious-rituals-sacred",
+      "date": "2026-12-03",
+      "title": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
+      "main_category": "인문·철학",
+      "tags": [
+        {
+          "tag_id": "tag-51f9c07d89b90490",
+          "label": "공간 상징성",
+          "normalized_label": "공간 상징성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "공간 상징성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d6f02665c14c0f66",
+          "label": "공동체 정체성",
+          "normalized_label": "공동체 정체성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Community Identity"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "공동체 정체성"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "공동체 정체성(Community Identity)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b131352e0af46977",
+          "label": "문화 인류학",
+          "normalized_label": "문화 인류학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "문화 인류학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-849ec45aa33414be",
+          "label": "사회적 역할",
+          "normalized_label": "사회적 역할",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "사회적 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a74465e44967bb82",
+          "label": "신성한 공간",
+          "normalized_label": "신성한 공간",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Sacred Space"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "신성한 공간"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "신성한 공간(Sacred Space)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a3d281d0f9a12916",
+          "label": "의례 공간",
+          "normalized_label": "의례 공간",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "의례 공간"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f8f5f133c97d9e35",
+          "label": "종교 사회학",
+          "normalized_label": "종교 사회학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "종교 사회학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1000689cda5c9435",
+          "label": "종교 의례",
+          "normalized_label": "종교 의례",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "종교 의례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-678b5c5f12e949ad",
+          "label": "신성성 유지 규범",
+          "normalized_label": "신성성 유지 규범",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "신성성 유지 규범"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-21d8cd0e3776f559",
+          "label": "의례",
+          "normalized_label": "의례",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "Ritual"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "의례(Ritual)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53f9d34340ee3a71",
+          "label": "종교와 인간 이해",
+          "normalized_label": "종교와 인간 이해",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "종교와 인간 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3a9e527d64498ec9",
+          "label": "의례 연구",
+          "normalized_label": "의례 연구",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "의례 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7a44bf2efb6111b2",
+          "label": "의례 공간과 공동체 정체성 형성의 상관성",
+          "normalized_label": "의례 공간과 공동체 정체성 형성의 상관성",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "의례 공간과 공동체 정체성 형성의 상관성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f72c1e44f1b5ffc0",
+          "label": "에드워드 T. 홀",
+          "normalized_label": "에드워드 T. 홀",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "인류학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "에드워드 T. 홀(인류학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f3f9264bd083d42c",
+          "label": "공간 선택 및 정의",
+          "normalized_label": "공간 선택 및 정의",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "공간 선택 및 정의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f08159d09e70f9bc",
+          "label": "공동체 정체성 강화",
+          "normalized_label": "공동체 정체성 강화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "공동체 정체성 강화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-be3187c791e6b163",
+          "label": "사회적 연결과 공간 재생",
+          "normalized_label": "사회적 연결과 공간 재생",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "사회적 연결과 공간 재생"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-531b7155c5dcc0b4",
+          "label": "신성성 부여와 상징화",
+          "normalized_label": "신성성 부여와 상징화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "신성성 부여와 상징화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-34ca9e9bef37731c",
+          "label": "의례 수행과 신앙 경험",
+          "normalized_label": "의례 수행과 신앙 경험",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "의례 수행과 신앙 경험"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc55ded0673f72d2",
+          "label": "생활·사회·문화에 미친 영향",
+          "normalized_label": "생활·사회·문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "생활·사회·문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-94f0b422f9ee4856",
+          "label": "신성 공간의 구조와 제도의 변화",
+          "normalized_label": "신성 공간의 구조와 제도의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "신성 공간의 구조와 제도의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8c99fc00acb1da6d",
+          "label": "신성성 유지와 공간 관리의 규범 변화",
+          "normalized_label": "신성성 유지와 공간 관리의 규범 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "신성성 유지와 공간 관리의 규범 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1d7a3c5910fa1b0a",
+          "label": "신성한 공간과 사회적 의미의 종합적 해석",
+          "normalized_label": "신성한 공간과 사회적 의미의 종합적 해석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "신성한 공간과 사회적 의미의 종합적 해석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-77d12d0fd34ca7e7",
+          "label": "신성한 공간과 의례 이해를 위한 기본 개념",
+          "normalized_label": "신성한 공간과 의례 이해를 위한 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "신성한 공간과 의례 이해를 위한 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7c99869d46c43e0f",
+          "label": "신성한 공간과 종교 의례의 중요성",
+          "normalized_label": "신성한 공간과 종교 의례의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "신성한 공간과 종교 의례의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c765732a125882e2",
+          "label": "신성한 공간의 역사적 기원",
+          "normalized_label": "신성한 공간의 역사적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "신성한 공간의 역사적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-66881ab9de4fd558",
+          "label": "주요 쟁점과 심층 탐구 방향",
+          "normalized_label": "주요 쟁점과 심층 탐구 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "주요 쟁점과 심층 탐구 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a159c426743a9f1e",
+          "label": "현대 사회에서 신성한 공간의 기능과 변화",
+          "normalized_label": "현대 사회에서 신성한 공간의 기능과 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 사회에서 신성한 공간의 기능과 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c58d9d196c83581f",
+          "label": "현대 쟁점과 미래 과제",
+          "normalized_label": "현대 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-be7b8475bb011311",
+          "label": "히말라야의 라캉: 의례 공간과 공동체 정체성",
+          "normalized_label": "히말라야의 라캉: 의례 공간과 공동체 정체성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "히말라야의 라캉: 의례 공간과 공동체 정체성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6df41fc78c4a0e90",
+          "label": "The Anthropology of Space and Place",
+          "normalized_label": "The Anthropology of Space and Place",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "The Anthropology of Space and Place"
+            },
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "The Anthropology of Space and Place"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53ce963f9845770f",
+          "label": "관련 도서 및 탐구 키워드",
+          "normalized_label": "관련 도서 및 탐구 키워드",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서 및 탐구 키워드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b365a1d7eb3f3715",
+          "label": "신성한 공간 관련 주요 개념 비교",
+          "normalized_label": "신성한 공간 관련 주요 개념 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 신성한 공간 관련 주요 개념 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c73a414114401dde",
+          "label": "현대 신성한 공간 관련 주요 쟁점",
+          "normalized_label": "현대 신성한 공간 관련 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 신성한 공간 관련 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1cb8729079b6d061",
+          "label": "히말라야 라캉 사원 사례 특징",
+          "normalized_label": "히말라야 라캉 사원 사례 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 히말라야 라캉 사원 사례 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b684d43a4c62ee7e",
+          "label": "Religion and the Social Order",
+          "normalized_label": "Religion and the Social Order",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "Religion and the Social Order"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ca5989e8f8e23e70",
+          "label": "Sacred Space and Ritual",
+          "normalized_label": "Sacred Space and Ritual",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "Sacred Space and Ritual"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -58343,27 +58889,6 @@
           ]
         },
         {
-          "report_id": "rpt-20261010-language-diversity-conse",
-          "evidence": [
-            {
-              "reference": "abstract",
-              "matched_text": "정체성"
-            },
-            {
-              "reference": "sections[0].body[3]",
-              "matched_text": "정체성"
-            },
-            {
-              "reference": "sections[5].body[0]",
-              "matched_text": "정체성"
-            },
-            {
-              "reference": "sections[8].body[1]",
-              "matched_text": "정체성"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20261018-jeontong-eumak-and-muyon",
           "evidence": [
             {
@@ -58443,6 +58968,27 @@
             },
             {
               "reference": "sections[0].body[1]",
+              "matched_text": "정체성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261203-religious-rituals-sacred",
+          "evidence": [
+            {
+              "reference": "subtitle",
+              "matched_text": "정체성"
+            },
+            {
+              "reference": "abstract",
+              "matched_text": "정체성"
+            },
+            {
+              "reference": "keywords[3]",
+              "matched_text": "정체성"
+            },
+            {
+              "reference": "term_box.items[1].description",
               "matched_text": "정체성"
             }
           ]
@@ -60331,6 +60877,46 @@
             {
               "reference": "keywords[7]",
               "matched_text": "감정 조절"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-d6f02665c14c0f66",
+      "label": "공동체 정체성",
+      "normalized_label": "공동체 정체성",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "역사·문화",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261018-jeontong-eumak-and-muyon",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "공동체 정체성"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "공동체 정체성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261203-religious-rituals-sacred",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "공동체 정체성"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "공동체 정체성(Community Identity)"
             }
           ]
         }
