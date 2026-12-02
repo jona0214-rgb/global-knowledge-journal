@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-01T14:12:42.446005+09:00",
+  "generated_at": "2026-12-02T21:51:03.557131+09:00",
   "stats": {
-    "reports": 105,
-    "tags": 3912,
+    "reports": 106,
+    "tags": 3947,
     "shared_concepts": 34,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -57429,6 +57429,520 @@
             {
               "reference": "further_reading[2].title",
               "matched_text": "음악 심리학 연구"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261202-multilingual-society-lan",
+      "date": "2026-12-02",
+      "title": "다중언어 사회의 언어 정책과 교육: 언어 다양성 보호와 사회 통합의 균형점",
+      "main_category": "언어·미디어·지식",
+      "tags": [
+        {
+          "tag_id": "tag-771ec7dfaee10c70",
+          "label": "교육 전략",
+          "normalized_label": "교육 전략",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "교육 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1999f6ccc9aa5bc5",
+          "label": "다중언어 사회",
+          "normalized_label": "다중언어 사회",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "다중언어 사회"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "다중언어 사회"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7aa740fb4f3ac2f0",
+          "label": "문화 보존",
+          "normalized_label": "문화 보존",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "문화 보존"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-93d5f7ce53f12252",
+          "label": "사회 통합",
+          "normalized_label": "사회 통합",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "사회 통합"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "사회 통합"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-987d600dc1ea16c3",
+          "label": "언어 교육",
+          "normalized_label": "언어 교육",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "언어 교육"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb659198d889e693",
+          "label": "언어 다양성",
+          "normalized_label": "언어 다양성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "언어 다양성"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "언어 다양성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d6f391a552919476",
+          "label": "언어 정책",
+          "normalized_label": "언어 정책",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "언어 정책"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "언어 정책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-86f84a79727bfe29",
+          "label": "정책 균형",
+          "normalized_label": "정책 균형",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "정책 균형"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b84d5c717c7ff98c",
+          "label": "언어",
+          "normalized_label": "언어",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "언어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-215cfa2763bb4e75",
+          "label": "언어정책",
+          "normalized_label": "언어정책",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "언어정책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-383dbb95307c195c",
+          "label": "언어 다양성과 교육 정책의 역할",
+          "normalized_label": "언어 다양성과 교육 정책의 역할",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "언어 다양성과 교육 정책의 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-781b3e0c6ad81bee",
+          "label": "유네스코 교육국",
+          "normalized_label": "유네스코 교육국",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "유네스코 교육국"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-99804a70d886172b",
+          "label": "교육 프로그램 설계",
+          "normalized_label": "교육 프로그램 설계",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "교육 프로그램 설계"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-45ddc9cf3dfc4dee",
+          "label": "사회적 참여 증진",
+          "normalized_label": "사회적 참여 증진",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "사회적 참여 증진"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7867c60227d77fd1",
+          "label": "언어 다양성 인식",
+          "normalized_label": "언어 다양성 인식",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "언어 다양성 인식"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-edb10f3f0ce60b64",
+          "label": "정책 목표 설정",
+          "normalized_label": "정책 목표 설정",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "정책 목표 설정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0ab15df70d296980",
+          "label": "정책 적용 및 평가",
+          "normalized_label": "정책 적용 및 평가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "정책 적용 및 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f1d822a182636048",
+          "label": "다중언어 사회와 언어 정책의 중요성",
+          "normalized_label": "다중언어 사회와 언어 정책의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "다중언어 사회와 언어 정책의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4548f82481f7b94c",
+          "label": "언어 다양성과 다중언어 사회의 기본 개념",
+          "normalized_label": "언어 다양성과 다중언어 사회의 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "언어 다양성과 다중언어 사회의 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f8c1f7aef2d2dd9f",
+          "label": "언어 다양성과 다중언어 사회의 역사적 출발점",
+          "normalized_label": "언어 다양성과 다중언어 사회의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "언어 다양성과 다중언어 사회의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5bc47d481195b053",
+          "label": "언어 다양성이 개인과 사회에 미치는 영향",
+          "normalized_label": "언어 다양성이 개인과 사회에 미치는 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "언어 다양성이 개인과 사회에 미치는 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cf1e069ecf22320b",
+          "label": "언어 정책과 교육 제도의 구조와 변화",
+          "normalized_label": "언어 정책과 교육 제도의 구조와 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "언어 정책과 교육 제도의 구조와 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-203251c48f9d587f",
+          "label": "언어 정책과 교육의 관리 및 평가 방식의 변화",
+          "normalized_label": "언어 정책과 교육의 관리 및 평가 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "언어 정책과 교육의 관리 및 평가 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4ea373f7d5a58c6e",
+          "label": "언어 정책과 교육의 균형을 위한 핵심 쟁점과 분석",
+          "normalized_label": "언어 정책과 교육의 균형을 위한 핵심 쟁점과 분석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "언어 정책과 교육의 균형을 위한 핵심 쟁점과 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0688997f472dccd2",
+          "label": "언어 정책과 교육이 개인과 사회에 주는 함의",
+          "normalized_label": "언어 정책과 교육이 개인과 사회에 주는 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "언어 정책과 교육이 개인과 사회에 주는 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-80f5a439de399bcd",
+          "label": "카나다의 다중언어 정책과 교육 시스템 사례",
+          "normalized_label": "카나다의 다중언어 정책과 교육 시스템 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "카나다의 다중언어 정책과 교육 시스템 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d2221bf46a1456d9",
+          "label": "현재 다중언어 사회의 언어 정책과 교육 동향",
+          "normalized_label": "현재 다중언어 사회의 언어 정책과 교육 동향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 다중언어 사회의 언어 정책과 교육 동향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-368e1c734425ce43",
+          "label": "포괄적 언어 정책과 교육 원칙",
+          "normalized_label": "포괄적 언어 정책과 교육 원칙",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "포괄적 언어 정책과 교육 원칙"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-594428e00d4e627d",
+          "label": "다중언어 사회 언어 정책 유형 비교",
+          "normalized_label": "다중언어 사회 언어 정책 유형 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 다중언어 사회 언어 정책 유형 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-55d7118119342aa3",
+          "label": "다중언어 사회에서 현재 주요 언어 정책 쟁점",
+          "normalized_label": "다중언어 사회에서 현재 주요 언어 정책 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 다중언어 사회에서 현재 주요 언어 정책 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c53b602777dcdc36",
+          "label": "캐나다 다중언어 교육 시스템 특징",
+          "normalized_label": "캐나다 다중언어 교육 시스템 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 캐나다 다중언어 교육 시스템 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3aebb5166a45c89d",
+          "label": "『다중언어 교육의 정책과 실제』",
+          "normalized_label": "『다중언어 교육의 정책과 실제』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『다중언어 교육의 정책과 실제』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-45ead47be5407d55",
+          "label": "『언어 다양성과 사회 통합』",
+          "normalized_label": "『언어 다양성과 사회 통합』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『언어 다양성과 사회 통합』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2f3f622dc23f9b88",
+          "label": "『언어, 권력과 사회』",
+          "normalized_label": "『언어, 권력과 사회』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『언어, 권력과 사회』"
             }
           ]
         }

@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-01",
-  "title": "음악과 감정: 음계와 리듬이 인간의 정서를 어떻게 형성하는가",
-  "subtitle": "음악이 음계와 리듬을 통해 인간의 감정에 미치는 심리적 메커니즘 탐구",
-  "main_category": "예술·디자인",
-  "mid_category": "음악",
-  "sub_category": "음악 이론과 정서",
-  "detail_category": "음악과 감성의 상관관계 연구",
+  "date": "2026-12-02",
+  "title": "다중언어 사회의 언어 정책과 교육: 언어 다양성 보호와 사회 통합의 균형점",
+  "subtitle": "언어 다양성 보존과 사회적 통합을 위한 정책과 교육의 조화 모색",
+  "main_category": "언어·미디어·지식",
+  "mid_category": "언어",
+  "sub_category": "언어정책",
+  "detail_category": "언어 다양성과 교육 정책의 역할",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261201_eumgak_and_gamjeong_Report.html",
-  "pdf_path": "outputs/20261201_eumgak_and_gamjeong_Report.pdf",
+  "html_path": "outputs/20261202_multilingual_society_lan_Report.html",
+  "pdf_path": "outputs/20261202_multilingual_society_lan_Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261201_eumgak_and_gamjeong_Report.html",
-  "pdf_url": "outputs/20261201_eumgak_and_gamjeong_Report.pdf",
-  "report_id": "rpt-20261201-eumgak-and-gamjeong"
+  "html_url": "outputs/20261202_multilingual_society_lan_Report.html",
+  "pdf_url": "outputs/20261202_multilingual_society_lan_Report.pdf",
+  "report_id": "rpt-20261202-multilingual-society-lan"
 }

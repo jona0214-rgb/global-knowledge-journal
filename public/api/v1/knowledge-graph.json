@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-01T14:12:42.446005+09:00",
+  "generated_at": "2026-12-02T21:51:03.557131+09:00",
   "stats": {
     "categories": 10,
-    "reports": 105,
-    "nodes": 445,
-    "edges": 563,
+    "reports": 106,
+    "nodes": 448,
+    "edges": 566,
     "concepts": 34,
     "concept_edges": 162,
     "semantic_edges": 0
@@ -678,6 +678,13 @@
       "label": "기억과 자아의 연속성",
       "level": 3,
       "main_category": "인문·철학"
+    },
+    {
+      "id": "detail:1428f605ef7e0502",
+      "type": "detail",
+      "label": "언어 다양성과 교육 정책의 역할",
+      "level": 3,
+      "main_category": "언어·미디어·지식"
     },
     {
       "id": "detail:15a0b1b8a846dda1",
@@ -3718,6 +3725,23 @@
       "pdf_url": "outputs/20261201_eumgak_and_gamjeong_Report.pdf"
     },
     {
+      "id": "report:rpt-20261202-multilingual-society-lan",
+      "type": "report",
+      "label": "다중언어 사회의 언어 정책과 교육: 언어 다양성 보호와 사회 통합의 균형점",
+      "level": 4,
+      "report_id": "rpt-20261202-multilingual-society-lan",
+      "date": "2026-12-02",
+      "main_category": "언어·미디어·지식",
+      "category_path": [
+        "언어·미디어·지식",
+        "언어",
+        "언어정책",
+        "언어 다양성과 교육 정책의 역할"
+      ],
+      "html_url": "outputs/20261202_multilingual_society_lan_Report.html",
+      "pdf_url": "outputs/20261202_multilingual_society_lan_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4439,6 +4463,13 @@
       "main_category": "과학·수학"
     },
     {
+      "id": "sub:f36f4c631e00eec5",
+      "type": "sub",
+      "label": "언어정책",
+      "level": 2,
+      "main_category": "언어·미디어·지식"
+    },
+    {
       "id": "sub:faa6be21c5964eef",
       "type": "sub",
       "label": "신재생 에너지",
@@ -4792,6 +4823,13 @@
       "id": "edge:154dab609309664c",
       "source": "middle:041acc745080972d",
       "target": "sub:da92dcfc6fb82aee",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:16398210b9d1f4f2",
+      "source": "middle:0513aac18de937c6",
+      "target": "sub:f36f4c631e00eec5",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7679,6 +7717,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:93542a66a6073524",
+      "source": "detail:1428f605ef7e0502",
+      "target": "report:rpt-20261202-multilingual-society-lan",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:935d7aa32387a16b",
       "source": "sub:7cb73285e3d7560c",
       "target": "detail:080dd9b47a474067",
@@ -10375,6 +10420,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:f4010c1a56e6cee4",
+      "source": "sub:f36f4c631e00eec5",
+      "target": "detail:1428f605ef7e0502",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:f40114a268fe6366",
