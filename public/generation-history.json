@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-04",
+    "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-04T00:00:00+09:00",
+    "workflow_started_at": "2026-12-03T16:54:32Z",
+    "generation_started_at": "2026-12-03T16:56:29.415328Z",
+    "generation_completed_at": "2026-12-03T16:58:56.164665Z",
+    "catalog_updated_at": "2026-12-03T16:58:57.194316Z",
+    "scheduler_delay_seconds": 6872,
+    "setup_duration_seconds": 117,
+    "generation_duration_seconds": 148,
+    "validation_attempts": 1,
+    "run_id": "47156173213",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/47156173213",
+    "source_sha": "3157a7d50b9ce4951c66c92712466a64d2572f62"
+  },
+  {
     "date": "2026-12-03",
     "title": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
     "status": "published_api",
@@ -703,30 +723,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "41370288851",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41370288851"
-  },
-  {
-    "date": "2026-11-01",
-    "title": "사회구조 변화와 고용 형태 다변화의 법제도적 대응",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-01T00:00:00+09:00",
-    "workflow_started_at": "2026-10-31T18:46:42Z",
-    "generation_started_at": "2026-10-31T18:47:46.757025Z",
-    "generation_completed_at": "2026-10-31T18:51:12.129197Z",
-    "catalog_updated_at": "2026-10-31T18:51:13.390085Z",
-    "scheduler_delay_seconds": 13602,
-    "setup_duration_seconds": 65,
-    "generation_duration_seconds": 207,
-    "validation_attempts": 2,
-    "run_id": "41231046809",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41231046809",
-    "source_sha": "b92dfc423bc87aeffb11d885872579c050c03d79",
-    "publication_target_kst": "2026-11-01T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-01T00:26:17.265188Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "41256734812",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41256734812"
   }
 ]

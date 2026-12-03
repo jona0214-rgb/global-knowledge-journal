@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-03T00:10:35.231088+09:00",
+  "generated_at": "2026-12-04T01:58:57.192764+09:00",
   "stats": {
     "categories": 10,
-    "reports": 107,
-    "nodes": 452,
-    "edges": 571,
-    "concepts": 35,
-    "concept_edges": 164,
+    "reports": 108,
+    "nodes": 458,
+    "edges": 582,
+    "concepts": 38,
+    "concept_edges": 172,
     "semantic_edges": 0
   },
   "nodes": [
@@ -134,6 +134,20 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "concept:con-23fd35e5a42fe3ba",
+      "type": "concept",
+      "label": "디지털 미디어",
+      "level": 5,
+      "concept_id": "con-23fd35e5a42fe3ba",
+      "concept_type": "concept",
+      "report_count": 3,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "concept:con-2cfb64c7619871e3",
       "type": "concept",
       "label": "사회적 지지",
@@ -203,6 +217,20 @@
       "main_categories": [
         "경제·경영",
         "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-52f66c34c4821406",
+      "type": "concept",
+      "label": "공론장",
+      "level": 5,
+      "concept_id": "con-52f66c34c4821406",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -427,6 +455,20 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "concept:con-99b34bd338d3f954",
+      "type": "concept",
+      "label": "미디어 변화",
+      "level": 5,
+      "concept_id": "con-99b34bd338d3f954",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "concept:con-9b89960b11d9e6cf",
       "type": "concept",
       "label": "환경 영향과 회복력",
@@ -452,9 +494,10 @@
       "level": 5,
       "concept_id": "con-9c3ea3b0f43b9c79",
       "concept_type": "mechanism",
-      "report_count": 8,
+      "report_count": 9,
       "main_categories": [
         "경제·경영",
+        "사회·정치·법",
         "언어·미디어·지식",
         "예술·디자인",
         "인문·철학"
@@ -1091,6 +1134,13 @@
       "label": "도덕적 운의 문제",
       "level": 3,
       "main_category": "인문·철학"
+    },
+    {
+      "id": "detail:8d9821e123d83029",
+      "type": "detail",
+      "label": "미디어 기술과 정치 담론 변화",
+      "level": 3,
+      "main_category": "사회·정치·법"
     },
     {
       "id": "detail:8e6b52ee989844ef",
@@ -3780,6 +3830,23 @@
       "pdf_url": "outputs/20261203_religious_rituals_sacred_Report.pdf"
     },
     {
+      "id": "report:rpt-20261204-political-communication",
+      "type": "report",
+      "label": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+      "level": 4,
+      "report_id": "rpt-20261204-political-communication",
+      "date": "2026-12-04",
+      "main_category": "사회·정치·법",
+      "category_path": [
+        "사회·정치·법",
+        "정치",
+        "정치 소통",
+        "미디어 기술과 정치 담론 변화"
+      ],
+      "html_url": "outputs/20261204_political_communication__Report.html",
+      "pdf_url": "outputs/20261204_political_communication__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4277,6 +4344,13 @@
       "main_category": "과학·수학"
     },
     {
+      "id": "sub:a498df973a948538",
+      "type": "sub",
+      "label": "정치 소통",
+      "level": 2,
+      "main_category": "사회·정치·법"
+    },
+    {
       "id": "sub:a59dd6b139ee03ea",
       "type": "sub",
       "label": "스마트 시티",
@@ -4651,6 +4725,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:086b8ffd96b36faa",
+      "source": "middle:c6250703bc32d78c",
+      "target": "sub:a498df973a948538",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:08e07cdde0c65a65",
       "source": "category:cb829c377357dd71",
       "target": "middle:35d856c80ad57a53",
@@ -4728,6 +4809,21 @@
       "target": "report:rpt-20260927-soil-ecosystem-support",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:0b6966dd491d2eab",
+      "source": "report:rpt-20261204-political-communication",
+      "target": "concept:con-9c3ea3b0f43b9c79",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "sections[9].body[3]",
+          "matched_text": "정보 편향"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
     },
     {
       "id": "edge:0cf5d20d311a0c8d",
@@ -5193,6 +5289,25 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:2821e5f2c48874d8",
+      "source": "report:rpt-20261204-political-communication",
+      "target": "concept:con-99b34bd338d3f954",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[1]",
+          "matched_text": "미디어 변화"
+        },
+        {
+          "reference": "term_box.items[1].term",
+          "matched_text": "미디어 변화"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:28eb5fd5e8276c7d",
       "source": "sub:370f7b5d1286a69f",
       "target": "detail:983c92f1cf435671",
@@ -5418,6 +5533,21 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:31429d503df6be62",
+      "source": "report:rpt-20261204-political-communication",
+      "target": "concept:con-23fd35e5a42fe3ba",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "디지털 미디어"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:32cb184528f823ef",
@@ -6154,6 +6284,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:50ee6366cf073dbd",
+      "source": "report:rpt-20261030-media-literacy-education",
+      "target": "concept:con-23fd35e5a42fe3ba",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "디지털 미디어"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:50f86f4d39392e0c",
       "source": "detail:e6bedc0c9d539543",
       "target": "report:rpt-20261016-mindfulness-role-in-ment",
@@ -6273,6 +6418,13 @@
       "id": "edge:56e04d11a7ac4e63",
       "source": "sub:a1190e4b9aa3df96",
       "target": "detail:01587145e11a92d9",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:571e111fc7d9a14a",
+      "source": "detail:8d9821e123d83029",
+      "target": "report:rpt-20261204-political-communication",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -6563,6 +6715,21 @@
       "target": "report:rpt-20260922-welfare-state-design-soc",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:661294161d2d1108",
+      "source": "report:rpt-20261112-auditory-culture-evoluti",
+      "target": "concept:con-23fd35e5a42fe3ba",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "디지털 미디어"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:661f007f0da99468",
@@ -7408,6 +7575,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:852fdc602085ea81",
+      "source": "sub:a498df973a948538",
+      "target": "detail:8d9821e123d83029",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:857e95db3d7ae207",
@@ -8831,6 +9005,25 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:b5149a60f7c25976",
+      "source": "report:rpt-20261204-political-communication",
+      "target": "concept:con-135ff1d8963c0c0f",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "sections[4].body[2]",
+          "matched_text": "권력 구조"
+        },
+        {
+          "reference": "sections[10].body[2]",
+          "matched_text": "권력 구조"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:b58aed33ce03a312",
       "source": "category:cb829c377357dd71",
       "target": "middle:9ec9757928dd9af9",
@@ -9795,6 +9988,25 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:dc0b9e38b08c8b67",
+      "source": "report:rpt-20261204-political-communication",
+      "target": "concept:con-52f66c34c4821406",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "공론장"
+        },
+        {
+          "reference": "term_box.items[3].term",
+          "matched_text": "공론장"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:dc0eccaed55460fd",
       "source": "report:rpt-20260922-welfare-state-design-soc",
       "target": "concept:con-22940219024d252e",
@@ -9986,6 +10198,21 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:e329cc747ce67d34",
+      "source": "report:rpt-20260930-audiobook-growth-and-lis",
+      "target": "concept:con-99b34bd338d3f954",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[6]",
+          "matched_text": "미디어 변화"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:e36d0311bd6327cf",
       "source": "report:rpt-20261026-brain-gut-interaction-mi",
       "target": "concept:con-e60889df94e171df",
@@ -10051,6 +10278,25 @@
         {
           "reference": "keywords[3]",
           "matched_text": "지속 가능성"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:e55c385044999e2d",
+      "source": "report:rpt-20260920-youtube-algorithm-struct",
+      "target": "concept:con-52f66c34c4821406",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[3]",
+          "matched_text": "공론장"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "공론장"
         }
       ],
       "provenance": "exact-normalized-tag"
@@ -10417,21 +10663,6 @@
         {
           "reference": "sections[4].body[1]",
           "matched_text": "추천 시스템"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
-      "id": "edge:f0d798adab530994",
-      "source": "report:rpt-20261010-language-diversity-conse",
-      "target": "concept:con-135ff1d8963c0c0f",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.7,
-      "evidence": [
-        {
-          "reference": "sections[6].body[0]",
-          "matched_text": "분류 기준"
         }
       ],
       "provenance": "curated-pattern-rule"

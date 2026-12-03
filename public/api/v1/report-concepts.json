@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-03T00:10:35.231088+09:00",
+  "generated_at": "2026-12-04T01:58:57.192764+09:00",
   "stats": {
-    "reports": 107,
-    "tags": 3984,
-    "shared_concepts": 35,
+    "reports": 108,
+    "tags": 4020,
+    "shared_concepts": 38,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -58493,6 +58493,538 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261204-political-communication",
+      "date": "2026-12-04",
+      "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+      "main_category": "사회·정치·법",
+      "tags": [
+        {
+          "tag_id": "tag-52f66c34c4821406",
+          "label": "공론장",
+          "normalized_label": "공론장",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "공론장"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "공론장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-23fd35e5a42fe3ba",
+          "label": "디지털 미디어",
+          "normalized_label": "디지털 미디어",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "디지털 미디어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-99b34bd338d3f954",
+          "label": "미디어 변화",
+          "normalized_label": "미디어 변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "미디어 변화"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "미디어 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-04b5e221d7e762ff",
+          "label": "미디어 환경",
+          "normalized_label": "미디어 환경",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "미디어 환경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8f3862bf5bc3e95",
+          "label": "여론 형성",
+          "normalized_label": "여론 형성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "여론 형성"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "여론 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4456212e7501739a",
+          "label": "정보 유통",
+          "normalized_label": "정보 유통",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "정보 유통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6ac047f559b0dba7",
+          "label": "정치 소통",
+          "normalized_label": "정치 소통",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "정치 소통"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "정치 소통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-452c1a706915555c",
+          "label": "정치 커뮤니케이션",
+          "normalized_label": "정치 커뮤니케이션",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "정치 커뮤니케이션"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "정치 커뮤니케이션"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d82203b9867e748",
+          "label": "정치",
+          "normalized_label": "정치",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "정치"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aa72386d165343d8",
+          "label": "미디어 기술과 정치 담론 변화",
+          "normalized_label": "미디어 기술과 정치 담론 변화",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "미디어 기술과 정치 담론 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8d88a4d85efb9ac3",
+          "label": "마셜 맥루한(Marshall McLuhan",
+          "normalized_label": "마셜 맥루한(Marshall McLuhan",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "마셜 맥루한(Marshall McLuhan, 미디어 이론가)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-37ba88a3d2d10d52",
+          "label": "라디오·텔레비전의 대중화",
+          "normalized_label": "라디오·텔레비전의 대중화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "라디오·텔레비전의 대중화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c2d68136c3c9df27",
+          "label": "소셜미디어와 양방향 소통",
+          "normalized_label": "소셜미디어와 양방향 소통",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "소셜미디어와 양방향 소통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-47bf08e09f85b939",
+          "label": "인공지능과 미래 미디어",
+          "normalized_label": "인공지능과 미래 미디어",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "인공지능과 미래 미디어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d23d24897a0a6efb",
+          "label": "인쇄 매체의 정치 소통",
+          "normalized_label": "인쇄 매체의 정치 소통",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "인쇄 매체의 정치 소통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-33bfc569302d6808",
+          "label": "인터넷과 디지털 미디어 등장",
+          "normalized_label": "인터넷과 디지털 미디어 등장",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "인터넷과 디지털 미디어 등장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-008c7b1343423e82",
+          "label": "미디어 기술과 정치 소통의 구조적 변화",
+          "normalized_label": "미디어 기술과 정치 소통의 구조적 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "미디어 기술과 정치 소통의 구조적 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1b39d142617c20e4",
+          "label": "미디어 변화가 사회문화에 미친 영향",
+          "normalized_label": "미디어 변화가 사회문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "미디어 변화가 사회문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e5ca9892e30dedbd",
+          "label": "미디어 변화와 정치: 1960년대 TV 토론과 케네디-닉슨 대결",
+          "normalized_label": "미디어 변화와 정치: 1960년대 TV 토론과 케네디-닉슨 대결",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "미디어 변화와 정치: 1960년대 TV 토론과 케네디-닉슨 대결"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7318187b50cc3790",
+          "label": "정치 커뮤니케이션 관리와 여론 측정 변화",
+          "normalized_label": "정치 커뮤니케이션 관리와 여론 측정 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "정치 커뮤니케이션 관리와 여론 측정 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-48ad9945fcbf2275",
+          "label": "정치 커뮤니케이션 변화가 개인과 사회에 주는 시사점",
+          "normalized_label": "정치 커뮤니케이션 변화가 개인과 사회에 주는 시사점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "정치 커뮤니케이션 변화가 개인과 사회에 주는 시사점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c3221517ff58a937",
+          "label": "정치 커뮤니케이션과 미디어 변화의 기본 개념",
+          "normalized_label": "정치 커뮤니케이션과 미디어 변화의 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "정치 커뮤니케이션과 미디어 변화의 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f9dc5933dde0d661",
+          "label": "정치 커뮤니케이션과 미디어 변화의 역사적 맥락",
+          "normalized_label": "정치 커뮤니케이션과 미디어 변화의 역사적 맥락",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "정치 커뮤니케이션과 미디어 변화의 역사적 맥락"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1cb9ac3bf048b262",
+          "label": "정치 커뮤니케이션의 역사적 출발점",
+          "normalized_label": "정치 커뮤니케이션의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "정치 커뮤니케이션의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9b203737881bbf8b",
+          "label": "핵심 질문과 다섯 쟁점의 구조적 이해",
+          "normalized_label": "핵심 질문과 다섯 쟁점의 구조적 이해",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "핵심 질문과 다섯 쟁점의 구조적 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5c95a53042af3fb4",
+          "label": "현대 정치 커뮤니케이션과 미디어 환경의 동향",
+          "normalized_label": "현대 정치 커뮤니케이션과 미디어 환경의 동향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 정치 커뮤니케이션과 미디어 환경의 동향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9caef5d3ba964da2",
+          "label": "현대 정치 커뮤니케이션의 쟁점과 미래 과제",
+          "normalized_label": "현대 정치 커뮤니케이션의 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 정치 커뮤니케이션의 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fb448727b4388053",
+          "label": "미디어와 정치",
+          "normalized_label": "미디어와 정치",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "미디어와 정치"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-abb6b1776fb7834c",
+          "label": "1960년 케네디-닉슨 TV 토론 사례 특징",
+          "normalized_label": "1960년 케네디-닉슨 TV 토론 사례 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 1960년 케네디-닉슨 TV 토론 사례 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-225cbd65e8bc4ae8",
+          "label": "미디어 유형별 정치 커뮤니케이션 특징 비교",
+          "normalized_label": "미디어 유형별 정치 커뮤니케이션 특징 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 미디어 유형별 정치 커뮤니케이션 특징 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0702b953e3390920",
+          "label": "현대 정치 커뮤니케이션의 주요 쟁점",
+          "normalized_label": "현대 정치 커뮤니케이션의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 정치 커뮤니케이션의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb554dbb684568c9",
+          "label": "『네트워크와 민주주의』",
+          "normalized_label": "『네트워크와 민주주의』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『네트워크와 민주주의』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0a679147dc285bbd",
+          "label": "『디지털 민주주의의 윤리』",
+          "normalized_label": "『디지털 민주주의의 윤리』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "『디지털 민주주의의 윤리』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b5a8b2f201e23863",
+          "label": "『미디어와 정치』",
+          "normalized_label": "『미디어와 정치』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『미디어와 정치』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-38191171d73f9ee9",
+          "label": "『소셜미디어와 여론 조작』",
+          "normalized_label": "『소셜미디어와 여론 조작』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『소셜미디어와 여론 조작』"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -59142,15 +59674,6 @@
           ]
         },
         {
-          "report_id": "rpt-20261010-language-diversity-conse",
-          "evidence": [
-            {
-              "reference": "sections[6].body[0]",
-              "matched_text": "분류 기준"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20261022-history-and-political-ef",
           "evidence": [
             {
@@ -59180,6 +59703,19 @@
             },
             {
               "reference": "sections[3].body[1]",
+              "matched_text": "권력 구조"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261204-political-communication",
+          "evidence": [
+            {
+              "reference": "sections[4].body[2]",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "sections[10].body[2]",
               "matched_text": "권력 구조"
             }
           ]
@@ -60151,9 +60687,10 @@
       "normalized_label": "선택과 프레이밍",
       "type": "mechanism",
       "provenance": "curated-pattern-rule",
-      "report_count": 8,
+      "report_count": 9,
       "main_categories": [
         "경제·경영",
+        "사회·정치·법",
         "언어·미디어·지식",
         "예술·디자인",
         "인문·철학"
@@ -60260,6 +60797,15 @@
             {
               "reference": "sections[9].body[0]",
               "matched_text": "추천 시스템"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261204-political-communication",
+          "evidence": [
+            {
+              "reference": "sections[9].body[3]",
+              "matched_text": "정보 편향"
             }
           ]
         }
@@ -60678,6 +61224,47 @@
       ]
     },
     {
+      "concept_id": "con-23fd35e5a42fe3ba",
+      "label": "디지털 미디어",
+      "normalized_label": "디지털 미디어",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 3,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261030-media-literacy-education",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "디지털 미디어"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261112-auditory-culture-evoluti",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "디지털 미디어"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261204-political-communication",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "디지털 미디어"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-7b0e29d4ac90cc53",
       "label": "사회 변화",
       "normalized_label": "사회 변화",
@@ -60923,6 +61510,46 @@
       ]
     },
     {
+      "concept_id": "con-52f66c34c4821406",
+      "label": "공론장",
+      "normalized_label": "공론장",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260920-youtube-algorithm-struct",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "공론장"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "공론장"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261204-political-communication",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "공론장"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "공론장"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-ecb70d0f334fb463",
       "label": "공정 무역",
       "normalized_label": "공정 무역",
@@ -61097,6 +61724,42 @@
             {
               "reference": "keywords[6]",
               "matched_text": "문화 융합"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-99b34bd338d3f954",
+      "label": "미디어 변화",
+      "normalized_label": "미디어 변화",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "언어·미디어·지식"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260930-audiobook-growth-and-lis",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "미디어 변화"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261204-political-communication",
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "미디어 변화"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "미디어 변화"
             }
           ]
         }

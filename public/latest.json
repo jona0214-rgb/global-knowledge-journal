@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-03",
-  "title": "종교 의례에서 신성한 공간의 의미와 사회적 역할",
-  "subtitle": "의례 공간이 공동체 정체성 형성과 사회 기능에 미치는 영향 탐구",
-  "main_category": "인문·철학",
-  "mid_category": "종교와 인간 이해",
-  "sub_category": "의례 연구",
-  "detail_category": "의례 공간과 공동체 정체성 형성의 상관성",
+  "date": "2026-12-04",
+  "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+  "subtitle": "미디어 기술의 역사적 진화가 정치 소통과 여론 형성에 끼친 영향을 중심으로",
+  "main_category": "사회·정치·법",
+  "mid_category": "정치",
+  "sub_category": "정치 소통",
+  "detail_category": "미디어 기술과 정치 담론 변화",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261203_religious_rituals_sacred_Report.html",
-  "pdf_path": "outputs/20261203_religious_rituals_sacred_Report.pdf",
+  "html_path": "outputs/20261204_political_communication__Report.html",
+  "pdf_path": "outputs/20261204_political_communication__Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261203_religious_rituals_sacred_Report.html",
-  "pdf_url": "outputs/20261203_religious_rituals_sacred_Report.pdf",
-  "report_id": "rpt-20261203-religious-rituals-sacred"
+  "html_url": "outputs/20261204_political_communication__Report.html",
+  "pdf_url": "outputs/20261204_political_communication__Report.pdf",
+  "report_id": "rpt-20261204-political-communication"
 }

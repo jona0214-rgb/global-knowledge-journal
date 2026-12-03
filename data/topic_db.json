@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2417,6 +2417,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261203_religious_rituals_sacred_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261203_religious_rituals_sacred_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261204-political-communication-media-change-public-opin",
+      "date": "2026-12-04",
+      "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+      "main_category": "사회·정치·법",
+      "mid_category": "정치",
+      "sub_category": "정치 소통",
+      "detail_category": "미디어 기술과 정치 담론 변화",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "정치 커뮤니케이션",
+        "미디어 변화",
+        "여론 형성",
+        "정치 소통",
+        "디지털 미디어",
+        "공론장",
+        "정보 유통",
+        "미디어 환경"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261204_political_communication__Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261204_political_communication__Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2433,13 +2456,13 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "인문·철학",
-    "next_main_category": "사회·정치·법",
-    "next_index": 1,
+    "last_main_category": "사회·정치·법",
+    "next_main_category": "경제·경영",
+    "next_index": 2,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
-      "사회·정치·법": 10,
+      "사회·정치·법": 11,
       "경제·경영": 10,
       "과학·수학": 10,
       "기술·공학": 11,
@@ -2450,7 +2473,6 @@
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "사회·정치·법",
       "경제·경영",
       "과학·수학",
       "기술·공학",
@@ -2459,7 +2481,8 @@
       "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
-      "인문·철학"
+      "인문·철학",
+      "사회·정치·법"
     ]
   },
   "candidate_pool": [
@@ -3809,6 +3832,56 @@
       "mid_category": "문명",
       "sub_category": "생활문화",
       "detail_category": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "사회적 신뢰의 기원과 구조: 신뢰는 어떻게 사회를 유지하는가",
+      "main_category": "사회·정치·법",
+      "mid_category": "사회구조",
+      "sub_category": "사회자본",
+      "detail_category": "신뢰 메커니즘과 사회적 영향",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
+      "main_category": "사회·정치·법",
+      "mid_category": "정치",
+      "sub_category": "정치 소통",
+      "detail_category": "미디어 기술과 정치 담론 변화",
+      "priority": 1.0,
+      "status": "used",
+      "source": "api_generated"
+    },
+    {
+      "topic": "법과 윤리의 경계: 복잡한 사례에서 법률과 도덕이 충돌하는 지점",
+      "main_category": "사회·정치·법",
+      "mid_category": "법률",
+      "sub_category": "법과 윤리",
+      "detail_category": "법적 판단과 윤리적 고려의 충돌 사례",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",
+      "main_category": "사회·정치·법",
+      "mid_category": "제도와 행정",
+      "sub_category": "공공 행정 혁신",
+      "detail_category": "행정 개혁 정책과 성과 분석",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "사회 운동의 법적 대응과 변화: 시민 참여가 법 제도에 끼친 영향",
+      "main_category": "사회·정치·법",
+      "mid_category": "사회구조",
+      "sub_category": "사회 운동과 제도 변혁",
+      "detail_category": "법률 변화와 시민 운동의 상호작용",
       "priority": 1.0,
       "status": "candidate",
       "source": "api_generated"
