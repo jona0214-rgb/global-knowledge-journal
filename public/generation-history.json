@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-05",
+    "title": "지속가능한 소비 트렌드와 기업의 사회적 책임 경영 사례 연구",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-05T00:00:00+09:00",
+    "workflow_started_at": "2026-12-04T22:11:45Z",
+    "generation_started_at": "2026-12-04T22:12:16.068159Z",
+    "generation_completed_at": "2026-12-04T22:13:50.733500Z",
+    "catalog_updated_at": "2026-12-04T22:13:52.083624Z",
+    "scheduler_delay_seconds": 25905,
+    "setup_duration_seconds": 31,
+    "generation_duration_seconds": 96,
+    "validation_attempts": 1,
+    "run_id": "47435850020",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/47435850020",
+    "source_sha": "619fdeea1c1a4c8b4809dd96fad764ba737d7dee"
+  },
+  {
     "date": "2026-12-04",
     "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
     "status": "published_api",
@@ -703,30 +723,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "41570007947",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41570007947"
-  },
-  {
-    "date": "2026-11-02",
-    "title": "공정 무역 운동과 글로벌 공급망의 변화",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-02T00:00:00+09:00",
-    "workflow_started_at": "2026-11-01T19:13:13Z",
-    "generation_started_at": "2026-11-01T19:13:55.373708Z",
-    "generation_completed_at": "2026-11-01T19:14:32.798409Z",
-    "catalog_updated_at": "2026-11-01T19:14:34.135106Z",
-    "scheduler_delay_seconds": 15193,
-    "setup_duration_seconds": 42,
-    "generation_duration_seconds": 39,
-    "validation_attempts": 1,
-    "run_id": "41340610488",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41340610488",
-    "source_sha": "4a9f399197502c8c31e2b10146c59ddd4533e8c3",
-    "publication_target_kst": "2026-11-02T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-02T01:02:00.988089Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "41370288851",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/41370288851"
   }
 ]

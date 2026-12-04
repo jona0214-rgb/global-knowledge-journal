@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-04T01:58:57.192764+09:00",
+  "generated_at": "2026-12-05T07:13:52.080042+09:00",
   "stats": {
     "categories": 10,
-    "reports": 108,
-    "nodes": 458,
-    "edges": 582,
-    "concepts": 38,
-    "concept_edges": 172,
+    "reports": 109,
+    "nodes": 462,
+    "edges": 590,
+    "concepts": 39,
+    "concept_edges": 177,
     "semantic_edges": 0
   },
   "nodes": [
@@ -82,6 +82,20 @@
       "label": "생명·건강",
       "level": 0,
       "order": 5
+    },
+    {
+      "id": "concept:con-025c45edf261d051",
+      "type": "concept",
+      "label": "ESG 경영",
+      "level": 5,
+      "concept_id": "con-025c45edf261d051",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "경제·경영",
+        "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "concept:con-135ff1d8963c0c0f",
@@ -477,6 +491,7 @@
       "concept_type": "outcome",
       "report_count": 12,
       "main_categories": [
+        "경제·경영",
         "기술·공학",
         "사회·정치·법",
         "생명·건강",
@@ -571,7 +586,7 @@
       "level": 5,
       "concept_id": "con-c556fc0525a5c693",
       "concept_type": "concept",
-      "report_count": 3,
+      "report_count": 4,
       "main_categories": [
         "경제·경영",
         "인문·철학"
@@ -613,7 +628,7 @@
       "level": 5,
       "concept_id": "con-ecb70d0f334fb463",
       "concept_type": "concept",
-      "report_count": 2,
+      "report_count": 3,
       "main_categories": [
         "경제·경영",
         "인문·철학"
@@ -627,7 +642,7 @@
       "level": 5,
       "concept_id": "con-f20453856f0bc62f",
       "concept_type": "concept",
-      "report_count": 2,
+      "report_count": 3,
       "main_categories": [
         "경제·경영",
         "인문·철학"
@@ -754,6 +769,13 @@
       "id": "detail:16bf087aa2d5a8a4",
       "type": "detail",
       "label": "컨테이너 운송 혁명",
+      "level": 3,
+      "main_category": "경제·경영"
+    },
+    {
+      "id": "detail:19deaed89b418cdc",
+      "type": "detail",
+      "label": "윤리적 소비와 CSR",
       "level": 3,
       "main_category": "경제·경영"
     },
@@ -3847,6 +3869,23 @@
       "pdf_url": "outputs/20261204_political_communication__Report.pdf"
     },
     {
+      "id": "report:rpt-20261205-sustainable-consumption",
+      "type": "report",
+      "label": "지속가능한 소비 트렌드와 기업의 사회적 책임 경영 사례 연구",
+      "level": 4,
+      "report_id": "rpt-20261205-sustainable-consumption",
+      "date": "2026-12-05",
+      "main_category": "경제·경영",
+      "category_path": [
+        "경제·경영",
+        "경제",
+        "기업과 소비",
+        "윤리적 소비와 CSR"
+      ],
+      "html_url": "outputs/20261205_sustainable_consumption__Report.html",
+      "pdf_url": "outputs/20261205_sustainable_consumption__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -3894,6 +3933,13 @@
       "label": "화산학",
       "level": 2,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "sub:12dab6780e18f3ed",
+      "type": "sub",
+      "label": "기업과 소비",
+      "level": 2,
+      "main_category": "경제·경영"
     },
     {
       "id": "sub:1432fa68bd4e2fd6",
@@ -4918,6 +4964,25 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:10672e2a68eaf34e",
+      "source": "report:rpt-20261205-sustainable-consumption",
+      "target": "concept:con-9b89960b11d9e6cf",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "sections[8].body[3]",
+          "matched_text": "환경 영향"
+        },
+        {
+          "reference": "sections[9].body[1]",
+          "matched_text": "환경 영향"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:10b9395dc53de4e5",
       "source": "category:758a7b1ee4fe67cf",
       "target": "middle:fe8b996f66a99759",
@@ -5094,6 +5159,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:1a3893c10086e535",
+      "source": "middle:54353972a8423855",
+      "target": "sub:12dab6780e18f3ed",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:1b2243c6de51333c",
       "source": "sub:1cae61b7859c4601",
       "target": "detail:8784bdaeffa6b5e1",
@@ -5217,6 +5289,13 @@
       "id": "edge:21e1080731db47a2",
       "source": "detail:89962e146b94dea5",
       "target": "report:rpt-20261001-posthumanism-questions-i",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:2240bd52d281fd19",
+      "source": "detail:19deaed89b418cdc",
+      "target": "report:rpt-20261205-sustainable-consumption",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -5946,6 +6025,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:454a8544198d6224",
+      "source": "report:rpt-20261031-ethical-consumption-indi",
+      "target": "concept:con-025c45edf261d051",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "term_box.items[3].term",
+          "matched_text": "ESG 경영"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:456b0dc7972dc5cf",
       "source": "middle:b1bf48b32ef4f9dc",
       "target": "sub:527073f8922e2c00",
@@ -6538,6 +6632,25 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:5c793f3c6e8c8cee",
+      "source": "report:rpt-20261205-sustainable-consumption",
+      "target": "concept:con-f20453856f0bc62f",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[2]",
+          "matched_text": "윤리적 소비"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "윤리적 소비"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:5cfc4b9135422641",
       "source": "report:rpt-20261030-media-literacy-education",
       "target": "concept:con-9c3ea3b0f43b9c79",
@@ -6824,21 +6937,6 @@
         {
           "reference": "sections[4].body[0]",
           "matched_text": "에너지 효율"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
-      "id": "edge:6834769604b85015",
-      "source": "report:rpt-20260915-jeollyeongmang-balancing",
-      "target": "concept:con-9b89960b11d9e6cf",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.7,
-      "evidence": [
-        {
-          "reference": "sections[9].body[3]",
-          "matched_text": "탄소 저감"
         }
       ],
       "provenance": "curated-pattern-rule"
@@ -7386,6 +7484,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:7d0ccd92105c43ff",
+      "source": "report:rpt-20261205-sustainable-consumption",
+      "target": "concept:con-ecb70d0f334fb463",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "공정 무역"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:7d3245145c155c84",
       "source": "middle:a63feb363d295fe1",
       "target": "sub:777f1cda6a6324e2",
@@ -7715,6 +7828,21 @@
       "target": "sub:c1a740ba95dcd7a5",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:89dc3e3b2226ecae",
+      "source": "report:rpt-20261205-sustainable-consumption",
+      "target": "concept:con-c556fc0525a5c693",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[6]",
+          "matched_text": "소비자 행동"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:8a2b8daa9812e1e0",
@@ -9386,6 +9514,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:c220fb3f763627e6",
+      "source": "sub:12dab6780e18f3ed",
+      "target": "detail:19deaed89b418cdc",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:c24e0aa50683fb80",
       "source": "detail:ea0f93e5e39b2dbd",
       "target": "report:rpt-20261123-modern-individualism-col",
@@ -10651,6 +10786,21 @@
       "target": "middle:2e8379a9df71842a",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:f094a0825cd9558c",
+      "source": "report:rpt-20261205-sustainable-consumption",
+      "target": "concept:con-025c45edf261d051",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "term_box.items[3].term",
+          "matched_text": "ESG 경영"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:f0c9ccd9207e233f",

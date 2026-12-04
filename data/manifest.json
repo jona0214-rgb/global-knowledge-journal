@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-04T01:58:57.192764+09:00",
+  "last_updated": "2026-12-05T07:13:52.080042+09:00",
   "reports": [
+    {
+      "date": "2026-12-05",
+      "title": "지속가능한 소비 트렌드와 기업의 사회적 책임 경영 사례 연구",
+      "subtitle": "지속가능한 소비 방식의 변화와 기업의 사회적 책임 경영 실제 사례 분석",
+      "main_category": "경제·경영",
+      "mid_category": "경제",
+      "sub_category": "기업과 소비",
+      "detail_category": "윤리적 소비와 CSR",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261205_sustainable_consumption__Report.html",
+      "pdf_path": "outputs/20261205_sustainable_consumption__Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261205_sustainable_consumption__Report.html",
+      "pdf_url": "outputs/20261205_sustainable_consumption__Report.pdf",
+      "report_id": "rpt-20261205-sustainable-consumption"
+    },
     {
       "date": "2026-12-04",
       "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",

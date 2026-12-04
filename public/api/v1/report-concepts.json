@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-04T01:58:57.192764+09:00",
+  "generated_at": "2026-12-05T07:13:52.080042+09:00",
   "stats": {
-    "reports": 108,
-    "tags": 4020,
-    "shared_concepts": 38,
+    "reports": 109,
+    "tags": 4057,
+    "shared_concepts": 39,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -59025,6 +59025,548 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261205-sustainable-consumption",
+      "date": "2026-12-05",
+      "title": "지속가능한 소비 트렌드와 기업의 사회적 책임 경영 사례 연구",
+      "main_category": "경제·경영",
+      "tags": [
+        {
+          "tag_id": "tag-ecb70d0f334fb463",
+          "label": "공정 무역",
+          "normalized_label": "공정 무역",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "공정 무역"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bce2032f202629e7",
+          "label": "기업 CSR 사례",
+          "normalized_label": "기업 CSR 사례",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "기업 CSR 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a4acb3a9a6dbae59",
+          "label": "사회적 책임 경영",
+          "normalized_label": "사회적 책임 경영",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "CSR"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "사회적 책임 경영"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "사회적 책임 경영(CSR)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c556fc0525a5c693",
+          "label": "소비자 행동",
+          "normalized_label": "소비자 행동",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "소비자 행동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f20453856f0bc62f",
+          "label": "윤리적 소비",
+          "normalized_label": "윤리적 소비",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "윤리적 소비"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "윤리적 소비"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc01ee03aeeecc8b",
+          "label": "지속가능한 소비",
+          "normalized_label": "지속가능한 소비",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "지속가능한 소비"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "지속가능한 소비"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d5b2217f5065b0d0",
+          "label": "친환경 경영",
+          "normalized_label": "친환경 경영",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "친환경 경영"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bba8986e030ed0e2",
+          "label": "환경 친화적 제품",
+          "normalized_label": "환경 친화적 제품",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "환경 친화적 제품"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-025c45edf261d051",
+          "label": "ESG 경영",
+          "normalized_label": "ESG 경영",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "ESG 경영"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b367eadd35aa44c3",
+          "label": "경제",
+          "normalized_label": "경제",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "경제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-834253ab0bd304f1",
+          "label": "기업과 소비",
+          "normalized_label": "기업과 소비",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "기업과 소비"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c282842d019bcf42",
+          "label": "윤리적 소비와 CSR",
+          "normalized_label": "윤리적 소비와 CSR",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "윤리적 소비와 CSR"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ff5934cc111754fd",
+          "label": "국제노동기구",
+          "normalized_label": "국제노동기구",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "ILO"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제노동기구(ILO)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-13045400c9e33a29",
+          "label": "기업의 CSR 도입",
+          "normalized_label": "기업의 CSR 도입",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "기업의 CSR 도입"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e376472ba70780bd",
+          "label": "소비자와 기업의 상호 신뢰 구축",
+          "normalized_label": "소비자와 기업의 상호 신뢰 구축",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "소비자와 기업의 상호 신뢰 구축"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-598e2cbc82511d25",
+          "label": "윤리적 소비자 등장",
+          "normalized_label": "윤리적 소비자 등장",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "윤리적 소비자 등장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-355d81aa2955cdb0",
+          "label": "지속가능성 경영 강화",
+          "normalized_label": "지속가능성 경영 강화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "지속가능성 경영 강화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-058b0a8a7c0e5fd5",
+          "label": "환경 및 사회문제 인식 확대",
+          "normalized_label": "환경 및 사회문제 인식 확대",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "환경 및 사회문제 인식 확대"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7179d777cbb9f27f",
+          "label": "사회문화에 미친 지속가능 소비와 CSR의 영향",
+          "normalized_label": "사회문화에 미친 지속가능 소비와 CSR의 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회문화에 미친 지속가능 소비와 CSR의 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5fca0db97d3f0adf",
+          "label": "세계적인 친환경 경영 사례: 파타고니아의 CSR 실천",
+          "normalized_label": "세계적인 친환경 경영 사례: 파타고니아의 CSR 실천",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "세계적인 친환경 경영 사례: 파타고니아의 CSR 실천"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-90c6e9d74128e442",
+          "label": "지속가능 소비와 CSR의 구조 및 제도 변화",
+          "normalized_label": "지속가능 소비와 CSR의 구조 및 제도 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "지속가능 소비와 CSR의 구조 및 제도 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3efb1ba85476e152",
+          "label": "지속가능한 소비와 CSR 관리 기준 및 측정 변화",
+          "normalized_label": "지속가능한 소비와 CSR 관리 기준 및 측정 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "지속가능한 소비와 CSR 관리 기준 및 측정 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-024fb7043cb11f46",
+          "label": "지속가능한 소비와 CSR: 핵심 쟁점과 분석 방향",
+          "normalized_label": "지속가능한 소비와 CSR: 핵심 쟁점과 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "지속가능한 소비와 CSR: 핵심 쟁점과 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ae097344ea2f5143",
+          "label": "지속가능한 소비와 CSR의 역사적 기원",
+          "normalized_label": "지속가능한 소비와 CSR의 역사적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "지속가능한 소비와 CSR의 역사적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8367d3bc52d3bb9e",
+          "label": "지속가능한 소비와 CSR의 현재 동향과 과제",
+          "normalized_label": "지속가능한 소비와 CSR의 현재 동향과 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "지속가능한 소비와 CSR의 현재 동향과 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fe2c08a7324ff814",
+          "label": "지속가능한 소비와 사회적 책임 경영이 가져올 변화의 의미",
+          "normalized_label": "지속가능한 소비와 사회적 책임 경영이 가져올 변화의 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "지속가능한 소비와 사회적 책임 경영이 가져올 변화의 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0ede1ca95cc3eb21",
+          "label": "지속가능한 소비와 사회적 책임의 부상 배경",
+          "normalized_label": "지속가능한 소비와 사회적 책임의 부상 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "지속가능한 소비와 사회적 책임의 부상 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5fcccf6ea9a09468",
+          "label": "핵심 개념과 기본 용어 이해",
+          "normalized_label": "핵심 개념과 기본 용어 이해",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "핵심 개념과 기본 용어 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-103d7ee0e435546e",
+          "label": "현재 쟁점과 지속가능한 소비 및 CSR의 미래 과제",
+          "normalized_label": "현재 쟁점과 지속가능한 소비 및 CSR의 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재 쟁점과 지속가능한 소비 및 CSR의 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-044fe9d05f77a0d2",
+          "label": "기업의 사회적 책임과 지속가능한 발전",
+          "normalized_label": "기업의 사회적 책임과 지속가능한 발전",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "기업의 사회적 책임과 지속가능한 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ef829fb0ec15b05b",
+          "label": "지속가능한 소비와 일반 소비 비교",
+          "normalized_label": "지속가능한 소비와 일반 소비 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 지속가능한 소비와 일반 소비 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ee55d40db35dd640",
+          "label": "파타고니아 CSR 경영 주요 특징",
+          "normalized_label": "파타고니아 CSR 경영 주요 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 파타고니아 CSR 경영 주요 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2b24fb37d7c2dadb",
+          "label": "현재 지속가능한 소비와 CSR의 주요 쟁점",
+          "normalized_label": "현재 지속가능한 소비와 CSR의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현재 지속가능한 소비와 CSR의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6dcffe452d04994c",
+          "label": "『기업의 사회적 책임』",
+          "normalized_label": "『기업의 사회적 책임』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『기업의 사회적 책임』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-236cb6723b972b4c",
+          "label": "『소비자 행동과 지속가능성』",
+          "normalized_label": "『소비자 행동과 지속가능성』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『소비자 행동과 지속가능성』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e4a2a8ac7cd09518",
+          "label": "사회적 책임 경영과 지속가능성 보고 지침서",
+          "normalized_label": "사회적 책임 경영과 지속가능성 보고 지침서",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "사회적 책임 경영과 지속가능성 보고 지침서"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -60502,6 +61044,7 @@
       "provenance": "curated-pattern-rule",
       "report_count": 12,
       "main_categories": [
+        "경제·경영",
         "기술·공학",
         "사회·정치·법",
         "생명·건강",
@@ -60577,15 +61120,6 @@
             {
               "reference": "sections[9].body[1]",
               "matched_text": "환경 영향"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20260915-jeollyeongmang-balancing",
-          "evidence": [
-            {
-              "reference": "sections[9].body[3]",
-              "matched_text": "탄소 저감"
             }
           ]
         },
@@ -60676,6 +61210,19 @@
             {
               "reference": "sections[5].body[1]",
               "matched_text": "회복력"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261205-sustainable-consumption",
+          "evidence": [
+            {
+              "reference": "sections[8].body[3]",
+              "matched_text": "환경 영향"
+            },
+            {
+              "reference": "sections[9].body[1]",
+              "matched_text": "환경 영향"
             }
           ]
         }
@@ -61117,6 +61664,56 @@
       ]
     },
     {
+      "concept_id": "con-c556fc0525a5c693",
+      "label": "소비자 행동",
+      "normalized_label": "소비자 행동",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 4,
+      "main_categories": [
+        "경제·경영",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260903-history-of-price-tags-an",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "소비자 행동"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261023-corporate-brand-value-me",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "소비자 행동"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261031-ethical-consumption-indi",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "소비자 행동"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261205-sustainable-consumption",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "소비자 행동"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-e60889df94e171df",
       "label": "정신 건강",
       "normalized_label": "정신 건강",
@@ -61165,6 +61762,55 @@
             {
               "reference": "keywords[2]",
               "matched_text": "정신 건강"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-ecb70d0f334fb463",
+      "label": "공정 무역",
+      "normalized_label": "공정 무역",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 3,
+      "main_categories": [
+        "경제·경영",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261031-ethical-consumption-indi",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "공정 무역"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "공정 무역"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261102-fair-trade-movement-and",
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "공정 무역"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "공정 무역"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261205-sustainable-consumption",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "공정 무역"
             }
           ]
         }
@@ -61307,9 +61953,9 @@
       ]
     },
     {
-      "concept_id": "con-c556fc0525a5c693",
-      "label": "소비자 행동",
-      "normalized_label": "소비자 행동",
+      "concept_id": "con-f20453856f0bc62f",
+      "label": "윤리적 소비",
+      "normalized_label": "윤리적 소비",
       "type": "concept",
       "provenance": "exact-normalized-tag",
       "report_count": 3,
@@ -61319,29 +61965,37 @@
       ],
       "reports": [
         {
-          "report_id": "rpt-20260903-history-of-price-tags-an",
-          "evidence": [
-            {
-              "reference": "keywords[6]",
-              "matched_text": "소비자 행동"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261023-corporate-brand-value-me",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "소비자 행동"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20261031-ethical-consumption-indi",
           "evidence": [
             {
+              "reference": "keywords[0]",
+              "matched_text": "윤리적 소비"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "윤리적 소비"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261102-fair-trade-movement-and",
+          "evidence": [
+            {
               "reference": "keywords[5]",
-              "matched_text": "소비자 행동"
+              "matched_text": "윤리적 소비"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261205-sustainable-consumption",
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "윤리적 소비"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "윤리적 소비"
             }
           ]
         }
@@ -61432,6 +62086,38 @@
             {
               "reference": "keywords[7]",
               "matched_text": "지속 가능성"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-025c45edf261d051",
+      "label": "ESG 경영",
+      "normalized_label": "ESG 경영",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "경제·경영",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261031-ethical-consumption-indi",
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "ESG 경영"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261205-sustainable-consumption",
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "ESG 경영"
             }
           ]
         }
@@ -61544,46 +62230,6 @@
             {
               "reference": "term_box.items[3].term",
               "matched_text": "공론장"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-ecb70d0f334fb463",
-      "label": "공정 무역",
-      "normalized_label": "공정 무역",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 2,
-      "main_categories": [
-        "경제·경영",
-        "인문·철학"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261031-ethical-consumption-indi",
-          "evidence": [
-            {
-              "reference": "keywords[4]",
-              "matched_text": "공정 무역"
-            },
-            {
-              "reference": "term_box.items[1].term",
-              "matched_text": "공정 무역"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261102-fair-trade-movement-and",
-          "evidence": [
-            {
-              "reference": "keywords[0]",
-              "matched_text": "공정 무역"
-            },
-            {
-              "reference": "term_box.items[0].term",
-              "matched_text": "공정 무역"
             }
           ]
         }
@@ -61936,42 +62582,6 @@
             {
               "reference": "keywords[5]",
               "matched_text": "산업혁명"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-f20453856f0bc62f",
-      "label": "윤리적 소비",
-      "normalized_label": "윤리적 소비",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 2,
-      "main_categories": [
-        "경제·경영",
-        "인문·철학"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261031-ethical-consumption-indi",
-          "evidence": [
-            {
-              "reference": "keywords[0]",
-              "matched_text": "윤리적 소비"
-            },
-            {
-              "reference": "term_box.items[0].term",
-              "matched_text": "윤리적 소비"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261102-fair-trade-movement-and",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "윤리적 소비"
             }
           ]
         }

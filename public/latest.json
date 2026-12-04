@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-04",
-  "title": "정치 커뮤니케이션의 변천사: 미디어 변화가 여론 형성에 미친 영향",
-  "subtitle": "미디어 기술의 역사적 진화가 정치 소통과 여론 형성에 끼친 영향을 중심으로",
-  "main_category": "사회·정치·법",
-  "mid_category": "정치",
-  "sub_category": "정치 소통",
-  "detail_category": "미디어 기술과 정치 담론 변화",
+  "date": "2026-12-05",
+  "title": "지속가능한 소비 트렌드와 기업의 사회적 책임 경영 사례 연구",
+  "subtitle": "지속가능한 소비 방식의 변화와 기업의 사회적 책임 경영 실제 사례 분석",
+  "main_category": "경제·경영",
+  "mid_category": "경제",
+  "sub_category": "기업과 소비",
+  "detail_category": "윤리적 소비와 CSR",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261204_political_communication__Report.html",
-  "pdf_path": "outputs/20261204_political_communication__Report.pdf",
+  "html_path": "outputs/20261205_sustainable_consumption__Report.html",
+  "pdf_path": "outputs/20261205_sustainable_consumption__Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261204_political_communication__Report.html",
-  "pdf_url": "outputs/20261204_political_communication__Report.pdf",
-  "report_id": "rpt-20261204-political-communication"
+  "html_url": "outputs/20261205_sustainable_consumption__Report.html",
+  "pdf_url": "outputs/20261205_sustainable_consumption__Report.pdf",
+  "report_id": "rpt-20261205-sustainable-consumption"
 }
