@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2463,6 +2463,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261205_sustainable_consumption__Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261205_sustainable_consumption__Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261206-organic-synthesis-drug-development-link",
+      "date": "2026-12-06",
+      "title": "유기합성 화학의 설계와 신약 개발의 연결 고리",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "화학",
+      "detail_category": "합성 경로 설계 및 최신 유기합성 기법",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "유기합성",
+        "신약 개발",
+        "합성 경로 설계",
+        "촉매",
+        "의약 화학",
+        "분자 설계",
+        "합성 전략",
+        "화학 합성 기술"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261206_organic_synthesis_drug_d_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261206_organic_synthesis_drug_d_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2479,15 +2502,15 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "경제·경영",
-    "next_main_category": "과학·수학",
-    "next_index": 3,
+    "last_main_category": "과학·수학",
+    "next_main_category": "기술·공학",
+    "next_index": 4,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
       "사회·정치·법": 11,
       "경제·경영": 11,
-      "과학·수학": 10,
+      "과학·수학": 11,
       "기술·공학": 11,
       "생명·건강": 10,
       "자연·환경·지리": 10,
@@ -2496,7 +2519,6 @@
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "과학·수학",
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
@@ -2505,7 +2527,8 @@
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
-      "경제·경영"
+      "경제·경영",
+      "과학·수학"
     ]
   },
   "candidate_pool": [
@@ -3905,6 +3928,56 @@
       "mid_category": "사회구조",
       "sub_category": "사회 운동과 제도 변혁",
       "detail_category": "법률 변화와 시민 운동의 상호작용",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "광학 현미경의 발전과 미시 세계 관찰의 혁신",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "물리",
+      "detail_category": "기본 광학 원리와 현미경 기술의 진화",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "유기합성 화학의 설계와 신약 개발의 연결 고리",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "화학",
+      "detail_category": "합성 경로 설계 및 최신 유기합성 기법",
+      "priority": 1.0,
+      "status": "used",
+      "source": "api_generated"
+    },
+    {
+      "topic": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "천문",
+      "detail_category": "외계 행성 탐지 기술과 거주 가능성 평가",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "수학과 과학적 사고",
+      "detail_category": "게임 이론 기본 개념과 사회현상 적용 사례",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "데이터 시각화와 과학적 사고: 복잡한 정보를 어떻게 이해할까",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "수학과 과학적 사고",
+      "detail_category": "정보 시각화 원리 및 효과적인 과학적 커뮤니케이션",
       "priority": 1.0,
       "status": "candidate",
       "source": "api_generated"

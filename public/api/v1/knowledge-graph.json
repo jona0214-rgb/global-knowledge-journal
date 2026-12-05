@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-05T07:13:52.080042+09:00",
+  "generated_at": "2026-12-06T07:03:13.393919+09:00",
   "stats": {
     "categories": 10,
-    "reports": 109,
-    "nodes": 462,
-    "edges": 590,
+    "reports": 110,
+    "nodes": 466,
+    "edges": 594,
     "concepts": 39,
     "concept_edges": 177,
     "semantic_edges": 0
@@ -1256,6 +1256,13 @@
       "main_category": "경제·경영"
     },
     {
+      "id": "detail:c885332f6629a322",
+      "type": "detail",
+      "label": "합성 경로 설계 및 최신 유기합성 기법",
+      "level": 3,
+      "main_category": "과학·수학"
+    },
+    {
       "id": "detail:c96e4e45a3d4bc5a",
       "type": "detail",
       "label": "사회적 무역 기준과 실천",
@@ -1744,6 +1751,13 @@
       "label": "행정학",
       "level": 1,
       "main_category": "사회·정치·법"
+    },
+    {
+      "id": "middle:9298cfb8e037f7cc",
+      "type": "middle",
+      "label": "과학·수학",
+      "level": 1,
+      "main_category": "과학·수학"
     },
     {
       "id": "middle:949307e3ea588e52",
@@ -3886,6 +3900,23 @@
       "pdf_url": "outputs/20261205_sustainable_consumption__Report.pdf"
     },
     {
+      "id": "report:rpt-20261206-organic-synthesis-drug-d",
+      "type": "report",
+      "label": "유기합성 화학의 설계와 신약 개발의 연결 고리",
+      "level": 4,
+      "report_id": "rpt-20261206-organic-synthesis-drug-d",
+      "date": "2026-12-06",
+      "main_category": "과학·수학",
+      "category_path": [
+        "과학·수학",
+        "과학·수학",
+        "화학",
+        "합성 경로 설계 및 최신 유기합성 기법"
+      ],
+      "html_url": "outputs/20261206_organic_synthesis_drug_d_Report.html",
+      "pdf_url": "outputs/20261206_organic_synthesis_drug_d_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4502,6 +4533,13 @@
       "main_category": "예술·디자인"
     },
     {
+      "id": "sub:c5ad09951bb5101f",
+      "type": "sub",
+      "label": "화학",
+      "level": 2,
+      "main_category": "과학·수학"
+    },
+    {
       "id": "sub:ca7872e96a80d435",
       "type": "sub",
       "label": "성운과 별",
@@ -4739,6 +4777,13 @@
       "id": "edge:057fcab27913a2c2",
       "source": "detail:4c6a522eba7d405e",
       "target": "report:rpt-20260824-insurance-birth-how-risk",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:05cbf69add53bd5a",
+      "source": "middle:9298cfb8e037f7cc",
+      "target": "sub:c5ad09951bb5101f",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -5629,6 +5674,13 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:32428bf51ff0ba10",
+      "source": "sub:c5ad09951bb5101f",
+      "target": "detail:c885332f6629a322",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:32cb184528f823ef",
       "source": "sub:4ef3bea9887753e1",
       "target": "detail:d8044d51c659c522",
@@ -6470,6 +6522,13 @@
       "id": "edge:51a86e069045a649",
       "source": "middle:873019f88207822f",
       "target": "sub:47e959a2476d343b",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:52aa7d605fcc75cb",
+      "source": "category:c135b09622b60562",
+      "target": "middle:9298cfb8e037f7cc",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7962,6 +8021,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:8c6ab64271b6950c",
+      "source": "detail:c885332f6629a322",
+      "target": "report:rpt-20261206-organic-synthesis-drug-d",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:8d6b4f7f45e7594e",

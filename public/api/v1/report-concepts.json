@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-05T07:13:52.080042+09:00",
+  "generated_at": "2026-12-06T07:03:13.393919+09:00",
   "stats": {
-    "reports": 109,
-    "tags": 4057,
+    "reports": 110,
+    "tags": 4092,
     "shared_concepts": 39,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -59563,6 +59563,526 @@
             {
               "reference": "further_reading[2].title",
               "matched_text": "사회적 책임 경영과 지속가능성 보고 지침서"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261206-organic-synthesis-drug-d",
+      "date": "2026-12-06",
+      "title": "유기합성 화학의 설계와 신약 개발의 연결 고리",
+      "main_category": "과학·수학",
+      "tags": [
+        {
+          "tag_id": "tag-72b743484fbcdb99",
+          "label": "분자 설계",
+          "normalized_label": "분자 설계",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "분자 설계"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f48084f40129373a",
+          "label": "신약 개발",
+          "normalized_label": "신약 개발",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "신약 개발"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "신약 개발"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e9261c965b207752",
+          "label": "유기합성",
+          "normalized_label": "유기합성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "유기합성"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "유기합성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-86203e3820cc82e1",
+          "label": "의약 화학",
+          "normalized_label": "의약 화학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "의약 화학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4095457e7aba45a5",
+          "label": "촉매",
+          "normalized_label": "촉매",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "촉매"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "촉매"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5b450ea59bb89bec",
+          "label": "합성 경로 설계",
+          "normalized_label": "합성 경로 설계",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "합성 경로 설계"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "합성 경로 설계"
+            },
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "합성 경로 설계"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-184ded2d3cabce3b",
+          "label": "합성 전략",
+          "normalized_label": "합성 전략",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "합성 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d7de2adf10099a59",
+          "label": "화학 합성 기술",
+          "normalized_label": "화학 합성 기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "화학 합성 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afd2314ea5223554",
+          "label": "과학·수학",
+          "normalized_label": "과학·수학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "과학·수학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a25de56152dd1e54",
+          "label": "화학",
+          "normalized_label": "화학",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "화학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0257813cc3e7e702",
+          "label": "합성 경로 설계 및 최신 유기합성 기법",
+          "normalized_label": "합성 경로 설계 및 최신 유기합성 기법",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "합성 경로 설계 및 최신 유기합성 기법"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f47e4e02321b1da5",
+          "label": "저명한 유기화학자 로버트 호버",
+          "normalized_label": "저명한 유기화학자 로버트 호버",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "저명한 유기화학자 로버트 호버"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-92b28859348e0ea5",
+          "label": "분자 목표 설정",
+          "normalized_label": "분자 목표 설정",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "분자 목표 설정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-63b239cbbe385852",
+          "label": "임상시험과 상용화",
+          "normalized_label": "임상시험과 상용화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "임상시험과 상용화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ee955291bc22aeb5",
+          "label": "품질검증과 안전성 확보",
+          "normalized_label": "품질검증과 안전성 확보",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "품질검증과 안전성 확보"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1cb7e72e40f1051d",
+          "label": "합성 실행 및 최적화",
+          "normalized_label": "합성 실행 및 최적화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "합성 실행 및 최적화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dfc982594e6b7f6d",
+          "label": "기초 개념과 핵심 용어 이해하기",
+          "normalized_label": "기초 개념과 핵심 용어 이해하기",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기초 개념과 핵심 용어 이해하기"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9faee5d2b22ecec8",
+          "label": "사회와 문화에 미친 유기합성 화학의 영향",
+          "normalized_label": "사회와 문화에 미친 유기합성 화학의 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회와 문화에 미친 유기합성 화학의 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b6f136ad19a2d060",
+          "label": "유기합성 화학과 신약 개발의 역사적 기원",
+          "normalized_label": "유기합성 화학과 신약 개발의 역사적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "유기합성 화학과 신약 개발의 역사적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a12fa6183a8a11fa",
+          "label": "유기합성 화학과 신약 개발의 중요성",
+          "normalized_label": "유기합성 화학과 신약 개발의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "유기합성 화학과 신약 개발의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-32c191dde0736480",
+          "label": "유기합성 화학과 신약 개발의 핵심 질문과 풀이 방향",
+          "normalized_label": "유기합성 화학과 신약 개발의 핵심 질문과 풀이 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "유기합성 화학과 신약 개발의 핵심 질문과 풀이 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b29d9e9f3c2ec079",
+          "label": "유기합성 화학이 개인과 사회에 미치는 의미와 미래 과제",
+          "normalized_label": "유기합성 화학이 개인과 사회에 미치는 의미와 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "유기합성 화학이 개인과 사회에 미치는 의미와 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8edef6dc566e5ff4",
+          "label": "합성 경로 설계와 유기합성 기술의 발전",
+          "normalized_label": "합성 경로 설계와 유기합성 기술의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "합성 경로 설계와 유기합성 기술의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6284958029f5036e",
+          "label": "합성 기준과 품질관리의 진화",
+          "normalized_label": "합성 기준과 품질관리의 진화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "합성 기준과 품질관리의 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6c51057afa43eaca",
+          "label": "항암제 합성 경로 설계의 실제 적용 사례: 팔보시클립 개발",
+          "normalized_label": "항암제 합성 경로 설계의 실제 적용 사례: 팔보시클립 개발",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "항암제 합성 경로 설계의 실제 적용 사례: 팔보시클립 개발"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5b703b410111b445",
+          "label": "현대 유기합성의 쟁점과 미래 과제",
+          "normalized_label": "현대 유기합성의 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 유기합성의 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d11990aba0d5ffd1",
+          "label": "현재 유기합성 화학과 신약 개발의 동향",
+          "normalized_label": "현재 유기합성 화학과 신약 개발의 동향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 유기합성 화학과 신약 개발의 동향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b867015855974f96",
+          "label": "Principles of Organic Synthesis",
+          "normalized_label": "Principles of Organic Synthesis",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [
+            "Book"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Principles of Organic Synthesis (Book)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5e8b83aa36c1110e",
+          "label": "관련 도서·탐구 키워드 및 확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드 및 확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드 및 확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dd9ca7100fcfbd8a",
+          "label": "팔보시클립 신약 합성 경로 특징",
+          "normalized_label": "팔보시클립 신약 합성 경로 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 팔보시클립 신약 합성 경로 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-48c4e60526e6cd1b",
+          "label": "합성 경로 설계 주요 차이점 비교",
+          "normalized_label": "합성 경로 설계 주요 차이점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 합성 경로 설계 주요 차이점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5f0e5d929d8c87ef",
+          "label": "현재 유기합성 화학 산업 내 쟁점 정리",
+          "normalized_label": "현재 유기합성 화학 산업 내 쟁점 정리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현재 유기합성 화학 산업 내 쟁점 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2d7c98478ee7e895",
+          "label": "Modern Organic Synthesis",
+          "normalized_label": "Modern Organic Synthesis",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "Modern Organic Synthesis"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3239392529337338",
+          "label": "Organic Synthesis: The Disconnection Approach",
+          "normalized_label": "Organic Synthesis: The Disconnection Approach",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "Organic Synthesis: The Disconnection Approach"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-650f0b45b02e2b53",
+          "label": "Strategic Applications of Named Reactions in Organic Synthesis",
+          "normalized_label": "Strategic Applications of Named Reactions in Organic Synthesis",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "Strategic Applications of Named Reactions in Organic Synthesis"
             }
           ]
         }
