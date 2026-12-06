@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-06T07:03:13.393919+09:00",
+  "generated_at": "2026-12-07T07:06:56.708319+09:00",
   "stats": {
-    "reports": 110,
-    "tags": 4092,
-    "shared_concepts": 39,
+    "reports": 111,
+    "tags": 4129,
+    "shared_concepts": 40,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -60087,6 +60087,544 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261207-industrial-robot-develop",
+      "date": "2026-12-07",
+      "title": "산업용 로봇의 발전과 생산성 향상: 자동화가 제조업에 미친 장기적 변화",
+      "main_category": "기술·공학",
+      "tags": [
+        {
+          "tag_id": "tag-8ca9e08e99a338a9",
+          "label": "경제적 효과",
+          "normalized_label": "경제적 효과",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "경제적 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-84b042f62bf0241e",
+          "label": "노동 대체",
+          "normalized_label": "노동 대체",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "노동 대체"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-16204d707d6b162c",
+          "label": "산업용 로봇",
+          "normalized_label": "산업용 로봇",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "산업용 로봇"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "산업용 로봇"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-121283a8fdd1aaa8",
+          "label": "스마트 팩토리",
+          "normalized_label": "스마트 팩토리",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "스마트 팩토리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8591581ec94ceba",
+          "label": "인공지능 로봇",
+          "normalized_label": "인공지능 로봇",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "인공지능 로봇"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-12c83ac16499d4cc",
+          "label": "인더스트리 4.0",
+          "normalized_label": "인더스트리 4.0",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "인더스트리 4.0"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb1f4fb7732c73bb",
+          "label": "자동화",
+          "normalized_label": "자동화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "자동화"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "자동화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bfe5cb24b5cc6fa9",
+          "label": "제조업 생산성",
+          "normalized_label": "제조업 생산성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "제조업 생산성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-94e2959205481095",
+          "label": "협동로봇",
+          "normalized_label": "협동로봇",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "Cobots"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "협동로봇(Cobots)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d463760bc83314c9",
+          "label": "생산성",
+          "normalized_label": "생산성",
+          "type": "outcome",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "생산성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7aad2e4b59bf1acf",
+          "label": "산업기술",
+          "normalized_label": "산업기술",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "산업기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d1dca84ee7ba959b",
+          "label": "산업 자동화",
+          "normalized_label": "산업 자동화",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "산업 자동화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d05fb996c0657f4e",
+          "label": "산업용 로봇 도입과 경제적 효과",
+          "normalized_label": "산업용 로봇 도입과 경제적 효과",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "산업용 로봇 도입과 경제적 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-58f2d7af6713e596",
+          "label": "케네스 로즈",
+          "normalized_label": "케네스 로즈",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "산업공학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "케네스 로즈(산업공학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-390b13667a9c281f",
+          "label": "기술 개발 알파",
+          "normalized_label": "기술 개발 알파",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "기술 개발 알파"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b43d140967ce2bee",
+          "label": "스마트 팩토리 구축",
+          "normalized_label": "스마트 팩토리 구축",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "스마트 팩토리 구축"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b900c683a45f3f3b",
+          "label": "인공지능 융합 및 협업 확대",
+          "normalized_label": "인공지능 융합 및 협업 확대",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "인공지능 융합 및 협업 확대"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a45a8ac837da8ac2",
+          "label": "자동화 공정 확장",
+          "normalized_label": "자동화 공정 확장",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "자동화 공정 확장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9f406be5964a7102",
+          "label": "초기 산업용 로봇 도입",
+          "normalized_label": "초기 산업용 로봇 도입",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "초기 산업용 로봇 도입"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-974a395f40897b1f",
+          "label": "사회·문화적 영향과 노동시장 변화",
+          "normalized_label": "사회·문화적 영향과 노동시장 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회·문화적 영향과 노동시장 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b11ae2dcc1b80150",
+          "label": "산업용 로봇 기술 현황과 제조업의 변화 양상",
+          "normalized_label": "산업용 로봇 기술 현황과 제조업의 변화 양상",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "산업용 로봇 기술 현황과 제조업의 변화 양상"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cc77a00b11da5dd3",
+          "label": "산업용 로봇 도입이 개인과 사회에 주는 시사점",
+          "normalized_label": "산업용 로봇 도입이 개인과 사회에 주는 시사점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "산업용 로봇 도입이 개인과 사회에 주는 시사점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-66a666d5b29c1ecb",
+          "label": "산업용 로봇 발전의 핵심 질문과 분석 방향",
+          "normalized_label": "산업용 로봇 발전의 핵심 질문과 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "산업용 로봇 발전의 핵심 질문과 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-132325262eee6d90",
+          "label": "산업용 로봇과 자동화: 제조업 혁신의 시대적 배경",
+          "normalized_label": "산업용 로봇과 자동화: 제조업 혁신의 시대적 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "산업용 로봇과 자동화: 제조업 혁신의 시대적 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2954272640a5fccf",
+          "label": "산업용 로봇과 자동화의 기본 개념",
+          "normalized_label": "산업용 로봇과 자동화의 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "산업용 로봇과 자동화의 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b9a002d13bfe7a45",
+          "label": "산업용 로봇의 기술 구조와 작동 원리",
+          "normalized_label": "산업용 로봇의 기술 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "산업용 로봇의 기술 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2c6fcaec09bb108b",
+          "label": "산업용 로봇의 측정과 관리 체계 변화",
+          "normalized_label": "산업용 로봇의 측정과 관리 체계 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "산업용 로봇의 측정과 관리 체계 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-13ff55cdee4db1b4",
+          "label": "역사적 출발점과 산업용 로봇의 발전",
+          "normalized_label": "역사적 출발점과 산업용 로봇의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "역사적 출발점과 산업용 로봇의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-91b9678f65223007",
+          "label": "토요타의 산업용 로봇 도입과 생산성 혁신 사례",
+          "normalized_label": "토요타의 산업용 로봇 도입과 생산성 혁신 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "토요타의 산업용 로봇 도입과 생산성 혁신 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bf7479f5e3f9e181",
+          "label": "산업용 로봇과 자동화 혁신",
+          "normalized_label": "산업용 로봇과 자동화 혁신",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "산업용 로봇과 자동화 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-52e1602375badb5d",
+          "label": "산업용 로봇 도입 시기별 특징 비교",
+          "normalized_label": "산업용 로봇 도입 시기별 특징 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 산업용 로봇 도입 시기별 특징 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-014966a88d29685e",
+          "label": "산업용 로봇 도입에 따른 현재 쟁점 비교",
+          "normalized_label": "산업용 로봇 도입에 따른 현재 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 산업용 로봇 도입에 따른 현재 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4380d7be59948305",
+          "label": "토요타 산업용 로봇 도입 사례 주요 특징",
+          "normalized_label": "토요타 산업용 로봇 도입 사례 주요 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 토요타 산업용 로봇 도입 사례 주요 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c0a3083e429f0f19",
+          "label": "산업자동화와 로봇 공학",
+          "normalized_label": "산업자동화와 로봇 공학",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "산업자동화와 로봇 공학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0f4e278f2a4a647f",
+          "label": "스마트 팩토리 혁신 전략",
+          "normalized_label": "스마트 팩토리 혁신 전략",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "스마트 팩토리 혁신 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9976c7816f68c5c9",
+          "label": "제조업의 미래: 인공지능과 자동화",
+          "normalized_label": "제조업의 미래: 인공지능과 자동화",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "제조업의 미래: 인공지능과 자동화"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -63102,6 +63640,42 @@
             {
               "reference": "keywords[5]",
               "matched_text": "산업혁명"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-eb1f4fb7732c73bb",
+      "label": "자동화",
+      "normalized_label": "자동화",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "기술·공학",
+        "언어·미디어·지식"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261020-translation-technology-a",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "자동화"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261207-industrial-robot-develop",
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "자동화"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "자동화"
             }
           ]
         }

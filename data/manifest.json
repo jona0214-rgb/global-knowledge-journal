@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-06T07:03:13.393919+09:00",
+  "last_updated": "2026-12-07T07:06:56.708319+09:00",
   "reports": [
+    {
+      "date": "2026-12-07",
+      "title": "산업용 로봇의 발전과 생산성 향상: 자동화가 제조업에 미친 장기적 변화",
+      "subtitle": "제조업에서 산업용 로봇 도입이 가져온 혁신과 지속 가능한 생산성 향상의 이해",
+      "main_category": "기술·공학",
+      "mid_category": "산업기술",
+      "sub_category": "산업 자동화",
+      "detail_category": "산업용 로봇 도입과 경제적 효과",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261207_industrial_robot_develop_Report.html",
+      "pdf_path": "outputs/20261207_industrial_robot_develop_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261207_industrial_robot_develop_Report.html",
+      "pdf_url": "outputs/20261207_industrial_robot_develop_Report.pdf",
+      "report_id": "rpt-20261207-industrial-robot-develop"
+    },
     {
       "date": "2026-12-06",
       "title": "유기합성 화학의 설계와 신약 개발의 연결 고리",

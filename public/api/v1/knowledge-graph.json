@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-06T07:03:13.393919+09:00",
+  "generated_at": "2026-12-07T07:06:56.708319+09:00",
   "stats": {
     "categories": 10,
-    "reports": 110,
-    "nodes": 466,
-    "edges": 594,
-    "concepts": 39,
-    "concept_edges": 177,
+    "reports": 111,
+    "nodes": 470,
+    "edges": 599,
+    "concepts": 40,
+    "concept_edges": 179,
     "semantic_edges": 0
   },
   "nodes": [
@@ -618,6 +618,20 @@
       "main_categories": [
         "생명·건강",
         "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-eb1f4fb7732c73bb",
+      "type": "concept",
+      "label": "자동화",
+      "level": 5,
+      "concept_id": "con-eb1f4fb7732c73bb",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "기술·공학",
+        "언어·미디어·지식"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -1394,6 +1408,13 @@
       "label": "확률적 지식의 조건",
       "level": 3,
       "main_category": "인문·철학"
+    },
+    {
+      "id": "detail:ead910327eaf6530",
+      "type": "detail",
+      "label": "산업용 로봇 도입과 경제적 효과",
+      "level": 3,
+      "main_category": "기술·공학"
     },
     {
       "id": "detail:f140bbe44c7949c0",
@@ -3917,6 +3938,23 @@
       "pdf_url": "outputs/20261206_organic_synthesis_drug_d_Report.pdf"
     },
     {
+      "id": "report:rpt-20261207-industrial-robot-develop",
+      "type": "report",
+      "label": "산업용 로봇의 발전과 생산성 향상: 자동화가 제조업에 미친 장기적 변화",
+      "level": 4,
+      "report_id": "rpt-20261207-industrial-robot-develop",
+      "date": "2026-12-07",
+      "main_category": "기술·공학",
+      "category_path": [
+        "기술·공학",
+        "산업기술",
+        "산업 자동화",
+        "산업용 로봇 도입과 경제적 효과"
+      ],
+      "html_url": "outputs/20261207_industrial_robot_develop_Report.html",
+      "pdf_url": "outputs/20261207_industrial_robot_develop_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -3971,6 +4009,13 @@
       "label": "기업과 소비",
       "level": 2,
       "main_category": "경제·경영"
+    },
+    {
+      "id": "sub:12ffcbeb9d29ad4f",
+      "type": "sub",
+      "label": "산업 자동화",
+      "level": 2,
+      "main_category": "기술·공학"
     },
     {
       "id": "sub:1432fa68bd4e2fd6",
@@ -4959,6 +5004,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:0eaf1b43fa05d195",
+      "source": "detail:ead910327eaf6530",
+      "target": "report:rpt-20261207-industrial-robot-develop",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:0ec00cf8756df678",
       "source": "detail:3ba9e53991aec4cd",
       "target": "report:rpt-20260823-postal-codes-social-hist",
@@ -5074,6 +5126,13 @@
       "id": "edge:154dab609309664c",
       "source": "middle:041acc745080972d",
       "target": "sub:da92dcfc6fb82aee",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:157d663041b0f202",
+      "source": "middle:3662778fc59a58eb",
+      "target": "sub:12ffcbeb9d29ad4f",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -8562,6 +8621,25 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:9f322463f581e103",
+      "source": "report:rpt-20261207-industrial-robot-develop",
+      "target": "concept:con-eb1f4fb7732c73bb",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[1]",
+          "matched_text": "자동화"
+        },
+        {
+          "reference": "term_box.items[1].term",
+          "matched_text": "자동화"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:9f4a800002460156",
       "source": "sub:6cce81dade196c90",
       "target": "detail:c96e4e45a3d4bc5a",
@@ -8702,11 +8780,33 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:a264842936452ec5",
+      "source": "sub:12ffcbeb9d29ad4f",
+      "target": "detail:ead910327eaf6530",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:a2b6564894da7763",
       "source": "sub:a59dd6b139ee03ea",
       "target": "detail:d9f2d6ab99f08dab",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:a2d0e28147b6a495",
+      "source": "report:rpt-20261020-translation-technology-a",
+      "target": "concept:con-eb1f4fb7732c73bb",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "자동화"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:a2e5fe89d6738ab2",
