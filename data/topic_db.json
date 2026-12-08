@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2509,6 +2509,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261207_industrial_robot_develop_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261207_industrial_robot_develop_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261208-brain-plasticity-how-neural-circuits-change-lear",
+      "date": "2026-12-08",
+      "title": "뇌의 가소성: 신경 회로는 어떻게 변화하며 학습과 회복을 이끄는가",
+      "main_category": "생명·건강",
+      "mid_category": "뇌과학",
+      "sub_category": "신경가소성",
+      "detail_category": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "뇌 가소성",
+        "신경회로",
+        "학습 메커니즘",
+        "뇌 손상 회복",
+        "시냅스 가소성",
+        "경험 의존적 변화",
+        "신경 재생",
+        "신경과학"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261208_brain_plasticity_how_neu_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261208_brain_plasticity_how_neu_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2525,9 +2548,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "기술·공학",
-    "next_main_category": "생명·건강",
-    "next_index": 5,
+    "last_main_category": "생명·건강",
+    "next_main_category": "자연·환경·지리",
+    "next_index": 6,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
@@ -2535,14 +2558,13 @@
       "경제·경영": 11,
       "과학·수학": 11,
       "기술·공학": 12,
-      "생명·건강": 10,
+      "생명·건강": 11,
       "자연·환경·지리": 10,
       "역사·문화": 12,
       "예술·디자인": 11,
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "생명·건강",
       "자연·환경·지리",
       "역사·문화",
       "예술·디자인",
@@ -2551,7 +2573,8 @@
       "사회·정치·법",
       "경제·경영",
       "과학·수학",
-      "기술·공학"
+      "기술·공학",
+      "생명·건강"
     ]
   },
   "candidate_pool": [
@@ -3812,7 +3835,7 @@
       "sub_category": "신경가소성",
       "detail_category": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

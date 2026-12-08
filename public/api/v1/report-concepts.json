@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-07T07:06:56.708319+09:00",
+  "generated_at": "2026-12-08T12:56:57.801105+09:00",
   "stats": {
-    "reports": 111,
-    "tags": 4129,
+    "reports": 112,
+    "tags": 4168,
     "shared_concepts": 40,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -60621,6 +60621,570 @@
             {
               "reference": "further_reading[2].title",
               "matched_text": "제조업의 미래: 인공지능과 자동화"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261208-brain-plasticity-how-neu",
+      "date": "2026-12-08",
+      "title": "뇌의 가소성: 신경 회로는 어떻게 변화하며 학습과 회복을 이끄는가",
+      "main_category": "생명·건강",
+      "tags": [
+        {
+          "tag_id": "tag-509c93bf822f425f",
+          "label": "경험 의존적 변화",
+          "normalized_label": "경험 의존적 변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "경험 의존적 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e2d8edaf8e031920",
+          "label": "뇌 가소성",
+          "normalized_label": "뇌 가소성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "뇌 가소성"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "뇌 가소성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-07f02197adbd111f",
+          "label": "시냅스 가소성",
+          "normalized_label": "시냅스 가소성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "시냅스 가소성"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "시냅스 가소성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9396fc00a242e6a3",
+          "label": "신경 재생",
+          "normalized_label": "신경 재생",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "신경 재생"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-58777730c5a9b44a",
+          "label": "신경과학",
+          "normalized_label": "신경과학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "신경과학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-040f745c7034b463",
+          "label": "신경회로",
+          "normalized_label": "신경회로",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "신경회로"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cb6eb4b3d91815cd",
+          "label": "학습 메커니즘",
+          "normalized_label": "학습 메커니즘",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "학습 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3a2d525af7084c53",
+          "label": "뇌 손상 회복",
+          "normalized_label": "뇌 손상 회복",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "뇌 손상 회복"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d2a9ca9eb7bb4d8f",
+          "label": "경험 의존 가소성",
+          "normalized_label": "경험 의존 가소성",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "경험 의존 가소성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-be0c20e7009726e8",
+          "label": "장기 강화",
+          "normalized_label": "장기 강화",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "LTP"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "장기 강화(LTP)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-306657a22fe5eb62",
+          "label": "뇌과학",
+          "normalized_label": "뇌과학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "뇌과학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-67ce739a3612b459",
+          "label": "신경가소성",
+          "normalized_label": "신경가소성",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "신경가소성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-42704f896e058ea5",
+          "label": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
+          "normalized_label": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6245806ecd882825",
+          "label": "에릭 캔델",
+          "normalized_label": "에릭 캔델",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "에릭 캔델, 뉴런과 기억 연구자"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-578b3cdeb60ef0ed",
+          "label": "시냅스 가소성 변화",
+          "normalized_label": "시냅스 가소성 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "시냅스 가소성 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4e70228bcdf00d94",
+          "label": "신경망 재구성",
+          "normalized_label": "신경망 재구성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "신경망 재구성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bc68712ff85f0557",
+          "label": "신경세포 활성화",
+          "normalized_label": "신경세포 활성화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "신경세포 활성화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-804cfa3a527f46fe",
+          "label": "학습과 기능 회복",
+          "normalized_label": "학습과 기능 회복",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "학습과 기능 회복"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4033ecb5bb24bbd3",
+          "label": "환경 자극 감지",
+          "normalized_label": "환경 자극 감지",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "환경 자극 감지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eadbe6edb921e862",
+          "label": "뇌 가소성 연구와 활용의 최신 동향과 과제",
+          "normalized_label": "뇌 가소성 연구와 활용의 최신 동향과 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "뇌 가소성 연구와 활용의 최신 동향과 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a3fe3ffbddfbf917",
+          "label": "뇌 가소성 연구의 역사적 출발점",
+          "normalized_label": "뇌 가소성 연구의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "뇌 가소성 연구의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-098ce0a5ab700e48",
+          "label": "뇌 가소성 평가와 관리 방식의 진화",
+          "normalized_label": "뇌 가소성 평가와 관리 방식의 진화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "뇌 가소성 평가와 관리 방식의 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-48632436b0d74725",
+          "label": "뇌 가소성의 핵심 질문과 세부 분석 방향",
+          "normalized_label": "뇌 가소성의 핵심 질문과 세부 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "뇌 가소성의 핵심 질문과 세부 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5710ef5fd09daa0a",
+          "label": "뇌 가소성의 현재 쟁점과 미래 연구 과제",
+          "normalized_label": "뇌 가소성의 현재 쟁점과 미래 연구 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "뇌 가소성의 현재 쟁점과 미래 연구 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8af30e22aa70c3ca",
+          "label": "뇌 가소성이 개인과 사회에 주는 의미와 도전",
+          "normalized_label": "뇌 가소성이 개인과 사회에 주는 의미와 도전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "뇌 가소성이 개인과 사회에 주는 의미와 도전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ffacc22a54ae1898",
+          "label": "뇌 가소성이 주도한 뇌졸중 후 재활 치료 사례",
+          "normalized_label": "뇌 가소성이 주도한 뇌졸중 후 재활 치료 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "뇌 가소성이 주도한 뇌졸중 후 재활 치료 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d96fe5ee43aac4fa",
+          "label": "뇌의 가소성이 주목받는 배경과 중요성",
+          "normalized_label": "뇌의 가소성이 주목받는 배경과 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "뇌의 가소성이 주목받는 배경과 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b7057308c34b132d",
+          "label": "생활과 사회에 미친 뇌 가소성의 영향",
+          "normalized_label": "생활과 사회에 미친 뇌 가소성의 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "생활과 사회에 미친 뇌 가소성의 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d0de873b2060de99",
+          "label": "신경가소성 이해를 위한 기본 개념 정리",
+          "normalized_label": "신경가소성 이해를 위한 기본 개념 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "신경가소성 이해를 위한 기본 개념 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-88321858d2adb2ab",
+          "label": "신경가소성의 구조와 작동 원리",
+          "normalized_label": "신경가소성의 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "신경가소성의 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ac748fa9a6b7f437",
+          "label": "Principles of Neural Science",
+          "normalized_label": "Principles of Neural Science",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Principles of Neural Science"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-89cda53cbfcd1ba6",
+          "label": "뇌 가소성 연구의 현재 쟁점 및 대응 방안",
+          "normalized_label": "뇌 가소성 연구의 현재 쟁점 및 대응 방안",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 뇌 가소성 연구의 현재 쟁점 및 대응 방안"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dd00b766bc64e63c",
+          "label": "뇌 가소성의 주요 형태 비교",
+          "normalized_label": "뇌 가소성의 주요 형태 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 뇌 가소성의 주요 형태 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3e96d22aa8e27833",
+          "label": "뇌졸중 재활 사례의 특징 분석",
+          "normalized_label": "뇌졸중 재활 사례의 특징 분석",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 뇌졸중 재활 사례의 특징 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e941ca5ae2da1eee",
+          "label": "뇌 가소성의 이해",
+          "normalized_label": "뇌 가소성의 이해",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "뇌 가소성의 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fc6662a06434d0eb",
+          "label": "뇌 신경망 재구성 연구",
+          "normalized_label": "뇌 신경망 재구성 연구",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "뇌 신경망 재구성 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-22f2539629c8d94e",
+          "label": "신경과학과 학습",
+          "normalized_label": "신경과학과 학습",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "신경과학과 학습"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6ab39280c567f4c3",
+          "label": "신경재활과 회복",
+          "normalized_label": "신경재활과 회복",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "신경재활과 회복"
             }
           ]
         }

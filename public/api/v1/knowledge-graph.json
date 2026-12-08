@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-07T07:06:56.708319+09:00",
+  "generated_at": "2026-12-08T12:56:57.801105+09:00",
   "stats": {
     "categories": 10,
-    "reports": 111,
-    "nodes": 470,
-    "edges": 599,
+    "reports": 112,
+    "nodes": 473,
+    "edges": 602,
     "concepts": 40,
     "concept_edges": 179,
     "semantic_edges": 0
@@ -813,6 +813,13 @@
       "label": "교역로와 제국의 경쟁",
       "level": 3,
       "main_category": "역사·문화"
+    },
+    {
+      "id": "detail:2433cd40ad580bf5",
+      "type": "detail",
+      "label": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
+      "level": 3,
+      "main_category": "생명·건강"
     },
     {
       "id": "detail:2851239fd1c86e32",
@@ -3955,6 +3962,23 @@
       "pdf_url": "outputs/20261207_industrial_robot_develop_Report.pdf"
     },
     {
+      "id": "report:rpt-20261208-brain-plasticity-how-neu",
+      "type": "report",
+      "label": "뇌의 가소성: 신경 회로는 어떻게 변화하며 학습과 회복을 이끄는가",
+      "level": 4,
+      "report_id": "rpt-20261208-brain-plasticity-how-neu",
+      "date": "2026-12-08",
+      "main_category": "생명·건강",
+      "category_path": [
+        "생명·건강",
+        "뇌과학",
+        "신경가소성",
+        "경험과 환경에 따른 뇌 구조 및 기능 변형 연구"
+      ],
+      "html_url": "outputs/20261208_brain_plasticity_how_neu_Report.html",
+      "pdf_url": "outputs/20261208_brain_plasticity_how_neu_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4177,6 +4201,13 @@
       "label": "회계와 조직 관리",
       "level": 2,
       "main_category": "경제·경영"
+    },
+    {
+      "id": "sub:44fe9a649e3c5354",
+      "type": "sub",
+      "label": "신경가소성",
+      "level": 2,
+      "main_category": "생명·건강"
     },
     {
       "id": "sub:45db618c1de0b024",
@@ -4801,6 +4832,13 @@
       "id": "edge:0281d654fdc83e9b",
       "source": "detail:c2bb96b5c51e1a7e",
       "target": "report:rpt-20261113-oriental-philosophy-noth",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:0287ae025558efdf",
+      "source": "detail:2433cd40ad580bf5",
+      "target": "report:rpt-20261208-brain-plasticity-how-neu",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -5731,6 +5769,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:318af9c4acb12489",
+      "source": "sub:44fe9a649e3c5354",
+      "target": "detail:2433cd40ad580bf5",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:32428bf51ff0ba10",
@@ -8534,6 +8579,13 @@
       "id": "edge:9d008e5905527a93",
       "source": "middle:8cbf2eefebf157d5",
       "target": "sub:3c32ed30d0be6df7",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:9d475d5d423f3eed",
+      "source": "middle:6358647d34f4896d",
+      "target": "sub:44fe9a649e3c5354",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

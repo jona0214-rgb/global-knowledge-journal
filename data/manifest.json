@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-07T07:06:56.708319+09:00",
+  "last_updated": "2026-12-08T12:56:57.801105+09:00",
   "reports": [
+    {
+      "date": "2026-12-08",
+      "title": "뇌의 가소성: 신경 회로는 어떻게 변화하며 학습과 회복을 이끄는가",
+      "subtitle": "뇌가 스스로 변화하며 지식을 습득하고 손상을 극복하는 신경가소성의 메커니즘과 응용을 탐구하다",
+      "main_category": "생명·건강",
+      "mid_category": "뇌과학",
+      "sub_category": "신경가소성",
+      "detail_category": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261208_brain_plasticity_how_neu_Report.html",
+      "pdf_path": "outputs/20261208_brain_plasticity_how_neu_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261208_brain_plasticity_how_neu_Report.html",
+      "pdf_url": "outputs/20261208_brain_plasticity_how_neu_Report.pdf",
+      "report_id": "rpt-20261208-brain-plasticity-how-neu"
+    },
     {
       "date": "2026-12-07",
       "title": "산업용 로봇의 발전과 생산성 향상: 자동화가 제조업에 미친 장기적 변화",
