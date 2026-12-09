@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-08T12:56:57.801105+09:00",
+  "generated_at": "2026-12-09T10:07:42.745925+09:00",
   "stats": {
-    "reports": 112,
-    "tags": 4168,
+    "reports": 113,
+    "tags": 4208,
     "shared_concepts": 40,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -61189,6 +61189,578 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261209-ocean-acidification-ecos",
+      "date": "2026-12-09",
+      "title": "해양 산성화가 생태계에 미치는 영향과 해양 생물 다양성의 변화",
+      "main_category": "자연·환경·지리",
+      "tags": [
+        {
+          "tag_id": "tag-980d3f6161a7719a",
+          "label": "기후변화",
+          "normalized_label": "기후변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "기후변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb9d4f1352fc6d1b",
+          "label": "산수화",
+          "normalized_label": "산수화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "산수화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-20b7a30999ea4feb",
+          "label": "생물 다양성 감소",
+          "normalized_label": "생물 다양성 감소",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "생물 다양성 감소"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a3e73b9d6e174ea6",
+          "label": "이산화탄소 흡수",
+          "normalized_label": "이산화탄소 흡수",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "이산화탄소 흡수"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-08627b28d1416a52",
+          "label": "해양 산성화",
+          "normalized_label": "해양 산성화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "해양 산성화"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "해양 산성화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e261b9eb26f13f09",
+          "label": "해양 생물 다양성",
+          "normalized_label": "해양 생물 다양성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "해양 생물 다양성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d58afad234f8a13a",
+          "label": "생태계 영향",
+          "normalized_label": "생태계 영향",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "생태계 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-74963f00138bab75",
+          "label": "해양 산성화 영향",
+          "normalized_label": "해양 산성화 영향",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "해양 산성화 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f16c079e5977bf6e",
+          "label": "pH",
+          "normalized_label": "pH",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "pH"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eadd9c97e529def4",
+          "label": "생물 다양성",
+          "normalized_label": "생물 다양성",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "생물 다양성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e4cc74f4d30f58d0",
+          "label": "탄산염 시스템",
+          "normalized_label": "탄산염 시스템",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "탄산염 시스템"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a84cbfeb0acc5aa3",
+          "label": "해양과 지리",
+          "normalized_label": "해양과 지리",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "해양과 지리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0d4f09aeabc4150e",
+          "label": "해양 환경 변화",
+          "normalized_label": "해양 환경 변화",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "해양 환경 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fe5cf5932188a306",
+          "label": "해양 산성화와 생물 다양성",
+          "normalized_label": "해양 산성화와 생물 다양성",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "해양 산성화와 생물 다양성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7f9b1175b6356d35",
+          "label": "국제 해양학회 보고서",
+          "normalized_label": "국제 해양학회 보고서",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제 해양학회 보고서, 2024년"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5fd6562df1338481",
+          "label": "모니터링 및 정책 수립",
+          "normalized_label": "모니터링 및 정책 수립",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "모니터링 및 정책 수립"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53fa225e35f430d2",
+          "label": "바다로 CO2 흡수 및 탄산 형성",
+          "normalized_label": "바다로 CO2 흡수 및 탄산 형성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "바다로 CO2 흡수 및 탄산 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b8d965bf4e72967a",
+          "label": "생물학적 영향 및 생태계 변화",
+          "normalized_label": "생물학적 영향 및 생태계 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "생물학적 영향 및 생태계 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4dfc77ecc15d3b59",
+          "label": "이산화탄소 대기 증가",
+          "normalized_label": "이산화탄소 대기 증가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "이산화탄소 대기 증가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9cc9db6e1997bd91",
+          "label": "해수 pH 감소 및 산성화",
+          "normalized_label": "해수 pH 감소 및 산성화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "해수 pH 감소 및 산성화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4bdaf94e34befc7a",
+          "label": "해양 산성화 모니터링과 관리 기준 변화",
+          "normalized_label": "해양 산성화 모니터링과 관리 기준 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "해양 산성화 모니터링과 관리 기준 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b3da0e181ece2d51",
+          "label": "해양 산성화 이해의 기초",
+          "normalized_label": "해양 산성화 이해의 기초",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "해양 산성화 이해의 기초"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d9fbfb8f5c3346b6",
+          "label": "해양 산성화가 개인과 사회에 미치는 함의",
+          "normalized_label": "해양 산성화가 개인과 사회에 미치는 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "해양 산성화가 개인과 사회에 미치는 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-543ea5784f94777e",
+          "label": "해양 산성화와 생태계 변화의 핵심 쟁점",
+          "normalized_label": "해양 산성화와 생태계 변화의 핵심 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "해양 산성화와 생태계 변화의 핵심 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3773f8787a406454",
+          "label": "해양 산성화의 배경과 중요성",
+          "normalized_label": "해양 산성화의 배경과 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "해양 산성화의 배경과 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a65b4aebeb06bd4a",
+          "label": "해양 산성화의 역사적 출발점",
+          "normalized_label": "해양 산성화의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "해양 산성화의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-88a63441e4a489c3",
+          "label": "해양 산성화의 화학적 작용 원리",
+          "normalized_label": "해양 산성화의 화학적 작용 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "해양 산성화의 화학적 작용 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8cdfb14662efcea",
+          "label": "해양 생태계와 인간 생활에 미친 영향",
+          "normalized_label": "해양 생태계와 인간 생활에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "해양 생태계와 인간 생활에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-10ffa066753c9d06",
+          "label": "현재 해양 산성화와 생물 다양성 변화 현황",
+          "normalized_label": "현재 해양 산성화와 생물 다양성 변화 현황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 해양 산성화와 생물 다양성 변화 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-33226d5e9ebcbafd",
+          "label": "현황 쟁점과 미래 연구 과제",
+          "normalized_label": "현황 쟁점과 미래 연구 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현황 쟁점과 미래 연구 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-68af3f6aff116fbd",
+          "label": "호주 대산호초의 해양 산성화 영향과 대응 사례",
+          "normalized_label": "호주 대산호초의 해양 산성화 영향과 대응 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "호주 대산호초의 해양 산성화 영향과 대응 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f46cf2299c023a82",
+          "label": "해양 산성화가 생태계에 미치는 영향 연구",
+          "normalized_label": "해양 산성화가 생태계에 미치는 영향 연구",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "해양 산성화가 생태계에 미치는 영향 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ef302f9c030abc48",
+          "label": "대산호초 복원과 관리 사례 특징",
+          "normalized_label": "대산호초 복원과 관리 사례 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 대산호초 복원과 관리 사례 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0b3c44edb19e9455",
+          "label": "해양 산성화 관련 현재 쟁점 및 도전 과제",
+          "normalized_label": "해양 산성화 관련 현재 쟁점 및 도전 과제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 해양 산성화 관련 현재 쟁점 및 도전 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fb162468c4af7e43",
+          "label": "해양 산성화와 생물 다양성 변화 주요 영향 비교",
+          "normalized_label": "해양 산성화와 생물 다양성 변화 주요 영향 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 해양 산성화와 생물 다양성 변화 주요 영향 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9e2fb253dbd7192f",
+          "label": "『기후변화와 지속가능한 해양 이용』",
+          "normalized_label": "『기후변화와 지속가능한 해양 이용』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "『기후변화와 지속가능한 해양 이용』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-310949bfc3f40fa1",
+          "label": "『산호초 복원과 해양 보호 정책』",
+          "normalized_label": "『산호초 복원과 해양 보호 정책』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『산호초 복원과 해양 보호 정책』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-14ec0a4b0095890b",
+          "label": "『탄산염 시스템과 해양 화학』",
+          "normalized_label": "『탄산염 시스템과 해양 화학』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『탄산염 시스템과 해양 화학』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d4fd46a34af67104",
+          "label": "『해양 생태계와 기후 변화』",
+          "normalized_label": "『해양 생태계와 기후 변화』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『해양 생태계와 기후 변화』"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -62724,15 +63296,6 @@
           ]
         },
         {
-          "report_id": "rpt-20260907-monsun-geography-how-sea",
-          "evidence": [
-            {
-              "reference": "sections[8].body[4]",
-              "matched_text": "회복력"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20260908-history-of-refrigerator",
           "evidence": [
             {
@@ -62845,6 +63408,19 @@
             {
               "reference": "sections[9].body[1]",
               "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261209-ocean-acidification-ecos",
+          "evidence": [
+            {
+              "reference": "sections[6].body[2]",
+              "matched_text": "회복력"
+            },
+            {
+              "reference": "sections[10].body[2]",
+              "matched_text": "탄소 저감"
             }
           ]
         }
@@ -62986,7 +63562,7 @@
       "normalized_label": "미생물 생태계",
       "type": "concept",
       "provenance": "curated-pattern-rule",
-      "report_count": 5,
+      "report_count": 6,
       "main_categories": [
         "기술·공학",
         "생명·건강",
@@ -63071,6 +63647,15 @@
             {
               "reference": "keywords[0]",
               "matched_text": "마이크로바이옴"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261209-ocean-acidification-ecos",
+          "evidence": [
+            {
+              "reference": "sections[7].body[1]",
+              "matched_text": "미생물"
             }
           ]
         }

@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-08T12:56:57.801105+09:00",
+  "last_updated": "2026-12-09T10:07:42.745925+09:00",
   "reports": [
+    {
+      "date": "2026-12-09",
+      "title": "해양 산성화가 생태계에 미치는 영향과 해양 생물 다양성의 변화",
+      "subtitle": "해양 산성화의 원인과 해양 생태계 및 생물 다양성에 대한 장기적 영향",
+      "main_category": "자연·환경·지리",
+      "mid_category": "해양과 지리",
+      "sub_category": "해양 환경 변화",
+      "detail_category": "해양 산성화와 생물 다양성",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261209_ocean_acidification_ecos_Report.html",
+      "pdf_path": "outputs/20261209_ocean_acidification_ecos_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261209_ocean_acidification_ecos_Report.html",
+      "pdf_url": "outputs/20261209_ocean_acidification_ecos_Report.pdf",
+      "report_id": "rpt-20261209-ocean-acidification-ecos"
+    },
     {
       "date": "2026-12-08",
       "title": "뇌의 가소성: 신경 회로는 어떻게 변화하며 학습과 회복을 이끄는가",

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-09",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2532,6 +2532,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261208_brain_plasticity_how_neu_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261208_brain_plasticity_how_neu_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261209-ocean-acidification-ecosystem-impact-biodiversit",
+      "date": "2026-12-09",
+      "title": "해양 산성화가 생태계에 미치는 영향과 해양 생물 다양성의 변화",
+      "main_category": "자연·환경·지리",
+      "mid_category": "해양과 지리",
+      "sub_category": "해양 환경 변화",
+      "detail_category": "해양 산성화와 생물 다양성",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "해양 산성화",
+        "생태계 영향",
+        "해양 생물 다양성",
+        "이산화탄소 흡수",
+        "산수화",
+        "해양 산성화 영향",
+        "생물 다양성 감소",
+        "기후변화"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261209_ocean_acidification_ecos_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261209_ocean_acidification_ecos_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2548,9 +2571,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "생명·건강",
-    "next_main_category": "자연·환경·지리",
-    "next_index": 6,
+    "last_main_category": "자연·환경·지리",
+    "next_main_category": "역사·문화",
+    "next_index": 7,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
@@ -2559,13 +2582,12 @@
       "과학·수학": 11,
       "기술·공학": 12,
       "생명·건강": 11,
-      "자연·환경·지리": 10,
+      "자연·환경·지리": 11,
       "역사·문화": 12,
       "예술·디자인": 11,
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "자연·환경·지리",
       "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
@@ -2574,7 +2596,8 @@
       "경제·경영",
       "과학·수학",
       "기술·공학",
-      "생명·건강"
+      "생명·건강",
+      "자연·환경·지리"
     ]
   },
   "candidate_pool": [
@@ -4024,6 +4047,56 @@
       "mid_category": "과학·수학",
       "sub_category": "수학과 과학적 사고",
       "detail_category": "정보 시각화 원리 및 효과적인 과학적 커뮤니케이션",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "빙하기와 간빙기의 지질학: 지구의 주기적 기후변화 원인은 무엇인가",
+      "main_category": "자연·환경·지리",
+      "mid_category": "기후",
+      "sub_category": "고기후학",
+      "detail_category": "빙하기 주기와 지질학적 증거",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "해양 산성화가 생태계에 미치는 영향과 해양 생물 다양성의 변화",
+      "main_category": "자연·환경·지리",
+      "mid_category": "해양과 지리",
+      "sub_category": "해양 환경 변화",
+      "detail_category": "해양 산성화와 생물 다양성",
+      "priority": 1.0,
+      "status": "used",
+      "source": "api_generated"
+    },
+    {
+      "topic": "습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간",
+      "main_category": "자연·환경·지리",
+      "mid_category": "생태",
+      "sub_category": "습지 생태학",
+      "detail_category": "습지의 생태적 역할과 보전",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+      "main_category": "자연·환경·지리",
+      "mid_category": "지질",
+      "sub_category": "화산지질학",
+      "detail_category": "화산활동과 신지형 생성",
+      "priority": 1.0,
+      "status": "candidate",
+      "source": "api_generated"
+    },
+    {
+      "topic": "도시 열섬 현상과 기후 변화 대응 전략: 인공 도시 환경이 지역 기후에 미치는 영향",
+      "main_category": "자연·환경·지리",
+      "mid_category": "기후",
+      "sub_category": "도시기후학",
+      "detail_category": "도시 열섬과 완화 방안",
       "priority": 1.0,
       "status": "candidate",
       "source": "api_generated"
