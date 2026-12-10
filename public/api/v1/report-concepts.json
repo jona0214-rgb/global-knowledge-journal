@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-09T10:07:42.745925+09:00",
+  "generated_at": "2026-12-10T14:18:50.221798+09:00",
   "stats": {
-    "reports": 113,
-    "tags": 4208,
-    "shared_concepts": 40,
+    "reports": 114,
+    "tags": 4245,
+    "shared_concepts": 41,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -61761,6 +61761,546 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261210-clothing-production-and",
+      "date": "2026-12-10",
+      "title": "의류 생산과 천 문화: 섬유기술이 만든 역사적 변혁",
+      "main_category": "역사·문화",
+      "tags": [
+        {
+          "tag_id": "tag-ff33d1087b076a58",
+          "label": "문화 교류",
+          "normalized_label": "문화 교류",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "문화 교류"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6ae9563c2bc6b120",
+          "label": "사회적 의미",
+          "normalized_label": "사회적 의미",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "사회적 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-51189f7ad12c2378",
+          "label": "생활문화",
+          "normalized_label": "생활문화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "생활문화"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "생활문화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fd86aeca874023e8",
+          "label": "역사적 변혁",
+          "normalized_label": "역사적 변혁",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "역사적 변혁"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9d078002d38fa739",
+          "label": "의류생산",
+          "normalized_label": "의류생산",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "의류생산"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-69c8559827d35aea",
+          "label": "천 문화",
+          "normalized_label": "천 문화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "천 문화"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "천 문화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ae82e7644cd22f70",
+          "label": "기술 진화",
+          "normalized_label": "기술 진화",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "기술 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d9d93929b1abd205",
+          "label": "섬유기술",
+          "normalized_label": "섬유기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "섬유기술"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "섬유기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3167dea0669a3e92",
+          "label": "산업혁명",
+          "normalized_label": "산업혁명",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "산업혁명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7293f7983e59af61",
+          "label": "지속 가능성",
+          "normalized_label": "지속 가능성",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-df80bd991ec6d56b",
+          "label": "문명",
+          "normalized_label": "문명",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "문명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d421e5eb9828de81",
+          "label": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
+          "normalized_label": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "섬유와 의류 제작 기술의 진화와 사회문화적 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b0194daa04a0b63e",
+          "label": "마이클 랜드루스",
+          "normalized_label": "마이클 랜드루스",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "역사학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "마이클 랜드루스 (역사학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4f171033be0b507d",
+          "label": "글로벌 무역과 문화 교류",
+          "normalized_label": "글로벌 무역과 문화 교류",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "글로벌 무역과 문화 교류"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3f17e11aa1a28b67",
+          "label": "기계 방직 도입과 산업혁명",
+          "normalized_label": "기계 방직 도입과 산업혁명",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "기계 방직 도입과 산업혁명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e904164c7c5db5da",
+          "label": "수공 방직과 수공예 발전",
+          "normalized_label": "수공 방직과 수공예 발전",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "수공 방직과 수공예 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c252f7c630ffa6b4",
+          "label": "초기 섬유 채취 및 가공",
+          "normalized_label": "초기 섬유 채취 및 가공",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "초기 섬유 채취 및 가공"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d2ba93bfa9c56249",
+          "label": "현대 기술과 지속 가능성",
+          "normalized_label": "현대 기술과 지속 가능성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "현대 기술과 지속 가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-79254b76797b94fa",
+          "label": "산업혁명과 방직기술: 영국 면직물 산업의 변혁",
+          "normalized_label": "산업혁명과 방직기술: 영국 면직물 산업의 변혁",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "산업혁명과 방직기술: 영국 면직물 산업의 변혁"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0fb7b81f05175eaa",
+          "label": "섬유기술과 의류 문화의 역사적 변혁: 핵심 분석",
+          "normalized_label": "섬유기술과 의류 문화의 역사적 변혁: 핵심 분석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "섬유기술과 의류 문화의 역사적 변혁: 핵심 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8c70c21dab626034",
+          "label": "섬유기술과 의류 생산의 역사적 출발점",
+          "normalized_label": "섬유기술과 의류 생산의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "섬유기술과 의류 생산의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7e35df2bd46d6b19",
+          "label": "섬유와 의류 제작 기술의 구조적 변화와 발전",
+          "normalized_label": "섬유와 의류 제작 기술의 구조적 변화와 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "섬유와 의류 제작 기술의 구조적 변화와 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-df2dfb4e8820d197",
+          "label": "의류 생산과 천 문화 이해를 위한 기본 개념",
+          "normalized_label": "의류 생산과 천 문화 이해를 위한 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "의류 생산과 천 문화 이해를 위한 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-12ea56b4635e9c0a",
+          "label": "의류 생산과 천 문화가 개인과 사회에 주는 의미",
+          "normalized_label": "의류 생산과 천 문화가 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "의류 생산과 천 문화가 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f1a18098d6b09499",
+          "label": "의류 생산과 천 문화가 미친 사회문화적 영향",
+          "normalized_label": "의류 생산과 천 문화가 미친 사회문화적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "의류 생산과 천 문화가 미친 사회문화적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8ed1db28b7b199af",
+          "label": "의류 생산과 천 문화의 역사적 배경과 중요성",
+          "normalized_label": "의류 생산과 천 문화의 역사적 배경과 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "의류 생산과 천 문화의 역사적 배경과 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a0ffc1c57cd4aeb0",
+          "label": "의류 제작 기준과 제도 변화의 역사",
+          "normalized_label": "의류 제작 기준과 제도 변화의 역사",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "의류 제작 기준과 제도 변화의 역사"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-39c67dba2a269d29",
+          "label": "현대 의류 생산과 천 문화의 동향과 과제",
+          "normalized_label": "현대 의류 생산과 천 문화의 동향과 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 의류 생산과 천 문화의 동향과 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8e2438ca4d54581",
+          "label": "현재의 쟁점과 미래 전망",
+          "normalized_label": "현재의 쟁점과 미래 전망",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재의 쟁점과 미래 전망"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-33e825ad5bff1a12",
+          "label": "History of Textiles and Clothing",
+          "normalized_label": "History of Textiles and Clothing",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "History of Textiles and Clothing"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b94a8ead233c6ac2",
+          "label": "관련 도서 및 확장 탐구 주제",
+          "normalized_label": "관련 도서 및 확장 탐구 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서 및 확장 탐구 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3e6527f0ffd15fa1",
+          "label": "영국 산업혁명 면직물 산업 특징",
+          "normalized_label": "영국 산업혁명 면직물 산업 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 영국 산업혁명 면직물 산업 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-81c36e35357c8d9f",
+          "label": "주요 섬유 재료와 특성 비교",
+          "normalized_label": "주요 섬유 재료와 특성 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 주요 섬유 재료와 특성 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4621890c3e1c2139",
+          "label": "현대 의류 생산의 주요 쟁점과 대응 전략",
+          "normalized_label": "현대 의류 생산의 주요 쟁점과 대응 전략",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 의류 생산의 주요 쟁점과 대응 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d470efc77e28b595",
+          "label": "『섬유 혁명과 산업 사회』",
+          "normalized_label": "『섬유 혁명과 산업 사회』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『섬유 혁명과 산업 사회』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b5aed368764949cb",
+          "label": "『지속 가능한 패션과 소비』",
+          "normalized_label": "『지속 가능한 패션과 소비』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『지속 가능한 패션과 소비』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d80255f3e2a26fe6",
+          "label": "『패션과 문화의 역사』",
+          "normalized_label": "『패션과 문화의 역사』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『패션과 문화의 역사』"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -63975,6 +64515,57 @@
       ]
     },
     {
+      "concept_id": "con-7293f7983e59af61",
+      "label": "지속 가능성",
+      "normalized_label": "지속 가능성",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 4,
+      "main_categories": [
+        "경제·경영",
+        "기술·공학",
+        "역사·문화"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261005-eco-friendly-water-treat",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261102-fair-trade-movement-and",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261210-clothing-production-and",
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-ecb70d0f334fb463",
       "label": "공정 무역",
       "normalized_label": "공정 무역",
@@ -64160,6 +64751,47 @@
       ]
     },
     {
+      "concept_id": "con-3167dea0669a3e92",
+      "label": "산업혁명",
+      "normalized_label": "산업혁명",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 3,
+      "main_categories": [
+        "기술·공학",
+        "역사·문화"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260815-dosiei-hasudo",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "산업혁명"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20260817-time-table-birth-how-mod",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "산업혁명"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261210-clothing-production-and",
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "산업혁명"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-f20453856f0bc62f",
       "label": "윤리적 소비",
       "normalized_label": "윤리적 소비",
@@ -64252,47 +64884,6 @@
             {
               "reference": "term_box.items[3].term",
               "matched_text": "정체성"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-7293f7983e59af61",
-      "label": "지속 가능성",
-      "normalized_label": "지속 가능성",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 3,
-      "main_categories": [
-        "경제·경영",
-        "기술·공학"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261005-eco-friendly-water-treat",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261102-fair-trade-movement-and",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
-          "evidence": [
-            {
-              "reference": "keywords[7]",
-              "matched_text": "지속 가능성"
             }
           ]
         }
@@ -64695,6 +65286,38 @@
       ]
     },
     {
+      "concept_id": "con-6ae9563c2bc6b120",
+      "label": "사회적 의미",
+      "normalized_label": "사회적 의미",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "역사·문화",
+        "예술·디자인"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260919-photoframe-how-camera-se",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "사회적 의미"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261210-clothing-production-and",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "사회적 의미"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-2cfb64c7619871e3",
       "label": "사회적 지지",
       "normalized_label": "사회적 지지",
@@ -64757,38 +65380,6 @@
             {
               "reference": "keywords[2]",
               "matched_text": "사회적 책임"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-3167dea0669a3e92",
-      "label": "산업혁명",
-      "normalized_label": "산업혁명",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 2,
-      "main_categories": [
-        "기술·공학",
-        "역사·문화"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20260815-dosiei-hasudo",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "산업혁명"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20260817-time-table-birth-how-mod",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "산업혁명"
             }
           ]
         }

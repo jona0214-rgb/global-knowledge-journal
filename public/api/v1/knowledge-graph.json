@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-09T10:07:42.745925+09:00",
+  "generated_at": "2026-12-10T14:18:50.221798+09:00",
   "stats": {
     "categories": 10,
-    "reports": 113,
-    "nodes": 476,
-    "edges": 606,
-    "concepts": 40,
-    "concept_edges": 180,
+    "reports": 114,
+    "nodes": 480,
+    "edges": 613,
+    "concepts": 41,
+    "concept_edges": 184,
     "semantic_edges": 0
   },
   "nodes": [
@@ -182,7 +182,7 @@
       "level": 5,
       "concept_id": "con-3167dea0669a3e92",
       "concept_type": "concept",
-      "report_count": 2,
+      "report_count": 3,
       "main_categories": [
         "기술·공학",
         "역사·문화"
@@ -325,16 +325,31 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "concept:con-6ae9563c2bc6b120",
+      "type": "concept",
+      "label": "사회적 의미",
+      "level": 5,
+      "concept_id": "con-6ae9563c2bc6b120",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "역사·문화",
+        "예술·디자인"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "concept:con-7293f7983e59af61",
       "type": "concept",
       "label": "지속 가능성",
       "level": 5,
       "concept_id": "con-7293f7983e59af61",
       "concept_type": "concept",
-      "report_count": 3,
+      "report_count": 4,
       "main_categories": [
         "경제·경영",
-        "기술·공학"
+        "기술·공학",
+        "역사·문화"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -701,6 +716,13 @@
       "label": "플라스틱 쓰레기의 이동 경로와 지리적 집중",
       "level": 3,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "detail:07a511f6696c0f0d",
+      "type": "detail",
+      "label": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
+      "level": 3,
+      "main_category": "역사·문화"
     },
     {
       "id": "detail:080dd9b47a474067",
@@ -4003,6 +4025,23 @@
       "pdf_url": "outputs/20261209_ocean_acidification_ecos_Report.pdf"
     },
     {
+      "id": "report:rpt-20261210-clothing-production-and",
+      "type": "report",
+      "label": "의류 생산과 천 문화: 섬유기술이 만든 역사적 변혁",
+      "level": 4,
+      "report_id": "rpt-20261210-clothing-production-and",
+      "date": "2026-12-10",
+      "main_category": "역사·문화",
+      "category_path": [
+        "역사·문화",
+        "문명",
+        "생활문화",
+        "섬유와 의류 제작 기술의 진화와 사회문화적 의미"
+      ],
+      "html_url": "outputs/20261210_clothing_production_and__Report.html",
+      "pdf_url": "outputs/20261210_clothing_production_and__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4330,6 +4369,13 @@
       "label": "가격 제도의 변화",
       "level": 2,
       "main_category": "경제·경영"
+    },
+    {
+      "id": "sub:622efcb36af33df3",
+      "type": "sub",
+      "label": "생활문화",
+      "level": 2,
+      "main_category": "역사·문화"
     },
     {
       "id": "sub:637dd7b065713827",
@@ -4902,6 +4948,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:05d2f62b83003d9c",
+      "source": "sub:622efcb36af33df3",
+      "target": "detail:07a511f6696c0f0d",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:0627b685d4d7e72b",
       "source": "middle:0513aac18de937c6",
       "target": "sub:1e055424d9021ab2",
@@ -5166,6 +5219,21 @@
         {
           "reference": "keywords[5]",
           "matched_text": "윤리적 소비"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:12e084b6e4d6f231",
+      "source": "report:rpt-20261210-clothing-production-and",
+      "target": "concept:con-6ae9563c2bc6b120",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "사회적 의미"
         }
       ],
       "provenance": "exact-normalized-tag"
@@ -7480,6 +7548,13 @@
       "id": "edge:73c47e5bfecd710b",
       "source": "middle:f916666c3b9a7ed8",
       "target": "sub:6e86a1e020e410cb",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:7415e4551478bde5",
+      "source": "detail:07a511f6696c0f0d",
+      "target": "report:rpt-20261210-clothing-production-and",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -9924,6 +9999,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:c8f8787dab17c4b2",
+      "source": "report:rpt-20260919-photoframe-how-camera-se",
+      "target": "concept:con-6ae9563c2bc6b120",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[7]",
+          "matched_text": "사회적 의미"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:c9114428575c751c",
       "source": "report:rpt-20260828-bamui-bitgwa-saengtaegye",
       "target": "concept:con-58404b066eaba0aa",
@@ -11143,6 +11233,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:f2070f617e1243aa",
+      "source": "middle:241c8bf9a695f3e6",
+      "target": "sub:622efcb36af33df3",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:f2541cb6e98ba29f",
       "source": "detail:d5d7ad9795dd6302",
       "target": "report:rpt-20261005-eco-friendly-water-treat",
@@ -11277,6 +11374,21 @@
       "target": "middle:cb144e23e2065cf0",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:f98047c0bec30276",
+      "source": "report:rpt-20261210-clothing-production-and",
+      "target": "concept:con-3167dea0669a3e92",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "산업혁명"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:fa222c0d085211cc",
@@ -11414,6 +11526,21 @@
       "target": "middle:3662778fc59a58eb",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:ff3a259ea2519d28",
+      "source": "report:rpt-20261210-clothing-production-and",
+      "target": "concept:con-7293f7983e59af61",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "term_box.items[3].term",
+          "matched_text": "지속 가능성"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:ff64c8fc319c2729",

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2555,6 +2555,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261209_ocean_acidification_ecos_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261209_ocean_acidification_ecos_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261210-clothing-production-and-textile-culture-historic",
+      "date": "2026-12-10",
+      "title": "의류 생산과 천 문화: 섬유기술이 만든 역사적 변혁",
+      "main_category": "역사·문화",
+      "mid_category": "문명",
+      "sub_category": "생활문화",
+      "detail_category": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "섬유기술",
+        "의류생산",
+        "천 문화",
+        "역사적 변혁",
+        "생활문화",
+        "사회적 의미",
+        "기술 진화",
+        "문화 교류"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261210_clothing_production_and__Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261210_clothing_production_and__Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2571,9 +2594,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "자연·환경·지리",
-    "next_main_category": "역사·문화",
-    "next_index": 7,
+    "last_main_category": "역사·문화",
+    "next_main_category": "예술·디자인",
+    "next_index": 8,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
@@ -2583,12 +2606,11 @@
       "기술·공학": 12,
       "생명·건강": 11,
       "자연·환경·지리": 11,
-      "역사·문화": 12,
+      "역사·문화": 13,
       "예술·디자인": 11,
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
@@ -2597,7 +2619,8 @@
       "과학·수학",
       "기술·공학",
       "생명·건강",
-      "자연·환경·지리"
+      "자연·환경·지리",
+      "역사·문화"
     ]
   },
   "candidate_pool": [
@@ -3948,7 +3971,7 @@
       "sub_category": "생활문화",
       "detail_category": "섬유와 의류 제작 기술의 진화와 사회문화적 의미",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {
