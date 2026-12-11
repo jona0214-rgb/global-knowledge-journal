@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2578,6 +2578,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261210_clothing_production_and__Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261210_clothing_production_and__Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261211-performance-art-stage-design-audience-experience",
+      "date": "2026-12-11",
+      "title": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",
+      "main_category": "예술·디자인",
+      "mid_category": "공연과 디자인",
+      "sub_category": "무대 및 공간 디자인",
+      "detail_category": "공연 공간이 관객 인지에 미치는 영향",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "무대 디자인",
+        "공연예술",
+        "공간 구성",
+        "관객 경험",
+        "감성 디자인",
+        "공연 공간",
+        "시각 연출",
+        "무대 기술"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261211_performance_art_stage_de_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261211_performance_art_stage_de_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2594,9 +2617,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "역사·문화",
-    "next_main_category": "예술·디자인",
-    "next_index": 8,
+    "last_main_category": "예술·디자인",
+    "next_main_category": "언어·미디어·지식",
+    "next_index": 9,
     "completed_cycles": 11,
     "published_counts": {
       "인문·철학": 12,
@@ -2607,11 +2630,10 @@
       "생명·건강": 11,
       "자연·환경·지리": 11,
       "역사·문화": 13,
-      "예술·디자인": 11,
+      "예술·디자인": 12,
       "언어·미디어·지식": 12
     },
     "recent_main_categories": [
-      "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
@@ -2620,7 +2642,8 @@
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
-      "역사·문화"
+      "역사·문화",
+      "예술·디자인"
     ]
   },
   "candidate_pool": [
@@ -3711,7 +3734,7 @@
       "sub_category": "무대 및 공간 디자인",
       "detail_category": "공연 공간이 관객 인지에 미치는 영향",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

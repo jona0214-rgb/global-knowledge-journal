@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-10T14:18:50.221798+09:00",
+  "generated_at": "2026-12-11T16:22:20.453050+09:00",
   "stats": {
     "categories": 10,
-    "reports": 114,
-    "nodes": 480,
-    "edges": 613,
+    "reports": 115,
+    "nodes": 484,
+    "edges": 617,
     "concepts": 41,
     "concept_edges": 184,
     "semantic_edges": 0
@@ -709,6 +709,13 @@
       "label": "양자정보과학",
       "level": 3,
       "main_category": "과학·수학"
+    },
+    {
+      "id": "detail:068fded4cdbc3ecb",
+      "type": "detail",
+      "label": "공연 공간이 관객 인지에 미치는 영향",
+      "level": 3,
+      "main_category": "예술·디자인"
     },
     {
       "id": "detail:06fd587269769526",
@@ -1661,6 +1668,13 @@
       "label": "물환경공학",
       "level": 1,
       "main_category": "기술·공학"
+    },
+    {
+      "id": "middle:509c603094e67518",
+      "type": "middle",
+      "label": "공연과 디자인",
+      "level": 1,
+      "main_category": "예술·디자인"
     },
     {
       "id": "middle:54353972a8423855",
@@ -4042,6 +4056,23 @@
       "pdf_url": "outputs/20261210_clothing_production_and__Report.pdf"
     },
     {
+      "id": "report:rpt-20261211-performance-art-stage-de",
+      "type": "report",
+      "label": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",
+      "level": 4,
+      "report_id": "rpt-20261211-performance-art-stage-de",
+      "date": "2026-12-11",
+      "main_category": "예술·디자인",
+      "category_path": [
+        "예술·디자인",
+        "공연과 디자인",
+        "무대 및 공간 디자인",
+        "공연 공간이 관객 인지에 미치는 영향"
+      ],
+      "html_url": "outputs/20261211_performance_art_stage_de_Report.html",
+      "pdf_url": "outputs/20261211_performance_art_stage_de_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4131,6 +4162,13 @@
       "label": "과학 방법론",
       "level": 2,
       "main_category": "과학·수학"
+    },
+    {
+      "id": "sub:187ea6cdc741d093",
+      "type": "sub",
+      "label": "무대 및 공간 디자인",
+      "level": 2,
+      "main_category": "예술·디자인"
     },
     {
       "id": "sub:1cae61b7859c4601",
@@ -5642,6 +5680,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:299e9c6891385262",
+      "source": "category:758a7b1ee4fe67cf",
+      "target": "middle:509c603094e67518",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:29e842d70a207c87",
       "source": "middle:0c14059a47957c6e",
       "target": "sub:5d7a566e1097d1a5",
@@ -5826,6 +5871,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:30fe8aedb5142fdd",
+      "source": "detail:068fded4cdbc3ecb",
+      "target": "report:rpt-20261211-performance-art-stage-de",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:310378ae2de04a06",
@@ -10223,6 +10275,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:d34e9ade14e276e7",
+      "source": "middle:509c603094e67518",
+      "target": "sub:187ea6cdc741d093",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:d382b8617665ea6f",
       "source": "report:rpt-20260828-bamui-bitgwa-saengtaegye",
       "target": "concept:con-9b89960b11d9e6cf",
@@ -11215,6 +11274,13 @@
       "id": "edge:f133f20cefc6f778",
       "source": "middle:b1bf48b32ef4f9dc",
       "target": "sub:a59dd6b139ee03ea",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:f1569c5573c47f1c",
+      "source": "sub:187ea6cdc741d093",
+      "target": "detail:068fded4cdbc3ecb",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

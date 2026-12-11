@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-10T14:18:50.221798+09:00",
+  "last_updated": "2026-12-11T16:22:20.453050+09:00",
   "reports": [
+    {
+      "date": "2026-12-11",
+      "title": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",
+      "subtitle": "무대 디자인이 관객 인지와 감성에 미치는 영향과 현대 공연의 공간 혁신",
+      "main_category": "예술·디자인",
+      "mid_category": "공연과 디자인",
+      "sub_category": "무대 및 공간 디자인",
+      "detail_category": "공연 공간이 관객 인지에 미치는 영향",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261211_performance_art_stage_de_Report.html",
+      "pdf_path": "outputs/20261211_performance_art_stage_de_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261211_performance_art_stage_de_Report.html",
+      "pdf_url": "outputs/20261211_performance_art_stage_de_Report.pdf",
+      "report_id": "rpt-20261211-performance-art-stage-de"
+    },
     {
       "date": "2026-12-10",
       "title": "의류 생산과 천 문화: 섬유기술이 만든 역사적 변혁",

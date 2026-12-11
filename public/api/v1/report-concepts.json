@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-10T14:18:50.221798+09:00",
+  "generated_at": "2026-12-11T16:22:20.453050+09:00",
   "stats": {
-    "reports": 114,
-    "tags": 4245,
+    "reports": 115,
+    "tags": 4283,
     "shared_concepts": 41,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -62297,6 +62297,558 @@
             {
               "reference": "further_reading[1].title",
               "matched_text": "『패션과 문화의 역사』"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261211-performance-art-stage-de",
+      "date": "2026-12-11",
+      "title": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",
+      "main_category": "예술·디자인",
+      "tags": [
+        {
+          "tag_id": "tag-018ba240c93ace3d",
+          "label": "감성 디자인",
+          "normalized_label": "감성 디자인",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "감성 디자인"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-72b8548535109623",
+          "label": "공간 구성",
+          "normalized_label": "공간 구성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "공간 구성"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "공간 구성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-049454613ba4e9e7",
+          "label": "공연 공간",
+          "normalized_label": "공연 공간",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "공연 공간"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4b07b906a7a9110d",
+          "label": "공연예술",
+          "normalized_label": "공연예술",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "공연예술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-40141ec71302e546",
+          "label": "관객 경험",
+          "normalized_label": "관객 경험",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "관객 경험"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "관객 경험"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d41b3a60f067624",
+          "label": "무대 디자인",
+          "normalized_label": "무대 디자인",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "무대 디자인"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "무대 디자인"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8cd0915acfae2aef",
+          "label": "시각 연출",
+          "normalized_label": "시각 연출",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "시각 연출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-095f967ecc02b562",
+          "label": "무대 기술",
+          "normalized_label": "무대 기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "무대 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8fae942f1ee990cd",
+          "label": "프로젝션 매핑",
+          "normalized_label": "프로젝션 매핑",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "프로젝션 매핑"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-46ace5412cd5a4c3",
+          "label": "공연과 디자인",
+          "normalized_label": "공연과 디자인",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "공연과 디자인"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1c59ba73d90bed9d",
+          "label": "무대 및 공간 디자인",
+          "normalized_label": "무대 및 공간 디자인",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "무대 및 공간 디자인"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5c8749d69ecb7d55",
+          "label": "공연 공간이 관객 인지에 미치는 영향",
+          "normalized_label": "공연 공간이 관객 인지에 미치는 영향",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "공연 공간이 관객 인지에 미치는 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6e1c3602970982ce",
+          "label": "리처드 셰익스피어",
+          "normalized_label": "리처드 셰익스피어",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "리처드 셰익스피어, 무대미학 연구자"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d3b18a17ba68d288",
+          "label": "공간과 감각 연출",
+          "normalized_label": "공간과 감각 연출",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "공간과 감각 연출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-741137d4de989e75",
+          "label": "관객의 경험 반응",
+          "normalized_label": "관객의 경험 반응",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "관객의 경험 반응"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-edbe515a184b17a7",
+          "label": "기술과 디자인 융합",
+          "normalized_label": "기술과 디자인 융합",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "기술과 디자인 융합"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-110b7a9eb8c363e3",
+          "label": "미래 공간 혁신",
+          "normalized_label": "미래 공간 혁신",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "미래 공간 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4e8186d3a02da6b5",
+          "label": "역사적 무대 구성 기원",
+          "normalized_label": "역사적 무대 구성 기원",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "역사적 무대 구성 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-29eb73b946f3e43b",
+          "label": "‘노란 우산’ 연극의 무대 디자인 혁신 사례",
+          "normalized_label": "‘노란 우산’ 연극의 무대 디자인 혁신 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "‘노란 우산’ 연극의 무대 디자인 혁신 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ad29ebd4d492cb7e",
+          "label": "공간 구성의 사회문화적·심리적 영향",
+          "normalized_label": "공간 구성의 사회문화적·심리적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "공간 구성의 사회문화적·심리적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3c7f58041312b83e",
+          "label": "공연예술과 무대 공간의 재조명",
+          "normalized_label": "공연예술과 무대 공간의 재조명",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "공연예술과 무대 공간의 재조명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ba4accc0fdb8ace4",
+          "label": "기본 개념과 핵심 용어",
+          "normalized_label": "기본 개념과 핵심 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 개념과 핵심 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f78b8970f0881008",
+          "label": "무대 공간 구조와 기술의 변화",
+          "normalized_label": "무대 공간 구조와 기술의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "무대 공간 구조와 기술의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-86bb21b9f6492c05",
+          "label": "무대 공간과 관객 경험: 핵심 쟁점과 분석 방향",
+          "normalized_label": "무대 공간과 관객 경험: 핵심 쟁점과 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "무대 공간과 관객 경험: 핵심 쟁점과 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dcea91b616e2e48e",
+          "label": "무대 디자인 변화가 개인과 사회에 주는 함의",
+          "normalized_label": "무대 디자인 변화가 개인과 사회에 주는 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "무대 디자인 변화가 개인과 사회에 주는 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a43a897ae471e54e",
+          "label": "무대 디자인의 규범과 관리 방식의 변화",
+          "normalized_label": "무대 디자인의 규범과 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "무대 디자인의 규범과 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ed9f03c58ff98bd6",
+          "label": "무대 디자인의 역사적 기원과 발전",
+          "normalized_label": "무대 디자인의 역사적 기원과 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "무대 디자인의 역사적 기원과 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fcdd0ab6025c8cb0",
+          "label": "현대 공연 무대 디자인의 현황과 도전",
+          "normalized_label": "현대 공연 무대 디자인의 현황과 도전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 공연 무대 디자인의 현황과 도전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d98b9cd9ad5b0ac1",
+          "label": "현대 공연 무대의 쟁점과 미래 과제",
+          "normalized_label": "현대 공연 무대의 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 공연 무대의 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d5cae4c252443c6e",
+          "label": "무대의 미학",
+          "normalized_label": "무대의 미학",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "무대의 미학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2764c01f69a96ee3",
+          "label": "‘노란 우산’ 사례가 보여주는 공연 공간 특징",
+          "normalized_label": "‘노란 우산’ 사례가 보여주는 공연 공간 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> ‘노란 우산’ 사례가 보여주는 공연 공간 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d090db4701c2fd71",
+          "label": "무대 디자인과 관객 경험 관련 주요 요소 비교",
+          "normalized_label": "무대 디자인과 관객 경험 관련 주요 요소 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 무대 디자인과 관객 경험 관련 주요 요소 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f5ca498471c40af1",
+          "label": "현대 공연 무대 디자인의 주요 쟁점",
+          "normalized_label": "현대 공연 무대 디자인의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 공연 무대 디자인의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b9e4ca58050c70c9",
+          "label": "『공연 공간의 사회학』",
+          "normalized_label": "『공연 공간의 사회학』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『공연 공간의 사회학』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ea0d05ed85d11141",
+          "label": "『무대의 미학』",
+          "normalized_label": "『무대의 미학』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『무대의 미학』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f67805b4552e6f9a",
+          "label": "공간 연출",
+          "normalized_label": "공간 연출",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "공간 연출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-77b6a727fe938aac",
+          "label": "디지털 미디어 아트",
+          "normalized_label": "디지털 미디어 아트",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "디지털 미디어 아트"
             }
           ]
         }
