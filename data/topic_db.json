@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2601,6 +2601,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261211_performance_art_stage_de_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261211_performance_art_stage_de_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261212-global-digital-publishing-sustainability-ecobook",
+      "date": "2026-12-12",
+      "title": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
+      "main_category": "언어·미디어·지식",
+      "mid_category": "출판",
+      "sub_category": "출판 산업",
+      "detail_category": "환경적 지속 가능성을 위한 출판 혁신",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "디지털 출판",
+        "친환경 전자책",
+        "종이책",
+        "지속 가능성",
+        "출판 산업",
+        "환경 영향",
+        "공존 전략",
+        "녹색 기술"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261212_global_digital_publishin_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261212_global_digital_publishin_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2617,10 +2640,10 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "예술·디자인",
-    "next_main_category": "언어·미디어·지식",
-    "next_index": 9,
-    "completed_cycles": 11,
+    "last_main_category": "언어·미디어·지식",
+    "next_main_category": "인문·철학",
+    "next_index": 0,
+    "completed_cycles": 12,
     "published_counts": {
       "인문·철학": 12,
       "사회·정치·법": 11,
@@ -2631,10 +2654,9 @@
       "자연·환경·지리": 11,
       "역사·문화": 13,
       "예술·디자인": 12,
-      "언어·미디어·지식": 12
+      "언어·미디어·지식": 13
     },
     "recent_main_categories": [
-      "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
       "경제·경영",
@@ -2643,7 +2665,8 @@
       "생명·건강",
       "자연·환경·지리",
       "역사·문화",
-      "예술·디자인"
+      "예술·디자인",
+      "언어·미디어·지식"
     ]
   },
   "candidate_pool": [
@@ -3664,7 +3687,7 @@
       "sub_category": "출판 산업",
       "detail_category": "환경적 지속 가능성을 위한 출판 혁신",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

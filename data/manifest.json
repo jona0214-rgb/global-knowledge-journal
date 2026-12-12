@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-11T16:22:20.453050+09:00",
+  "last_updated": "2026-12-12T16:17:47.407195+09:00",
   "reports": [
+    {
+      "date": "2026-12-12",
+      "title": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
+      "subtitle": "디지털과 전통 출판의 조화를 통해 환경적 지속 가능성을 모색하다",
+      "main_category": "언어·미디어·지식",
+      "mid_category": "출판",
+      "sub_category": "출판 산업",
+      "detail_category": "환경적 지속 가능성을 위한 출판 혁신",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261212_global_digital_publishin_Report.html",
+      "pdf_path": "outputs/20261212_global_digital_publishin_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261212_global_digital_publishin_Report.html",
+      "pdf_url": "outputs/20261212_global_digital_publishin_Report.pdf",
+      "report_id": "rpt-20261212-global-digital-publishin"
+    },
     {
       "date": "2026-12-11",
       "title": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",

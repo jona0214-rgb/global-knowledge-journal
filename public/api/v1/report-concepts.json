@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-11T16:22:20.453050+09:00",
+  "generated_at": "2026-12-12T16:17:47.407195+09:00",
   "stats": {
-    "reports": 115,
-    "tags": 4283,
+    "reports": 116,
+    "tags": 4322,
     "shared_concepts": 41,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -62853,6 +62853,572 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261212-global-digital-publishin",
+      "date": "2026-12-12",
+      "title": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
+      "main_category": "언어·미디어·지식",
+      "tags": [
+        {
+          "tag_id": "tag-31ec2225e8c12110",
+          "label": "공존 전략",
+          "normalized_label": "공존 전략",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "공존 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1d53d48e571a7949",
+          "label": "디지털 출판",
+          "normalized_label": "디지털 출판",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "디지털 출판"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d1f5963a501bc4c1",
+          "label": "종이책",
+          "normalized_label": "종이책",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "종이책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7293f7983e59af61",
+          "label": "지속 가능성",
+          "normalized_label": "지속 가능성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-13eb3db55383048a",
+          "label": "출판 산업",
+          "normalized_label": "출판 산업",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "출판 산업"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "출판 산업"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-483e08925eb36a5d",
+          "label": "친환경 전자책",
+          "normalized_label": "친환경 전자책",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "친환경 전자책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-58404b066eaba0aa",
+          "label": "환경 영향",
+          "normalized_label": "환경 영향",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9c5aa113998bc8b4",
+          "label": "녹색 기술",
+          "normalized_label": "녹색 기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "녹색 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4172bd6bbf99417f",
+          "label": "재생지",
+          "normalized_label": "재생지",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "재생지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c12f48e8a94c91a3",
+          "label": "전자책",
+          "normalized_label": "전자책",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "E-book"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "전자책 (E-book)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c61836f4abdcad28",
+          "label": "탄소 발자국",
+          "normalized_label": "탄소 발자국",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "Carbon Footprint"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "탄소 발자국 (Carbon Footprint)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-39689fe9d27c4684",
+          "label": "친환경 잉크",
+          "normalized_label": "친환경 잉크",
+          "type": "problem",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "친환경 잉크"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1fc5f8e8ffe0d5ab",
+          "label": "출판",
+          "normalized_label": "출판",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "출판"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6bc296604abb9062",
+          "label": "환경적 지속 가능성을 위한 출판 혁신",
+          "normalized_label": "환경적 지속 가능성을 위한 출판 혁신",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "환경적 지속 가능성을 위한 출판 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d63c40e9ddce0dc4",
+          "label": "국제출판협회",
+          "normalized_label": "국제출판협회",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "IPA"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제출판협회(IPA)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-82c5e16493a0e226",
+          "label": "디지털 배포 확대",
+          "normalized_label": "디지털 배포 확대",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "디지털 배포 확대"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-70ccbcdcdf5fbaab",
+          "label": "생산 공정 최적화",
+          "normalized_label": "생산 공정 최적화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "생산 공정 최적화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-672e68da2ee5d06b",
+          "label": "자원 소비 분석",
+          "normalized_label": "자원 소비 분석",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "자원 소비 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4bf709ce202082d1",
+          "label": "친환경 소재 선정",
+          "normalized_label": "친환경 소재 선정",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "친환경 소재 선정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-adb4e9d4b1c5900b",
+          "label": "환경 성과 모니터링",
+          "normalized_label": "환경 성과 모니터링",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "환경 성과 모니터링"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5eafd3e215c94ec1",
+          "label": "개인과 사회, 기술 환경에서의 출판 지속 가능성 함의",
+          "normalized_label": "개인과 사회, 기술 환경에서의 출판 지속 가능성 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "개인과 사회, 기술 환경에서의 출판 지속 가능성 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f2027105a06643f9",
+          "label": "글로벌 출판사의 친환경 전략: 펭귄 랜덤하우스 사례 분석",
+          "normalized_label": "글로벌 출판사의 친환경 전략: 펭귄 랜덤하우스 사례 분석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "글로벌 출판사의 친환경 전략: 펭귄 랜덤하우스 사례 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7a54545832a5bd35",
+          "label": "글로벌 출판에서 친환경 출판의 현재 상황",
+          "normalized_label": "글로벌 출판에서 친환경 출판의 현재 상황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "글로벌 출판에서 친환경 출판의 현재 상황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dbbd7af26e178d75",
+          "label": "기본 개념과 친환경 출판 용어 정리",
+          "normalized_label": "기본 개념과 친환경 출판 용어 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 개념과 친환경 출판 용어 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-701b716bd1ed7e68",
+          "label": "디지털과 전통 출판의 구조와 작동 원리",
+          "normalized_label": "디지털과 전통 출판의 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "디지털과 전통 출판의 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bef33719afcba6fb",
+          "label": "출판과 사회 및 문화에 미친 친환경 혁신 영향",
+          "normalized_label": "출판과 사회 및 문화에 미친 친환경 혁신 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "출판과 사회 및 문화에 미친 친환경 혁신 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-79dd05f852d40e50",
+          "label": "출판산업과 환경 문제의 접점",
+          "normalized_label": "출판산업과 환경 문제의 접점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "출판산업과 환경 문제의 접점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d22140620b4fef60",
+          "label": "친환경 출판의 역사적 출발점",
+          "normalized_label": "친환경 출판의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "친환경 출판의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5af26980324affd6",
+          "label": "친환경 출판의 핵심 쟁점과 분석 방향",
+          "normalized_label": "친환경 출판의 핵심 쟁점과 분석 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "친환경 출판의 핵심 쟁점과 분석 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-188589dc87253b00",
+          "label": "환경 기준과 출판 관리 방식의 진화",
+          "normalized_label": "환경 기준과 출판 관리 방식의 진화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "환경 기준과 출판 관리 방식의 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-73426a205fe6dc85",
+          "label": "Sustainability in Publishing: Strategies and Challenges",
+          "normalized_label": "Sustainability in Publishing: Strategies and Challenges",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Sustainability in Publishing: Strategies and Challenges"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f4bd420e9d6b1ead",
+          "label": "관련 도서·탐구 키워드·확장 주제",
+          "normalized_label": "관련 도서·탐구 키워드·확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서·탐구 키워드·확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-da48da0485045d27",
+          "label": "친환경 전자책과 종이책의 환경 영향 비교",
+          "normalized_label": "친환경 전자책과 종이책의 환경 영향 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 친환경 전자책과 종이책의 환경 영향 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b8cc1da3eb4b6a98",
+          "label": "친환경 출판 분야의 현재 쟁점과 대응 방안",
+          "normalized_label": "친환경 출판 분야의 현재 쟁점과 대응 방안",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 친환경 출판 분야의 현재 쟁점과 대응 방안"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-44262c285c4514a5",
+          "label": "펭귄 랜덤하우스 친환경 출판 전략 주요 특징",
+          "normalized_label": "펭귄 랜덤하우스 친환경 출판 전략 주요 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 펭귄 랜덤하우스 친환경 출판 전략 주요 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aaec3d9c5f69fdff",
+          "label": "『디지털 출판 에코시스템』",
+          "normalized_label": "『디지털 출판 에코시스템』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『디지털 출판 에코시스템』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3bf6930fb1da19b1",
+          "label": "『지속 가능한 출판과 미디어 혁신』",
+          "normalized_label": "『지속 가능한 출판과 미디어 혁신』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『지속 가능한 출판과 미디어 혁신』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-75ad8db97d140552",
+          "label": "『환경과 문화산업』",
+          "normalized_label": "『환경과 문화산업』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『환경과 문화산업』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1c70bd16060fde30",
+          "label": "친환경 출판 정책 보고서 – 국제출판협회",
+          "normalized_label": "친환경 출판 정책 보고서 – 국제출판협회",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [
+            "IPA"
+          ],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "친환경 출판 정책 보고서 – 국제출판협회(IPA)"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -63817,6 +64383,7 @@
       "main_categories": [
         "과학·수학",
         "기술·공학",
+        "언어·미디어·지식",
         "역사·문화",
         "예술·디자인",
         "자연·환경·지리"
@@ -63827,19 +64394,6 @@
           "evidence": [
             {
               "reference": "keywords[5]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20260827-history-of-glass-civiliz",
-          "evidence": [
-            {
-              "reference": "sections[6].body[1]",
-              "matched_text": "에너지 효율"
-            },
-            {
-              "reference": "sections[9].body[2]",
               "matched_text": "에너지 효율"
             }
           ]
@@ -64046,6 +64600,27 @@
             },
             {
               "reference": "keywords[1]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261212-global-digital-publishin",
+          "evidence": [
+            {
+              "reference": "sections[1].body[1]",
+              "matched_text": "에너지 효율"
+            },
+            {
+              "reference": "sections[6].body[1]",
+              "matched_text": "에너지 효율"
+            },
+            {
+              "reference": "sections[7].body[0]",
+              "matched_text": "에너지 전환"
+            },
+            {
+              "reference": "sections[9].body[1]",
               "matched_text": "에너지 효율"
             }
           ]
@@ -64332,23 +64907,14 @@
       "main_categories": [
         "경제·경영",
         "기술·공학",
-        "사회·정치·법",
         "생명·건강",
+        "언어·미디어·지식",
         "역사·문화",
         "예술·디자인",
         "인문·철학",
         "자연·환경·지리"
       ],
       "reports": [
-        {
-          "report_id": "rpt-20260823-postal-codes-social-hist",
-          "evidence": [
-            {
-              "reference": "sections[9].body[3]",
-              "matched_text": "환경 영향"
-            }
-          ]
-        },
         {
           "report_id": "rpt-20260828-bamui-bitgwa-saengtaegye",
           "evidence": [
@@ -64513,6 +65079,27 @@
             {
               "reference": "sections[10].body[2]",
               "matched_text": "탄소 저감"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261212-global-digital-publishin",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "환경 영향"
+            },
+            {
+              "reference": "sections[1].body[1]",
+              "matched_text": "환경 영향"
+            },
+            {
+              "reference": "sections[2].body[0]",
+              "matched_text": "환경 영향"
+            },
+            {
+              "reference": "sections[4].body[1]",
+              "matched_text": "환경 영향"
             }
           ]
         }
@@ -64754,6 +65341,77 @@
       ]
     },
     {
+      "concept_id": "con-58404b066eaba0aa",
+      "label": "환경 영향",
+      "normalized_label": "환경 영향",
+      "type": "outcome",
+      "provenance": "exact-normalized-tag",
+      "report_count": 6,
+      "main_categories": [
+        "기술·공학",
+        "언어·미디어·지식",
+        "예술·디자인",
+        "인문·철학",
+        "자연·환경·지리"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260828-bamui-bitgwa-saengtaegye",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20260905-seawater-to-drinking-wat",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20260929-sustainable-building-mat",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261027-ocean-plastic-geography",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261031-ethical-consumption-indi",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261212-global-digital-publishin",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "환경 영향"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-96835a5f748ede9b",
       "label": "에너지 효율",
       "normalized_label": "에너지 효율",
@@ -64814,61 +65472,61 @@
       ]
     },
     {
-      "concept_id": "con-58404b066eaba0aa",
-      "label": "환경 영향",
-      "normalized_label": "환경 영향",
-      "type": "outcome",
+      "concept_id": "con-7293f7983e59af61",
+      "label": "지속 가능성",
+      "normalized_label": "지속 가능성",
+      "type": "concept",
       "provenance": "exact-normalized-tag",
       "report_count": 5,
       "main_categories": [
+        "경제·경영",
         "기술·공학",
-        "예술·디자인",
-        "인문·철학",
-        "자연·환경·지리"
+        "언어·미디어·지식",
+        "역사·문화"
       ],
       "reports": [
         {
-          "report_id": "rpt-20260828-bamui-bitgwa-saengtaegye",
+          "report_id": "rpt-20261005-eco-friendly-water-treat",
           "evidence": [
             {
-              "reference": "keywords[4]",
-              "matched_text": "환경 영향"
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
             }
           ]
         },
         {
-          "report_id": "rpt-20260905-seawater-to-drinking-wat",
+          "report_id": "rpt-20261102-fair-trade-movement-and",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
           "evidence": [
             {
               "reference": "keywords[7]",
-              "matched_text": "환경 영향"
+              "matched_text": "지속 가능성"
             }
           ]
         },
         {
-          "report_id": "rpt-20260929-sustainable-building-mat",
+          "report_id": "rpt-20261210-clothing-production-and",
           "evidence": [
             {
-              "reference": "keywords[6]",
-              "matched_text": "환경 영향"
+              "reference": "term_box.items[3].term",
+              "matched_text": "지속 가능성"
             }
           ]
         },
         {
-          "report_id": "rpt-20261027-ocean-plastic-geography",
+          "report_id": "rpt-20261212-global-digital-publishin",
           "evidence": [
             {
-              "reference": "keywords[7]",
-              "matched_text": "환경 영향"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261031-ethical-consumption-indi",
-          "evidence": [
-            {
-              "reference": "keywords[7]",
-              "matched_text": "환경 영향"
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
             }
           ]
         }
@@ -65061,57 +65719,6 @@
             {
               "reference": "keywords[2]",
               "matched_text": "정신 건강"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-7293f7983e59af61",
-      "label": "지속 가능성",
-      "normalized_label": "지속 가능성",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 4,
-      "main_categories": [
-        "경제·경영",
-        "기술·공학",
-        "역사·문화"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261005-eco-friendly-water-treat",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261102-fair-trade-movement-and",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
-          "evidence": [
-            {
-              "reference": "keywords[7]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261210-clothing-production-and",
-          "evidence": [
-            {
-              "reference": "term_box.items[3].term",
-              "matched_text": "지속 가능성"
             }
           ]
         }

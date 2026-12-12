@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-12T00:00:00+09:00",
+    "workflow_started_at": "2026-12-12T07:15:57Z",
+    "generation_started_at": "2026-12-12T07:16:27.576806Z",
+    "generation_completed_at": "2026-12-12T07:17:46.166946Z",
+    "catalog_updated_at": "2026-12-12T07:17:47.409393Z",
+    "scheduler_delay_seconds": 58557,
+    "setup_duration_seconds": 31,
+    "generation_duration_seconds": 80,
+    "validation_attempts": 1,
+    "run_id": "48945990999",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/48945990999",
+    "source_sha": "3eaf61af380db21d79ccdede859e14dd603f7837"
+  },
+  {
     "date": "2026-12-11",
     "title": "공연예술의 공간 구성: 무대 디자인은 관객 경험을 어떻게 바꾸는가",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "43350016333",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43350016333"
-  },
-  {
-    "date": "2026-11-12",
-    "title": "청각 문화의 진화: 이어폰과 개인 음향 공간의 사회문화적 영향",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "15 18 * * *",
-    "scheduled_for_kst": "2026-11-12T03:15:00+09:00",
-    "workflow_started_at": "2026-11-12T00:43:17Z",
-    "generation_started_at": "2026-11-12T00:43:52.917265Z",
-    "generation_completed_at": "2026-11-12T00:44:41.068466Z",
-    "catalog_updated_at": "2026-11-12T00:44:42.207151Z",
-    "scheduler_delay_seconds": 23297,
-    "setup_duration_seconds": 36,
-    "generation_duration_seconds": 49,
-    "validation_attempts": 1,
-    "run_id": "43129336204",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43129336204",
-    "source_sha": "ca65be0f18399f6ce61e35dabb868ae8d208a755",
-    "publication_target_kst": "2026-11-12T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-12T02:31:59.920789Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "43142050584",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43142050584"
   }
 ]

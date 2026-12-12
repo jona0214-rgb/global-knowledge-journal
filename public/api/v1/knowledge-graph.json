@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-11T16:22:20.453050+09:00",
+  "generated_at": "2026-12-12T16:17:47.407195+09:00",
   "stats": {
     "categories": 10,
-    "reports": 115,
-    "nodes": 484,
-    "edges": 617,
+    "reports": 116,
+    "nodes": 487,
+    "edges": 622,
     "concepts": 41,
-    "concept_edges": 184,
+    "concept_edges": 186,
     "semantic_edges": 0
   },
   "nodes": [
@@ -269,9 +269,10 @@
       "level": 5,
       "concept_id": "con-58404b066eaba0aa",
       "concept_type": "outcome",
-      "report_count": 5,
+      "report_count": 6,
       "main_categories": [
         "기술·공학",
+        "언어·미디어·지식",
         "예술·디자인",
         "인문·철학",
         "자연·환경·지리"
@@ -304,6 +305,7 @@
       "main_categories": [
         "과학·수학",
         "기술·공학",
+        "언어·미디어·지식",
         "역사·문화",
         "예술·디자인",
         "자연·환경·지리"
@@ -345,10 +347,11 @@
       "level": 5,
       "concept_id": "con-7293f7983e59af61",
       "concept_type": "concept",
-      "report_count": 4,
+      "report_count": 5,
       "main_categories": [
         "경제·경영",
         "기술·공학",
+        "언어·미디어·지식",
         "역사·문화"
       ],
       "provenance": "exact-normalized-tag"
@@ -508,8 +511,8 @@
       "main_categories": [
         "경제·경영",
         "기술·공학",
-        "사회·정치·법",
         "생명·건강",
+        "언어·미디어·지식",
         "역사·문화",
         "예술·디자인",
         "인문·철학",
@@ -1395,6 +1398,13 @@
       "label": "한국 및 해외 사례를 통한 주민참여 활성화",
       "level": 3,
       "main_category": "사회·정치·법"
+    },
+    {
+      "id": "detail:e4267c8a1cd930d6",
+      "type": "detail",
+      "label": "환경적 지속 가능성을 위한 출판 혁신",
+      "level": 3,
+      "main_category": "언어·미디어·지식"
     },
     {
       "id": "detail:e58bc47e916f76b6",
@@ -4073,6 +4083,23 @@
       "pdf_url": "outputs/20261211_performance_art_stage_de_Report.pdf"
     },
     {
+      "id": "report:rpt-20261212-global-digital-publishin",
+      "type": "report",
+      "label": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
+      "level": 4,
+      "report_id": "rpt-20261212-global-digital-publishin",
+      "date": "2026-12-12",
+      "main_category": "언어·미디어·지식",
+      "category_path": [
+        "언어·미디어·지식",
+        "출판",
+        "출판 산업",
+        "환경적 지속 가능성을 위한 출판 혁신"
+      ],
+      "html_url": "outputs/20261212_global_digital_publishin_Report.html",
+      "pdf_url": "outputs/20261212_global_digital_publishin_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4155,6 +4182,13 @@
       "label": "지방행정",
       "level": 2,
       "main_category": "사회·정치·법"
+    },
+    {
+      "id": "sub:1617ed8e1bf9dc95",
+      "type": "sub",
+      "label": "출판 산업",
+      "level": 2,
+      "main_category": "언어·미디어·지식"
     },
     {
       "id": "sub:175b6c5d05b29175",
@@ -5962,6 +5996,33 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:341b9859949c251b",
+      "source": "report:rpt-20261212-global-digital-publishin",
+      "target": "concept:con-9b89960b11d9e6cf",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "환경 영향"
+        },
+        {
+          "reference": "sections[1].body[1]",
+          "matched_text": "환경 영향"
+        },
+        {
+          "reference": "sections[2].body[0]",
+          "matched_text": "환경 영향"
+        },
+        {
+          "reference": "sections[4].body[1]",
+          "matched_text": "환경 영향"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:3479525795ebe41a",
       "source": "report:rpt-20260919-photoframe-how-camera-se",
       "target": "concept:con-9c3ea3b0f43b9c79",
@@ -7208,6 +7269,21 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:66a019c1942c527f",
+      "source": "report:rpt-20261212-global-digital-publishin",
+      "target": "concept:con-58404b066eaba0aa",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "환경 영향"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:66d4c44133f87101",
       "source": "category:b9ccab27f2a0689e",
       "target": "middle:25e8d50dabe74f2b",
@@ -7273,6 +7349,13 @@
       "id": "edge:6a20fd4fdb7ecb08",
       "source": "category:b9ccab27f2a0689e",
       "target": "middle:a6e8bec105c6f692",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:6a293cc2aef9d1b6",
+      "source": "middle:e264145b0aeb4a5a",
+      "target": "sub:1617ed8e1bf9dc95",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7910,25 +7993,6 @@
       "relation_type": "contains"
     },
     {
-      "id": "edge:813af4250e65cf76",
-      "source": "report:rpt-20260827-history-of-glass-civiliz",
-      "target": "concept:con-5d0014712c59ecdf",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.8,
-      "evidence": [
-        {
-          "reference": "sections[6].body[1]",
-          "matched_text": "에너지 효율"
-        },
-        {
-          "reference": "sections[9].body[2]",
-          "matched_text": "에너지 효율"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
       "id": "edge:82a6c6c0f2f61fe3",
       "source": "report:rpt-20261128-psychological-resilience",
       "target": "concept:con-77239bbcd5f6194e",
@@ -8299,6 +8363,33 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:8c6f3856c307ac45",
+      "source": "report:rpt-20261212-global-digital-publishin",
+      "target": "concept:con-5d0014712c59ecdf",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "sections[1].body[1]",
+          "matched_text": "에너지 효율"
+        },
+        {
+          "reference": "sections[6].body[1]",
+          "matched_text": "에너지 효율"
+        },
+        {
+          "reference": "sections[7].body[0]",
+          "matched_text": "에너지 전환"
+        },
+        {
+          "reference": "sections[9].body[1]",
+          "matched_text": "에너지 효율"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:8d6b4f7f45e7594e",
       "source": "report:rpt-20260925-elevator-urban-history-s",
       "target": "concept:con-5d0014712c59ecdf",
@@ -8462,6 +8553,13 @@
       "id": "edge:935d7aa32387a16b",
       "source": "sub:7cb73285e3d7560c",
       "target": "detail:080dd9b47a474067",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:941ea1a1b809b2a1",
+      "source": "sub:1617ed8e1bf9dc95",
+      "target": "detail:e4267c8a1cd930d6",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -8708,6 +8806,13 @@
       "id": "edge:9b9902034022020d",
       "source": "detail:2e2e4cc4651ece06",
       "target": "report:rpt-20261007-seom-biologeography-how",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:9c12be53a4081bf2",
+      "source": "detail:e4267c8a1cd930d6",
+      "target": "report:rpt-20261212-global-digital-publishin",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -9009,21 +9114,6 @@
         }
       ],
       "provenance": "exact-normalized-tag"
-    },
-    {
-      "id": "edge:a2e5fe89d6738ab2",
-      "source": "report:rpt-20260823-postal-codes-social-hist",
-      "target": "concept:con-9b89960b11d9e6cf",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.7,
-      "evidence": [
-        {
-          "reference": "sections[9].body[3]",
-          "matched_text": "환경 영향"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
     },
     {
       "id": "edge:a32e80e775a4cbf8",
@@ -10754,6 +10844,21 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:e26c4ef4c496222a",
+      "source": "report:rpt-20261212-global-digital-publishin",
+      "target": "concept:con-7293f7983e59af61",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[3]",
+          "matched_text": "지속 가능성"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:e2a70b9eed238f31",
