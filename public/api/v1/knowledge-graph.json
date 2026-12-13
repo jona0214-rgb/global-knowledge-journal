@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-12T16:17:47.407195+09:00",
+  "generated_at": "2026-12-13T14:45:59.945443+09:00",
   "stats": {
     "categories": 10,
-    "reports": 116,
-    "nodes": 487,
-    "edges": 622,
+    "reports": 117,
+    "nodes": 490,
+    "edges": 625,
     "concepts": 41,
     "concept_edges": 186,
     "semantic_edges": 0
@@ -1482,6 +1482,13 @@
       "label": "야간 조명과 생체 리듬",
       "level": 3,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "detail:f98a89b60c4c9d7d",
+      "type": "detail",
+      "label": "인공지능 행위자의 윤리적 책임과 인간의 역할",
+      "level": 3,
+      "main_category": "인문·철학"
     },
     {
       "id": "detail:fa6a80f10d49067b",
@@ -4100,6 +4107,23 @@
       "pdf_url": "outputs/20261212_global_digital_publishin_Report.pdf"
     },
     {
+      "id": "report:rpt-20261213-modern-ethics-ai-moral-r",
+      "type": "report",
+      "label": "현대 윤리학에서 인공지능과 도덕적 책임 문제",
+      "level": 4,
+      "report_id": "rpt-20261213-modern-ethics-ai-moral-r",
+      "date": "2026-12-13",
+      "main_category": "인문·철학",
+      "category_path": [
+        "인문·철학",
+        "윤리",
+        "기술 윤리",
+        "인공지능 행위자의 윤리적 책임과 인간의 역할"
+      ],
+      "html_url": "outputs/20261213_modern_ethics_ai_moral_r_Report.html",
+      "pdf_url": "outputs/20261213_modern_ethics_ai_moral_r_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4567,6 +4591,13 @@
       "label": "섬 생태계",
       "level": 2,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "sub:84841affbb447f17",
+      "type": "sub",
+      "label": "기술 윤리",
+      "level": 2,
+      "main_category": "인문·철학"
     },
     {
       "id": "sub:877b901f6298f10e",
@@ -5294,6 +5325,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:11b9cf6bcaebb898",
+      "source": "middle:a63feb363d295fe1",
+      "target": "sub:84841affbb447f17",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:12e084b6e4d6f231",
@@ -10068,6 +10106,13 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:c5935ee9291c29d6",
+      "source": "sub:84841affbb447f17",
+      "target": "detail:f98a89b60c4c9d7d",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:c64c6d3a62f9ebd8",
       "source": "report:rpt-20261022-history-and-political-ef",
       "target": "concept:con-135ff1d8963c0c0f",
@@ -11739,6 +11784,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:ff7b9a369e541da7",
+      "source": "detail:f98a89b60c4c9d7d",
+      "target": "report:rpt-20261213-modern-ethics-ai-moral-r",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:ff83a55878a8183d",

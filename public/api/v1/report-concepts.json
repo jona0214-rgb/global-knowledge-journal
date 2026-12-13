@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-12T16:17:47.407195+09:00",
+  "generated_at": "2026-12-13T14:45:59.945443+09:00",
   "stats": {
-    "reports": 116,
-    "tags": 4322,
+    "reports": 117,
+    "tags": 4357,
     "shared_concepts": 41,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -63415,6 +63415,526 @@
             {
               "reference": "further_reading[3].title",
               "matched_text": "친환경 출판 정책 보고서 – 국제출판협회(IPA)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261213-modern-ethics-ai-moral-r",
+      "date": "2026-12-13",
+      "title": "현대 윤리학에서 인공지능과 도덕적 책임 문제",
+      "main_category": "인문·철학",
+      "tags": [
+        {
+          "tag_id": "tag-44f03e23fc284f46",
+          "label": "도덕적 책임",
+          "normalized_label": "도덕적 책임",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Moral Responsibility"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "도덕적 책임"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "도덕적 책임(Moral Responsibility)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-741c58727d6e9a8d",
+          "label": "법적 쟁점",
+          "normalized_label": "법적 쟁점",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "법적 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3fcfca780d827140",
+          "label": "윤리학",
+          "normalized_label": "윤리학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "윤리학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6403c8825db0670b",
+          "label": "인간 역할",
+          "normalized_label": "인간 역할",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "인간 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-568b65871c05ac89",
+          "label": "인공지능",
+          "normalized_label": "인공지능",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "인공지능"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb4f718adf8a97b4",
+          "label": "책임 분배",
+          "normalized_label": "책임 분배",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Responsibility Allocation"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "책임 분배"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "책임 분배(Responsibility Allocation)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5af4c47d68acea2d",
+          "label": "행위자성",
+          "normalized_label": "행위자성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "행위자성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5f18bc39d958a796",
+          "label": "기술 윤리",
+          "normalized_label": "기술 윤리",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "기술 윤리"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "기술 윤리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c9b53ec1c2122a5e",
+          "label": "설명 가능 인공지능",
+          "normalized_label": "설명 가능 인공지능",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [
+            "Explainable AI"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "설명 가능 인공지능(Explainable AI)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-47b5025df411dc65",
+          "label": "인공지능 행위자",
+          "normalized_label": "인공지능 행위자",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [
+            "AI Agent"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "인공지능 행위자(AI Agent)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4fd546cee4310b64",
+          "label": "윤리",
+          "normalized_label": "윤리",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "윤리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e66da995c903be86",
+          "label": "인공지능 행위자의 윤리적 책임과 인간의 역할",
+          "normalized_label": "인공지능 행위자의 윤리적 책임과 인간의 역할",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "인공지능 행위자의 윤리적 책임과 인간의 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d6b6d0c5d28cd44",
+          "label": "매튜 슈어츠",
+          "normalized_label": "매튜 슈어츠",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "윤리학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "매튜 슈어츠(윤리학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-71626fb5aa303ad5",
+          "label": "기술적 작동 원리 분석",
+          "normalized_label": "기술적 작동 원리 분석",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "기술적 작동 원리 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0f9a457fdcfde2df",
+          "label": "사회문화 영향 평가",
+          "normalized_label": "사회문화 영향 평가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "사회문화 영향 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53b7e520ec4e2b19",
+          "label": "역사적 기원 이해",
+          "normalized_label": "역사적 기원 이해",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "역사적 기원 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-11ee32f6b1e2d89b",
+          "label": "책임 기준과 관리 변화",
+          "normalized_label": "책임 기준과 관리 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "책임 기준과 관리 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7d50c37795bca920",
+          "label": "기본 개념과 용어 정리",
+          "normalized_label": "기본 개념과 용어 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 개념과 용어 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7480e82f034496d4",
+          "label": "도덕 책임 문제의 핵심과 하위 주제",
+          "normalized_label": "도덕 책임 문제의 핵심과 하위 주제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "도덕 책임 문제의 핵심과 하위 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7fe9acb9f5d8ddef",
+          "label": "사회와 문화에 미친 인공지능 영향",
+          "normalized_label": "사회와 문화에 미친 인공지능 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회와 문화에 미친 인공지능 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dfa13979b2b9fc2d",
+          "label": "인공지능 윤리학의 역사적 출발점",
+          "normalized_label": "인공지능 윤리학의 역사적 출발점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "인공지능 윤리학의 역사적 출발점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d8e86242de2a561d",
+          "label": "인공지능과 도덕 책임의 사회적·개인적 함의",
+          "normalized_label": "인공지능과 도덕 책임의 사회적·개인적 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "인공지능과 도덕 책임의 사회적·개인적 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-60183ef60beb9744",
+          "label": "인공지능과 도덕적 책임 문제의 맥락",
+          "normalized_label": "인공지능과 도덕적 책임 문제의 맥락",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "인공지능과 도덕적 책임 문제의 맥락"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-02930768ddeb7d04",
+          "label": "인공지능의 구조와 작동 원리",
+          "normalized_label": "인공지능의 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "인공지능의 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-869aa9b19c78bc5e",
+          "label": "자율주행차 사고와 도덕적 책임 분쟁 사례",
+          "normalized_label": "자율주행차 사고와 도덕적 책임 분쟁 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "자율주행차 사고와 도덕적 책임 분쟁 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3a8685829de26232",
+          "label": "책임 기준과 관리 방식의 변화",
+          "normalized_label": "책임 기준과 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "책임 기준과 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0cc1f2fad87a0a63",
+          "label": "현대 사회에서의 인공지능 책임 문제 현황",
+          "normalized_label": "현대 사회에서의 인공지능 책임 문제 현황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 사회에서의 인공지능 책임 문제 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c2a7fb5c893b0a25",
+          "label": "Ethics of Artificial Intelligence",
+          "normalized_label": "Ethics of Artificial Intelligence",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Ethics of Artificial Intelligence"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53ce963f9845770f",
+          "label": "관련 도서 및 탐구 키워드",
+          "normalized_label": "관련 도서 및 탐구 키워드",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서 및 탐구 키워드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c01aa1489074b038",
+          "label": "인공지능 도덕 책임 관련 주요 쟁점 비교",
+          "normalized_label": "인공지능 도덕 책임 관련 주요 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 인공지능 도덕 책임 관련 주요 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7faa1e388ff359f7",
+          "label": "인공지능 도덕 책임의 현재 쟁점 비교",
+          "normalized_label": "인공지능 도덕 책임의 현재 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 인공지능 도덕 책임의 현재 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b37defb4bec75754",
+          "label": "자율주행차 사고 사례 주요 특징",
+          "normalized_label": "자율주행차 사고 사례 주요 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 자율주행차 사고 사례 주요 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-58218e181ec25c7a",
+          "label": "기술과 사회",
+          "normalized_label": "기술과 사회",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "기술과 사회"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-752543a4762863f3",
+          "label": "인공지능 윤리",
+          "normalized_label": "인공지능 윤리",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "인공지능 윤리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-488aed189d86e165",
+          "label": "책임의 철학",
+          "normalized_label": "책임의 철학",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "책임의 철학"
             }
           ]
         }

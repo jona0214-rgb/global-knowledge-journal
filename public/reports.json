@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-13",
+    "title": "현대 윤리학에서 인공지능과 도덕적 책임 문제",
+    "subtitle": "인공지능 행위자의 도덕적 책임과 인간의 역할을 중심으로",
+    "main_category": "인문·철학",
+    "mid_category": "윤리",
+    "sub_category": "기술 윤리",
+    "detail_category": "인공지능 행위자의 윤리적 책임과 인간의 역할",
+    "taxonomy_version": "2.0",
+    "html_path": "outputs/20261213_modern_ethics_ai_moral_r_Report.html",
+    "pdf_path": "outputs/20261213_modern_ethics_ai_moral_r_Report.pdf",
+    "status": "published_api",
+    "html_url": "outputs/20261213_modern_ethics_ai_moral_r_Report.html",
+    "pdf_url": "outputs/20261213_modern_ethics_ai_moral_r_Report.pdf",
+    "report_id": "rpt-20261213-modern-ethics-ai-moral-r"
+  },
+  {
     "date": "2026-12-12",
     "title": "글로벌 디지털 출판의 지속 가능성: 친환경 전자책과 종이책의 공존 전략",
     "subtitle": "디지털과 전통 출판의 조화를 통해 환경적 지속 가능성을 모색하다",
