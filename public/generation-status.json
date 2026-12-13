@@ -16,5 +16,10 @@
   "run_id": "49073082614",
   "run_attempt": "1",
   "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/49073082614",
-  "source_sha": "bae01a4eec79251fc4b9112d3ab63e5f95d86409"
+  "source_sha": "bae01a4eec79251fc4b9112d3ab63e5f95d86409",
+  "publication_target_kst": "2026-12-13T07:00:00+09:00",
+  "publication_pushed_at": "2026-12-13T09:17:33.192287Z",
+  "publication_schedule_cron": "45 21 * * *",
+  "publication_run_id": "49091769090",
+  "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/49091769090"
 }
