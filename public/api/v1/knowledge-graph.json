@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-13T14:45:59.945443+09:00",
+  "generated_at": "2026-12-14T14:22:08.506270+09:00",
   "stats": {
     "categories": 10,
-    "reports": 117,
-    "nodes": 490,
-    "edges": 625,
+    "reports": 118,
+    "nodes": 493,
+    "edges": 629,
     "concepts": 41,
-    "concept_edges": 186,
+    "concept_edges": 187,
     "semantic_edges": 0
   },
   "nodes": [
@@ -347,10 +347,11 @@
       "level": 5,
       "concept_id": "con-7293f7983e59af61",
       "concept_type": "concept",
-      "report_count": 5,
+      "report_count": 6,
       "main_categories": [
         "경제·경영",
         "기술·공학",
+        "사회·정치·법",
         "언어·미디어·지식",
         "역사·문화"
       ],
@@ -1174,6 +1175,13 @@
       "label": "AI 번역 기술 동향",
       "level": 3,
       "main_category": "언어·미디어·지식"
+    },
+    {
+      "id": "detail:86f63b31d8102c28",
+      "type": "detail",
+      "label": "행정 개혁 정책과 성과 분석",
+      "level": 3,
+      "main_category": "사회·정치·법"
     },
     {
       "id": "detail:8784bdaeffa6b5e1",
@@ -4124,6 +4132,23 @@
       "pdf_url": "outputs/20261213_modern_ethics_ai_moral_r_Report.pdf"
     },
     {
+      "id": "report:rpt-20261214-government-organizationa",
+      "type": "report",
+      "label": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",
+      "level": 4,
+      "report_id": "rpt-20261214-government-organizationa",
+      "date": "2026-12-14",
+      "main_category": "사회·정치·법",
+      "category_path": [
+        "사회·정치·법",
+        "제도와 행정",
+        "공공 행정 혁신",
+        "행정 개혁 정책과 성과 분석"
+      ],
+      "html_url": "outputs/20261214_government_organizationa_Report.html",
+      "pdf_url": "outputs/20261214_government_organizationa_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4731,6 +4756,13 @@
       "label": "미디어 교육",
       "level": 2,
       "main_category": "언어·미디어·지식"
+    },
+    {
+      "id": "sub:b630038d8b5429ad",
+      "type": "sub",
+      "label": "공공 행정 혁신",
+      "level": 2,
+      "main_category": "사회·정치·법"
     },
     {
       "id": "sub:b74bbc1aefd39888",
@@ -6240,6 +6272,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:39a61a5e8968aa79",
+      "source": "report:rpt-20261214-government-organizationa",
+      "target": "concept:con-7293f7983e59af61",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[7]",
+          "matched_text": "지속 가능성"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:39d9e5ca9a7ce2af",
       "source": "report:rpt-20260821-punctuation-birth-comma",
       "target": "concept:con-a2ff54106aeeeb39",
@@ -7599,6 +7646,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:71130e0eb0bcd4c0",
+      "source": "sub:b630038d8b5429ad",
+      "target": "detail:86f63b31d8102c28",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:7147d0229fb1b7cd",
@@ -9355,6 +9409,13 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:acd3bfa76af072a0",
+      "source": "detail:86f63b31d8102c28",
+      "target": "report:rpt-20261214-government-organizationa",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:ace47e926834b4bb",
       "source": "detail:947641bbf4d4a5ae",
       "target": "report:rpt-20260917-river-memory-meandering",
@@ -9712,6 +9773,13 @@
       "id": "edge:b795d0396c9d809b",
       "source": "sub:3207b77da325030e",
       "target": "detail:1b1dd9b990201286",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:b87cf53f6efdc1d2",
+      "source": "middle:7192221e7d7c97c4",
+      "target": "sub:b630038d8b5429ad",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

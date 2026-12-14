@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-14T00:00:00+09:00",
+    "workflow_started_at": "2026-12-14T05:19:53Z",
+    "generation_started_at": "2026-12-14T05:20:37.720849Z",
+    "generation_completed_at": "2026-12-14T05:22:07.428727Z",
+    "catalog_updated_at": "2026-12-14T05:22:08.507786Z",
+    "scheduler_delay_seconds": 51593,
+    "setup_duration_seconds": 45,
+    "generation_duration_seconds": 91,
+    "validation_attempts": 1,
+    "run_id": "49218567476",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/49218567476",
+    "source_sha": "20c67ede3375a0cc162e4b12f1222179cd11aacb"
+  },
+  {
     "date": "2026-12-13",
     "title": "현대 윤리학에서 인공지능과 도덕적 책임 문제",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "43662559336",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43662559336"
-  },
-  {
-    "date": "2026-11-14",
-    "title": "법정 언어의 다양성과 법률 접근성 문제",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-14T00:00:00+09:00",
-    "workflow_started_at": "2026-11-13T20:59:55Z",
-    "generation_started_at": "2026-11-13T21:00:36.894722Z",
-    "generation_completed_at": "2026-11-13T21:01:53.558436Z",
-    "catalog_updated_at": "2026-11-13T21:01:54.922308Z",
-    "scheduler_delay_seconds": 21595,
-    "setup_duration_seconds": 42,
-    "generation_duration_seconds": 78,
-    "validation_attempts": 1,
-    "run_id": "43506635561",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43506635561",
-    "source_sha": "ff8afde67f4a8f25ec34b1137a6d8dc9e9218ebd",
-    "publication_target_kst": "2026-11-14T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-14T01:49:13.979186Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "43542819500",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43542819500"
   }
 ]

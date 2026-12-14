@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-14",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2647,6 +2647,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261213_modern_ethics_ai_moral_r_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261213_modern_ethics_ai_moral_r_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261214-government-organizational-innovation-and-change",
+      "date": "2026-12-14",
+      "title": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",
+      "main_category": "사회·정치·법",
+      "mid_category": "제도와 행정",
+      "sub_category": "공공 행정 혁신",
+      "detail_category": "행정 개혁 정책과 성과 분석",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "정부 혁신",
+        "행정 개혁",
+        "공공 서비스",
+        "조직 변화",
+        "정책 효과",
+        "공공 부문",
+        "성과 관리",
+        "지속 가능성"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261214_government_organizationa_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261214_government_organizationa_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2663,13 +2686,13 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "인문·철학",
-    "next_main_category": "사회·정치·법",
-    "next_index": 1,
+    "last_main_category": "사회·정치·법",
+    "next_main_category": "경제·경영",
+    "next_index": 2,
     "completed_cycles": 12,
     "published_counts": {
       "인문·철학": 13,
-      "사회·정치·법": 11,
+      "사회·정치·법": 12,
       "경제·경영": 11,
       "과학·수학": 11,
       "기술·공학": 12,
@@ -2680,7 +2703,6 @@
       "언어·미디어·지식": 13
     },
     "recent_main_categories": [
-      "사회·정치·법",
       "경제·경영",
       "과학·수학",
       "기술·공학",
@@ -2689,7 +2711,8 @@
       "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
-      "인문·철학"
+      "인문·철학",
+      "사회·정치·법"
     ]
   },
   "candidate_pool": [
@@ -4080,7 +4103,7 @@
       "sub_category": "공공 행정 혁신",
       "detail_category": "행정 개혁 정책과 성과 분석",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

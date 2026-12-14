@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-13T14:45:59.945443+09:00",
+  "generated_at": "2026-12-14T14:22:08.506270+09:00",
   "stats": {
-    "reports": 117,
-    "tags": 4357,
+    "reports": 118,
+    "tags": 4396,
     "shared_concepts": 41,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -63939,6 +63939,570 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261214-government-organizationa",
+      "date": "2026-12-14",
+      "title": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",
+      "main_category": "사회·정치·법",
+      "tags": [
+        {
+          "tag_id": "tag-caae09696c85f414",
+          "label": "공공 부문",
+          "normalized_label": "공공 부문",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "공공 부문"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1b62d16919b334ac",
+          "label": "공공 서비스",
+          "normalized_label": "공공 서비스",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "공공 서비스"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3b0131ed71432c6b",
+          "label": "정책 효과",
+          "normalized_label": "정책 효과",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "정책 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-722d0e6fc17072ec",
+          "label": "조직 변화",
+          "normalized_label": "조직 변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "조직 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7293f7983e59af61",
+          "label": "지속 가능성",
+          "normalized_label": "지속 가능성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-03afaecf79bae3dc",
+          "label": "행정 개혁",
+          "normalized_label": "행정 개혁",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "행정 개혁"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "행정 개혁"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e6f5bf9fca1b090d",
+          "label": "정부 혁신",
+          "normalized_label": "정부 혁신",
+          "type": "institution",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "정부 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0b8d6c2faebf4811",
+          "label": "성과 관리",
+          "normalized_label": "성과 관리",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "성과 관리"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "성과 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-acabe27e2a343961",
+          "label": "시민 참여",
+          "normalized_label": "시민 참여",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "시민 참여"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4be8c3b89a3b05d1",
+          "label": "디지털 정부",
+          "normalized_label": "디지털 정부",
+          "type": "method",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "디지털 정부"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d6e3670bebe16db0",
+          "label": "제도와 행정",
+          "normalized_label": "제도와 행정",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "제도와 행정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fce9be332f62b52a",
+          "label": "공공 행정 혁신",
+          "normalized_label": "공공 행정 혁신",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "공공 행정 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9f15cf84053de8ea",
+          "label": "행정 개혁 정책과 성과 분석",
+          "normalized_label": "행정 개혁 정책과 성과 분석",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "행정 개혁 정책과 성과 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-763aaa027eaf5afd",
+          "label": "OECD",
+          "normalized_label": "OECD",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "경제협력개발기구"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "OECD(경제협력개발기구)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-acacdbd2b4bfb62e",
+          "label": "디지털 기술 도입 및 시스템 혁신",
+          "normalized_label": "디지털 기술 도입 및 시스템 혁신",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "디지털 기술 도입 및 시스템 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d86fff64e696be61",
+          "label": "사회 변화와 개혁 필요성 대두",
+          "normalized_label": "사회 변화와 개혁 필요성 대두",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "사회 변화와 개혁 필요성 대두"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1e0a342ff2816b42",
+          "label": "성과 평가 및 지속적 개선",
+          "normalized_label": "성과 평가 및 지속적 개선",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "성과 평가 및 지속적 개선"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f56cf30d71d89324",
+          "label": "시민 참여와 투명성 강화",
+          "normalized_label": "시민 참여와 투명성 강화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "시민 참여와 투명성 강화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8f8149a9266c89e2",
+          "label": "조직 구조 및 제도 개편",
+          "normalized_label": "조직 구조 및 제도 개편",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "조직 구조 및 제도 개편"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-56d6ee69d57c0709",
+          "label": "공공 행정 혁신의 기본 개념과 핵심 용어",
+          "normalized_label": "공공 행정 혁신의 기본 개념과 핵심 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "공공 행정 혁신의 기본 개념과 핵심 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b9cdd7f4537d3d07",
+          "label": "성과 측정과 규범 관리 방식의 변화",
+          "normalized_label": "성과 측정과 규범 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "성과 측정과 규범 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-358d02a926c33660",
+          "label": "정부 조직 혁신의 대표 사례: 디지털 정부 전환 전략",
+          "normalized_label": "정부 조직 혁신의 대표 사례: 디지털 정부 전환 전략",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "정부 조직 혁신의 대표 사례: 디지털 정부 전환 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-452c6bf3038217f7",
+          "label": "행정 개혁의 구조와 작동 원리 변화",
+          "normalized_label": "행정 개혁의 구조와 작동 원리 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "행정 개혁의 구조와 작동 원리 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7955d732bfad1922",
+          "label": "행정 개혁의 사회문화적 영향",
+          "normalized_label": "행정 개혁의 사회문화적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "행정 개혁의 사회문화적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4c2a8621217b9adc",
+          "label": "행정 개혁의 역사적 출발점과 발전 과정",
+          "normalized_label": "행정 개혁의 역사적 출발점과 발전 과정",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "행정 개혁의 역사적 출발점과 발전 과정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-467477dd780af1cb",
+          "label": "행정 개혁의 중요성과 최근 변화의 맥락",
+          "normalized_label": "행정 개혁의 중요성과 최근 변화의 맥락",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "행정 개혁의 중요성과 최근 변화의 맥락"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-15911a73d418fd2f",
+          "label": "행정 개혁의 핵심 쟁점과 심층 분석",
+          "normalized_label": "행정 개혁의 핵심 쟁점과 심층 분석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "행정 개혁의 핵심 쟁점과 심층 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e89a63d84f2c818e",
+          "label": "행정 개혁이 개인과 사회에 미치는 의미",
+          "normalized_label": "행정 개혁이 개인과 사회에 미치는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "행정 개혁이 개인과 사회에 미치는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-96d92aa894f6bb94",
+          "label": "현재 행정 개혁의 동향과 과제",
+          "normalized_label": "현재 행정 개혁의 동향과 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 행정 개혁의 동향과 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c7d1acda976fb0bc",
+          "label": "Enhancing Public Sector Efficiency: Challenges and Opportunities",
+          "normalized_label": "Enhancing Public Sector Efficiency: Challenges and Opportunities",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Enhancing Public Sector Efficiency: Challenges and Opportunities"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-790c15236714fbd5",
+          "label": "더 읽을거리: 관련 도서 및 탐구 주제",
+          "normalized_label": "더 읽을거리: 관련 도서 및 탐구 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을거리: 관련 도서 및 탐구 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-26f0eeae6cd7f11d",
+          "label": "디지털 정부 전환 사례 특징",
+          "normalized_label": "디지털 정부 전환 사례 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 디지털 정부 전환 사례 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2f32365537a68b9f",
+          "label": "행정 개혁 주요 유형별 특징 비교",
+          "normalized_label": "행정 개혁 주요 유형별 특징 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 행정 개혁 주요 유형별 특징 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1f03def80cd904aa",
+          "label": "현재 행정 개혁의 주요 쟁점과 대응 현황",
+          "normalized_label": "현재 행정 개혁의 주요 쟁점과 대응 현황",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현재 행정 개혁의 주요 쟁점과 대응 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5cd6a530f937ee88",
+          "label": "『공공 부문 조직과 인적 자원 관리』",
+          "normalized_label": "『공공 부문 조직과 인적 자원 관리』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『공공 부문 조직과 인적 자원 관리』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2b872366d5f1a7ac",
+          "label": "『디지털 시대의 행정 개혁』",
+          "normalized_label": "『디지털 시대의 행정 개혁』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『디지털 시대의 행정 개혁』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-32535d29d4fb571e",
+          "label": "『정부 혁신과 공공정책』",
+          "normalized_label": "『정부 혁신과 공공정책』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『정부 혁신과 공공정책』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ffb49f915b2a332e",
+          "label": "성과 기반 관리 연구",
+          "normalized_label": "성과 기반 관리 연구",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "성과 기반 관리 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-552ebc80cca41f45",
+          "label": "시민 참여와 거버넌스",
+          "normalized_label": "시민 참여와 거버넌스",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[4].title",
+              "matched_text": "시민 참여와 거버넌스"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -65861,6 +66425,77 @@
       ]
     },
     {
+      "concept_id": "con-7293f7983e59af61",
+      "label": "지속 가능성",
+      "normalized_label": "지속 가능성",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 6,
+      "main_categories": [
+        "경제·경영",
+        "기술·공학",
+        "사회·정치·법",
+        "언어·미디어·지식",
+        "역사·문화"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261005-eco-friendly-water-treat",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261102-fair-trade-movement-and",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261210-clothing-production-and",
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261212-global-digital-publishin",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261214-government-organizationa",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "지속 가능성"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-58404b066eaba0aa",
       "label": "환경 영향",
       "normalized_label": "환경 영향",
@@ -65986,67 +66621,6 @@
             {
               "reference": "keywords[3]",
               "matched_text": "에너지 효율"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-7293f7983e59af61",
-      "label": "지속 가능성",
-      "normalized_label": "지속 가능성",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 5,
-      "main_categories": [
-        "경제·경영",
-        "기술·공학",
-        "언어·미디어·지식",
-        "역사·문화"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20261005-eco-friendly-water-treat",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261102-fair-trade-movement-and",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261117-dosibigdata-digitaltwin",
-          "evidence": [
-            {
-              "reference": "keywords[7]",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261210-clothing-production-and",
-          "evidence": [
-            {
-              "reference": "term_box.items[3].term",
-              "matched_text": "지속 가능성"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261212-global-digital-publishin",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "지속 가능성"
             }
           ]
         }
