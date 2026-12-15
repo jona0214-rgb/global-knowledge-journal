@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-14T14:22:08.506270+09:00",
+  "last_updated": "2026-12-15T23:02:48.699885+09:00",
   "reports": [
+    {
+      "date": "2026-12-15",
+      "title": "노동시장 유연화가 고용 안정성에 미치는 영향과 정책적 시사점",
+      "subtitle": "노동시장 유연화 정책이 고용 안정성에 미치는 영향과 이를 바탕으로 한 정책 방향 탐구",
+      "main_category": "경제·경영",
+      "mid_category": "경제",
+      "sub_category": "노동",
+      "detail_category": "고용 정책과 효과",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261215_labor_market_flexibility_Report.html",
+      "pdf_path": "outputs/20261215_labor_market_flexibility_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261215_labor_market_flexibility_Report.html",
+      "pdf_url": "outputs/20261215_labor_market_flexibility_Report.pdf",
+      "report_id": "rpt-20261215-labor-market-flexibility"
+    },
     {
       "date": "2026-12-14",
       "title": "정부 조직의 혁신과 변화: 행정 개혁이 공공 서비스에 미친 효과",

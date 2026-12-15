@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-14T14:22:08.506270+09:00",
+  "generated_at": "2026-12-15T23:02:48.699885+09:00",
   "stats": {
-    "reports": 118,
-    "tags": 4396,
-    "shared_concepts": 41,
+    "reports": 119,
+    "tags": 4434,
+    "shared_concepts": 42,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -64503,6 +64503,560 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261215-labor-market-flexibility",
+      "date": "2026-12-15",
+      "title": "노동시장 유연화가 고용 안정성에 미치는 영향과 정책적 시사점",
+      "main_category": "경제·경영",
+      "tags": [
+        {
+          "tag_id": "tag-941c7475d52753f4",
+          "label": "고용 보호",
+          "normalized_label": "고용 보호",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "고용 보호"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-41a685ca0dcd5724",
+          "label": "근로조건",
+          "normalized_label": "근로조건",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "근로조건"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-df52f37bd6cf9f6a",
+          "label": "노동 정책",
+          "normalized_label": "노동 정책",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "노동 정책"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-469c51c90e201911",
+          "label": "비정규직",
+          "normalized_label": "비정규직",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "비정규직"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "비정규직"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5c2cb8fa4652a782",
+          "label": "유연 근무",
+          "normalized_label": "유연 근무",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "유연 근무"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1e06c7cd3b1d3a4b",
+          "label": "정책 평가",
+          "normalized_label": "정책 평가",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "정책 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-06172bb5691513d6",
+          "label": "노동시장 유연화",
+          "normalized_label": "노동시장 유연화",
+          "type": "institution",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "노동시장 유연화"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "노동시장 유연화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-02019e3bf5f76925",
+          "label": "고용 안정성",
+          "normalized_label": "고용 안정성",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "고용 안정성"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "고용 안정성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a30dc54b2a5018af",
+          "label": "플랫폼 노동",
+          "normalized_label": "플랫폼 노동",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "플랫폼 노동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b367eadd35aa44c3",
+          "label": "경제",
+          "normalized_label": "경제",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "경제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4100f555bb97db3b",
+          "label": "노동",
+          "normalized_label": "노동",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "노동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-252809db7fa07ac9",
+          "label": "고용 정책과 효과",
+          "normalized_label": "고용 정책과 효과",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "고용 정책과 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ff5934cc111754fd",
+          "label": "국제노동기구",
+          "normalized_label": "국제노동기구",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "ILO"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제노동기구(ILO)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-42912ae35b09523c",
+          "label": "고용 형태 다변화",
+          "normalized_label": "고용 형태 다변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "고용 형태 다변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-649ff222aa6e24aa",
+          "label": "근로 조건 변화",
+          "normalized_label": "근로 조건 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "근로 조건 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-95cfb08de198fb67",
+          "label": "노동시장 유연성 확장",
+          "normalized_label": "노동시장 유연성 확장",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "노동시장 유연성 확장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f3e3ab3ca6b3ae8c",
+          "label": "사회적·경제적 변화 촉발",
+          "normalized_label": "사회적·경제적 변화 촉발",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "사회적·경제적 변화 촉발"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-52e4fb38a008b8a1",
+          "label": "정책적 보호 및 조정",
+          "normalized_label": "정책적 보호 및 조정",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "정책적 보호 및 조정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b8d66f0367cc06cd",
+          "label": "노동시장 유연화 구조와 작동 원리",
+          "normalized_label": "노동시장 유연화 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "노동시장 유연화 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8076fee5db83384f",
+          "label": "노동시장 유연화와 고용 안정성: 중요한 사회경제적 쟁점",
+          "normalized_label": "노동시장 유연화와 고용 안정성: 중요한 사회경제적 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "노동시장 유연화와 고용 안정성: 중요한 사회경제적 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-599e86d3998b4b10",
+          "label": "노동시장 유연화와 고용 안정성의 사회경제적 의미",
+          "normalized_label": "노동시장 유연화와 고용 안정성의 사회경제적 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "노동시장 유연화와 고용 안정성의 사회경제적 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a671cf6b63605849",
+          "label": "노동시장 유연화의 역사적 기원",
+          "normalized_label": "노동시장 유연화의 역사적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "노동시장 유연화의 역사적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-89838007ac0925af",
+          "label": "사회문화적 영향과 노동자의 삶",
+          "normalized_label": "사회문화적 영향과 노동자의 삶",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회문화적 영향과 노동자의 삶"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9b795278b6f15cda",
+          "label": "세계와 한국 노동시장 유연화 및 고용 안정성 현황",
+          "normalized_label": "세계와 한국 노동시장 유연화 및 고용 안정성 현황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "세계와 한국 노동시장 유연화 및 고용 안정성 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2b86c9298bb25fca",
+          "label": "스웨덴 노동시장 유연화 정책과 고용 안정성 사례",
+          "normalized_label": "스웨덴 노동시장 유연화 정책과 고용 안정성 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "스웨덴 노동시장 유연화 정책과 고용 안정성 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-16f8e4d7848f618a",
+          "label": "유연성 지표와 고용 안정성 측정, 관리",
+          "normalized_label": "유연성 지표와 고용 안정성 측정, 관리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "유연성 지표와 고용 안정성 측정, 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-717d43154b6ee09d",
+          "label": "핵심 개념과 기본 용어 정리",
+          "normalized_label": "핵심 개념과 기본 용어 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "핵심 개념과 기본 용어 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8df6c6d2f3418ba0",
+          "label": "핵심 쟁점과 분석 틀",
+          "normalized_label": "핵심 쟁점과 분석 틀",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "핵심 쟁점과 분석 틀"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5420ac5528a0bbcf",
+          "label": "현대적 쟁점과 미래 정책 과제",
+          "normalized_label": "현대적 쟁점과 미래 정책 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대적 쟁점과 미래 정책 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ea1eab57ee635edc",
+          "label": "World Employment and Social Outlook",
+          "normalized_label": "World Employment and Social Outlook",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "World Employment and Social Outlook"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-83477061ef466b26",
+          "label": "노동시장 유연화 관련 현대 쟁점",
+          "normalized_label": "노동시장 유연화 관련 현대 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 노동시장 유연화 관련 현대 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-757969b780c2cade",
+          "label": "노동시장 유연화와 고용 안정성 주요 요소 비교",
+          "normalized_label": "노동시장 유연화와 고용 안정성 주요 요소 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 노동시장 유연화와 고용 안정성 주요 요소 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fa651e07eb804a36",
+          "label": "더 읽을거리, 탐구 키워드, 확장 주제",
+          "normalized_label": "더 읽을거리, 탐구 키워드, 확장 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을거리, 탐구 키워드, 확장 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-40e054d03ea7840f",
+          "label": "스웨덴 유연성-안정성(Flexicurity) 모델 특징",
+          "normalized_label": "스웨덴 유연성-안정성(Flexicurity) 모델 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 스웨덴 유연성-안정성(Flexicurity) 모델 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f94b1eef6660352d",
+          "label": "Employment and Social Developments in Europe",
+          "normalized_label": "Employment and Social Developments in Europe",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "Employment and Social Developments in Europe"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-23c422c0fdf12187",
+          "label": "Just Work",
+          "normalized_label": "Just Work",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "Just Work"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2286b22ded015f7f",
+          "label": "Labor Market Flexibility and Employment Protection in OECD Countries",
+          "normalized_label": "Labor Market Flexibility and Employment Protection in OECD Countries",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "Labor Market Flexibility and Employment Protection in OECD Countries"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2e5bd5da1313bc83",
+          "label": "The Platform Economy and Labor Protection",
+          "normalized_label": "The Platform Economy and Labor Protection",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "The Platform Economy and Labor Protection"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -67493,6 +68047,46 @@
             {
               "reference": "term_box.items[3].term",
               "matched_text": "분류 체계(classification system)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-469c51c90e201911",
+      "label": "비정규직",
+      "normalized_label": "비정규직",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "경제·경영",
+        "사회·정치·법"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261101-social-structure-change",
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "비정규직"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "비정규직"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261215-labor-market-flexibility",
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "비정규직"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "비정규직"
             }
           ]
         }

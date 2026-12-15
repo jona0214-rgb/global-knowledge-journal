@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-14T14:22:08.506270+09:00",
+  "generated_at": "2026-12-15T23:02:48.699885+09:00",
   "stats": {
     "categories": 10,
-    "reports": 118,
-    "nodes": 493,
-    "edges": 629,
-    "concepts": 41,
-    "concept_edges": 187,
+    "reports": 119,
+    "nodes": 497,
+    "edges": 634,
+    "concepts": 42,
+    "concept_edges": 189,
     "semantic_edges": 0
   },
   "nodes": [
@@ -231,6 +231,20 @@
       "main_categories": [
         "경제·경영",
         "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-469c51c90e201911",
+      "type": "concept",
+      "label": "비정규직",
+      "level": 5,
+      "concept_id": "con-469c51c90e201911",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "경제·경영",
+        "사회·정치·법"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -790,6 +804,13 @@
       "label": "증명 기법과 사고력 향상",
       "level": 3,
       "main_category": "과학·수학"
+    },
+    {
+      "id": "detail:124b942213493e1b",
+      "type": "detail",
+      "label": "고용 정책과 효과",
+      "level": 3,
+      "main_category": "경제·경영"
     },
     {
       "id": "detail:1421e8804a13bfb1",
@@ -4149,6 +4170,23 @@
       "pdf_url": "outputs/20261214_government_organizationa_Report.pdf"
     },
     {
+      "id": "report:rpt-20261215-labor-market-flexibility",
+      "type": "report",
+      "label": "노동시장 유연화가 고용 안정성에 미치는 영향과 정책적 시사점",
+      "level": 4,
+      "report_id": "rpt-20261215-labor-market-flexibility",
+      "date": "2026-12-15",
+      "main_category": "경제·경영",
+      "category_path": [
+        "경제·경영",
+        "경제",
+        "노동",
+        "고용 정책과 효과"
+      ],
+      "html_url": "outputs/20261215_labor_market_flexibility_Report.html",
+      "pdf_url": "outputs/20261215_labor_market_flexibility_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4693,6 +4731,13 @@
       "label": "향신료와 해상무역",
       "level": 2,
       "main_category": "역사·문화"
+    },
+    {
+      "id": "sub:9a8426f404dc94b9",
+      "type": "sub",
+      "label": "노동",
+      "level": 2,
+      "main_category": "경제·경영"
     },
     {
       "id": "sub:a1190e4b9aa3df96",
@@ -5381,6 +5426,13 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:131bfeb7722f5c54",
+      "source": "middle:54353972a8423855",
+      "target": "sub:9a8426f404dc94b9",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:13746e93aa4cf858",
       "source": "sub:0e442cc2b1d18151",
       "target": "detail:f140bbe44c7949c0",
@@ -5598,6 +5650,25 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:1e64fbb324286864",
+      "source": "report:rpt-20261101-social-structure-change",
+      "target": "concept:con-469c51c90e201911",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[0]",
+          "matched_text": "비정규직"
+        },
+        {
+          "reference": "term_box.items[0].term",
+          "matched_text": "비정규직"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:1ee6aebed09fbec2",
       "source": "category:9de06b299a735751",
       "target": "middle:fe9cff16be2ddb97",
@@ -5768,6 +5839,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:28839bcacda72b2f",
+      "source": "sub:9a8426f404dc94b9",
+      "target": "detail:124b942213493e1b",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:28eb5fd5e8276c7d",
@@ -6312,6 +6390,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:3b7aa5973f26a9c7",
+      "source": "detail:124b942213493e1b",
+      "target": "report:rpt-20261215-labor-market-flexibility",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:3ba4abd5a56ed5b6",
@@ -11726,6 +11811,25 @@
       "target": "detail:704d751b6b29c437",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:fc09f78584e8e644",
+      "source": "report:rpt-20261215-labor-market-flexibility",
+      "target": "concept:con-469c51c90e201911",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[2]",
+          "matched_text": "비정규직"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "비정규직"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:fc37dc1495961a4d",
