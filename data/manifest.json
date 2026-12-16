@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-15T23:02:48.699885+09:00",
+  "last_updated": "2026-12-16T16:13:55.261240+09:00",
   "reports": [
+    {
+      "date": "2026-12-16",
+      "title": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+      "subtitle": "외계 행성을 발견하고 거주 가능성을 평가하는 최신 과학 기술과 우주 생명 연구",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "천문",
+      "detail_category": "외계 행성 탐지 기술과 거주 가능성 평가",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261216_exoplanet_exploration_sc_Report.html",
+      "pdf_path": "outputs/20261216_exoplanet_exploration_sc_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261216_exoplanet_exploration_sc_Report.html",
+      "pdf_url": "outputs/20261216_exoplanet_exploration_sc_Report.pdf",
+      "report_id": "rpt-20261216-exoplanet-exploration-sc"
+    },
     {
       "date": "2026-12-15",
       "title": "노동시장 유연화가 고용 안정성에 미치는 영향과 정책적 시사점",

@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-15T23:02:48.699885+09:00",
+  "generated_at": "2026-12-16T16:13:55.261240+09:00",
   "stats": {
     "categories": 10,
-    "reports": 119,
-    "nodes": 497,
-    "edges": 634,
+    "reports": 120,
+    "nodes": 500,
+    "edges": 637,
     "concepts": 42,
     "concept_edges": 189,
     "semantic_edges": 0
@@ -1266,6 +1266,13 @@
       "label": "3D 프린팅 응용과 혁신",
       "level": 3,
       "main_category": "기술·공학"
+    },
+    {
+      "id": "detail:945851efcdaa60de",
+      "type": "detail",
+      "label": "외계 행성 탐지 기술과 거주 가능성 평가",
+      "level": 3,
+      "main_category": "과학·수학"
     },
     {
       "id": "detail:947641bbf4d4a5ae",
@@ -4187,6 +4194,23 @@
       "pdf_url": "outputs/20261215_labor_market_flexibility_Report.pdf"
     },
     {
+      "id": "report:rpt-20261216-exoplanet-exploration-sc",
+      "type": "report",
+      "label": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+      "level": 4,
+      "report_id": "rpt-20261216-exoplanet-exploration-sc",
+      "date": "2026-12-16",
+      "main_category": "과학·수학",
+      "category_path": [
+        "과학·수학",
+        "과학·수학",
+        "천문",
+        "외계 행성 탐지 기술과 거주 가능성 평가"
+      ],
+      "html_url": "outputs/20261216_exoplanet_exploration_sc_Report.html",
+      "pdf_url": "outputs/20261216_exoplanet_exploration_sc_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4206,6 +4230,13 @@
       "label": "첨단 제조",
       "level": 2,
       "main_category": "기술·공학"
+    },
+    {
+      "id": "sub:0c19af6dee7f2f72",
+      "type": "sub",
+      "label": "천문",
+      "level": 2,
+      "main_category": "과학·수학"
     },
     {
       "id": "sub:0e442cc2b1d18151",
@@ -6433,6 +6464,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:3f87efcff5d49fb2",
+      "source": "sub:0c19af6dee7f2f72",
+      "target": "detail:945851efcdaa60de",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:3fb7274768bc473f",
@@ -9583,6 +9621,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:af8926f0e9d902de",
+      "source": "middle:9298cfb8e037f7cc",
+      "target": "sub:0c19af6dee7f2f72",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:afd6e14b83031ad7",
       "source": "report:rpt-20261123-modern-individualism-col",
       "target": "concept:con-f6b070ac3797aa0b",
@@ -10615,6 +10660,13 @@
       "id": "edge:d4273d8ff7303707",
       "source": "sub:76bdb8c1d288fde4",
       "target": "detail:54f59e19866706d7",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:d43590ced1eafca6",
+      "source": "detail:945851efcdaa60de",
+      "target": "report:rpt-20261216-exoplanet-exploration-sc",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

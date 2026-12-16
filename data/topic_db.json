@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2693,6 +2693,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261215_labor_market_flexibility_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261215_labor_market_flexibility_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261216-exoplanet-exploration-scientific-methods",
+      "date": "2026-12-16",
+      "title": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "천문",
+      "detail_category": "외계 행성 탐지 기술과 거주 가능성 평가",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "외계 행성",
+        "탐사 기술",
+        "거주 가능성",
+        "우주 생명",
+        "추가 관측법",
+        "생명 징후",
+        "천문학",
+        "행성 대기 분석"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261216_exoplanet_exploration_sc_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261216_exoplanet_exploration_sc_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2709,15 +2732,15 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "경제·경영",
-    "next_main_category": "과학·수학",
-    "next_index": 3,
+    "last_main_category": "과학·수학",
+    "next_main_category": "기술·공학",
+    "next_index": 4,
     "completed_cycles": 12,
     "published_counts": {
       "인문·철학": 13,
       "사회·정치·법": 12,
       "경제·경영": 12,
-      "과학·수학": 11,
+      "과학·수학": 12,
       "기술·공학": 12,
       "생명·건강": 11,
       "자연·환경·지리": 11,
@@ -2726,7 +2749,6 @@
       "언어·미디어·지식": 13
     },
     "recent_main_categories": [
-      "과학·수학",
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
@@ -2735,7 +2757,8 @@
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
-      "경제·경영"
+      "경제·경영",
+      "과학·수학"
     ]
   },
   "candidate_pool": [
@@ -4166,7 +4189,7 @@
       "sub_category": "천문",
       "detail_category": "외계 행성 탐지 기술과 거주 가능성 평가",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

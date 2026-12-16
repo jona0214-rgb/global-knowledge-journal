@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-16",
+    "title": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-16T00:00:00+09:00",
+    "workflow_started_at": "2026-12-16T07:12:01Z",
+    "generation_started_at": "2026-12-16T07:12:35.007485Z",
+    "generation_completed_at": "2026-12-16T07:13:54.027001Z",
+    "catalog_updated_at": "2026-12-16T07:13:55.264273Z",
+    "scheduler_delay_seconds": 58321,
+    "setup_duration_seconds": 34,
+    "generation_duration_seconds": 80,
+    "validation_attempts": 1,
+    "run_id": "49741524891",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/49741524891",
+    "source_sha": "b7d23a19ad544a35991755bb60a1b2586680fd95"
+  },
+  {
     "date": "2026-12-15",
     "title": "노동시장 유연화가 고용 안정성에 미치는 영향과 정책적 시사점",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "44015434984",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44015434984"
-  },
-  {
-    "date": "2026-11-16",
-    "title": "별의 진화: 수소 핵융합에서 초신성까지 우주의 거대한 순환",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-16T00:00:00+09:00",
-    "workflow_started_at": "2026-11-15T19:58:05Z",
-    "generation_started_at": "2026-11-15T19:58:32.655697Z",
-    "generation_completed_at": "2026-11-15T19:59:18.811294Z",
-    "catalog_updated_at": "2026-11-15T19:59:20.088580Z",
-    "scheduler_delay_seconds": 17885,
-    "setup_duration_seconds": 28,
-    "generation_duration_seconds": 47,
-    "validation_attempts": 1,
-    "run_id": "43755337345",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43755337345",
-    "source_sha": "b9b81269bf7aa817e7589f402814c719e18a0f98",
-    "publication_target_kst": "2026-11-16T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-16T01:24:15.363473Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "43786051165",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/43786051165"
   }
 ]

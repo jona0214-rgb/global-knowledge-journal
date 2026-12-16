@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-15T23:02:48.699885+09:00",
+  "generated_at": "2026-12-16T16:13:55.261240+09:00",
   "stats": {
-    "reports": 119,
-    "tags": 4434,
+    "reports": 120,
+    "tags": 4473,
     "shared_concepts": 42,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -65053,6 +65053,572 @@
             {
               "reference": "further_reading[2].title",
               "matched_text": "The Platform Economy and Labor Protection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261216-exoplanet-exploration-sc",
+      "date": "2026-12-16",
+      "title": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",
+      "main_category": "과학·수학",
+      "tags": [
+        {
+          "tag_id": "tag-84635a145ae455ae",
+          "label": "거주 가능성",
+          "normalized_label": "거주 가능성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "거주 가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1176542ef6d5a415",
+          "label": "생명 징후",
+          "normalized_label": "생명 징후",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "생명 징후"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-04a3f7b41b6bfc74",
+          "label": "외계 행성",
+          "normalized_label": "외계 행성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "exoplanet"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "외계 행성"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "외계 행성(exoplanet)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8b1a284f59aaa222",
+          "label": "우주 생명",
+          "normalized_label": "우주 생명",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "우주 생명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-024601ce7ebc0d0f",
+          "label": "천문학",
+          "normalized_label": "천문학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "천문학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-601da0157b5a04f7",
+          "label": "추가 관측법",
+          "normalized_label": "추가 관측법",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "추가 관측법"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-25c46c9e5ee9781c",
+          "label": "행성 대기 분석",
+          "normalized_label": "행성 대기 분석",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "행성 대기 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2f2f2e46395c09d2",
+          "label": "탐사 기술",
+          "normalized_label": "탐사 기술",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "탐사 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ef08cd575d10617b",
+          "label": "거주 가능 구역",
+          "normalized_label": "거주 가능 구역",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "habitable zone"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "거주 가능 구역(habitable zone)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-05a0915ed75042fb",
+          "label": "바이오마커",
+          "normalized_label": "바이오마커",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "biomarker"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "바이오마커(biomarker)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e965790f1d83613a",
+          "label": "트랜짓 방법",
+          "normalized_label": "트랜짓 방법",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "transit method"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "트랜짓 방법(transit method)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afd2314ea5223554",
+          "label": "과학·수학",
+          "normalized_label": "과학·수학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "과학·수학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7fc430e1a10db321",
+          "label": "천문",
+          "normalized_label": "천문",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "천문"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e8bee20c263f665a",
+          "label": "외계 행성 탐지 기술과 거주 가능성 평가",
+          "normalized_label": "외계 행성 탐지 기술과 거주 가능성 평가",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "외계 행성 탐지 기술과 거주 가능성 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a58a042af55cb0fb",
+          "label": "사라 세이건",
+          "normalized_label": "사라 세이건",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "사라 세이건, 천문학자"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3b5ee2c24889ded3",
+          "label": "거주 가능성 평가",
+          "normalized_label": "거주 가능성 평가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "거주 가능성 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-20c73e33a5171d41",
+          "label": "결과 해석 및 확장 연구",
+          "normalized_label": "결과 해석 및 확장 연구",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "결과 해석 및 확장 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fa4540d62accbdb6",
+          "label": "생명 징후 탐색",
+          "normalized_label": "생명 징후 탐색",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "생명 징후 탐색"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9716ac04359cb6f5",
+          "label": "행성 탐지",
+          "normalized_label": "행성 탐지",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "행성 탐지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2a2734c7daa9b403",
+          "label": "행성 특성 분석",
+          "normalized_label": "행성 특성 분석",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "행성 특성 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-469e058c531dea91",
+          "label": "거주 가능성 평가 기준과 탐지 규칙 변화",
+          "normalized_label": "거주 가능성 평가 기준과 탐지 규칙 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "거주 가능성 평가 기준과 탐지 규칙 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5b9222496d1313ef",
+          "label": "역사적 출발점과 외계 행성 연구의 시작",
+          "normalized_label": "역사적 출발점과 외계 행성 연구의 시작",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "역사적 출발점과 외계 행성 연구의 시작"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-55f00d6f9a43a962",
+          "label": "외계 행성 탐사가 사회와 문화에 미친 영향",
+          "normalized_label": "외계 행성 탐사가 사회와 문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "외계 행성 탐사가 사회와 문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e8b2a454be67fa34",
+          "label": "외계 행성 탐사의 기초 개념과 핵심 용어",
+          "normalized_label": "외계 행성 탐사의 기초 개념과 핵심 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "외계 행성 탐사의 기초 개념과 핵심 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ed0a679c24aeb5d7",
+          "label": "외계 행성 탐사의 중요성과 시대적 배경",
+          "normalized_label": "외계 행성 탐사의 중요성과 시대적 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "외계 행성 탐사의 중요성과 시대적 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-91530d435ca232b5",
+          "label": "외계 행성 탐사의 핵심 원리와 쟁점",
+          "normalized_label": "외계 행성 탐사의 핵심 원리와 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "외계 행성 탐사의 핵심 원리와 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f3e5b7effc320726",
+          "label": "우주 생명 탐사의 광범위한 함의와 미래 질문",
+          "normalized_label": "우주 생명 탐사의 광범위한 함의와 미래 질문",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "우주 생명 탐사의 광범위한 함의와 미래 질문"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-45dd094b6933325b",
+          "label": "최신 외계 행성 탐사 동향과 과학적 도전",
+          "normalized_label": "최신 외계 행성 탐사 동향과 과학적 도전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "최신 외계 행성 탐사 동향과 과학적 도전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-277d01dcdfc8a0b4",
+          "label": "케플러 우주망원경과 최초의 거주 가능 행성 발견",
+          "normalized_label": "케플러 우주망원경과 최초의 거주 가능 행성 발견",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "케플러 우주망원경과 최초의 거주 가능 행성 발견"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fe39ac92d9a3fce9",
+          "label": "탐지 기술과 관측 방법의 발전",
+          "normalized_label": "탐지 기술과 관측 방법의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "탐지 기술과 관측 방법의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-90b2c18eedf18969",
+          "label": "현재 쟁점과 미래 연구 과제",
+          "normalized_label": "현재 쟁점과 미래 연구 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재 쟁점과 미래 연구 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-48cf18908dd4dd65",
+          "label": "Kepler Mission Overview",
+          "normalized_label": "Kepler Mission Overview",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Kepler Mission Overview"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-729e042d25effe0f",
+          "label": "외계 행성 탐사 관련 도서 및 탐구 주제",
+          "normalized_label": "외계 행성 탐사 관련 도서 및 탐구 주제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 외계 행성 탐사 관련 도서 및 탐구 주제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-174f8a911c09a313",
+          "label": "주요 외계 행성 탐지 기술 비교",
+          "normalized_label": "주요 외계 행성 탐지 기술 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 주요 외계 행성 탐지 기술 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bb0e8889363b86ad",
+          "label": "케플러 우주망원경 주요 발견 특징",
+          "normalized_label": "케플러 우주망원경 주요 발견 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 케플러 우주망원경 주요 발견 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7cd1a07aaab416c9",
+          "label": "현재 외계 행성 탐사의 주요 쟁점",
+          "normalized_label": "현재 외계 행성 탐사의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현재 외계 행성 탐사의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-76f01f7eccb5ed48",
+          "label": "『외계 행성의 시대』",
+          "normalized_label": "『외계 행성의 시대』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『외계 행성의 시대』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7abae1cdc253faeb",
+          "label": "『우주 생명의 가능성』",
+          "normalized_label": "『우주 생명의 가능성』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『우주 생명의 가능성』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9cfd18b112f3791e",
+          "label": "『우주 탐사의 물리학』",
+          "normalized_label": "『우주 탐사의 물리학』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『우주 탐사의 물리학』"
             }
           ]
         }
