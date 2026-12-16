@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-16T16:13:55.261240+09:00",
+  "last_updated": "2026-12-17T07:24:45.295774+09:00",
   "reports": [
+    {
+      "date": "2026-12-17",
+      "title": "미래 도시의 에너지 자립 모델: 도시 내 분산형 에너지 시스템의 역할과 가능성",
+      "subtitle": "지속 가능한 도시를 위한 분산형 에너지 시스템의 개념과 실제",
+      "main_category": "기술·공학",
+      "mid_category": "에너지",
+      "sub_category": "분산 에너지",
+      "detail_category": "도시 에너지 자립 사례와 전략",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261217_future_city_energy_selfs_Report.html",
+      "pdf_path": "outputs/20261217_future_city_energy_selfs_Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261217_future_city_energy_selfs_Report.html",
+      "pdf_url": "outputs/20261217_future_city_energy_selfs_Report.pdf",
+      "report_id": "rpt-20261217-future-city-energy-selfs"
+    },
     {
       "date": "2026-12-16",
       "title": "외계 행성 탐사의 과학적 방법과 우주 생명의 가능성",

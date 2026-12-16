@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-16T16:13:55.261240+09:00",
+  "generated_at": "2026-12-17T07:24:45.295774+09:00",
   "stats": {
-    "reports": 120,
-    "tags": 4473,
+    "reports": 121,
+    "tags": 4510,
     "shared_concepts": 42,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -65623,6 +65623,542 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261217-future-city-energy-selfs",
+      "date": "2026-12-17",
+      "title": "미래 도시의 에너지 자립 모델: 도시 내 분산형 에너지 시스템의 역할과 가능성",
+      "main_category": "기술·공학",
+      "tags": [
+        {
+          "tag_id": "tag-cb83b2d7fb02534c",
+          "label": "도시 에너지 자립",
+          "normalized_label": "도시 에너지 자립",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "도시 에너지 자립"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e1a6b0243e49b392",
+          "label": "스마트 그리드",
+          "normalized_label": "스마트 그리드",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "스마트 그리드"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "스마트 그리드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d9eeb18b88f16e70",
+          "label": "에너지 관리",
+          "normalized_label": "에너지 관리",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "에너지 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2e39e9367f7817f0",
+          "label": "에너지 저장",
+          "normalized_label": "에너지 저장",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "에너지 저장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fc131feead283ab5",
+          "label": "재생 에너지",
+          "normalized_label": "재생 에너지",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "재생 에너지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7ed531ead03d3239",
+          "label": "지속가능한 도시",
+          "normalized_label": "지속가능한 도시",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "지속가능한 도시"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-96835a5f748ede9b",
+          "label": "에너지 효율",
+          "normalized_label": "에너지 효율",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eaf7f746a37c9419",
+          "label": "분산형 에너지 시스템",
+          "normalized_label": "분산형 에너지 시스템",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "분산형 에너지 시스템"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "분산형 에너지 시스템"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ea8d770dc652cc75",
+          "label": "에너지 자립",
+          "normalized_label": "에너지 자립",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "에너지 자립"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d4cc0aa339952107",
+          "label": "에너지 프로슈머",
+          "normalized_label": "에너지 프로슈머",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "에너지 프로슈머"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fd57cd8f2764b1c2",
+          "label": "에너지",
+          "normalized_label": "에너지",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "에너지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3f3a251d5652ecf7",
+          "label": "분산 에너지",
+          "normalized_label": "분산 에너지",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "분산 에너지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-57bcaf1129a0c478",
+          "label": "도시 에너지 자립 사례와 전략",
+          "normalized_label": "도시 에너지 자립 사례와 전략",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "도시 에너지 자립 사례와 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0781d481d82941ef",
+          "label": "국제재생에너지기구",
+          "normalized_label": "국제재생에너지기구",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "IRENA"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제재생에너지기구(IRENA)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a965ff245fe69bcb",
+          "label": "수요 대응과 거래",
+          "normalized_label": "수요 대응과 거래",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "수요 대응과 거래"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-67302e3fd27f76ae",
+          "label": "스마트 그리드 통합",
+          "normalized_label": "스마트 그리드 통합",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "스마트 그리드 통합"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3a219c9c95064aba",
+          "label": "에너지 소비 및 자립 실현",
+          "normalized_label": "에너지 소비 및 자립 실현",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "에너지 소비 및 자립 실현"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c5b3de348a7d925c",
+          "label": "에너지 저장 및 관리",
+          "normalized_label": "에너지 저장 및 관리",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "에너지 저장 및 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b5af286166cbed6d",
+          "label": "재생 가능 에너지 원 도입",
+          "normalized_label": "재생 가능 에너지 원 도입",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "재생 가능 에너지 원 도입"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d21d15876c6ed793",
+          "label": "구조와 작동 원리: 기술적 메커니즘",
+          "normalized_label": "구조와 작동 원리: 기술적 메커니즘",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "구조와 작동 원리: 기술적 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-094c8ea9a29e9254",
+          "label": "기준과 관리 변화: 에너지 거버넌스",
+          "normalized_label": "기준과 관리 변화: 에너지 거버넌스",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "기준과 관리 변화: 에너지 거버넌스"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4ae5ba6537080474",
+          "label": "도시와 사회에 미치는 분산형 에너지 시스템의 의미",
+          "normalized_label": "도시와 사회에 미치는 분산형 에너지 시스템의 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "도시와 사회에 미치는 분산형 에너지 시스템의 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4c80974ea6059d08",
+          "label": "독일 프라이부르크 사례: ‘태양광 도시’의 실현",
+          "normalized_label": "독일 프라이부르크 사례: ‘태양광 도시’의 실현",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "독일 프라이부르크 사례: ‘태양광 도시’의 실현"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6921e9900420ff0c",
+          "label": "미래 도시 에너지 자립의 배경과 필요성",
+          "normalized_label": "미래 도시 에너지 자립의 배경과 필요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "미래 도시 에너지 자립의 배경과 필요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-87904054bc2e2519",
+          "label": "분산형 에너지 시스템 이해를 위한 기본 개념",
+          "normalized_label": "분산형 에너지 시스템 이해를 위한 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "분산형 에너지 시스템 이해를 위한 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-20b001ef48fdfe5f",
+          "label": "분산형 에너지 시스템의 핵심 쟁점과 상세 분석",
+          "normalized_label": "분산형 에너지 시스템의 핵심 쟁점과 상세 분석",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "분산형 에너지 시스템의 핵심 쟁점과 상세 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-435740b3adfabc1d",
+          "label": "분산형 에너지 시스템의 현재 동향과 쟁점",
+          "normalized_label": "분산형 에너지 시스템의 현재 동향과 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "분산형 에너지 시스템의 현재 동향과 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b3026aa65e95452d",
+          "label": "사회와 문화에 미친 영향",
+          "normalized_label": "사회와 문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회와 문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3cf7fabbe004e01d",
+          "label": "역사적 출발점과 발전 경로",
+          "normalized_label": "역사적 출발점과 발전 경로",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "역사적 출발점과 발전 경로"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-89a578d389859c20",
+          "label": "Renewable Energy and Cities",
+          "normalized_label": "Renewable Energy and Cities",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Renewable Energy and Cities"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8e04d8854b93ebc5",
+          "label": "분산형 에너지 시스템 관련 도서 및 탐구 키워드",
+          "normalized_label": "분산형 에너지 시스템 관련 도서 및 탐구 키워드",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 분산형 에너지 시스템 관련 도서 및 탐구 키워드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ce055660fa463f53",
+          "label": "분산형 에너지 시스템과 중앙집중형 시스템 비교",
+          "normalized_label": "분산형 에너지 시스템과 중앙집중형 시스템 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 분산형 에너지 시스템과 중앙집중형 시스템 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5504ca1db54fbe62",
+          "label": "분산형 에너지 시스템의 현재 쟁점과 도전 과제",
+          "normalized_label": "분산형 에너지 시스템의 현재 쟁점과 도전 과제",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 분산형 에너지 시스템의 현재 쟁점과 도전 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b81655e8c7cda25f",
+          "label": "프라이부르크 분산형 에너지 시스템의 특징",
+          "normalized_label": "프라이부르크 분산형 에너지 시스템의 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 프라이부르크 분산형 에너지 시스템의 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-352686b401069f15",
+          "label": "『분산형 에너지 혁명』",
+          "normalized_label": "『분산형 에너지 혁명』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『분산형 에너지 혁명』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2d23131d93ff6a9f",
+          "label": "『스마트 그리드와 도시 에너지 관리』",
+          "normalized_label": "『스마트 그리드와 도시 에너지 관리』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『스마트 그리드와 도시 에너지 관리』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6c7aea1f379e38d7",
+          "label": "『재생 가능 도시: 지속 가능한 에너지 모델』",
+          "normalized_label": "『재생 가능 도시: 지속 가능한 에너지 모델』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『재생 가능 도시: 지속 가능한 에너지 모델』"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -66585,7 +67121,6 @@
       "provenance": "curated-pattern-rule",
       "report_count": 12,
       "main_categories": [
-        "과학·수학",
         "기술·공학",
         "언어·미디어·지식",
         "역사·문화",
@@ -66593,15 +67128,6 @@
         "자연·환경·지리"
       ],
       "reports": [
-        {
-          "report_id": "rpt-20260825-beolbibeui-suhak-yugakgy",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
         {
           "report_id": "rpt-20260828-bamui-bitgwa-saengtaegye",
           "evidence": [
@@ -66825,6 +67351,27 @@
             },
             {
               "reference": "sections[9].body[1]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261217-future-city-energy-selfs",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "에너지 저장"
+            },
+            {
+              "reference": "keywords[6]",
+              "matched_text": "에너지 효율"
+            },
+            {
+              "reference": "term_box.items[1].description",
+              "matched_text": "전력망"
+            },
+            {
+              "reference": "sections[0].body[2]",
               "matched_text": "에너지 효율"
             }
           ]
@@ -67545,6 +68092,75 @@
       ]
     },
     {
+      "concept_id": "con-96835a5f748ede9b",
+      "label": "에너지 효율",
+      "normalized_label": "에너지 효율",
+      "type": "outcome",
+      "provenance": "exact-normalized-tag",
+      "report_count": 6,
+      "main_categories": [
+        "과학·수학",
+        "기술·공학",
+        "예술·디자인"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260825-beolbibeui-suhak-yugakgy",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20260905-seawater-to-drinking-wat",
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20260929-sustainable-building-mat",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261005-eco-friendly-water-treat",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261015-renewable-energy-storage",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261217-future-city-energy-selfs",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "에너지 효율"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-7293f7983e59af61",
       "label": "지속 가능성",
       "normalized_label": "지속 가능성",
@@ -67681,66 +68297,6 @@
             {
               "reference": "keywords[5]",
               "matched_text": "환경 영향"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-96835a5f748ede9b",
-      "label": "에너지 효율",
-      "normalized_label": "에너지 효율",
-      "type": "outcome",
-      "provenance": "exact-normalized-tag",
-      "report_count": 5,
-      "main_categories": [
-        "과학·수학",
-        "기술·공학",
-        "예술·디자인"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20260825-beolbibeui-suhak-yugakgy",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20260905-seawater-to-drinking-wat",
-          "evidence": [
-            {
-              "reference": "keywords[2]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20260929-sustainable-building-mat",
-          "evidence": [
-            {
-              "reference": "keywords[4]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261005-eco-friendly-water-treat",
-          "evidence": [
-            {
-              "reference": "keywords[5]",
-              "matched_text": "에너지 효율"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261015-renewable-energy-storage",
-          "evidence": [
-            {
-              "reference": "keywords[3]",
-              "matched_text": "에너지 효율"
             }
           ]
         }

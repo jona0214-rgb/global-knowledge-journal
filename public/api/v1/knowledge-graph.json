@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-16T16:13:55.261240+09:00",
+  "generated_at": "2026-12-17T07:24:45.295774+09:00",
   "stats": {
     "categories": 10,
-    "reports": 120,
-    "nodes": 500,
-    "edges": 637,
+    "reports": 121,
+    "nodes": 503,
+    "edges": 641,
     "concepts": 42,
-    "concept_edges": 189,
+    "concept_edges": 190,
     "semantic_edges": 0
   },
   "nodes": [
@@ -317,7 +317,6 @@
       "concept_type": "outcome",
       "report_count": 12,
       "main_categories": [
-        "과학·수학",
         "기술·공학",
         "언어·미디어·지식",
         "역사·문화",
@@ -493,7 +492,7 @@
       "level": 5,
       "concept_id": "con-96835a5f748ede9b",
       "concept_type": "outcome",
-      "report_count": 5,
+      "report_count": 6,
       "main_categories": [
         "과학·수학",
         "기술·공학",
@@ -874,6 +873,13 @@
       "label": "경험과 환경에 따른 뇌 구조 및 기능 변형 연구",
       "level": 3,
       "main_category": "생명·건강"
+    },
+    {
+      "id": "detail:256663f0e843c590",
+      "type": "detail",
+      "label": "도시 에너지 자립 사례와 전략",
+      "level": 3,
+      "main_category": "기술·공학"
     },
     {
       "id": "detail:2851239fd1c86e32",
@@ -4211,6 +4217,23 @@
       "pdf_url": "outputs/20261216_exoplanet_exploration_sc_Report.pdf"
     },
     {
+      "id": "report:rpt-20261217-future-city-energy-selfs",
+      "type": "report",
+      "label": "미래 도시의 에너지 자립 모델: 도시 내 분산형 에너지 시스템의 역할과 가능성",
+      "level": 4,
+      "report_id": "rpt-20261217-future-city-energy-selfs",
+      "date": "2026-12-17",
+      "main_category": "기술·공학",
+      "category_path": [
+        "기술·공학",
+        "에너지",
+        "분산 에너지",
+        "도시 에너지 자립 사례와 전략"
+      ],
+      "html_url": "outputs/20261217_future_city_energy_selfs_Report.html",
+      "pdf_url": "outputs/20261217_future_city_energy_selfs_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4524,6 +4547,13 @@
       "label": "디지털 출판",
       "level": 2,
       "main_category": "언어·미디어·지식"
+    },
+    {
+      "id": "sub:5663b912ea10a336",
+      "type": "sub",
+      "label": "분산 에너지",
+      "level": 2,
+      "main_category": "기술·공학"
     },
     {
       "id": "sub:596fe53167acdbb4",
@@ -5806,6 +5836,33 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:2411e812e373daa9",
+      "source": "report:rpt-20261217-future-city-energy-selfs",
+      "target": "concept:con-5d0014712c59ecdf",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "keywords[4]",
+          "matched_text": "에너지 저장"
+        },
+        {
+          "reference": "keywords[6]",
+          "matched_text": "에너지 효율"
+        },
+        {
+          "reference": "term_box.items[1].description",
+          "matched_text": "전력망"
+        },
+        {
+          "reference": "sections[0].body[2]",
+          "matched_text": "에너지 효율"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:24ede436e39d6ad8",
       "source": "sub:87e46684e17d53d1",
       "target": "detail:34c896df57e5bd91",
@@ -5875,6 +5932,13 @@
       "id": "edge:28839bcacda72b2f",
       "source": "sub:9a8426f404dc94b9",
       "target": "detail:124b942213493e1b",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:28b4524e29a9a5c5",
+      "source": "middle:6453951fdd49440b",
+      "target": "sub:5663b912ea10a336",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -6423,6 +6487,21 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:3b4bf7e6bb1441d0",
+      "source": "report:rpt-20261217-future-city-energy-selfs",
+      "target": "concept:con-96835a5f748ede9b",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[6]",
+          "matched_text": "에너지 효율"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:3b7aa5973f26a9c7",
       "source": "detail:124b942213493e1b",
       "target": "report:rpt-20261215-labor-market-flexibility",
@@ -6773,6 +6852,13 @@
       "id": "edge:4b2ca19162ef983f",
       "source": "sub:c1a740ba95dcd7a5",
       "target": "detail:3420d1fc276cfe21",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:4b3608f03fa6cb56",
+      "source": "detail:256663f0e843c590",
+      "target": "report:rpt-20261217-future-city-energy-selfs",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7304,6 +7390,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:5dcf1c2c3b4a1dc9",
+      "source": "sub:5663b912ea10a336",
+      "target": "detail:256663f0e843c590",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:5e9fd4cca0e87828",
@@ -11404,21 +11497,6 @@
         {
           "reference": "sections[10].body[4]",
           "matched_text": "공정성"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
-      "id": "edge:e908bce015845205",
-      "source": "report:rpt-20260825-beolbibeui-suhak-yugakgy",
-      "target": "concept:con-5d0014712c59ecdf",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.7,
-      "evidence": [
-        {
-          "reference": "keywords[5]",
-          "matched_text": "에너지 효율"
         }
       ],
       "provenance": "curated-pattern-rule"
