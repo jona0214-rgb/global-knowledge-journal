@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "장내 미생물과 대사질환: 마이크로바이옴은 어떻게 당뇨와 비만에 영향을 줄까",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-18T00:00:00+09:00",
+    "workflow_started_at": "2026-12-17T19:23:21Z",
+    "generation_started_at": "2026-12-17T19:23:54.405198Z",
+    "generation_completed_at": "2026-12-17T19:25:49.229684Z",
+    "catalog_updated_at": "2026-12-17T19:25:50.451733Z",
+    "scheduler_delay_seconds": 15801,
+    "setup_duration_seconds": 33,
+    "generation_duration_seconds": 116,
+    "validation_attempts": 1,
+    "run_id": "50137444823",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/50137444823",
+    "source_sha": "460cd86defde92241c16b293e0b866c69daae9e1"
+  },
+  {
     "date": "2026-12-17",
     "title": "미래 도시의 에너지 자립 모델: 도시 내 분산형 에너지 시스템의 역할과 가능성",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "44447089316",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44447089316"
-  },
-  {
-    "date": "2026-11-18",
-    "title": "유전체 편집 기술 CRISPR의 현재와 윤리적 쟁점",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-18T00:00:00+09:00",
-    "workflow_started_at": "2026-11-17T22:40:48Z",
-    "generation_started_at": "2026-11-17T22:41:20.086862Z",
-    "generation_completed_at": "2026-11-17T22:42:25.838777Z",
-    "catalog_updated_at": "2026-11-17T22:42:27.203532Z",
-    "scheduler_delay_seconds": 27648,
-    "setup_duration_seconds": 32,
-    "generation_duration_seconds": 67,
-    "validation_attempts": 1,
-    "run_id": "44192374927",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44192374927",
-    "source_sha": "3e17158cf1b7d58418129d3ec01107e53206e474",
-    "publication_target_kst": "2026-11-18T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-18T03:08:27.348490Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "44228265354",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44228265354"
   }
 ]

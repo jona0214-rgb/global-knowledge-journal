@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-17T07:24:45.295774+09:00",
+  "generated_at": "2026-12-18T04:25:50.449367+09:00",
   "stats": {
-    "reports": 121,
-    "tags": 4510,
+    "reports": 122,
+    "tags": 4549,
     "shared_concepts": 42,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -66159,6 +66159,572 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261218-gut-microbes-and-metabol",
+      "date": "2026-12-18",
+      "title": "장내 미생물과 대사질환: 마이크로바이옴은 어떻게 당뇨와 비만에 영향을 줄까",
+      "main_category": "생명·건강",
+      "tags": [
+        {
+          "tag_id": "tag-331b0d8c529fb67b",
+          "label": "당뇨병",
+          "normalized_label": "당뇨병",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "당뇨병"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-00b668bcffd85a58",
+          "label": "대사 조절",
+          "normalized_label": "대사 조절",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "대사 조절"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c5d8d9303502b655",
+          "label": "대사 질환",
+          "normalized_label": "대사 질환",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "대사 질환"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c5414ab0c93d7c45",
+          "label": "마이크로바이옴",
+          "normalized_label": "마이크로바이옴",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "microbiome"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "마이크로바이옴"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "마이크로바이옴(microbiome)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-12cfe9645037500c",
+          "label": "비만",
+          "normalized_label": "비만",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "비만"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e591b5e51f04a3b6",
+          "label": "장내 균총",
+          "normalized_label": "장내 균총",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "장내 균총"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3064c0f2dedc504b",
+          "label": "장내 미생물",
+          "normalized_label": "장내 미생물",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "장내 미생물"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d77591af3413b052",
+          "label": "염증 반응",
+          "normalized_label": "염증 반응",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "염증 반응"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-56ee47b983e4da24",
+          "label": "단쇄지방산",
+          "normalized_label": "단쇄지방산",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "short-chain fatty acids"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "단쇄지방산(short-chain fatty acids)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d107f82d345e47f8",
+          "label": "대사질환",
+          "normalized_label": "대사질환",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "metabolic disease"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "대사질환(metabolic disease)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8ca953ab6558b1d",
+          "label": "프로바이오틱스",
+          "normalized_label": "프로바이오틱스",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "probiotics"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "프로바이오틱스(probiotics)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bedf9adc4c2cb630",
+          "label": "의학",
+          "normalized_label": "의학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "의학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-446c7e6e2eee9c05",
+          "label": "미생물학",
+          "normalized_label": "미생물학",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "미생물학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-48531655fa706ec8",
+          "label": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구",
+          "normalized_label": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9ccdd87c5404fd38",
+          "label": "Dr. Jane Foster",
+          "normalized_label": "Dr. Jane Foster",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "Dr. Jane Foster, 캐나다 맥매스터 대학교 의학부 연구자"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c357b01a579091b5",
+          "label": "당뇨∙비만 발병 위험 증가",
+          "normalized_label": "당뇨∙비만 발병 위험 증가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "당뇨∙비만 발병 위험 증가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1f6e76c0d7610be7",
+          "label": "대사 기능 및 염증 반응 영향",
+          "normalized_label": "대사 기능 및 염증 반응 영향",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "대사 기능 및 염증 반응 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3457006ec46ab9e7",
+          "label": "대사산물 생성 변화",
+          "normalized_label": "대사산물 생성 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "대사산물 생성 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cd985ec2d4611296",
+          "label": "식이 섬유 섭취 변화",
+          "normalized_label": "식이 섬유 섭취 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "식이 섬유 섭취 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bf52c87ebebbdc78",
+          "label": "장내 미생물 군집 변화",
+          "normalized_label": "장내 미생물 군집 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "장내 미생물 군집 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e8abb33b501a1e74",
+          "label": "대사질환과 마이크로바이옴 관리의 기준과 측정 방법 혁신",
+          "normalized_label": "대사질환과 마이크로바이옴 관리의 기준과 측정 방법 혁신",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "대사질환과 마이크로바이옴 관리의 기준과 측정 방법 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2c52a7f68160bc86",
+          "label": "마이크로바이옴 연구의 현재 쟁점과 미래 과제",
+          "normalized_label": "마이크로바이옴 연구의 현재 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "마이크로바이옴 연구의 현재 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7b24fc44ca34f89d",
+          "label": "마이크로바이옴의 구조와 대사작용 메커니즘",
+          "normalized_label": "마이크로바이옴의 구조와 대사작용 메커니즘",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "마이크로바이옴의 구조와 대사작용 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e1dad5414cc19ae2",
+          "label": "장내 마이크로바이옴 변화를 통한 비만 치료: 파울로 랑겐 연구 사례",
+          "normalized_label": "장내 마이크로바이옴 변화를 통한 비만 치료: 파울로 랑겐 연구 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "장내 마이크로바이옴 변화를 통한 비만 치료: 파울로 랑겐 연구 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-35cd0ad0dbe4d74d",
+          "label": "장내 마이크로바이옴과 대사질환의 핵심 연구 방향",
+          "normalized_label": "장내 마이크로바이옴과 대사질환의 핵심 연구 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "장내 마이크로바이옴과 대사질환의 핵심 연구 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a30a0e3c6927180d",
+          "label": "장내 미생물 변화가 생활과 사회에 미친 영향",
+          "normalized_label": "장내 미생물 변화가 생활과 사회에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "장내 미생물 변화가 생활과 사회에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e836127422f7c0f6",
+          "label": "장내 미생물과 대사질환 연구와 우리 생활에 끼치는 의미",
+          "normalized_label": "장내 미생물과 대사질환 연구와 우리 생활에 끼치는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "장내 미생물과 대사질환 연구와 우리 생활에 끼치는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-355fe03babbdd2a4",
+          "label": "장내 미생물과 대사질환 연구의 역사적 배경",
+          "normalized_label": "장내 미생물과 대사질환 연구의 역사적 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "장내 미생물과 대사질환 연구의 역사적 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-41ef4cb06677c41d",
+          "label": "장내 미생물과 대사질환의 기본 개념",
+          "normalized_label": "장내 미생물과 대사질환의 기본 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "장내 미생물과 대사질환의 기본 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c3c197912f8dc441",
+          "label": "장내 미생물과 대사질환의 중요성",
+          "normalized_label": "장내 미생물과 대사질환의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "장내 미생물과 대사질환의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-814681b87ec9dddf",
+          "label": "현재 장내 미생물 연구와 대사질환 대응 현황",
+          "normalized_label": "현재 장내 미생물 연구와 대사질환 대응 현황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 장내 미생물 연구와 대사질환 대응 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-247eed9382457ab1",
+          "label": "Gut Microbiota and Metabolic Diseases",
+          "normalized_label": "Gut Microbiota and Metabolic Diseases",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Gut Microbiota and Metabolic Diseases"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-561cd327ecef9e06",
+          "label": "다양한 대사질환에서 관찰되는 마이크로바이옴 변화 특징 비교",
+          "normalized_label": "다양한 대사질환에서 관찰되는 마이크로바이옴 변화 특징 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 다양한 대사질환에서 관찰되는 마이크로바이옴 변화 특징 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-68fca21593c250a5",
+          "label": "마이크로바이옴과 대사질환 관련 도서 및 연구 키워드",
+          "normalized_label": "마이크로바이옴과 대사질환 관련 도서 및 연구 키워드",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 마이크로바이옴과 대사질환 관련 도서 및 연구 키워드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8170bcb8e385e0e0",
+          "label": "파울로 랑겐 연구가 보여준 주요 특징과 의료적 의미",
+          "normalized_label": "파울로 랑겐 연구가 보여준 주요 특징과 의료적 의미",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 파울로 랑겐 연구가 보여준 주요 특징과 의료적 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-610e86bcddad7374",
+          "label": "현재 장내 미생물 연구·관리의 주요 쟁점과 현황",
+          "normalized_label": "현재 장내 미생물 연구·관리의 주요 쟁점과 현황",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현재 장내 미생물 연구·관리의 주요 쟁점과 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1263f61ae1dc1f6f",
+          "label": "『Gut Microbiota: Interactive Effects on Nutrition and Health』",
+          "normalized_label": "『Gut Microbiota: Interactive Effects on Nutrition and Health』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『Gut Microbiota: Interactive Effects on Nutrition and Health』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1af5711f02705455",
+          "label": "『Human Microbiome in Metabolic Health and Disease』",
+          "normalized_label": "『Human Microbiome in Metabolic Health and Disease』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『Human Microbiome in Metabolic Health and Disease』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-012e291587b8f62e",
+          "label": "마이크로바이옴과 대사 조절 연구 논문 번역 모음",
+          "normalized_label": "마이크로바이옴과 대사 조절 연구 논문 번역 모음",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "마이크로바이옴과 대사 조절 연구 논문 번역 모음"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -67992,7 +68558,7 @@
       "normalized_label": "미생물 생태계",
       "type": "concept",
       "provenance": "curated-pattern-rule",
-      "report_count": 6,
+      "report_count": 7,
       "main_categories": [
         "기술·공학",
         "생명·건강",
@@ -68085,6 +68651,27 @@
           "evidence": [
             {
               "reference": "sections[7].body[1]",
+              "matched_text": "미생물"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261218-gut-microbes-and-metabol",
+          "evidence": [
+            {
+              "reference": "title",
+              "matched_text": "미생물"
+            },
+            {
+              "reference": "subtitle",
+              "matched_text": "미생물"
+            },
+            {
+              "reference": "abstract",
+              "matched_text": "미생물"
+            },
+            {
+              "reference": "keywords[0]",
               "matched_text": "미생물"
             }
           ]

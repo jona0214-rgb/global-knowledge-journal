@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-17T07:24:45.295774+09:00",
+  "generated_at": "2026-12-18T04:25:50.449367+09:00",
   "stats": {
     "categories": 10,
-    "reports": 121,
-    "nodes": 503,
-    "edges": 641,
+    "reports": 122,
+    "nodes": 506,
+    "edges": 645,
     "concepts": 42,
-    "concept_edges": 190,
+    "concept_edges": 191,
     "semantic_edges": 0
   },
   "nodes": [
@@ -300,7 +300,7 @@
       "level": 5,
       "concept_id": "con-58932b140c8d5ebd",
       "concept_type": "concept",
-      "report_count": 6,
+      "report_count": 7,
       "main_categories": [
         "기술·공학",
         "생명·건강",
@@ -1356,6 +1356,13 @@
       "label": "생산성 연계 임금",
       "level": 3,
       "main_category": "경제·경영"
+    },
+    {
+      "id": "detail:c6a457b5c9f45caa",
+      "type": "detail",
+      "label": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구",
+      "level": 3,
+      "main_category": "생명·건강"
     },
     {
       "id": "detail:c885332f6629a322",
@@ -4234,6 +4241,23 @@
       "pdf_url": "outputs/20261217_future_city_energy_selfs_Report.pdf"
     },
     {
+      "id": "report:rpt-20261218-gut-microbes-and-metabol",
+      "type": "report",
+      "label": "장내 미생물과 대사질환: 마이크로바이옴은 어떻게 당뇨와 비만에 영향을 줄까",
+      "level": 4,
+      "report_id": "rpt-20261218-gut-microbes-and-metabol",
+      "date": "2026-12-18",
+      "main_category": "생명·건강",
+      "category_path": [
+        "생명·건강",
+        "의학",
+        "미생물학",
+        "장내 미생물군집 변화와 대사 질환 간 상관관계 연구"
+      ],
+      "html_url": "outputs/20261218_gut_microbes_and_metabol_Report.html",
+      "pdf_url": "outputs/20261218_gut_microbes_and_metabol_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4766,6 +4790,13 @@
       "main_category": "인문·철학"
     },
     {
+      "id": "sub:9253aaabe38cd0c8",
+      "type": "sub",
+      "label": "미생물학",
+      "level": 2,
+      "main_category": "생명·건강"
+    },
+    {
       "id": "sub:92dbbf32055e96c8",
       "type": "sub",
       "label": "인식론",
@@ -5147,6 +5178,33 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:024485148b8f1ad4",
+      "source": "report:rpt-20261218-gut-microbes-and-metabol",
+      "target": "concept:con-58932b140c8d5ebd",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "title",
+          "matched_text": "미생물"
+        },
+        {
+          "reference": "subtitle",
+          "matched_text": "미생물"
+        },
+        {
+          "reference": "abstract",
+          "matched_text": "미생물"
+        },
+        {
+          "reference": "keywords[0]",
+          "matched_text": "미생물"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:0281d654fdc83e9b",
       "source": "detail:c2bb96b5c51e1a7e",
       "target": "report:rpt-20261113-oriental-philosophy-noth",
@@ -5399,6 +5457,13 @@
       "id": "edge:0f2012404d828dae",
       "source": "sub:232c98e83a431504",
       "target": "detail:ad03a9832b18dafb",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:0f289202f3a71022",
+      "source": "sub:9253aaabe38cd0c8",
+      "target": "detail:c6a457b5c9f45caa",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7443,6 +7508,13 @@
       "id": "edge:6187fd3c3e6d24e5",
       "source": "middle:fe9cff16be2ddb97",
       "target": "sub:dc7b02c95d8b5712",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:6249226c9aa6d14d",
+      "source": "detail:c6a457b5c9f45caa",
+      "target": "report:rpt-20261218-gut-microbes-and-metabol",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -9809,6 +9881,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:b2cc7117fc71c8a7",
+      "source": "middle:5696b57aed16530f",
+      "target": "sub:9253aaabe38cd0c8",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:b311012dd4795691",
