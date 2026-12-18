@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-18T04:25:50.449367+09:00",
+  "generated_at": "2026-12-19T07:00:29.918080+09:00",
   "stats": {
     "categories": 10,
-    "reports": 122,
-    "nodes": 506,
-    "edges": 645,
+    "reports": 123,
+    "nodes": 509,
+    "edges": 648,
     "concepts": 42,
     "concept_edges": 191,
     "semantic_edges": 0
@@ -1321,6 +1321,13 @@
       "label": "촉매 작용 메커니즘",
       "level": 3,
       "main_category": "과학·수학"
+    },
+    {
+      "id": "detail:a653b1d4b32306ff",
+      "type": "detail",
+      "label": "화산활동과 신지형 생성",
+      "level": 3,
+      "main_category": "자연·환경·지리"
     },
     {
       "id": "detail:a9a21d4f38266df1",
@@ -4258,6 +4265,23 @@
       "pdf_url": "outputs/20261218_gut_microbes_and_metabol_Report.pdf"
     },
     {
+      "id": "report:rpt-20261219-volcanic-activity-and-la",
+      "type": "report",
+      "label": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+      "level": 4,
+      "report_id": "rpt-20261219-volcanic-activity-and-la",
+      "date": "2026-12-19",
+      "main_category": "자연·환경·지리",
+      "category_path": [
+        "자연·환경·지리",
+        "지질",
+        "화산지질학",
+        "화산활동과 신지형 생성"
+      ],
+      "html_url": "outputs/20261219_volcanic_activity_and_la_Report.html",
+      "pdf_url": "outputs/20261219_volcanic_activity_and_la_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4893,6 +4917,13 @@
       "label": "미디어 교육",
       "level": 2,
       "main_category": "언어·미디어·지식"
+    },
+    {
+      "id": "sub:b4b5f0d8c94f37f2",
+      "type": "sub",
+      "label": "화산지질학",
+      "level": 2,
+      "main_category": "자연·환경·지리"
     },
     {
       "id": "sub:b630038d8b5429ad",
@@ -8476,6 +8507,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:85cf04c040909212",
+      "source": "middle:2654ebe566204fa4",
+      "target": "sub:b4b5f0d8c94f37f2",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:861ec99d9f426b6f",
       "source": "detail:92da26c70cb078c1",
       "target": "report:rpt-20261127-advances-3d-printing-ind",
@@ -9494,6 +9532,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:a3206dbb50310ed1",
+      "source": "detail:a653b1d4b32306ff",
+      "target": "report:rpt-20261219-volcanic-activity-and-la",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:a32e80e775a4cbf8",
@@ -11734,6 +11779,13 @@
       "id": "edge:ef8a2cdf5dcb3d85",
       "source": "category:a495d7d4da85b458",
       "target": "middle:2e8379a9df71842a",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:f022776e4ec8eaf2",
+      "source": "sub:b4b5f0d8c94f37f2",
+      "target": "detail:a653b1d4b32306ff",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

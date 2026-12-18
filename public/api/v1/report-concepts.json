@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-18T04:25:50.449367+09:00",
+  "generated_at": "2026-12-19T07:00:29.918080+09:00",
   "stats": {
-    "reports": 122,
-    "tags": 4549,
+    "reports": 123,
+    "tags": 4588,
     "shared_concepts": 42,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -66721,6 +66721,572 @@
             {
               "reference": "further_reading[2].title",
               "matched_text": "마이크로바이옴과 대사 조절 연구 논문 번역 모음"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261219-volcanic-activity-and-la",
+      "date": "2026-12-19",
+      "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+      "main_category": "자연·환경·지리",
+      "tags": [
+        {
+          "tag_id": "tag-85a5dd1bd20d3156",
+          "label": "마그마",
+          "normalized_label": "마그마",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "마그마"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "마그마"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a062034240048ece",
+          "label": "신지형 생성",
+          "normalized_label": "신지형 생성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "신지형 생성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bca8f3c0932a0234",
+          "label": "지구 내부",
+          "normalized_label": "지구 내부",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "지구 내부"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a7767c28c4563370",
+          "label": "지형 형성",
+          "normalized_label": "지형 형성",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "지형 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-71c13831ad160266",
+          "label": "화산 활동",
+          "normalized_label": "화산 활동",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "화산 활동"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "화산 활동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1e4542748dce238a",
+          "label": "화산분출",
+          "normalized_label": "화산분출",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "화산분출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-23392c52b9c4cfa1",
+          "label": "화산지질학",
+          "normalized_label": "화산지질학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "화산지질학"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "화산지질학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d58afad234f8a13a",
+          "label": "생태계 영향",
+          "normalized_label": "생태계 영향",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "생태계 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d788c53b7606ea37",
+          "label": "분출 유형",
+          "normalized_label": "분출 유형",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "분출 유형"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e68b33795f8fd33d",
+          "label": "신지형",
+          "normalized_label": "신지형",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "신지형"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eea6a19f6391c425",
+          "label": "지질",
+          "normalized_label": "지질",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "지질"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-399e78b882552429",
+          "label": "화산활동과 신지형 생성",
+          "normalized_label": "화산활동과 신지형 생성",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "화산활동과 신지형 생성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-adf9ae1b17a1867b",
+          "label": "미국 지질조사국(USGS) 연구팀",
+          "normalized_label": "미국 지질조사국(USGS) 연구팀",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "미국 지질조사국(USGS) 연구팀"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-27894cc3de3ae7f0",
+          "label": "마그마 상승 및 축적",
+          "normalized_label": "마그마 상승 및 축적",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "마그마 상승 및 축적"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-26169a64b542a6fe",
+          "label": "마그마 생성",
+          "normalized_label": "마그마 생성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "마그마 생성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-40bb72f23e75f3a7",
+          "label": "분출 시작",
+          "normalized_label": "분출 시작",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "분출 시작"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-87b709aefb47abe5",
+          "label": "신지형 형성 및 환경 변화",
+          "normalized_label": "신지형 형성 및 환경 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "신지형 형성 및 환경 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9ed4af085b240250",
+          "label": "용암 및 화산재 분출",
+          "normalized_label": "용암 및 화산재 분출",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "용암 및 화산재 분출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7badbd3f737cef68",
+          "label": "마그마와 화산 구조: 내부 역학과 분출 원리",
+          "normalized_label": "마그마와 화산 구조: 내부 역학과 분출 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "마그마와 화산 구조: 내부 역학과 분출 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eaa7a1c1c188a0b5",
+          "label": "아이슬란드 화산 분출과 신지형 생성: 2010년 에이야프얄라요쿨 화산 사례",
+          "normalized_label": "아이슬란드 화산 분출과 신지형 생성: 2010년 에이야프얄라요쿨 화산 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "아이슬란드 화산 분출과 신지형 생성: 2010년 에이야프얄라요쿨 화산 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-66d247d760ae1769",
+          "label": "현대 화산학과 지형 생성 연구 동향과 과제",
+          "normalized_label": "현대 화산학과 지형 생성 연구 동향과 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 화산학과 지형 생성 연구 동향과 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f910c3d15dd78516",
+          "label": "현재 화산학의 쟁점과 미래 연구 과제",
+          "normalized_label": "현재 화산학의 쟁점과 미래 연구 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재 화산학의 쟁점과 미래 연구 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-be1f60fc6c3795a7",
+          "label": "화산 활동 관측과 관리: 기준과 측정 기술의 발전",
+          "normalized_label": "화산 활동 관측과 관리: 기준과 측정 기술의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "화산 활동 관측과 관리: 기준과 측정 기술의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5fa6c097c62a176d",
+          "label": "화산 활동과 신지형 생성의 핵심 이슈",
+          "normalized_label": "화산 활동과 신지형 생성의 핵심 이슈",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "화산 활동과 신지형 생성의 핵심 이슈"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4c748ffc59ef82a7",
+          "label": "화산 활동과 신지형 형성이 현대 사회와 환경에 주는 의미",
+          "normalized_label": "화산 활동과 신지형 형성이 현대 사회와 환경에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "화산 활동과 신지형 형성이 현대 사회와 환경에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-455033304341bca1",
+          "label": "화산 활동과 인간사회: 문화적·경제적 영향",
+          "normalized_label": "화산 활동과 인간사회: 문화적·경제적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "화산 활동과 인간사회: 문화적·경제적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f95a30709a5dce98",
+          "label": "화산 활동과 지형 형성의 기본 이해",
+          "normalized_label": "화산 활동과 지형 형성의 기본 이해",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "화산 활동과 지형 형성의 기본 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-01bae6901456dc8c",
+          "label": "화산 활동의 역사적 기원과 초기 연구",
+          "normalized_label": "화산 활동의 역사적 기원과 초기 연구",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "화산 활동의 역사적 기원과 초기 연구"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-557c2d8aa565cc57",
+          "label": "화산 활동의 중요성과 자연환경 변화의 연결고리",
+          "normalized_label": "화산 활동의 중요성과 자연환경 변화의 연결고리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "화산 활동의 중요성과 자연환경 변화의 연결고리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f11598714251a260",
+          "label": "Volcanology Research and Monitoring Advances",
+          "normalized_label": "Volcanology Research and Monitoring Advances",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Volcanology Research and Monitoring Advances"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-53ce963f9845770f",
+          "label": "관련 도서 및 탐구 키워드",
+          "normalized_label": "관련 도서 및 탐구 키워드",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 관련 도서 및 탐구 키워드"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cf1b190561c83cf3",
+          "label": "아이슬란드 에이야프얄라요쿨 화산 사례 주요 특징",
+          "normalized_label": "아이슬란드 에이야프얄라요쿨 화산 사례 주요 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 아이슬란드 에이야프얄라요쿨 화산 사례 주요 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b2accc8e1bd63115",
+          "label": "현대 화산학 연구의 주요 쟁점",
+          "normalized_label": "현대 화산학 연구의 주요 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 화산학 연구의 주요 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-64c4561fc35eabbb",
+          "label": "화산 분출 유형별 특성 비교",
+          "normalized_label": "화산 분출 유형별 특성 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 화산 분출 유형별 특성 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-57c0225c33dc3004",
+          "label": "『지구 내부와 화산 활동』",
+          "normalized_label": "『지구 내부와 화산 활동』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "『지구 내부와 화산 활동』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fd2ff2672f0d23a0",
+          "label": "『지질 탐구와 자연재해』",
+          "normalized_label": "『지질 탐구와 자연재해』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[4].title",
+              "matched_text": "『지질 탐구와 자연재해』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f51360c47ebbd14b",
+          "label": "『지형 형성과 환경 변화』",
+          "normalized_label": "『지형 형성과 환경 변화』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "『지형 형성과 환경 변화』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0d2ff05e5f83091a",
+          "label": "『화산과 기후 상호작용』",
+          "normalized_label": "『화산과 기후 상호작용』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "『화산과 기후 상호작용』"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bfa4b23c4492e565",
+          "label": "『화산재해와 지역사회 관리』",
+          "normalized_label": "『화산재해와 지역사회 관리』",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "『화산재해와 지역사회 관리』"
             }
           ]
         }

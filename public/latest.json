@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-18",
-  "title": "장내 미생물과 대사질환: 마이크로바이옴은 어떻게 당뇨와 비만에 영향을 줄까",
-  "subtitle": "장내 미생물군집 변화가 당뇨와 비만의 발생과 진행에 미치는 영향 탐구",
-  "main_category": "생명·건강",
-  "mid_category": "의학",
-  "sub_category": "미생물학",
-  "detail_category": "장내 미생물군집 변화와 대사 질환 간 상관관계 연구",
+  "date": "2026-12-19",
+  "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+  "subtitle": "지구 내부의 화산 활동이 어떻게 다양한 지형들을 만들고 환경에 영향을 미치는가",
+  "main_category": "자연·환경·지리",
+  "mid_category": "지질",
+  "sub_category": "화산지질학",
+  "detail_category": "화산활동과 신지형 생성",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261218_gut_microbes_and_metabol_Report.html",
-  "pdf_path": "outputs/20261218_gut_microbes_and_metabol_Report.pdf",
+  "html_path": "outputs/20261219_volcanic_activity_and_la_Report.html",
+  "pdf_path": "outputs/20261219_volcanic_activity_and_la_Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261218_gut_microbes_and_metabol_Report.html",
-  "pdf_url": "outputs/20261218_gut_microbes_and_metabol_Report.pdf",
-  "report_id": "rpt-20261218-gut-microbes-and-metabol"
+  "html_url": "outputs/20261219_volcanic_activity_and_la_Report.html",
+  "pdf_url": "outputs/20261219_volcanic_activity_and_la_Report.pdf",
+  "report_id": "rpt-20261219-volcanic-activity-and-la"
 }

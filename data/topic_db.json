@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2762,6 +2762,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261218_gut_microbes_and_metabol_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261218_gut_microbes_and_metabol_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261219-volcanic-activity-and-landform-formation-process",
+      "date": "2026-12-19",
+      "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+      "main_category": "자연·환경·지리",
+      "mid_category": "지질",
+      "sub_category": "화산지질학",
+      "detail_category": "화산활동과 신지형 생성",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "화산 활동",
+        "지형 형성",
+        "지구 내부",
+        "마그마",
+        "화산분출",
+        "신지형 생성",
+        "화산지질학",
+        "생태계 영향"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261219_volcanic_activity_and_la_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261219_volcanic_activity_and_la_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2778,9 +2801,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "생명·건강",
-    "next_main_category": "자연·환경·지리",
-    "next_index": 6,
+    "last_main_category": "자연·환경·지리",
+    "next_main_category": "역사·문화",
+    "next_index": 7,
     "completed_cycles": 12,
     "published_counts": {
       "인문·철학": 13,
@@ -2789,13 +2812,12 @@
       "과학·수학": 12,
       "기술·공학": 13,
       "생명·건강": 12,
-      "자연·환경·지리": 11,
+      "자연·환경·지리": 12,
       "역사·문화": 13,
       "예술·디자인": 12,
       "언어·미디어·지식": 13
     },
     "recent_main_categories": [
-      "자연·환경·지리",
       "역사·문화",
       "예술·디자인",
       "언어·미디어·지식",
@@ -2804,7 +2826,8 @@
       "경제·경영",
       "과학·수학",
       "기술·공학",
-      "생명·건강"
+      "생명·건강",
+      "자연·환경·지리"
     ]
   },
   "candidate_pool": [
@@ -4295,7 +4318,7 @@
       "sub_category": "화산지질학",
       "detail_category": "화산활동과 신지형 생성",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

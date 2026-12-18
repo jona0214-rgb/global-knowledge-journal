@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-19",
+    "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "15 18 * * *",
+    "scheduled_for_kst": "2026-12-19T03:15:00+09:00",
+    "workflow_started_at": "2026-12-18T21:58:08Z",
+    "generation_started_at": "2026-12-18T21:58:40.118239Z",
+    "generation_completed_at": "2026-12-18T22:00:28.743625Z",
+    "catalog_updated_at": "2026-12-18T22:00:29.920413Z",
+    "scheduler_delay_seconds": 13388,
+    "setup_duration_seconds": 32,
+    "generation_duration_seconds": 110,
+    "validation_attempts": 1,
+    "run_id": "50396882775",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/50396882775",
+    "source_sha": "da09c6b3ebf47582e4273c377828103b35e9fead"
+  },
+  {
     "date": "2026-12-18",
     "title": "장내 미생물과 대사질환: 마이크로바이옴은 어떻게 당뇨와 비만에 영향을 줄까",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "44662121833",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44662121833"
-  },
-  {
-    "date": "2026-11-19",
-    "title": "빙하기와 지구환경 변화: 과거의 냉각기는 왜 찾아오고 사라졌나",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-19T00:00:00+09:00",
-    "workflow_started_at": "2026-11-18T22:22:02Z",
-    "generation_started_at": "2026-11-18T22:22:37.202839Z",
-    "generation_completed_at": "2026-11-18T22:26:48.813796Z",
-    "catalog_updated_at": "2026-11-18T22:26:50.101285Z",
-    "scheduler_delay_seconds": 26522,
-    "setup_duration_seconds": 35,
-    "generation_duration_seconds": 253,
-    "validation_attempts": 2,
-    "run_id": "44410866756",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44410866756",
-    "source_sha": "caa970d82af63244d803fb8f7d5a52bbe4275e44",
-    "publication_target_kst": "2026-11-19T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-19T02:49:38.427806Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "44447089316",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44447089316"
   }
 ]
