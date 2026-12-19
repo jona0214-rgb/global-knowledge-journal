@@ -791,6 +791,10 @@ h1 {
   stroke-width: 2.2;
 }
 
+.expanded-node .map-node-shape {
+  fill: #dbcbb4;
+}
+
 .sub-node .map-node-shape {
   stroke: #64837f;
   stroke-width: 2;
@@ -1031,6 +1035,19 @@ h1 {
   margin-bottom: 3px;
   color: var(--muted);
   font-size: 10px;
+}
+
+.detail-all-reports {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-all-reports summary {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .detail-chip-list button:hover,

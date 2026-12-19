@@ -1,9 +1,13 @@
 import {
+  EXTERNAL_CATEGORY_NODE_RADIUS,
   buildGraphIndex,
   calculateCategoryConnections,
   collectDescendants,
+  createCategoryDetailEdges,
+  createCategoryDetailFrame,
   createCategoryDetailLayout,
   createOverviewLayout,
+  findAncestorOfType,
   truncateLabel,
 } from "./knowledge-map-core.mjs";
 
@@ -37,10 +41,10 @@ const titleEl = document.getElementById("map-title");
 const descriptionEl = document.getElementById("map-description");
 const errorEl = document.getElementById("map-error");
 
-let graph;
 let index;
 let connectionData;
 let selectedCategoryId = null;
+let expandedMiddleId = null;
 let categoryColor = new Map();
 
 function escapeHtml(value) {
@@ -75,13 +79,6 @@ function appendLine(group, from, to, className, width = 1) {
       class: className,
       "stroke-width": width,
     }),
-  );
-}
-
-function categoryIndex(categoryId) {
-  return Math.max(
-    0,
-    index.categories.findIndex((category) => category.id === categoryId),
   );
 }
 
@@ -229,7 +226,7 @@ function addContainedNodeLabel(group, label, className) {
   group.append(text);
 }
 
-function addInteractiveNode({ node, position, radius, className, color, subtitle, onSelect }) {
+function addInteractiveNode({ node, position, radius, className, color, subtitle, expanded, onSelect }) {
   const group = svgElement("g", {
     class: `map-node ${className}`,
     transform: `translate(${position.x} ${position.y})`,
@@ -238,6 +235,7 @@ function addInteractiveNode({ node, position, radius, className, color, subtitle
     "aria-label": `${node.label}${subtitle ? `, ${subtitle}` : ""}`,
     "data-node-id": node.id,
   });
+  if (expanded !== undefined) group.setAttribute("aria-expanded", String(expanded));
   const title = svgElement("title");
   title.textContent = `${node.label}${subtitle ? ` · ${subtitle}` : ""}`;
   group.append(title);
@@ -292,7 +290,29 @@ function conceptsForReport(reportId) {
     .sort((left, right) => (right.report_count || 0) - (left.report_count || 0));
 }
 
-function selectDetail(node) {
+function reportsUnder(nodeId) {
+  return [...collectDescendants(nodeId, index)]
+    .map((id) => index.nodes.get(id))
+    .filter((node) => node?.type === "report")
+    .sort((left, right) => String(right.date).localeCompare(String(left.date)));
+}
+
+function renderReportList(reports, showCategory = false) {
+  return reports.length ? `
+    <div class="detail-report-list">
+      ${reports.map((report) => `<button type="button" data-report-id="${escapeHtml(report.id)}">${showCategory ? `<span>${escapeHtml(report.main_category)}</span>` : ""}${escapeHtml(report.label)}</button>`).join("")}
+    </div>
+  ` : "<p>표시할 리포트가 없습니다.</p>";
+}
+
+function focusDetailsHeading() {
+  const heading = detailsEl.querySelector("h2");
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus();
+}
+
+function selectDetail(node, middleReportCounts) {
+  const category = index.nodes.get(selectedCategoryId);
   if (node.type === "report") {
     const concepts = conceptsForReport(node.id);
     detailsEl.innerHTML = `
@@ -311,39 +331,61 @@ function selectDetail(node) {
       <p class="section-kicker">SHARED CONCEPT</p>
       <h2>${escapeHtml(node.label)}</h2>
       <p class="detail-meta">${escapeHtml(node.concept_type || "concept")} · ${reports.length}개 리포트 · ${node.main_categories.length}개 대분류</p>
-      <p>이 개념이 실제로 확인된 리포트입니다. 항목을 선택하면 해당 대분류의 지도와 근거 리포트를 함께 볼 수 있습니다.</p>
-      <div class="detail-report-list">
-        ${reports.map((report) => `<button type="button" data-report-id="${escapeHtml(report.id)}"><span>${escapeHtml(report.main_category)}</span>${escapeHtml(report.label)}</button>`).join("")}
-      </div>
+      <p>이 개념이 확인된 리포트입니다. 항목을 선택하면 해당 중분류가 열리고 리포트를 볼 수 있습니다.</p>
+      ${renderReportList(reports, true)}
     `;
   } else {
-    const descendants = collectDescendants(node.id, index);
-    const reports = [...descendants]
-      .map((id) => index.nodes.get(id))
-      .filter((item) => item?.type === "report");
+    const reports = reportsUnder(node.id);
     detailsEl.innerHTML = `
       <p class="section-kicker">${escapeHtml(TYPE_LABELS[node.type] || "CATEGORY")}</p>
       <h2>${escapeHtml(node.label)}</h2>
       <p>이 분류 아래에 ${reports.length}개의 발행 리포트가 있습니다.</p>
-      <div class="detail-report-list">
-        ${reports.map((report) => `<button type="button" data-report-id="${escapeHtml(report.id)}">${escapeHtml(report.label)}</button>`).join("")}
-      </div>
+      ${node.type === "category" ? `
+        <h3>중분류 선택</h3>
+        <div class="detail-chip-list">
+          ${[...middleReportCounts].map(([id, count]) => `<button type="button" data-middle-id="${escapeHtml(id)}">${escapeHtml(index.nodes.get(id).label)} · ${count}개</button>`).join("")}
+        </div>
+        <h3>전체 리포트</h3>
+      ` : ""}
+      ${renderReportList(reports)}
     `;
   }
+  detailsEl.querySelectorAll("[data-middle-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const middleId = button.dataset.middleId;
+      renderCategory(category, { middleId, focusId: middleId });
+      focusDetailsHeading();
+    });
+  });
 
+  if (category && node.id !== category.id) {
+    detailsEl.insertAdjacentHTML("beforeend", `
+      <details class="detail-all-reports">
+        <summary>이 대분류의 전체 리포트</summary>
+        ${renderReportList(reportsUnder(category.id))}
+      </details>
+    `);
+  }
   detailsEl.querySelectorAll("[data-focus-node]").forEach((button) => {
     button.addEventListener("click", () => {
       const concept = index.nodes.get(button.dataset.focusNode);
-      if (concept) selectDetail(concept);
+      if (concept && category) {
+        renderCategory(category, { middleId: expandedMiddleId, focusId: concept.id });
+        focusDetailsHeading();
+      }
     });
   });
   detailsEl.querySelectorAll("[data-report-id]").forEach((button) => {
-    button.addEventListener("click", () => focusReport(button.dataset.reportId));
+    button.addEventListener("click", () => {
+      focusReport(button.dataset.reportId);
+      focusDetailsHeading();
+    });
   });
 }
 
 function renderOverview() {
   selectedCategoryId = null;
+  expandedMiddleId = null;
   resetEl.disabled = true;
   clearMap();
   svg.setAttribute("viewBox", "0 0 1200 820");
@@ -385,7 +427,7 @@ function renderOverview() {
   detailsEl.innerHTML = `
     <p class="section-kicker">MOST CONNECTED</p>
     <h2>${escapeHtml(layout.hub.label)}</h2>
-    <p>현재 ${hubScore.crossLinks}개의 대분류 간 개념 연결을 가진 중심 분류입니다. 지도에서 원하는 대분류를 선택하면 중·소분류와 리포트가 펼쳐집니다.</p>
+    <p>현재 ${hubScore.crossLinks}개의 대분류 간 개념 연결을 가진 중심 분류입니다. 대분류를 선택하면 중분류부터 볼 수 있습니다.</p>
     <div class="detail-category-grid">
       ${index.categories.map((category) => `<button type="button" data-category-id="${escapeHtml(category.id)}"><i style="--node-color:${categoryColor.get(category.id)}"></i>${escapeHtml(category.label)}</button>`).join("")}
     </div>
@@ -393,89 +435,57 @@ function renderOverview() {
   detailsEl.querySelectorAll("[data-category-id]").forEach((button) => {
     button.addEventListener("click", () => {
       const category = index.nodes.get(button.dataset.categoryId);
-      if (category) renderCategory(category);
+      if (category) {
+        renderCategory(category);
+        focusDetailsHeading();
+      }
     });
   });
 }
 
-function renderCategory(category, focusNodeId = null) {
+function renderCategory(category, { middleId = null, focusId = null } = {}) {
+  const focusedSvgId = svg.contains(document.activeElement)
+    ? document.activeElement.dataset.nodeId
+    : null;
   selectedCategoryId = category.id;
+  expandedMiddleId = middleId;
   resetEl.disabled = false;
   clearMap();
-  svg.setAttribute("viewBox", "0 0 1280 1080");
+  const frame = createCategoryDetailFrame();
+  svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
   titleEl.textContent = category.label.endsWith("지식")
     ? `${category.label} 궤도`
     : `${category.label} 지식 궤도`;
-  descriptionEl.textContent = "중분류는 원, 소분류는 둥근 사각형, 리포트는 작은 문서 카드로 표시합니다. 최소분류는 복잡도를 낮추기 위해 숨기고 리포트를 가까운 상위 분류에 연결합니다.";
-  const center = { x: 640, y: 520 };
-  const descendants = collectDescendants(category.id, index);
-  const relevantConcepts = [
-    ...new Set(
-      [...descendants]
-        .map((id) => index.nodes.get(id))
-        .filter((node) => node?.type === "report")
-        .flatMap((report) => index.reportConcepts.get(report.id) || []),
-    ),
-  ]
-    .map((id) => index.nodes.get(id))
-    .filter(Boolean)
-    .sort((left, right) => (right.report_count || 0) - (left.report_count || 0))
-    .slice(0, 10);
+  descriptionEl.textContent = middleId
+    ? "선택한 중분류의 소분류와 리포트만 펼쳐집니다. 리포트나 공유 개념을 선택하면 관련 연결을 볼 수 있습니다."
+    : "중분류 원을 선택하면 해당 가지의 소분류와 리포트가 펼쳐집니다. 전체 리포트는 검색이나 옆 목록에서도 찾을 수 있습니다.";
+  const { center } = frame;
+  const focusNode = index.nodes.get(focusId) || category;
+  const relevantConcepts = focusNode.type === "report"
+    ? conceptsForReport(focusNode.id)
+    : focusNode.type === "concept" ? [focusNode] : [];
+  const layout = createCategoryDetailLayout(category, index, relevantConcepts, { ...frame, middleId });
   const {
     positions,
     layers,
+    middleReportCounts,
     externalCategories,
-  } = createCategoryDetailLayout(category, index, relevantConcepts, {
-    center,
-    radii: {
-      middle: 128,
-      sub: 220,
-      detail: 270,
-      report: 325,
-      concept: 420,
-      category: 505,
-    },
-  });
+  } = layout;
 
   const edgeGroup = svgElement("g", { class: "map-edges" });
   svg.append(edgeGroup);
-  const visibleIds = new Set(positions.keys());
-  const visibleHierarchyNodes = [
-    ...layers.middle,
-    ...layers.sub,
-    ...layers.report,
-  ];
-  const visibleHierarchyIds = new Set([
-    category.id,
-    ...visibleHierarchyNodes.map((node) => node.id),
-  ]);
-  visibleHierarchyNodes.forEach((node) => {
-    let parentId = index.hierarchyParent.get(node.id);
-    while (parentId && !visibleHierarchyIds.has(parentId)) {
-      parentId = index.hierarchyParent.get(parentId);
-    }
-    if (!parentId) return;
+  for (const { source, target, kind } of createCategoryDetailEdges(category, index, layout, focusNode)) {
+    const style = kind === "hierarchy"
+      ? `hierarchy-connection hierarchy-to-${index.nodes.get(target).type}`
+      : `${kind}-connection`;
     appendLine(
       edgeGroup,
-      positions.get(parentId),
-      positions.get(node.id),
-      `map-edge hierarchy-connection hierarchy-to-${node.type}`,
+      positions.get(source),
+      positions.get(target),
+      `map-edge ${style}`,
+      kind === "concept" ? 2 : 1.5,
     );
-  });
-  graph.edges
-    .filter((edge) => edge.kind === "concept" && visibleIds.has(edge.source) && visibleIds.has(edge.target))
-    .forEach((edge) => appendLine(edgeGroup, positions.get(edge.source), positions.get(edge.target), "map-edge concept-connection", 2));
-
-  relevantConcepts.forEach((concept) => {
-    const connectedCategoryIds = new Set(
-      reportsForConcept(concept.id)
-        .map((report) => index.reportCategory.get(report.id))
-        .filter((id) => id && id !== category.id),
-    );
-    connectedCategoryIds.forEach((categoryId) => {
-      appendLine(edgeGroup, positions.get(concept.id), positions.get(categoryId), "map-edge cross-connection", 1.5);
-    });
-  });
+  }
 
   addInteractiveNode({
     node: category,
@@ -483,52 +493,63 @@ function renderCategory(category, focusNodeId = null) {
     radius: 70,
     className: "category-node hub-node",
     color: categoryColor.get(category.id),
-    subtitle: `${layers.report.length}개 리포트`,
-    onSelect: selectDetail,
+    subtitle: `${connectionData.scores.get(category.id).reports}개 리포트 · 중분류 접기`,
+    onSelect: () => renderCategory(category),
   });
   ["middle", "sub"].forEach((type) => {
     layers[type].forEach((node) => addInteractiveNode({
       node,
       position: positions.get(node.id),
       radius: type === "middle" ? 34 : 22,
-      className: `taxonomy-node ${type}-node`,
+      className: `taxonomy-node ${type}-node${node.id === middleId ? " expanded-node" : ""}${node.id === focusId ? " focused-node" : ""}`,
       color: type === "middle" ? "#e8ded0" : "#e4efed",
-      subtitle: TYPE_LABELS[type],
-      onSelect: selectDetail,
+      subtitle: type === "middle" ? `중분류 · ${middleReportCounts.get(node.id)}개 리포트` : TYPE_LABELS[type],
+      expanded: type === "middle" ? node.id === middleId : undefined,
+      onSelect: () => {
+        if (type === "sub") {
+          renderCategory(category, { middleId, focusId: node.id });
+        } else if (node.id === middleId && node.id === focusId) {
+          renderCategory(category);
+        } else {
+          renderCategory(category, { middleId: node.id, focusId: node.id });
+        }
+      },
     }));
   });
   layers.report.forEach((node) => addInteractiveNode({
     node,
     position: positions.get(node.id),
-    radius: node.id === focusNodeId ? 24 : 21,
-    className: `report-node ${node.id === focusNodeId ? "focused-node" : ""}`,
+    radius: 21,
+    className: `report-node${node.id === focusId ? " focused-node" : ""}`,
     color: "#edf3fa",
     subtitle: node.date,
-    onSelect: selectDetail,
+    onSelect: () => renderCategory(category, { middleId, focusId: node.id }),
   }));
   relevantConcepts.forEach((node) => addInteractiveNode({
     node,
     position: positions.get(node.id),
-    radius: node.id === focusNodeId ? 29 : 23,
-    className: `concept-node ${node.id === focusNodeId ? "focused-node" : ""}`,
+    radius: node.id === focusId ? 29 : 23,
+    className: `concept-node${node.id === focusId ? " focused-node" : ""}`,
     color: "#f4e7bd",
     subtitle: `${node.report_count}개 리포트`,
-    onSelect: selectDetail,
+    onSelect: () => renderCategory(category, { middleId, focusId: node.id }),
   }));
   externalCategories.forEach((node) => addInteractiveNode({
     node,
     position: positions.get(node.id),
-    radius: 32,
+    radius: EXTERNAL_CATEGORY_NODE_RADIUS,
     className: "category-node external-category-node",
     color: categoryColor.get(node.id),
     subtitle: "다른 대분류",
     onSelect: renderCategory,
   }));
 
-  if (focusNodeId && index.nodes.has(focusNodeId)) {
-    selectDetail(index.nodes.get(focusNodeId));
-  } else {
-    selectDetail(category);
+  selectDetail(focusNode, middleReportCounts);
+  if (focusedSvgId) {
+    const newNodes = [...svg.querySelectorAll(".map-node")];
+    const replacement = newNodes.find((element) => element.dataset.nodeId === focusedSvgId)
+      || newNodes.find((element) => element.dataset.nodeId === category.id);
+    replacement?.focus({ preventScroll: true });
   }
 }
 
@@ -536,7 +557,8 @@ function focusReport(reportId) {
   const report = index.nodes.get(reportId);
   if (!report) return;
   const category = index.categoryByLabel.get(report.main_category);
-  if (category) renderCategory(category, report.id);
+  const middle = findAncestorOfType(report.id, "middle", index);
+  if (category) renderCategory(category, { middleId: middle?.id, focusId: report.id });
 }
 
 function renderSearchResults(query) {
@@ -561,13 +583,20 @@ function renderSearchResults(query) {
       searchResultsEl.hidden = true;
       if (node.type === "report") {
         focusReport(node.id);
+        focusDetailsHeading();
         return;
       }
       const reports = reportsForConcept(node.id);
-      const preferred = reports.find((report) => index.reportCategory.get(report.id) === selectedCategoryId) || reports[0];
+      const preferred = reports.find((report) =>
+        expandedMiddleId && findAncestorOfType(report.id, "middle", index)?.id === expandedMiddleId
+      ) || reports.find((report) => index.reportCategory.get(report.id) === selectedCategoryId) || reports[0];
       if (preferred) {
         const category = index.categoryByLabel.get(preferred.main_category);
-        renderCategory(category, node.id);
+        const middle = findAncestorOfType(preferred.id, "middle", index);
+        if (category) {
+          renderCategory(category, { middleId: middle?.id, focusId: node.id });
+          focusDetailsHeading();
+        }
       }
     });
   });
@@ -585,8 +614,7 @@ async function init() {
       loadJson("public/api/v1/taxonomy.json"),
       loadJson("public/api/v1/knowledge-graph.json"),
     ]);
-    graph = graphData;
-    index = buildGraphIndex(graph);
+    index = buildGraphIndex(graphData);
     connectionData = calculateCategoryConnections(index);
     categoryColor = new Map(
       index.categories.map((category, idx) => [category.id, CATEGORY_COLORS[idx % CATEGORY_COLORS.length]]),
@@ -596,7 +624,7 @@ async function init() {
     }
     document.getElementById("map-category-count").textContent = String(index.categories.length);
     document.getElementById("map-report-count").textContent = String(index.reports.length);
-    document.getElementById("map-concept-count").textContent = String(graph.stats?.concepts || 0);
+    document.getElementById("map-concept-count").textContent = String(graphData.stats?.concepts || 0);
     renderOverview();
   } catch (error) {
     console.error(error);

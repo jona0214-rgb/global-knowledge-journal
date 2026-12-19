@@ -251,26 +251,53 @@ function nodesOfType(descendants, type, index) {
     .sort((left, right) => String(left.label).localeCompare(String(right.label), "ko"));
 }
 
-export function createCategoryDetailLayout(category, index, relevantConcepts, options = {}) {
-  const center = options.center || { x: 600, y: 500 };
+export function findAncestorOfType(nodeId, type, index) {
+  for (let id = nodeId; id; id = index.hierarchyParent.get(id)) {
+    const node = index.nodes.get(id);
+    if (node?.type === type) return node;
+  }
+  return null;
+}
+
+export const EXTERNAL_CATEGORY_NODE_RADIUS = 32;
+
+export function createCategoryDetailFrame() {
   const radii = {
-    middle: 105,
-    sub: 165,
-    detail: 225,
-    report: 290,
-    concept: 375,
-    category: 465,
+    middle: 128,
+    sub: 220,
+    detail: 270,
+    report: 325,
+    concept: 420,
+    category: 505,
+  };
+  // Reserve space beyond the outer circles for their hover/focus scale,
+  // stroke and shadow. Keep the ring centered on both axes.
+  const edgePadding = 40;
+  const diameter = 2 * (radii.category + EXTERNAL_CATEGORY_NODE_RADIUS + edgePadding);
+  const width = Math.max(1280, diameter);
+  const height = diameter;
+  return { width, height, center: { x: width / 2, y: height / 2 }, radii };
+}
+
+export function createCategoryDetailLayout(category, index, relevantConcepts, options = {}) {
+  const frame = createCategoryDetailFrame();
+  const center = options.center || frame.center;
+  const radii = {
+    ...frame.radii,
     ...(options.radii || {}),
   };
   const startAngle = options.startAngle ?? -Math.PI / 2;
   const descendants = collectDescendants(category.id, index);
+  const middle = nodesOfType(descendants, "middle", index);
+  const activeMiddle = middle.find((node) => node.id === options.middleId);
+  const branch = activeMiddle ? collectDescendants(activeMiddle.id, index) : new Set();
   const layers = {
-    middle: nodesOfType(descendants, "middle", index),
-    sub: nodesOfType(descendants, "sub", index),
-    detail: nodesOfType(descendants, "detail", index),
-    report: nodesOfType(descendants, "report", index),
+    middle,
+    sub: nodesOfType(branch, "sub", index),
+    detail: nodesOfType(branch, "detail", index),
+    report: nodesOfType(branch, "report", index),
   };
-  const visibleHierarchyIds = new Set([category.id, ...descendants]);
+  const visibleHierarchyIds = new Set([category.id, ...middle.map((node) => node.id), ...branch]);
   const positions = new Map([[category.id, center]]);
   const angles = new Map();
   const reportCountCache = new Map();
@@ -281,10 +308,10 @@ export function createCategoryDetailLayout(category, index, relevantConcepts, op
     const count = node?.type === "report"
       ? 1
       : (index.hierarchyChildren.get(nodeId) || [])
-        .filter((id) => visibleHierarchyIds.has(id))
+        .filter((id) => descendants.has(id))
         .reduce((sum, id) => sum + subtreeReportCount(id), 0);
-    reportCountCache.set(nodeId, Math.max(count, 1));
-    return Math.max(count, 1);
+    reportCountCache.set(nodeId, count);
+    return count;
   }
 
   function placeChildren(parentId, sectorStart, sectorEnd) {
@@ -295,7 +322,7 @@ export function createCategoryDetailLayout(category, index, relevantConcepts, op
       .sort((left, right) => String(left.label).localeCompare(String(right.label), "ko"));
     if (!children.length) return;
 
-    const weights = children.map((child) => Math.sqrt(subtreeReportCount(child.id)));
+    const weights = children.map((child) => Math.sqrt(Math.max(subtreeReportCount(child.id), 1)));
     const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
     let cursor = sectorStart;
     children.forEach((child, indexValue) => {
@@ -311,8 +338,15 @@ export function createCategoryDetailLayout(category, index, relevantConcepts, op
           y: center.y + Math.sin(angle) * radius,
         });
       }
-      const inset = Math.min(span * 0.08, 0.045);
-      placeChildren(child.id, childStart + inset, childEnd - inset);
+      if (child.id === activeMiddle?.id) {
+        // The active branch has the outer rings to itself. Give it room without
+        // moving the inactive middle nodes or squeezing reports into one wedge.
+        const halfSpan = Math.min(Math.PI * 0.85, Math.max(Math.PI / 3, layers.report.length * 0.17));
+        placeChildren(child.id, angle - halfSpan, angle + halfSpan);
+      } else {
+        const inset = Math.min(span * 0.08, 0.045);
+        placeChildren(child.id, childStart + inset, childEnd - inset);
+      }
       cursor = childEnd;
     });
   }
@@ -358,10 +392,57 @@ export function createCategoryDetailLayout(category, index, relevantConcepts, op
     positions,
     angles,
     layers,
+    middleReportCounts: new Map(middle.map((node) => [node.id, subtreeReportCount(node.id)])),
     externalCategories,
     conceptTargets: new Map(conceptTargets.map((item) => [item.id, item.angle])),
     conceptAngles,
   };
+}
+
+export function createCategoryDetailEdges(category, index, layout, focusNode) {
+  const { layers, positions } = layout;
+  const hierarchy = [category, ...layers.middle, ...layers.sub, ...layers.report];
+  const visibleHierarchy = new Set(hierarchy.map((node) => node.id));
+  const edges = new Map();
+
+  function addEdge(source, target, kind) {
+    if (!positions.has(source) || !positions.has(target)) return;
+    edges.set(`${kind}:${source}:${target}`, { source, target, kind });
+  }
+
+  function addPath(id) {
+    while (id && id !== category.id) {
+      let parent = index.hierarchyParent.get(id);
+      while (parent && !visibleHierarchy.has(parent)) parent = index.hierarchyParent.get(parent);
+      if (!parent) break;
+      addEdge(parent, id, "hierarchy");
+      id = parent;
+    }
+  }
+
+  if (!focusNode || focusNode.type === "category") {
+    layers.middle.forEach((node) => addPath(node.id));
+  } else if (focusNode.type === "middle" || focusNode.type === "sub") {
+    const branch = collectDescendants(focusNode.id, index);
+    addPath(focusNode.id);
+    hierarchy.filter((node) => branch.has(node.id)).forEach((node) => addPath(node.id));
+  } else if (focusNode.type === "report") {
+    addPath(focusNode.id);
+    for (const conceptId of index.reportConcepts.get(focusNode.id) || []) {
+      addEdge(focusNode.id, conceptId, "concept");
+    }
+  } else if (focusNode.type === "concept") {
+    for (const reportId of index.conceptReports.get(focusNode.id) || []) {
+      const categoryId = index.reportCategory.get(reportId);
+      if (categoryId === category.id && visibleHierarchy.has(reportId)) {
+        addPath(reportId);
+        addEdge(reportId, focusNode.id, "concept");
+      } else if (categoryId && categoryId !== category.id) {
+        addEdge(focusNode.id, categoryId, "cross");
+      }
+    }
+  }
+  return [...edges.values()];
 }
 
 export function truncateLabel(value, maximum = 18) {
