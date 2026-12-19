@@ -307,6 +307,24 @@ h1 {
   margin-right: 4px;
 }
 
+.section-citations {
+  margin-inline-start: 0.4em;
+  color: var(--muted);
+  font-size: 7.1pt;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.section-citations a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-citations a:hover,
+.section-citations a:focus-visible {
+  text-decoration: underline;
+}
+
 .section-lead {
   display: block;
 }
@@ -484,6 +502,10 @@ th {
 .table-block td:first-child {
   width: 15%;
   font-weight: 900;
+}
+
+.further-reading-table th:nth-child(2) {
+  width: 41%;
 }
 
 .takeaway-block {
@@ -853,6 +875,20 @@ th {
 {% endif %}
 {% endmacro %}
 
+{% macro render_section_citations(section) %}
+{%- set numbers = namespace(values=[]) -%}
+{%- for key in section.get("source_keys", []) -%}
+  {%- for source in report.get("sources", []) -%}
+    {%- if key == "source_" ~ loop.index and loop.index not in numbers.values -%}
+      {%- set numbers.values = numbers.values + [loop.index] -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if numbers.values -%}
+<span class="section-citations">{% for number in numbers.values|sort %}<a href="#source-{{ number }}" aria-label="출처 {{ number }}">[{{ number }}]</a>{% if not loop.last %} {% endif %}{% endfor %}</span>
+{%- endif -%}
+{% endmacro %}
+
 {% macro render_section(section, first=False) %}
 {% set section_id = section.get("id", "") %}
 {% set section_label = section.get("label", "") %}
@@ -862,10 +898,10 @@ th {
 <section class="section section-id-{{ section_id|replace('-', '_') }} {% if first %}first-section{% endif %} {% if is_subsection %}subsection{% endif %}">
   <div class="section-lead">
   {% if is_subsection %}
-    <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}</h2>
+    <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}{{ render_section_citations(section) }}</h2>
   {% else %}
     <div class="section-label">{{ section_label }}</div>
-    <h2 class="section-title">{{ section_title }}</h2>
+    <h2 class="section-title">{{ section_title }}{{ render_section_citations(section) }}</h2>
   {% endif %}
   {% if section_body %}
   <p>{{ section_body[0] }}</p>
@@ -878,7 +914,7 @@ th {
 {% endmacro %}
 
 {% macro render_table(table) %}
-<section class="table-block keep-together">
+<section class="table-block keep-together{% if table.get('placement_hint') == '08' and table.get('headers') == ['관심사', '읽을 자료', '확인할 질문'] %} further-reading-table{% endif %}">
   <div class="table-title">{{ table.title|string|replace('**', '')|replace('__', '') }}</div>
   <table>
     <thead>
@@ -1128,7 +1164,7 @@ th {
   {% if report.takeaways is defined %}
   <section class="takeaway-block">
     <div class="takeaway-title">07 / TAKEAWAYS</div>
-    <h2 class="takeaway-subtitle">핵심 정리와 한마디</h2>
+    <h2 class="takeaway-subtitle">핵심 정리와 다음 질문</h2>
     <div class="takeaway-list">
       {% for item in report.takeaways %}
       <div class="takeaway-card">
@@ -1184,7 +1220,8 @@ th {
     <h2 class="sources-title">Sources</h2>
     <ul class="source-list">
       {% for source in report.sources %}
-      <li>
+      <li id="source-{{ loop.index }}">
+        <span class="source-number">[{{ loop.index }}]</span>
         {% if source is mapping %}
           {% if source.publisher is defined %}<strong>{{ source.publisher }}</strong>{% endif %}
           {% if source.title is defined %}, {{ source.title }}{% endif %}

@@ -99,6 +99,16 @@ def build_api_response_schema(canonical_schema: Dict[str, Any]) -> Dict[str, Any
         section_ids = variant.get("properties", {}).get("id", {}).get("enum", [])
         if len(section_ids) != 1:
             raise ValueError("section schema의 각 anyOf 항목에는 단일 id enum이 필요합니다.")
+        if section_ids[0].startswith("03-"):
+            # 심화 문단은 원시 글자 수 대신 마침표·공백을 정리한 뒤의 길이로 검사한다.
+            variant["properties"]["body"]["items"].pop("minLength", None)
+        source_keys = variant["properties"]["source_keys"]
+        source_keys["description"] = (
+            "이 섹션 본문에 실제로 사용한 출처 키 목록. 번호는 렌더러가 소제목에 표시한다. "
+            "사용한 출처가 없으면 빈 배열을 제공한다."
+        )
+        source_keys["items"]["enum"] = list(API_SOURCE_KEYS)
+        variant["required"].append("source_keys")
         variants_by_id[section_ids[0]] = variant
 
     missing_section_schemas = [
@@ -316,6 +326,7 @@ def build_user_prompt(
 01, 02, 03, 03-1, 03-2, 03-3, 03-4, 03-5, 04, 05, 06
 
 중복 id, 누락 키, 추가 section 키는 모두 금지합니다.
+각 sections 항목의 source_keys에 해당 본문의 근거로 실제 사용한 키를 담고, 본문·소제목에는 번호를 직접 쓰지 마세요.
 quotation.source_key는 source_1부터 source_6 중 실제 인용 근거가 되는 키를 선택하세요.
 """.strip()
 
