@@ -59,10 +59,10 @@ import verify_published_site as publish_verifier
 
 
 class ReportRecoveryTests(unittest.TestCase):
-    def load_validatable_latest_report(self):
-        latest = report_runner.load_json(report_runner.LATEST_JSON_PATH, default={})
-        report_path = ROOT_DIR / latest["html_path"].replace(".html", ".json")
-        report = copy.deepcopy(report_runner.load_json(report_path, default={}))
+    VOLCANO_REPORT_PATH = ROOT_DIR / "outputs/20261219_volcanic_activity_and_la_Report.json"
+
+    def load_validatable_report(self):
+        report = report_runner.load_json(self.VOLCANO_REPORT_PATH, default={})
 
         quotation = report.get("quotation", {})
         quotation.setdefault("source_type", "book")
@@ -76,13 +76,36 @@ class ReportRecoveryTests(unittest.TestCase):
                 if isinstance(paragraph, str)
                 and not paragraph.strip().lower().startswith("section_notes_")
             ]
-            if section.get("id") == "04" and len(body) < 5:
-                body.append(
-                    "이 사례는 향신료 교역이 상품 이동에 그치지 않고 기업 권력과 식민 통치, "
-                    "지역 사회의 삶을 함께 바꾼 역사적 과정이었음을 구체적으로 보여준다. "
-                    "따라서 교역의 성과뿐 아니라 그 비용과 책임도 함께 살펴야 한다."
+            if section.get("id") == "03":
+                body[1] = (
+                    "분출 순간에 쌓인 물질과 이후 침식으로 옮겨진 물질을 구별해야 한다. "
+                    "분출 직후의 지형과 시간이 지난 뒤의 지형을 비교하면 무엇이 쌓이고 "
+                    "무엇이 깎였는지를 따로 볼 수 있다."
                 )
+            if section.get("id") in report_runner.DEEP_DIVE_SUBSECTIONS:
+                body = [
+                    report_runner.normalize_body_paragraph(paragraph)
+                    + " 같은 지역에 남은 기록이라도 관찰 시기나 위치에 따라 다른 양상이 기록될 수 있다. "
+                    "따라서 서로 다른 자료를 비교할 때는 관찰 조건도 함께 확인해야 한다."
+                    for paragraph in body
+                ]
             section["body"] = body
+            section["source_keys"] = []
+
+        report["takeaways"] = [
+            {"title": "핵심 정리", "body": "분출과 침식은 지형을 서로 다른 곳에서 바꾼다."},
+            {"title": "자료 읽기", "body": "지형도를 비교할 때 조사한 날짜를 먼저 확인한다."},
+            {"title": "남는 질문", "body": "분출 전과 후의 지도만으로 침식의 기여를 나눌 수 있을까?"},
+        ]
+        report["tables"][-1].update(
+            title="<표4> 더 읽을 거리",
+            headers=["관심사", "읽을 자료", "확인할 질문"],
+            rows=[
+                ["지형의 변화", "지질 지도", "분출 직후 어디가 높아졌나?"],
+                ["화산의 신호", "관측소 자료", "어떤 신호가 가장 먼저 달라졌나?"],
+                ["하천의 변화", "하천 단면", "퇴적층의 두께는 어떻게 달라졌나?"],
+            ],
+        )
 
         return report
 
@@ -155,6 +178,23 @@ class ReportRecoveryTests(unittest.TestCase):
             set(report_generator.REQUIRED_SECTION_IDS),
             set(properties["sections"]["properties"]),
         )
+        for section_id, definition in properties["sections"]["properties"].items():
+            body = definition["properties"]["body"]
+            self.assertIn("source_keys", definition["required"])
+            self.assertEqual(
+                list(report_generator.API_SOURCE_KEYS),
+                definition["properties"]["source_keys"]["items"]["enum"],
+            )
+            if section_id in report_runner.DEEP_DIVE_SUBSECTIONS:
+                self.assertNotIn("minLength", body["items"])
+                self.assertEqual((3, 3), (body["minItems"], body["maxItems"]))
+            else:
+                self.assertEqual(150, body["items"]["minLength"])
+        self.assertEqual(
+            150,
+            canonical_schema["properties"]["sections"]["items"]["anyOf"][0]
+            ["properties"]["body"]["items"]["minLength"],
+        )
         self.assertEqual("object", properties["sources"]["type"])
         self.assertEqual(
             list(report_generator.API_SOURCE_KEYS),
@@ -174,7 +214,7 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual("array", canonical_schema["properties"]["sources"]["type"])
 
     def test_api_report_normalization_prevents_duplicate_sections_and_url_mismatch(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         if len(report["sources"]) < 6:
             report["sources"].append(
                 {
@@ -220,7 +260,7 @@ class ReportRecoveryTests(unittest.TestCase):
         report_runner.validate_report_structure(normalized)
 
     def test_api_report_normalization_rejects_missing_fixed_section(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         report["sections"] = {
             section["id"]: section
             for section in report["sections"]
@@ -231,7 +271,7 @@ class ReportRecoveryTests(unittest.TestCase):
             report_generator.normalize_api_report(report)
 
     def test_validation_reuses_exact_source_url_after_normalized_match(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         exact_source_url = report["sources"][0]["url"]
         separator = "&" if "?" in exact_source_url else "?"
         report["quotation"]["source_url"] = (
@@ -243,7 +283,7 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual(exact_source_url, report["quotation"]["source_url"])
 
     def test_validation_rejects_snake_case_instruction_leak(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         case_study = next(
             section for section in report["sections"] if section.get("id") == "04"
         )
@@ -260,13 +300,153 @@ class ReportRecoveryTests(unittest.TestCase):
             report_runner.validate_report_structure(report)
 
     def test_whitespace_normalization_repairs_body_padding_newlines(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         report["sections"][0]["body"][0] += "\n\n\n"
 
         report_runner.normalize_report_whitespace(report)
 
         self.assertNotIn("\n", report["sections"][0]["body"][0])
         report_runner.validate_report_structure(report)
+
+    def test_body_paragraph_normalization_removes_only_terminal_dot_padding(self):
+        for original, expected in (
+            ("문장이 끝난다. .\u00a0.\u3000.\n", "문장이 끝난다."),
+            ("문장이 끝난다 ...", "문장이 끝난다."),
+            ("이유가 뭘까? . .", "이유가 뭘까?"),
+            ("관측값 3.14와 v1.8은 그대로 남긴다.", "관측값 3.14와 v1.8은 그대로 남긴다."),
+            ("“그리고…” 뒤에서 말을 이어 간다.", "“그리고…” 뒤에서 말을 이어 간다."),
+            ("말하자면…", "말하자면…"),
+            ("... .", ""),
+        ):
+            with self.subTest(original=original):
+                normalized = report_runner.normalize_body_paragraph(original)
+                self.assertEqual(expected, normalized)
+                self.assertEqual(normalized, report_runner.normalize_body_paragraph(normalized))
+
+    def test_validation_cleans_dot_padding_before_saving(self):
+        report = self.load_validatable_report()
+        padded = report["sections"][0]["body"][-1]
+        self.assertRegex(padded, r"\.(?:\s*\.)+$")
+
+        report_runner.validate_report_structure(report)
+
+        cleaned = report["sections"][0]["body"][-1]
+        self.assertNotRegex(cleaned, r"\.(?:\s*\.)+$")
+        self.assertTrue(cleaned.endswith("."))
+
+    def test_deep_dive_does_not_count_padding_toward_minimum_length(self):
+        report = self.load_validatable_report()
+        deep_dive = next(section for section in report["sections"] if section["id"] == "03-2")
+        paragraph = (
+            "관측은 원인을 추정하는 근거가 될 수 있다. "
+            "다만 같은 관측값을 만드는 조건이 여러 가지라면 원인을 하나로 단정할 수 없다."
+        )
+        deep_dive["body"][0] = paragraph + " ." * 100
+
+        with self.assertRaisesRegex(ValueError, rf"03-2의 1번째 문단: 정리 후 {len(paragraph)}자, 최소 180자"):
+            report_runner.validate_report_structure(report)
+
+    def test_deep_dive_intro_rejects_the_published_table_of_contents_teaser(self):
+        report = self.load_validatable_report()
+        original = report_runner.load_json(self.VOLCANO_REPORT_PATH, default={})
+        report["sections"][2]["body"] = original["sections"][2]["body"]
+
+        with self.assertRaisesRegex(ValueError, r"03 도입부의 2번째 문단.*목차 안내"):
+            report_runner.validate_report_structure(report)
+
+    def test_deep_dive_requires_exactly_three_paragraphs(self):
+        report = self.load_validatable_report()
+        section = next(section for section in report["sections"] if section["id"] == "03-5")
+        section["body"].append(section["body"][-1])
+
+        with self.assertRaisesRegex(ValueError, "03-5: 유효한 4문단, 정확히 3문단 필요"):
+            report_runner.validate_report_structure(report)
+
+    def test_citation_deduplication_is_scoped_to_each_section(self):
+        report = self.load_validatable_report()
+        first, second = report["sections"][3:5]
+        first["source_keys"] = ["source_1", "source_1", "source_2"]
+        second["source_keys"] = ["source_1"]
+        report_runner.validate_report_structure(report)
+        self.assertEqual(["source_1", "source_2"], first["source_keys"])
+        self.assertEqual(["source_1"], second["source_keys"])
+
+    def test_unknown_or_inline_citations_are_rejected(self):
+        report = self.load_validatable_report()
+        section = report["sections"][3]
+        section["source_keys"] = ["source_99"]
+        with self.assertRaisesRegex(ValueError, "03-1: source_keys"):
+            report_runner.validate_report_structure(report)
+        section["source_keys"] = ["source_1"]
+        original_paragraph = section["body"][0]
+        for marker in (" [1]", " [1]."):
+            with self.subTest(marker=marker):
+                section["body"][0] = original_paragraph + marker
+                with self.assertRaisesRegex(ValueError, "03-1: 소제목이나 본문"):
+                    report_runner.validate_report_structure(report)
+
+    def test_editorial_format_rejects_legacy_table_or_non_question(self):
+        report = self.load_validatable_report()
+        table = report["tables"][-1]
+        table["headers"] = ["구분", "내용"]
+        with self.assertRaisesRegex(ValueError, "08 table_4는 제목"):
+            report_runner.validate_report_structure(report)
+        table["headers"] = ["관심사", "읽을 자료", "확인할 질문"]
+        table["rows"][0][-1] = "분출 직후 높아진 곳을 읽는다."
+        with self.assertRaisesRegex(ValueError, "마지막 열은 질문"):
+            report_runner.validate_report_structure(report)
+        table["rows"][0][-1] = "분출 직후 어느 곳이 높아졌나?"
+        report["takeaways"][-1]["body"] = "더 많은 조사가 필요하다."
+        with self.assertRaisesRegex(ValueError, "07 남는 질문"):
+            report_runner.validate_report_structure(report)
+
+    @unittest.skipUnless(hasattr(report_runner.Environment, "get_template"), "Jinja2 is required")
+    def test_html_citations_are_in_headings_and_link_to_numbered_sources(self):
+        report = self.load_validatable_report()
+        report["sections"][3]["source_keys"] = ["source_1", "source_1", "source_2"]
+        report["sections"][4]["source_keys"] = ["source_1"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            html_path = Path(temp_dir) / "report.html"
+            report_runner.render_html(report, html_path)
+            html = html_path.read_text(encoding="utf-8")
+        self.assertEqual(2, html.count('href="#source-1"'))
+        self.assertEqual(1, html.count('href="#source-2"'))
+        self.assertEqual(1, html.count('id="source-1"'))
+        self.assertRegex(html, r'03-1\.</span>[^<]+<span class="section-citations">')
+        self.assertRegex(html, r'03-2\.</span>[^<]+<span class="section-citations">')
+        self.assertIn('<th>관심사</th>', html)
+        self.assertIn('<th>확인할 질문</th>', html)
+
+    def test_api_retries_short_deep_dive_and_publishes_cleaned_body(self):
+        good_report = self.load_validatable_report()
+        bad_report = copy.deepcopy(good_report)
+        bad_report["sections"][3]["body"][0] = "짧은 설명이다." + " ." * 100
+        topic = {
+            "topic": good_report["title"],
+            "main_category": good_report["category"]["main"],
+            "mid_category": good_report["category"]["middle"],
+            "sub_category": good_report["category"]["sub"],
+        }
+        with (
+            patch.object(report_runner, "select_topic", return_value=topic),
+            patch.object(
+                report_generator, "generate_report", side_effect=[bad_report, good_report]
+            ) as generate,
+            patch.object(report_runner, "save_render_publish_report") as publish,
+            patch.object(report_runner, "record_generation_timeline", return_value={}),
+            patch.dict(os.environ, {
+                "REPORT_DATE": "",
+                "REPORT_SKIP_EXISTING_DATE": "0",
+                "REPORT_VALIDATION_RETRIES": "1",
+            }),
+        ):
+            report_runner.run_api()
+
+        self.assertIn("03-1의 1번째 문단", generate.call_args.kwargs["validation_feedback"])
+        publish.assert_called_once()
+        published = publish.call_args.args[0]
+        self.assertIs(published, good_report)
+        self.assertNotRegex(published["sections"][0]["body"][-1], r"\.(?:\s*\.)+$")
 
     def test_incomplete_api_response_is_retryable_and_saved_for_diagnostics(self):
         response = types.SimpleNamespace(
@@ -358,14 +538,14 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual(24000, create_mock.call_args.kwargs["max_output_tokens"])
 
     def test_validation_rejects_unregistered_quotation_source_type(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         report["quotation"]["source_type"] = "podcast"
 
         with self.assertRaisesRegex(ValueError, "등록된 출처 유형이 아닙니다"):
             report_runner.validate_report_structure(report)
 
     def test_new_quotation_source_type_can_be_added_in_config(self):
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         report["quotation"]["source_type"] = "podcast"
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -513,8 +693,8 @@ class ReportRecoveryTests(unittest.TestCase):
             "sub_category": "검증",
             "detail_category": "오류 피드백",
         }
-        first_report = self.load_validatable_latest_report()
-        second_report = self.load_validatable_latest_report()
+        first_report = self.load_validatable_report()
+        second_report = self.load_validatable_report()
         first_report["title"] = topic["topic"]
         second_report["title"] = topic["topic"]
         validation_error = "필수 섹션이 누락되었습니다: 06"
@@ -567,7 +747,7 @@ class ReportRecoveryTests(unittest.TestCase):
             "sub_category": "검증",
             "detail_category": "파싱 복구",
         }
-        recovered_report = self.load_validatable_latest_report()
+        recovered_report = self.load_validatable_report()
         recovered_report["title"] = topic["topic"]
         retry_error = report_generator.RetryableReportGenerationError(
             "JSON 파싱 실패",
@@ -611,7 +791,7 @@ class ReportRecoveryTests(unittest.TestCase):
             "sub_category": "복구",
             "detail_category": "누락일 생성",
         }
-        report = self.load_validatable_latest_report()
+        report = self.load_validatable_report()
         report["title"] = topic["topic"]
         published_reports = [
             {"date": "2026-10-01", "status": "published_api"},

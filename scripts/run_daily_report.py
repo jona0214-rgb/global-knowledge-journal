@@ -36,6 +36,9 @@ REPORTS_JSON_PATH = PUBLIC_DIR / "reports.json"
 LATEST_JSON_PATH = PUBLIC_DIR / "latest.json"
 GENERATION_HISTORY_PATH = PUBLIC_DIR / "generation-history.json"
 GENERATION_STATUS_PATH = PUBLIC_DIR / "generation-status.json"
+TAKEAWAY_TITLES = ["핵심 정리", "자료 읽기", "남는 질문"]
+FURTHER_READING_HEADERS = ["관심사", "읽을 자료", "확인할 질문"]
+FURTHER_READING_TITLE = "<표4> 더 읽을 거리"
 
 
 class TopicPoolExhaustedError(RuntimeError):
@@ -646,6 +649,18 @@ def create_mock_report(today: str, topic: dict) -> dict:
                     ["핵심", "시선을 설계하는 번역", "목소리를 설계하는 번역"]
                 ],
                 "caption": "자막과 더빙은 같은 내용을 옮기지만, 관객의 감각 경험을 서로 다르게 설계한다."
+            },
+            {
+                "id": "table_4",
+                "title": FURTHER_READING_TITLE,
+                "headers": FURTHER_READING_HEADERS.copy(),
+                "rows": [
+                    ["자막의 제약", "Subtitling — Jorge Díaz Cintas & Aline Remael", "같은 대사를 줄일 때 무엇이 먼저 생략되는가?"],
+                    ["더빙의 리듬", "Audiovisual Translation — Frederic Chaume", "배우의 입 모양과 감정 표현이 부딪히면 무엇을 남기는가?"],
+                    ["방식 비교", "같은 장면의 자막판과 더빙판", "농담이 전달되는 시점은 두 버전에서 어떻게 다른가?"],
+                ],
+                "caption": "관심 있는 질문 하나를 골라 자료와 함께 확인한다.",
+                "placement_hint": "08",
             }
         ],
         "takeaways": [
@@ -654,12 +669,12 @@ def create_mock_report(today: str, topic: dict) -> dict:
                 "body": "영상 번역은 언어 변환이 아니라 화면의 시간, 시선, 목소리를 다시 설계하는 작업이다."
             },
             {
-                "title": "요약",
-                "body": "자막은 원음을 보존하고, 더빙은 관객의 언어 몰입을 높인다. 두 방식 모두 장면의 리듬에 맞춘 재구성이 필요하다."
+                "title": "자료 읽기",
+                "body": "같은 장면의 두 버전을 비교할 때는 대사의 뜻과 웃음이 나오는 시점을 구분해서 본다."
             },
             {
-                "title": "한마디",
-                "body": "좋은 번역은 원문을 복사하는 일이 아니라, 다른 언어의 관객에게 같은 문을 다시 여는 일이다."
+                "title": "남는 질문",
+                "body": "배우의 말투에서 비롯된 농담은 더빙보다 자막이 더 잘 살린다는 설명에 어떤 반례가 있을까?"
             }
         ],
         "further_reading": [
@@ -1222,8 +1237,31 @@ def normalize_table_rows(report: dict) -> dict:
     return report
 
 
+BODY_TRAILING_PERIODS = re.compile(r"\.(?:\s*\.)+\Z")
+INLINE_SOURCE_MARKERS = re.compile(
+    r"(?<=[.!?])\s*\[\d+\]|\s+\[\d+\](?=[.!?])|(?:\s*\[\d+\])+\s*\Z"
+)
+DEEP_DIVE_SECTION_RANGE = re.compile(
+    r"(?<!\d)0?3\s*[-–]\s*1\s*(?:부터|[-~–∼～])\s*0?3\s*[-–]\s*5(?!\d)"
+)
+DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
+MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
+
+
+def normalize_body_paragraph(paragraph: str) -> str:
+    """본문 끝의 반복 마침표만 정리하고, 본문 중간 기호와 말줄임표(…)는 유지한다."""
+    paragraph = re.sub(r"\s+", " ", paragraph).strip()
+    repeated_periods = BODY_TRAILING_PERIODS.search(paragraph)
+    if repeated_periods is None:
+        return paragraph
+    text = paragraph[:repeated_periods.start()].rstrip()
+    if not text or text.endswith((".", "?", "!", "…")):
+        return text
+    return text + "."
+
+
 def normalize_report_whitespace(report: dict) -> dict:
-    """검증 전에 안전하게 고칠 수 있는 공백·개행만 정규화한다."""
+    """검증 전에 본문의 공백·개행과 후행 마침표 채움을 정리한다."""
     sections = report.get("sections", [])
     if not isinstance(sections, list):
         return report
@@ -1235,7 +1273,7 @@ def normalize_report_whitespace(report: dict) -> dict:
         if not isinstance(body, list):
             continue
         section["body"] = [
-            re.sub(r"\s+", " ", paragraph).strip()
+            normalize_body_paragraph(paragraph)
             if isinstance(paragraph, str)
             else paragraph
             for paragraph in body
@@ -1345,6 +1383,7 @@ def normalize_source_url_for_comparison(url: str) -> str:
 
 def validate_report_structure(report: dict) -> None:
     """API 리포트가 핵심 섹션과 최소 분량을 갖췄는지 검사한다."""
+    normalize_report_whitespace(report)
     min_valid_paragraph_characters = 80
     min_total_body_characters = 5000
     required_ids = ["01", "02", "03", "03-1", "03-2", "03-3", "03-4", "03-5", "04", "05", "06"]
@@ -1412,7 +1451,6 @@ def validate_report_structure(report: dict) -> None:
         r"(?:_[a-z0-9]+){2,}\b",
         re.IGNORECASE,
     )
-    section_body_path = re.compile(r"^report\.sections\[\d+\]\.body\[\d+\]$")
 
     def iter_text_nodes(value, path="report"):
         if isinstance(value, str):
@@ -1432,16 +1470,27 @@ def validate_report_structure(report: dict) -> None:
             else []
         )
         total_paragraphs += len(body)
-        total_body_characters += sum(len(paragraph.strip()) for paragraph in body)
+        total_body_characters += sum(map(len, body))
         if len(body) < minimum:
             too_short.append(f"{section_id}: 유효한 {len(body)}문단, 최소 {minimum}문단 필요")
+        elif section_id in DEEP_DIVE_SUBSECTIONS and len(body) != minimum:
+            raise ValueError(f"{section_id}: 유효한 {len(body)}문단, 정확히 {minimum}문단 필요")
+        minimum_characters = (
+            MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS
+            if section_id in DEEP_DIVE_SUBSECTIONS
+            else min_valid_paragraph_characters
+        )
         for paragraph_index, paragraph in enumerate(body, start=1):
-            clean_paragraph = paragraph.strip()
-            paragraph_length = len(clean_paragraph)
-            if paragraph_length < min_valid_paragraph_characters:
+            paragraph_length = len(paragraph)
+            if paragraph_length < minimum_characters:
                 short_paragraphs.append(
                     f"{section_id}의 {paragraph_index}번째 문단: "
-                    f"{paragraph_length}자, 최소 {min_valid_paragraph_characters}자 필요"
+                    f"정리 후 {paragraph_length}자, 최소 {minimum_characters}자 필요"
+                )
+            if section_id == "03" and DEEP_DIVE_SECTION_RANGE.search(paragraph):
+                raise ValueError(
+                    f"03 도입부의 {paragraph_index}번째 문단: "
+                    "03-1~03-5 목차 안내를 빼고 핵심 질문과 판단 기준을 설명해야 합니다."
                 )
 
     for text_path, text_value in iter_text_nodes(report):
@@ -1463,8 +1512,6 @@ def validate_report_structure(report: dict) -> None:
             leak_reasons.append("내부 지시문 형태의 snake_case 문자열")
         if any(fragment in lowered for fragment in ("},{", "}],{", "},{\"")):
             leak_reasons.append("직렬화된 JSON 조각")
-        if section_body_path.match(text_path) and ("\n" in text_value or "\r" in text_value):
-            leak_reasons.append("본문 문단 내부 개행")
         if len(text_value) - len(text_value.rstrip()) > 3:
             leak_reasons.append("과도한 후행 공백")
         if leak_reasons:
@@ -1519,6 +1566,8 @@ def validate_report_structure(report: dict) -> None:
     if not isinstance(sources, list) or len(sources) < 5:
         raise ValueError("sources는 최소 5개가 필요합니다.")
 
+    validate_editorial_format(report)
+
     quotation = report.get("quotation", {})
     if not isinstance(quotation, dict):
         raise ValueError("quotation은 출처가 있는 인용·전문가 첨언 객체여야 합니다.")
@@ -1568,6 +1617,63 @@ def validate_report_structure(report: dict) -> None:
         )
     # 렌더링·저장 데이터에는 Sources에 적힌 정확한 문자열을 재사용한다.
     quotation["source_url"] = matching_source_url
+
+
+def validate_editorial_format(report: dict) -> None:
+    source_keys = {f"source_{n}" for n in range(1, len(report["sources"]) + 1)}
+    for section in report["sections"]:
+        if not isinstance(section, dict):
+            continue
+        section_id = section.get("id", "")
+        keys = section.get("source_keys")
+        if not isinstance(keys, list) or any(
+            not isinstance(key, str) or key not in source_keys for key in keys
+        ):
+            raise ValueError(f"{section_id}: source_keys에는 Sources에 있는 출처 키만 넣어야 합니다.")
+        body = section.get("body", [])
+        if any(
+            INLINE_SOURCE_MARKERS.search(text)
+            for text in [section.get("title"), *(body if isinstance(body, list) else [])]
+            if isinstance(text, str)
+        ):
+            raise ValueError(
+                f"{section_id}: 소제목이나 본문에 출처 번호를 직접 쓰지 말고 source_keys를 사용하세요."
+            )
+        section["source_keys"] = list(dict.fromkeys(keys))
+
+    takeaways = report["takeaways"]
+    titles = [item.get("title") for item in takeaways if isinstance(item, dict)]
+    if titles != TAKEAWAY_TITLES:
+        raise ValueError("07 Takeaways 제목과 순서는 핵심 정리, 자료 읽기, 남는 질문이어야 합니다.")
+    question = takeaways[-1].get("body", "")
+    if not isinstance(question, str) or not question.strip().endswith(("?", "？")):
+        raise ValueError("07 남는 질문은 본문의 설명을 더 깊이 검토할 수 있는 질문으로 작성하세요.")
+
+    reading_tables = [
+        table for table in report["tables"]
+        if isinstance(table, dict)
+        and (table.get("id") == "table_4" or table.get("placement_hint") == "08")
+    ]
+    if len(reading_tables) != 1:
+        raise ValueError("08에는 table_4(더 읽을 거리) 표를 정확히 하나 작성하세요.")
+    reading = reading_tables[0]
+    if (
+        reading.get("id") != "table_4" or reading.get("placement_hint") != "08"
+        or reading.get("title") != FURTHER_READING_TITLE
+        or reading.get("headers") != FURTHER_READING_HEADERS
+    ):
+        raise ValueError(
+            f"08 table_4는 제목 '{FURTHER_READING_TITLE}', "
+            "열 '관심사 / 읽을 자료 / 확인할 질문', 배치 08을 사용하세요."
+        )
+    rows = reading.get("rows")
+    if not isinstance(rows, list) or not 3 <= len(rows) <= 5 or any(
+        not isinstance(row, list) or len(row) != len(FURTHER_READING_HEADERS)
+        or not all(isinstance(cell, str) and cell.strip() for cell in row)
+        or not row[-1].strip().endswith(("?", "？"))
+        for row in rows
+    ):
+        raise ValueError("08 table_4는 세 열이 모두 채워진 3~5행이며, 마지막 열은 질문이어야 합니다.")
 
 
 def run_api(report_date: str | None = None):
@@ -1693,9 +1799,6 @@ def run_api(report_date: str | None = None):
         # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
         report["date"] = today
         report = enforce_selected_topic(report, topic)
-        report = normalize_table_rows(report)
-        report = normalize_report_whitespace(report)
-
         try:
             validate_report_structure(report)
         except ValueError as exc:
@@ -1710,6 +1813,7 @@ def run_api(report_date: str | None = None):
             )
             continue
 
+        report = normalize_table_rows(report)
         generation_completed_at = utc_now_iso()
         save_render_publish_report(report, topic_db, mode="api")
         catalog_updated_at = utc_now_iso()
