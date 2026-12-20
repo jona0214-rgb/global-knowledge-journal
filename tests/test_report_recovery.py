@@ -417,10 +417,23 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertIn('<th>관심사</th>', html)
         self.assertIn('<th>확인할 질문</th>', html)
 
-    def test_api_retries_short_deep_dive_and_publishes_cleaned_body(self):
+    def test_api_repairs_only_remaining_short_deep_dive_paragraphs(self):
         good_report = self.load_validatable_report()
         bad_report = copy.deepcopy(good_report)
         bad_report["sections"][3]["body"][0] = "짧은 설명이다." + " ." * 100
+        bad_report["sections"][4]["body"][1] = "두 번째 대상이다."
+        first_revision = (
+            "층을 대조하기 전에 현장에서는 시료가 어느 깊이에서 채취됐는지 기록한다. "
+            "지표 아래의 깊이만 쓰면 조사 지점의 높이가 서로 다를 때 어떤 층을 비교하는지 알기 어렵다. "
+            "따라서 조사자는 지점의 표고와 층 경계의 깊이를 함께 기록하고, 단면이 훼손된 곳은 따로 표시한다. "
+            "이렇게 얻은 기록은 다른 연구자가 같은 장소를 방문했을 때 시료가 지층을 대표하는지 판단하는 데 쓰인다."
+        )
+        second_revision = (
+            "시간대별 분출 기록을 비교할 때는 같은 관측 구간을 잘라 놓아야 변화의 순서가 드러난다. "
+            "예를 들어 바람에 밀려 화산재가 사라진 시점과 분출구에서 재가 나오지 않게 된 시점은 다를 수 있다. "
+            "관측자는 위성 영상과 현장 사진의 촬영 시점을 맞춘 뒤 두 장소의 기록을 대조한다. "
+            "사진의 간격이 길다면 변화를 확인할 수 있는 시간 범위가 넓어지므로 정확한 시점은 단정하지 않는다."
+        )
         topic = {
             "topic": good_report["title"],
             "main_category": good_report["category"]["main"],
@@ -430,23 +443,67 @@ class ReportRecoveryTests(unittest.TestCase):
         with (
             patch.object(report_runner, "select_topic", return_value=topic),
             patch.object(
-                report_generator, "generate_report", side_effect=[bad_report, good_report]
+                report_generator, "generate_report", return_value=bad_report
             ) as generate,
+            patch.object(report_generator, "generate_paragraph_revisions", side_effect=[
+                {"03-1_p1": first_revision, "03-2_p2": "아직 짧다."},
+                {"03-2_p2": second_revision},
+            ]) as repair,
             patch.object(report_runner, "save_render_publish_report") as publish,
             patch.object(report_runner, "record_generation_timeline", return_value={}),
             patch.dict(os.environ, {
                 "REPORT_DATE": "",
                 "REPORT_SKIP_EXISTING_DATE": "0",
-                "REPORT_VALIDATION_RETRIES": "1",
+                "REPORT_VALIDATION_RETRIES": "2",
             }),
         ):
             report_runner.run_api()
 
-        self.assertIn("03-1의 1번째 문단", generate.call_args.kwargs["validation_feedback"])
+        generate.assert_called_once()
+        self.assertEqual(["03-1_p1", "03-2_p2"], list(repair.call_args_list[0].args[1]))
+        self.assertEqual(["03-2_p2"], list(repair.call_args_list[1].args[1]))
         publish.assert_called_once()
         published = publish.call_args.args[0]
-        self.assertIs(published, good_report)
+        self.assertEqual(first_revision, published["sections"][3]["body"][0])
+        self.assertEqual(second_revision, published["sections"][4]["body"][1])
+        for old, new in zip(bad_report["sections"], published["sections"]):
+            for index, (old_text, new_text) in enumerate(zip(old["body"], new["body"])):
+                if (old["id"], index) not in {("03-1", 0), ("03-2", 1)}:
+                    self.assertEqual(old_text, new_text)
+        self.assertEqual(bad_report["sources"], published["sources"])
+        self.assertEqual(bad_report["takeaways"], published["takeaways"])
         self.assertNotRegex(published["sections"][0]["body"][-1], r"\.(?:\s*\.)+$")
+
+    def test_repeated_or_near_duplicate_revision_does_not_replace_paragraph(self):
+        report = self.load_validatable_report()
+        section = report["sections"][3]
+        section["body"][0] = "짧은 초안이다."
+        problem = report_runner.ShortDeepDiveParagraphs([("03-1", 0, len(section["body"][0]))])
+        sentence = "비교할 자료에서 측정 간격을 알아야 관측 결과의 차이를 해석하는 기준을 정할 수 있다."
+        revision = " ".join([sentence, sentence.replace("자료에서", "자료에는")] * 3)
+
+        self.assertGreaterEqual(len(revision), 180)
+        self.assertTrue(report_runner.repeats_deep_dive_content(
+            sentence.replace("자료에서", "자료에는"), report_runner.paragraph_sentences(sentence)
+        ))
+        updated = report_runner.apply_deep_dive_revisions(report, problem, {"03-1_p1": revision})
+        self.assertEqual(report, updated)
+        with self.assertRaises(report_runner.ShortDeepDiveParagraphs):
+            report_runner.validate_report_structure(updated)
+
+    def test_paragraph_repair_schema_accepts_only_requested_slots(self):
+        target = {"03-1_p1": {"role": "원인과 과정", "characters_before": 141}}
+        client = Mock()
+        client.responses.create.return_value = types.SimpleNamespace(
+            id="resp_repair", status="completed", output=[],
+            output_text=json.dumps({"03-1_p1": "보강", "03-3_p1": "대상 아님"}),
+        )
+        with patch.object(report_generator, "get_openai_client", return_value=client):
+            with self.assertRaisesRegex(report_generator.RetryableReportGenerationError, "문단 키"):
+                report_generator.generate_paragraph_revisions({"minimum_characters": 180}, target)
+        schema = client.responses.create.call_args.kwargs["text"]["format"]["schema"]
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(["03-1_p1"], schema["required"])
 
     def test_incomplete_api_response_is_retryable_and_saved_for_diagnostics(self):
         response = types.SimpleNamespace(

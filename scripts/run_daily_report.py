@@ -1,4 +1,6 @@
 import argparse
+from copy import deepcopy
+from difflib import SequenceMatcher
 from html import escape
 import json
 import os
@@ -1246,6 +1248,98 @@ DEEP_DIVE_SECTION_RANGE = re.compile(
 )
 DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
 MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
+DEEP_DIVE_PARAGRAPH_ROLES = ("원인과 과정", "근거와 비교", "적용 범위와 한계")
+
+
+class ShortDeepDiveParagraphs(ValueError):
+    def __init__(self, slots: list[tuple[str, int, int]]):
+        self.slots = slots
+        details = [
+            f"{section_id}의 {index + 1}번째 문단: 정리 후 {length}자, "
+            f"최소 {MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}자 필요"
+            for section_id, index, length in slots
+        ]
+        super().__init__("너무 짧은 본문 문단이 있습니다. " + " / ".join(details))
+
+
+def paragraph_sentences(text: str) -> list[str]:
+    return [
+        compact for sentence in re.split(r"(?<=[.!?。！？])\s+", text)
+        if len(compact := re.sub(r"[^\w]", "", sentence).casefold()) >= 20
+    ]
+
+
+def repeats_deep_dive_content(text: str, existing_sentences: list[str]) -> bool:
+    seen = existing_sentences.copy()
+    for sentence in paragraph_sentences(text):
+        if any(
+            sentence == other or (
+                min(len(sentence), len(other)) >= 30
+                and SequenceMatcher(None, sentence, other, autojunk=False).ratio() >= 0.88
+            )
+            for other in seen
+        ):
+            return True
+        seen.append(sentence)
+    return False
+
+
+def prepare_deep_dive_repair(report: dict, problem: ShortDeepDiveParagraphs) -> tuple[dict, dict]:
+    sections = {section["id"]: section for section in report["sections"]}
+    affected = dict.fromkeys(section_id for section_id, _, _ in problem.slots)
+    context = {
+        "title": report["title"],
+        "minimum_characters": MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS,
+        "analysis_outline": {
+            section_id: section["title"]
+            for section_id, section in sections.items()
+            if section_id in DEEP_DIVE_SUBSECTIONS
+        },
+        "affected_sections": {
+            section_id: {
+                "paragraphs": sections[section_id]["body"],
+                "source_keys": sections[section_id]["source_keys"],
+            }
+            for section_id in affected
+        },
+        "sources": {
+            f"source_{i}": source for i, source in enumerate(report["sources"], 1)
+            if any(f"source_{i}" in sections[section_id]["source_keys"] for section_id in affected)
+        },
+    }
+    targets = {
+        f"{section_id}_p{index + 1}": {
+            "role": DEEP_DIVE_PARAGRAPH_ROLES[index],
+            "characters_before": length,
+        }
+        for section_id, index, length in problem.slots
+    }
+    return context, targets
+
+
+def apply_deep_dive_revisions(report: dict, problem: ShortDeepDiveParagraphs, revisions: dict) -> dict:
+    updated = deepcopy(report)
+    sections = {section["id"]: section for section in updated["sections"]}
+    pending = {(section_id, index) for section_id, index, _ in problem.slots}
+    existing_sentences = [
+        sentence
+        for section_id in sorted(DEEP_DIVE_SUBSECTIONS)
+        for index, paragraph in enumerate(sections[section_id]["body"])
+        if (section_id, index) not in pending
+        for sentence in paragraph_sentences(paragraph)
+    ]
+    for section_id, index, _ in problem.slots:
+        key = f"{section_id}_p{index + 1}"
+        text = normalize_body_paragraph(revisions.get(key, ""))
+        if len(text) < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS:
+            print(f"Deep Dive 보강 미달: {key} ({len(text)}자)")
+            continue
+        if repeats_deep_dive_content(text, existing_sentences):
+            print(f"Deep Dive 반복 문장으로 보강 거부: {key}")
+            continue
+        sections[section_id]["body"][index] = text
+        existing_sentences.extend(paragraph_sentences(text))
+    return updated
 
 
 def normalize_body_paragraph(paragraph: str) -> str:
@@ -1425,6 +1519,7 @@ def validate_report_structure(report: dict) -> None:
 
     too_short = []
     short_paragraphs = []
+    short_deep_dive = []
     total_paragraphs = 0
     total_body_characters = 0
     leaked_instruction_text = []
@@ -1473,8 +1568,8 @@ def validate_report_structure(report: dict) -> None:
         total_body_characters += sum(map(len, body))
         if len(body) < minimum:
             too_short.append(f"{section_id}: 유효한 {len(body)}문단, 최소 {minimum}문단 필요")
-        elif section_id in DEEP_DIVE_SUBSECTIONS and len(body) != minimum:
-            raise ValueError(f"{section_id}: 유효한 {len(body)}문단, 정확히 {minimum}문단 필요")
+        elif section_id in DEEP_DIVE_SUBSECTIONS and (len(body) != minimum or len(raw_body) != minimum):
+            raise ValueError(f"{section_id}: 유효한 {len(body)}문단, 정확히 {minimum}문단 필요 (빈 문단 불가)")
         minimum_characters = (
             MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS
             if section_id in DEEP_DIVE_SUBSECTIONS
@@ -1483,10 +1578,13 @@ def validate_report_structure(report: dict) -> None:
         for paragraph_index, paragraph in enumerate(body, start=1):
             paragraph_length = len(paragraph)
             if paragraph_length < minimum_characters:
-                short_paragraphs.append(
-                    f"{section_id}의 {paragraph_index}번째 문단: "
-                    f"정리 후 {paragraph_length}자, 최소 {minimum_characters}자 필요"
-                )
+                if section_id in DEEP_DIVE_SUBSECTIONS:
+                    short_deep_dive.append((section_id, paragraph_index - 1, paragraph_length))
+                else:
+                    short_paragraphs.append(
+                        f"{section_id}의 {paragraph_index}번째 문단: "
+                        f"정리 후 {paragraph_length}자, 최소 {minimum_characters}자 필요"
+                    )
             if section_id == "03" and DEEP_DIVE_SECTION_RANGE.search(paragraph):
                 raise ValueError(
                     f"03 도입부의 {paragraph_index}번째 문단: "
@@ -1534,7 +1632,7 @@ def validate_report_structure(report: dict) -> None:
     if total_paragraphs < 36:
         raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
 
-    if total_body_characters < min_total_body_characters:
+    if not short_deep_dive and total_body_characters < min_total_body_characters:
         raise ValueError(
             f"본문 총 글자 수가 부족합니다: "
             f"{total_body_characters}자, 최소 {min_total_body_characters}자 필요"
@@ -1617,6 +1715,8 @@ def validate_report_structure(report: dict) -> None:
         )
     # 렌더링·저장 데이터에는 Sources에 적힌 정확한 문자열을 재사용한다.
     quotation["source_url"] = matching_source_url
+    if short_deep_dive:
+        raise ShortDeepDiveParagraphs(short_deep_dive)
 
 
 def validate_editorial_format(report: dict) -> None:
@@ -1679,6 +1779,7 @@ def validate_editorial_format(report: dict) -> None:
 def run_api(report_date: str | None = None):
     from generate_report import (
         RetryableReportGenerationError,
+        generate_paragraph_revisions,
         generate_report,
         generate_topic_candidates_with_api,
     )
@@ -1773,17 +1874,29 @@ def run_api(report_date: str | None = None):
 
     validation_feedback = ""
     total_attempts = validation_retries + 1
+    report = None
+    paragraph_problem = None
 
     for attempt_index in range(total_attempts):
         attempt_number = attempt_index + 1
-        print(f"리포트 생성 시도 {attempt_number}/{total_attempts}")
 
         try:
-            report = generate_report(
-                today=today,
-                selected_topic=topic,
-                validation_feedback=validation_feedback,
-            )
+            if paragraph_problem is None:
+                print(f"리포트 생성 시도 {attempt_number}/{total_attempts}")
+                report = generate_report(
+                    today=today,
+                    selected_topic=topic,
+                    validation_feedback=validation_feedback,
+                )
+                # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
+                report["date"] = today
+                report = enforce_selected_topic(report, topic)
+                candidate = report
+            else:
+                context, targets = prepare_deep_dive_repair(report, paragraph_problem)
+                print(f"Deep Dive 부분 보강 시도 {attempt_number}/{total_attempts}: {', '.join(targets)}")
+                revisions = generate_paragraph_revisions(context, targets)
+                candidate = apply_deep_dive_revisions(report, paragraph_problem, revisions)
         except RetryableReportGenerationError as exc:
             if attempt_index >= validation_retries:
                 raise
@@ -1791,19 +1904,27 @@ def run_api(report_date: str | None = None):
             validation_feedback = exc.feedback
             print(
                 "API 응답 복구 가능한 오류: "
-                f"{exc} / 새 응답을 요청합니다. "
-                f"남은 재생성 횟수: {validation_retries - attempt_index}"
+                f"{exc} / 같은 범위의 새 응답을 요청합니다. "
+                f"남은 시도 횟수: {validation_retries - attempt_index}"
             )
             continue
 
-        # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
-        report["date"] = today
-        report = enforce_selected_topic(report, topic)
         try:
-            validate_report_structure(report)
+            validate_report_structure(candidate)
+        except ShortDeepDiveParagraphs as exc:
+            if attempt_index >= validation_retries:
+                raise
+            report = candidate
+            paragraph_problem = exc
+            print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
+            continue
         except ValueError as exc:
             if attempt_index >= validation_retries:
                 raise
+
+            if paragraph_problem is not None:
+                print(f"Deep Dive 보강 검증 실패: {exc} / 기존 초안을 유지하고 같은 문단을 재시도합니다.")
+                continue
 
             validation_feedback = str(exc)
             print(
@@ -1813,7 +1934,7 @@ def run_api(report_date: str | None = None):
             )
             continue
 
-        report = normalize_table_rows(report)
+        report = normalize_table_rows(candidate)
         generation_completed_at = utc_now_iso()
         save_render_publish_report(report, topic_db, mode="api")
         catalog_updated_at = utc_now_iso()
