@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-19T07:00:29.918080+09:00",
+  "generated_at": "2026-12-20T18:08:28.910994+09:00",
   "stats": {
     "categories": 10,
-    "reports": 123,
-    "nodes": 509,
-    "edges": 648,
-    "concepts": 42,
-    "concept_edges": 191,
+    "reports": 124,
+    "nodes": 513,
+    "edges": 653,
+    "concepts": 43,
+    "concept_edges": 193,
     "semantic_edges": 0
   },
   "nodes": [
@@ -511,6 +511,20 @@
       "main_categories": [
         "사회·정치·법",
         "언어·미디어·지식"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-9b4f202116b06dbd",
+      "type": "concept",
+      "label": "건축 기술",
+      "level": 5,
+      "concept_id": "con-9b4f202116b06dbd",
+      "concept_type": "technology",
+      "report_count": 2,
+      "main_categories": [
+        "기술·공학",
+        "역사·문화"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -1118,6 +1132,13 @@
       "label": "음악과 감성의 상관관계 연구",
       "level": 3,
       "main_category": "예술·디자인"
+    },
+    {
+      "id": "detail:65037862977c2064",
+      "type": "detail",
+      "label": "전통 건축에서 재료 선택과 건축기술의 사회문화적 가치",
+      "level": 3,
+      "main_category": "역사·문화"
     },
     {
       "id": "detail:69d5c894ab264248",
@@ -4282,6 +4303,23 @@
       "pdf_url": "outputs/20261219_volcanic_activity_and_la_Report.pdf"
     },
     {
+      "id": "report:rpt-20261220-jeontong-geonchug-materi",
+      "type": "report",
+      "label": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",
+      "level": 4,
+      "report_id": "rpt-20261220-jeontong-geonchug-materi",
+      "date": "2026-12-20",
+      "main_category": "역사·문화",
+      "category_path": [
+        "역사·문화",
+        "역사",
+        "건축문화",
+        "전통 건축에서 재료 선택과 건축기술의 사회문화적 가치"
+      ],
+      "html_url": "outputs/20261220_jeontong_geonchug_materi_Report.html",
+      "pdf_url": "outputs/20261220_jeontong_geonchug_materi_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4989,6 +5027,13 @@
       "main_category": "예술·디자인"
     },
     {
+      "id": "sub:c42ffe3b8228121a",
+      "type": "sub",
+      "label": "건축문화",
+      "level": 2,
+      "main_category": "역사·문화"
+    },
+    {
       "id": "sub:c5ad09951bb5101f",
       "type": "sub",
       "label": "화학",
@@ -5449,6 +5494,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:0e3d2ea7b736b71f",
+      "source": "detail:65037862977c2064",
+      "target": "report:rpt-20261220-jeontong-geonchug-materi",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:0e801c406f4085ed",
       "source": "detail:39b16fcb68b8d87e",
       "target": "report:rpt-20261129-urban-heat-island-and-cl",
@@ -5537,6 +5589,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:107b9395939b505c",
+      "source": "sub:c42ffe3b8228121a",
+      "target": "detail:65037862977c2064",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:10b9395dc53de4e5",
@@ -5637,6 +5696,21 @@
       "target": "sub:e9f1e55ca52f62bb",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:16bbba403d3b3649",
+      "source": "report:rpt-20260925-elevator-urban-history-s",
+      "target": "concept:con-9b4f202116b06dbd",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[7]",
+          "matched_text": "건축 기술"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:1711ffec304b0667",
@@ -5754,6 +5828,13 @@
       "id": "edge:1a3893c10086e535",
       "source": "middle:54353972a8423855",
       "target": "sub:12dab6780e18f3ed",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:1b12ff18e20ac3fb",
+      "source": "middle:9ec9757928dd9af9",
+      "target": "sub:c42ffe3b8228121a",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -10968,6 +11049,25 @@
       "target": "middle:0c14059a47957c6e",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:d87e30eafc43fe15",
+      "source": "report:rpt-20261220-jeontong-geonchug-materi",
+      "target": "concept:con-9b4f202116b06dbd",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[2]",
+          "matched_text": "건축 기술"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "건축 기술"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:d8f3ba03f171a9bd",

@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-19",
-  "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
-  "subtitle": "지구 내부의 화산 활동이 어떻게 다양한 지형들을 만들고 환경에 영향을 미치는가",
-  "main_category": "자연·환경·지리",
-  "mid_category": "지질",
-  "sub_category": "화산지질학",
-  "detail_category": "화산활동과 신지형 생성",
+  "date": "2026-12-20",
+  "title": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",
+  "subtitle": "지역마다 달라지는 전통 건축 재료와 기술, 그 안에 담긴 문화적 가치와 사회적 의미",
+  "main_category": "역사·문화",
+  "mid_category": "역사",
+  "sub_category": "건축문화",
+  "detail_category": "전통 건축에서 재료 선택과 건축기술의 사회문화적 가치",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261219_volcanic_activity_and_la_Report.html",
-  "pdf_path": "outputs/20261219_volcanic_activity_and_la_Report.pdf",
+  "html_path": "outputs/20261220_jeontong_geonchug_materi_Report.html",
+  "pdf_path": "outputs/20261220_jeontong_geonchug_materi_Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261219_volcanic_activity_and_la_Report.html",
-  "pdf_url": "outputs/20261219_volcanic_activity_and_la_Report.pdf",
-  "report_id": "rpt-20261219-volcanic-activity-and-la"
+  "html_url": "outputs/20261220_jeontong_geonchug_materi_Report.html",
+  "pdf_url": "outputs/20261220_jeontong_geonchug_materi_Report.pdf",
+  "report_id": "rpt-20261220-jeontong-geonchug-materi"
 }

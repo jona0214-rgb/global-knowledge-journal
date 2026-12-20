@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-20",
+    "title": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",
+    "status": "published_api",
+    "event_name": "workflow_dispatch",
+    "schedule_cron": "",
+    "scheduled_for_kst": null,
+    "workflow_started_at": "2026-12-20T09:06:12Z",
+    "generation_started_at": "2026-12-20T09:06:42.587910Z",
+    "generation_completed_at": "2026-12-20T09:08:27.678467Z",
+    "catalog_updated_at": "2026-12-20T09:08:28.913313Z",
+    "scheduler_delay_seconds": null,
+    "setup_duration_seconds": 31,
+    "generation_duration_seconds": 106,
+    "validation_attempts": 3,
+    "run_id": "50605467117",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/50605467117",
+    "source_sha": "1b66e45a7e6fcb9015b7c5e6ae41b2f172e8213f"
+  },
+  {
     "date": "2026-12-19",
     "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
     "status": "published_api",
@@ -718,30 +738,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "44858023082",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44858023082"
-  },
-  {
-    "date": "2026-11-20",
-    "title": "왕실 의례와 권력: 전통이 정치에 끼친 영향",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-20T00:00:00+09:00",
-    "workflow_started_at": "2026-11-19T22:28:10Z",
-    "generation_started_at": "2026-11-19T22:28:42.483326Z",
-    "generation_completed_at": "2026-11-19T22:34:30.898336Z",
-    "catalog_updated_at": "2026-11-19T22:34:32.177839Z",
-    "scheduler_delay_seconds": 26890,
-    "setup_duration_seconds": 32,
-    "generation_duration_seconds": 350,
-    "validation_attempts": 2,
-    "run_id": "44628883999",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44628883999",
-    "source_sha": "68e3962fc0c549247e929ebb8fcffc71c2caebfb",
-    "publication_target_kst": "2026-11-20T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-20T02:37:37.611132Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "44662121833",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44662121833"
   }
 ]
