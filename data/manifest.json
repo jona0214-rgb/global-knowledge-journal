@@ -1,6 +1,22 @@
 {
-  "last_updated": "2026-12-20T18:08:28.910994+09:00",
+  "last_updated": "2026-12-21T06:38:07.588913+09:00",
   "reports": [
+    {
+      "date": "2026-12-21",
+      "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "subtitle": "자연 안료에서 현대 합성 재료까지, 미술 표현의 혁신과 도전",
+      "main_category": "예술·디자인",
+      "mid_category": "미술",
+      "sub_category": "재료와 기법",
+      "detail_category": "미술 재료 역사 및 변화",
+      "taxonomy_version": "2.0",
+      "html_path": "outputs/20261221_art_materials_evolution__Report.html",
+      "pdf_path": "outputs/20261221_art_materials_evolution__Report.pdf",
+      "status": "published_api",
+      "html_url": "outputs/20261221_art_materials_evolution__Report.html",
+      "pdf_url": "outputs/20261221_art_materials_evolution__Report.pdf",
+      "report_id": "rpt-20261221-art-materials-evolution"
+    },
     {
       "date": "2026-12-20",
       "title": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",

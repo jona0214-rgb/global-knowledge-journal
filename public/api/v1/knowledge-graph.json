@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-20T18:08:28.910994+09:00",
+  "generated_at": "2026-12-21T06:38:07.588913+09:00",
   "stats": {
     "categories": 10,
-    "reports": 124,
-    "nodes": 513,
-    "edges": 653,
+    "reports": 125,
+    "nodes": 516,
+    "edges": 656,
     "concepts": 43,
     "concept_edges": 193,
     "semantic_edges": 0
@@ -1356,6 +1356,13 @@
       "label": "음악과 무용이 공동체 정체성에 미친 영향",
       "level": 3,
       "main_category": "역사·문화"
+    },
+    {
+      "id": "detail:ac2afe2fc5ebcaa0",
+      "type": "detail",
+      "label": "미술 재료 역사 및 변화",
+      "level": 3,
+      "main_category": "예술·디자인"
     },
     {
       "id": "detail:ad03a9832b18dafb",
@@ -4320,6 +4327,23 @@
       "pdf_url": "outputs/20261220_jeontong_geonchug_materi_Report.pdf"
     },
     {
+      "id": "report:rpt-20261221-art-materials-evolution",
+      "type": "report",
+      "label": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "level": 4,
+      "report_id": "rpt-20261221-art-materials-evolution",
+      "date": "2026-12-21",
+      "main_category": "예술·디자인",
+      "category_path": [
+        "예술·디자인",
+        "미술",
+        "재료와 기법",
+        "미술 재료 역사 및 변화"
+      ],
+      "html_url": "outputs/20261221_art_materials_evolution__Report.html",
+      "pdf_url": "outputs/20261221_art_materials_evolution__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4787,6 +4811,13 @@
       "label": "신경생물학",
       "level": 2,
       "main_category": "생명·건강"
+    },
+    {
+      "id": "sub:7ffe3921878a044b",
+      "type": "sub",
+      "label": "재료와 기법",
+      "level": 2,
+      "main_category": "예술·디자인"
     },
     {
       "id": "sub:81198d94303e00c0",
@@ -8485,6 +8516,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:80e21fd757100b8a",
+      "source": "detail:ac2afe2fc5ebcaa0",
+      "target": "report:rpt-20261221-art-materials-evolution",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:82a6c6c0f2f61fe3",
       "source": "report:rpt-20261128-psychological-resilience",
       "target": "concept:con-77239bbcd5f6194e",
@@ -8649,6 +8687,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:8792be445ac7a05d",
+      "source": "sub:7ffe3921878a044b",
+      "target": "detail:ac2afe2fc5ebcaa0",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:87e6be7e51e6d863",
@@ -9709,6 +9754,13 @@
       "id": "edge:a698593596617b41",
       "source": "category:b9ccab27f2a0689e",
       "target": "middle:c6250703bc32d78c",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:a79294fe04f97247",
+      "source": "middle:f754f9cd4e48419e",
+      "target": "sub:7ffe3921878a044b",
       "kind": "hierarchy",
       "relation_type": "contains"
     },

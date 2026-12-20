@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2808,6 +2808,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261220_jeontong_geonchug_materi_Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261220_jeontong_geonchug_materi_Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261221-art-materials-evolution-natural-to-synthetic",
+      "date": "2026-12-21",
+      "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "main_category": "예술·디자인",
+      "mid_category": "미술",
+      "sub_category": "재료와 기법",
+      "detail_category": "미술 재료 역사 및 변화",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "미술 재료",
+        "자연 안료",
+        "합성 재료",
+        "미술 표현 변화",
+        "안료 역사",
+        "재료 기술 혁신",
+        "미술 기법",
+        "문화와 재료"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261221_art_materials_evolution__Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261221_art_materials_evolution__Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2824,9 +2847,9 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "역사·문화",
-    "next_main_category": "예술·디자인",
-    "next_index": 8,
+    "last_main_category": "예술·디자인",
+    "next_main_category": "언어·미디어·지식",
+    "next_index": 9,
     "completed_cycles": 12,
     "published_counts": {
       "인문·철학": 13,
@@ -2837,11 +2860,10 @@
       "생명·건강": 12,
       "자연·환경·지리": 12,
       "역사·문화": 14,
-      "예술·디자인": 12,
+      "예술·디자인": 13,
       "언어·미디어·지식": 13
     },
     "recent_main_categories": [
-      "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
@@ -2850,7 +2872,8 @@
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
-      "역사·문화"
+      "역사·문화",
+      "예술·디자인"
     ]
   },
   "candidate_pool": [
@@ -3911,7 +3934,7 @@
       "sub_category": "재료와 기법",
       "detail_category": "미술 재료 역사 및 변화",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

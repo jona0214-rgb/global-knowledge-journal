@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-20T18:08:28.910994+09:00",
+  "generated_at": "2026-12-21T06:38:07.588913+09:00",
   "stats": {
-    "reports": 124,
-    "tags": 4626,
+    "reports": 125,
+    "tags": 4666,
     "shared_concepts": 43,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -67839,6 +67839,580 @@
             {
               "reference": "further_reading[0].title",
               "matched_text": "한국 전통 한옥의 건축 소재와 환경"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261221-art-materials-evolution",
+      "date": "2026-12-21",
+      "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "main_category": "예술·디자인",
+      "tags": [
+        {
+          "tag_id": "tag-4048e0d24e4d7372",
+          "label": "문화와 재료",
+          "normalized_label": "문화와 재료",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "문화와 재료"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5b6aa08229aac7c9",
+          "label": "미술 기법",
+          "normalized_label": "미술 기법",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "미술 기법"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ee8519e0b26ad3c9",
+          "label": "미술 재료",
+          "normalized_label": "미술 재료",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "미술 재료"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8af1f3f6af2e8baf",
+          "label": "미술 표현 변화",
+          "normalized_label": "미술 표현 변화",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "미술 표현 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2be3e4e46e440703",
+          "label": "안료 역사",
+          "normalized_label": "안료 역사",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "안료 역사"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eeeb64eae296246e",
+          "label": "자연 안료",
+          "normalized_label": "자연 안료",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "자연 안료"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "자연 안료"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8d9cb24c9165306b",
+          "label": "합성 재료",
+          "normalized_label": "합성 재료",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "합성 재료"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-194943999ba99a03",
+          "label": "재료 기술 혁신",
+          "normalized_label": "재료 기술 혁신",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "재료 기술 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a27d0a4f717ad8ef",
+          "label": "콜라주",
+          "normalized_label": "콜라주",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "콜라주"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-51ab12bfabd624c6",
+          "label": "합성 안료",
+          "normalized_label": "합성 안료",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "합성 안료"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f017c2910cf1520c",
+          "label": "지속가능성",
+          "normalized_label": "지속가능성",
+          "type": "outcome",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "지속가능성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-782b288cceed3c79",
+          "label": "미술",
+          "normalized_label": "미술",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "미술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bdbeb4d6bfba20f0",
+          "label": "재료와 기법",
+          "normalized_label": "재료와 기법",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "재료와 기법"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b51d9128a928f5bd",
+          "label": "미술 재료 역사 및 변화",
+          "normalized_label": "미술 재료 역사 및 변화",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "미술 재료 역사 및 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d78227ac6d612da6",
+          "label": "존 버거",
+          "normalized_label": "존 버거",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "영국 미술 평론가"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "존 버거(영국 미술 평론가)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0ed622593ae4e1ab",
+          "label": "자연 재료 활용",
+          "normalized_label": "자연 재료 활용",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "자연 재료 활용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c0e3dc4cb8a67984",
+          "label": "재료의 한계 인식",
+          "normalized_label": "재료의 한계 인식",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "재료의 한계 인식"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc8a551cc251ddd7",
+          "label": "표현 기법 확장",
+          "normalized_label": "표현 기법 확장",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "표현 기법 확장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afdde27400a48aa5",
+          "label": "합성 재료 개발",
+          "normalized_label": "합성 재료 개발",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "합성 재료 개발"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-15f702f3a10b4ae8",
+          "label": "현대 미술과 기술 융합",
+          "normalized_label": "현대 미술과 기술 융합",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "현대 미술과 기술 융합"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4218a3b01f69583d",
+          "label": "미술 재료 관리와 품질 기준 변화",
+          "normalized_label": "미술 재료 관리와 품질 기준 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "미술 재료 관리와 품질 기준 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7a34c0aefafe3c26",
+          "label": "미술 재료 변천의 구조와 의미를 어떻게 이해할 것인가",
+          "normalized_label": "미술 재료 변천의 구조와 의미를 어떻게 이해할 것인가",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "미술 재료 변천의 구조와 의미를 어떻게 이해할 것인가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5bcc94451f6a34e4",
+          "label": "미술 재료 변천의 배경과 중요성",
+          "normalized_label": "미술 재료 변천의 배경과 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "미술 재료 변천의 배경과 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-24f7a02682933c64",
+          "label": "미술 재료 변화가 개인과 사회에 주는 의미",
+          "normalized_label": "미술 재료 변화가 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "미술 재료 변화가 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6537b09e633422df",
+          "label": "미술 재료 변화가 사회문화에 미친 영향",
+          "normalized_label": "미술 재료 변화가 사회문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "미술 재료 변화가 사회문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-98d8edf4dd5c6457",
+          "label": "미술 재료 이해를 위한 기본 개념 정리",
+          "normalized_label": "미술 재료 이해를 위한 기본 개념 정리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "미술 재료 이해를 위한 기본 개념 정리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9f9312905d8aa502",
+          "label": "미술 재료의 기술적 변화와 원리",
+          "normalized_label": "미술 재료의 기술적 변화와 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "미술 재료의 기술적 변화와 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1f00cdab9a2bfd0d",
+          "label": "미술 재료의 역사적 출발점과 기원",
+          "normalized_label": "미술 재료의 역사적 출발점과 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "미술 재료의 역사적 출발점과 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6afbc4f28a8ff475",
+          "label": "미술 재료의 현주소와 미래 과제",
+          "normalized_label": "미술 재료의 현주소와 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "미술 재료의 현주소와 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e12be11ce49f4ca1",
+          "label": "파블로 피카소의 입체파와 미술 재료 혁신",
+          "normalized_label": "파블로 피카소의 입체파와 미술 재료 혁신",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "파블로 피카소의 입체파와 미술 재료 혁신"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ec25ef5be609ebc6",
+          "label": "현대 미술 재료의 동향과 쟁점",
+          "normalized_label": "현대 미술 재료의 동향과 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 미술 재료의 동향과 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bf5ac454c1822252",
+          "label": "예술 재료와 표현의 역사",
+          "normalized_label": "예술 재료와 표현의 역사",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "예술 재료와 표현의 역사"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-177d3a823bd58195",
+          "label": "미술 재료의 시기별 특징 비교",
+          "normalized_label": "미술 재료의 시기별 특징 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 미술 재료의 시기별 특징 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-600f93887357c821",
+          "label": "피카소 입체파 사례의 미술 재료 혁신 특징",
+          "normalized_label": "피카소 입체파 사례의 미술 재료 혁신 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 피카소 입체파 사례의 미술 재료 혁신 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-857ff6a9b5cacc91",
+          "label": "현대 미술 재료의 쟁점과 대응 방향",
+          "normalized_label": "현대 미술 재료의 쟁점과 대응 방향",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 미술 재료의 쟁점과 대응 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-98653e0a5e9dce31",
+          "label": "색과 재료의 역사",
+          "normalized_label": "색과 재료의 역사",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "색과 재료의 역사"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7446998c864b2679",
+          "label": "예술 과학 상호작용",
+          "normalized_label": "예술 과학 상호작용",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "예술 과학 상호작용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-efeda026f14f1ebb",
+          "label": "지속가능한 미술 제작",
+          "normalized_label": "지속가능한 미술 제작",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "지속가능한 미술 제작"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f50b48c1ee875e55",
+          "label": "첨단 미술재료 연구",
+          "normalized_label": "첨단 미술재료 연구",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "첨단 미술재료 연구"
             }
           ]
         }
