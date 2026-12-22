@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-22T09:36:55.384286+09:00",
+  "generated_at": "2026-12-23T05:39:01.710073+09:00",
   "stats": {
-    "reports": 126,
-    "tags": 4703,
+    "reports": 127,
+    "tags": 4741,
     "shared_concepts": 43,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -68963,6 +68963,562 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261223-change-of-oriental-philo",
+      "date": "2026-12-23",
+      "title": "동양철학의 변화와 불교가 신분제 사회에서 권력과 인간 이해에 미친 영향",
+      "main_category": "인문·철학",
+      "tags": [
+        {
+          "tag_id": "tag-892781447dd0f9b5",
+          "label": "권력 구조",
+          "normalized_label": "권력 구조",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "권력 구조"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-790d08b9895ddc89",
+          "label": "동양철학",
+          "normalized_label": "동양철학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "동양철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1e0b03703351d982",
+          "label": "불교",
+          "normalized_label": "불교",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "불교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e78827795e16b01f",
+          "label": "사회철학",
+          "normalized_label": "사회철학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "사회철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3ef5c93195f08e37",
+          "label": "신분제 사회",
+          "normalized_label": "신분제 사회",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "신분제 사회"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "신분제 사회"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4d6e7e726dd2d321",
+          "label": "인간 이해",
+          "normalized_label": "인간 이해",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "인간 이해"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-115e7d885406cc11",
+          "label": "종교철학",
+          "normalized_label": "종교철학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "종교철학"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "종교철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ff0d2d1a80b8787f",
+          "label": "역사적 영향",
+          "normalized_label": "역사적 영향",
+          "type": "outcome",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "역사적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bf8821db90523351",
+          "label": "무아",
+          "normalized_label": "무아",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [
+            "無我"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "무아(無我)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0f174c0a8a71e531",
+          "label": "불교 철학",
+          "normalized_label": "불교 철학",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "불교 철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4f160b6e2a4cf5a3",
+          "label": "철학",
+          "normalized_label": "철학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-abcbc950afe90eb0",
+          "label": "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할",
+          "normalized_label": "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9cd7a99c86fa229e",
+          "label": "오구마 게이조",
+          "normalized_label": "오구마 게이조",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "일본 불교철학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "오구마 게이조(일본 불교철학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-059e907f4b773842",
+          "label": "동아시아 전래 및 수용",
+          "normalized_label": "동아시아 전래 및 수용",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "동아시아 전래 및 수용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dd7a34d7a40ee79e",
+          "label": "불교 사상의 인도 출현",
+          "normalized_label": "불교 사상의 인도 출현",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "불교 사상의 인도 출현"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-db17326baf01ddf0",
+          "label": "사회 제도 및 인간 이해 재편",
+          "normalized_label": "사회 제도 및 인간 이해 재편",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "사회 제도 및 인간 이해 재편"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-27db23256546a37e",
+          "label": "신분제 사회 내 권력과 윤리 변화",
+          "normalized_label": "신분제 사회 내 권력과 윤리 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "신분제 사회 내 권력과 윤리 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0fdf6b7b757faba6",
+          "label": "현대 사회로의 철학적 유산",
+          "normalized_label": "현대 사회로의 철학적 유산",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "현대 사회로의 철학적 유산"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-64012e83417ad71a",
+          "label": "기본 개념과 핵심 용어 설명",
+          "normalized_label": "기본 개념과 핵심 용어 설명",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 개념과 핵심 용어 설명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1a2296e22d56f42c",
+          "label": "도덕규범과 사회 관리 방식의 변화",
+          "normalized_label": "도덕규범과 사회 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "도덕규범과 사회 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8ccdbf8ae994c02b",
+          "label": "동양철학과 불교의 사회 역사적 배경",
+          "normalized_label": "동양철학과 불교의 사회 역사적 배경",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "동양철학과 불교의 사회 역사적 배경"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-59a1a30d7830aeaf",
+          "label": "불교 철학과 인간 존재 이해의 변화",
+          "normalized_label": "불교 철학과 인간 존재 이해의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "불교 철학과 인간 존재 이해의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc49fc749351e54f",
+          "label": "불교 철학이 개인과 사회에 미친 문화적·사회적 함의",
+          "normalized_label": "불교 철학이 개인과 사회에 미친 문화적·사회적 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "불교 철학이 개인과 사회에 미친 문화적·사회적 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d59466c855f858d9",
+          "label": "불교가 신분제 사회에서 권력과 인간 이해에 미친 영향: 핵심 쟁점과 분석 기준",
+          "normalized_label": "불교가 신분제 사회에서 권력과 인간 이해에 미친 영향: 핵심 쟁점과 분석 기준",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "불교가 신분제 사회에서 권력과 인간 이해에 미친 영향: 핵심 쟁점과 분석 기준"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d83d8f94fa5d6cf1",
+          "label": "사회 구조와 권력 작동 방식의 변화",
+          "normalized_label": "사회 구조와 권력 작동 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "사회 구조와 권력 작동 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bc03049317a3e9d4",
+          "label": "역사적 출발점과 철학적 기원",
+          "normalized_label": "역사적 출발점과 철학적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "역사적 출발점과 철학적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b03b20fecc9dfcca",
+          "label": "중세 중국 송나라에서 불교가 신분제와 권력에 미친 영향 사례",
+          "normalized_label": "중세 중국 송나라에서 불교가 신분제와 권력에 미친 영향 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "중세 중국 송나라에서 불교가 신분제와 권력에 미친 영향 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-533345f990d295e0",
+          "label": "현대 사회에서 불교 철학의 역할과 쟁점",
+          "normalized_label": "현대 사회에서 불교 철학의 역할과 쟁점",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 사회에서 불교 철학의 역할과 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d25f4dc81405cecb",
+          "label": "현대적 쟁점과 미래 과제",
+          "normalized_label": "현대적 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대적 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3b50820a93085151",
+          "label": "동아시아 불교와 권력",
+          "normalized_label": "동아시아 불교와 권력",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "동아시아 불교와 권력"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-00e1910841b48982",
+          "label": "동양 철학과 불교의 신분제 사회 인식 비교",
+          "normalized_label": "동양 철학과 불교의 신분제 사회 인식 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 동양 철학과 불교의 신분제 사회 인식 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4c1ee177ad9bc23d",
+          "label": "송나라 시대 불교와 권력 구조의 상호작용 특징",
+          "normalized_label": "송나라 시대 불교와 권력 구조의 상호작용 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 송나라 시대 불교와 권력 구조의 상호작용 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-30f51c2b48f43b13",
+          "label": "현대 불교 철학을 둘러싼 쟁점과 이슈",
+          "normalized_label": "현대 불교 철학을 둘러싼 쟁점과 이슈",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 불교 철학을 둘러싼 쟁점과 이슈"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b11908fdc1e1f2f9",
+          "label": "동양 신분제와 철학",
+          "normalized_label": "동양 신분제와 철학",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "동양 신분제와 철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a73ef8566a782994",
+          "label": "무아의 철학",
+          "normalized_label": "무아의 철학",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "무아의 철학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8632cbc73c669ef7",
+          "label": "불교와 동아시아의 권력",
+          "normalized_label": "불교와 동아시아의 권력",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "불교와 동아시아의 권력"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1697026bdb5fd4d6",
+          "label": "종교철학의 현대적 과제",
+          "normalized_label": "종교철학의 현대적 과제",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "종교철학의 현대적 과제"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -69474,7 +70030,6 @@
       "report_count": 12,
       "main_categories": [
         "과학·수학",
-        "기술·공학",
         "사회·정치·법",
         "언어·미디어·지식",
         "역사·문화",
@@ -69590,15 +70145,6 @@
           ]
         },
         {
-          "report_id": "rpt-20260925-elevator-urban-history-s",
-          "evidence": [
-            {
-              "reference": "sections[5].body[1]",
-              "matched_text": "권력 구조"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20261008-jeontong-uibok-social-st",
           "evidence": [
             {
@@ -69654,6 +70200,27 @@
             },
             {
               "reference": "sections[10].body[2]",
+              "matched_text": "권력 구조"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261223-change-of-oriental-philo",
+          "evidence": [
+            {
+              "reference": "subtitle",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "keywords[3]",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "sections[0].body[1]",
               "matched_text": "권력 구조"
             }
           ]
@@ -71435,6 +72002,56 @@
       ]
     },
     {
+      "concept_id": "con-892781447dd0f9b5",
+      "label": "권력 구조",
+      "normalized_label": "권력 구조",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 3,
+      "main_categories": [
+        "언어·미디어·지식",
+        "역사·문화",
+        "인문·철학"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20260819-library-classification-p",
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "권력 구조 (Power Structure)"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261120-royal-rituals-and-power",
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "권력 구조"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261223-change-of-oriental-philo",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "권력 구조"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "권력 구조"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "concept_id": "con-23fd35e5a42fe3ba",
       "label": "디지털 미디어",
       "normalized_label": "디지털 미디어",
@@ -71831,42 +72448,6 @@
             {
               "reference": "term_box.items[3].term",
               "matched_text": "공론장"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "concept_id": "con-892781447dd0f9b5",
-      "label": "권력 구조",
-      "normalized_label": "권력 구조",
-      "type": "concept",
-      "provenance": "exact-normalized-tag",
-      "report_count": 2,
-      "main_categories": [
-        "언어·미디어·지식",
-        "역사·문화"
-      ],
-      "reports": [
-        {
-          "report_id": "rpt-20260819-library-classification-p",
-          "evidence": [
-            {
-              "reference": "keywords[4]",
-              "matched_text": "권력 구조"
-            },
-            {
-              "reference": "term_box.items[2].term",
-              "matched_text": "권력 구조 (Power Structure)"
-            }
-          ]
-        },
-        {
-          "report_id": "rpt-20261120-royal-rituals-and-power",
-          "evidence": [
-            {
-              "reference": "keywords[7]",
-              "matched_text": "권력 구조"
             }
           ]
         }

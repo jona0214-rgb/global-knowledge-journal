@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-23",
+    "title": "동양철학의 변화와 불교가 신분제 사회에서 권력과 인간 이해에 미친 영향",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-23T00:00:00+09:00",
+    "workflow_started_at": "2026-12-22T20:34:33Z",
+    "generation_started_at": "2026-12-22T20:35:08.907303Z",
+    "generation_completed_at": "2026-12-22T20:39:00.604413Z",
+    "catalog_updated_at": "2026-12-22T20:39:01.712001Z",
+    "scheduler_delay_seconds": 20073,
+    "setup_duration_seconds": 36,
+    "generation_duration_seconds": 233,
+    "validation_attempts": 3,
+    "run_id": "51163210428",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/51163210428",
+    "source_sha": "aa22eeafb0c24660779b3efd1bcb7bd2e3c030cc"
+  },
+  {
     "date": "2026-12-22",
     "title": "디지털 시대의 사실 검증과 언론 신뢰도: 미디어 리터러시의 새로운 도전과 과제",
     "status": "published_api",
@@ -713,30 +733,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "45333989203",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45333989203"
-  },
-  {
-    "date": "2026-11-23",
-    "title": "근대 사상에서 개인주의와 집단주의 사상의 발전과 영향",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-23T00:00:00+09:00",
-    "workflow_started_at": "2026-11-22T20:50:12Z",
-    "generation_started_at": "2026-11-22T20:50:42.530896Z",
-    "generation_completed_at": "2026-11-22T20:51:34.209201Z",
-    "catalog_updated_at": "2026-11-22T20:51:35.392051Z",
-    "scheduler_delay_seconds": 21012,
-    "setup_duration_seconds": 31,
-    "generation_duration_seconds": 53,
-    "validation_attempts": 1,
-    "run_id": "45068662798",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45068662798",
-    "source_sha": "e915a4dd27ec5402d7b06f04692ec4c752b0a11e",
-    "publication_target_kst": "2026-11-23T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-23T01:58:33.476855Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "45097521530",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45097521530"
   }
 ]

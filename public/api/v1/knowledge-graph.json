@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-22T09:36:55.384286+09:00",
+  "generated_at": "2026-12-23T05:39:01.710073+09:00",
   "stats": {
     "categories": 10,
-    "reports": 126,
-    "nodes": 519,
-    "edges": 660,
+    "reports": 127,
+    "nodes": 522,
+    "edges": 664,
     "concepts": 43,
-    "concept_edges": 194,
+    "concept_edges": 195,
     "semantic_edges": 0
   },
   "nodes": [
@@ -107,7 +107,6 @@
       "report_count": 12,
       "main_categories": [
         "과학·수학",
-        "기술·공학",
         "사회·정치·법",
         "언어·미디어·지식",
         "역사·문화",
@@ -464,10 +463,11 @@
       "level": 5,
       "concept_id": "con-892781447dd0f9b5",
       "concept_type": "concept",
-      "report_count": 2,
+      "report_count": 3,
       "main_categories": [
         "언어·미디어·지식",
-        "역사·문화"
+        "역사·문화",
+        "인문·철학"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -768,6 +768,13 @@
       "label": "냉장 기술과 가정의 변화",
       "level": 3,
       "main_category": "역사·문화"
+    },
+    {
+      "id": "detail:0ad6ed0b0207af84",
+      "type": "detail",
+      "label": "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할",
+      "level": 3,
+      "main_category": "인문·철학"
     },
     {
       "id": "detail:0b7805afdffc7aec",
@@ -4368,6 +4375,23 @@
       "pdf_url": "outputs/20261222_digital_age_fact_checkin_Report.pdf"
     },
     {
+      "id": "report:rpt-20261223-change-of-oriental-philo",
+      "type": "report",
+      "label": "동양철학의 변화와 불교가 신분제 사회에서 권력과 인간 이해에 미친 영향",
+      "level": 4,
+      "report_id": "rpt-20261223-change-of-oriental-philo",
+      "date": "2026-12-23",
+      "main_category": "인문·철학",
+      "category_path": [
+        "인문·철학",
+        "철학",
+        "종교철학",
+        "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할"
+      ],
+      "html_url": "outputs/20261223_change_of_oriental_philo_Report.html",
+      "pdf_url": "outputs/20261223_change_of_oriental_philo_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4800,6 +4824,13 @@
       "label": "수면과 뇌 기능",
       "level": 2,
       "main_category": "생명·건강"
+    },
+    {
+      "id": "sub:7387e3d45a44b65c",
+      "type": "sub",
+      "label": "종교철학",
+      "level": 2,
+      "main_category": "인문·철학"
     },
     {
       "id": "sub:76bdb8c1d288fde4",
@@ -5929,6 +5960,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:1ccf4caca26a9fc1",
+      "source": "detail:0ad6ed0b0207af84",
+      "target": "report:rpt-20261223-change-of-oriental-philo",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:1d8c56243716d3d3",
       "source": "sub:81198d94303e00c0",
       "target": "detail:a9a21d4f38266df1",
@@ -6858,6 +6896,13 @@
       "id": "edge:42d9844ebca966b9",
       "source": "middle:2e8379a9df71842a",
       "target": "sub:bb178df4ff69a2ff",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:43938dd18d441420",
+      "source": "middle:9cd5243332ac9316",
+      "target": "sub:7387e3d45a44b65c",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -8731,21 +8776,6 @@
       "provenance": "curated-pattern-rule"
     },
     {
-      "id": "edge:871f83f12ea162c5",
-      "source": "report:rpt-20260925-elevator-urban-history-s",
-      "target": "concept:con-135ff1d8963c0c0f",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.7,
-      "evidence": [
-        {
-          "reference": "sections[5].body[1]",
-          "matched_text": "권력 구조"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
       "id": "edge:8792be445ac7a05d",
       "source": "sub:7ffe3921878a044b",
       "target": "detail:ac2afe2fc5ebcaa0",
@@ -9220,6 +9250,25 @@
         {
           "reference": "term_box.items[3].term",
           "matched_text": "공정성(Fairness)"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:95b4e210a304d113",
+      "source": "report:rpt-20261223-change-of-oriental-philo",
+      "target": "concept:con-892781447dd0f9b5",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.8,
+      "evidence": [
+        {
+          "reference": "keywords[3]",
+          "matched_text": "권력 구조"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "권력 구조"
         }
       ],
       "provenance": "exact-normalized-tag"
@@ -10905,6 +10954,13 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:cc238672bc45d9ae",
+      "source": "sub:7387e3d45a44b65c",
+      "target": "detail:0ad6ed0b0207af84",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:cd1ecfad74e741b1",
       "source": "category:758a7b1ee4fe67cf",
       "target": "middle:77d31820ff725c5c",
@@ -11245,6 +11301,33 @@
       "target": "sub:1f80dbf7a458e748",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:da48ef278b3afa14",
+      "source": "report:rpt-20261223-change-of-oriental-philo",
+      "target": "concept:con-135ff1d8963c0c0f",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "subtitle",
+          "matched_text": "권력 구조"
+        },
+        {
+          "reference": "keywords[3]",
+          "matched_text": "권력 구조"
+        },
+        {
+          "reference": "term_box.items[2].term",
+          "matched_text": "권력 구조"
+        },
+        {
+          "reference": "sections[0].body[1]",
+          "matched_text": "권력 구조"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
     },
     {
       "id": "edge:daec75612a29c51e",

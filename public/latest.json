@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-22",
-  "title": "디지털 시대의 사실 검증과 언론 신뢰도: 미디어 리터러시의 새로운 도전과 과제",
-  "subtitle": "디지털 정보 환경에서 정확한 정보 인식과 신뢰 구축의 전략",
-  "main_category": "언어·미디어·지식",
-  "mid_category": "미디어와 지식",
-  "sub_category": "미디어 교육",
-  "detail_category": "디지털 정보 환경에서 미디어 신뢰 확보 전략",
+  "date": "2026-12-23",
+  "title": "동양철학의 변화와 불교가 신분제 사회에서 권력과 인간 이해에 미친 영향",
+  "subtitle": "불교 철학이 동양 신분제 사회에서 권력 구조와 인간 본성에 끼친 역사적 영향과 변화 분석",
+  "main_category": "인문·철학",
+  "mid_category": "철학",
+  "sub_category": "종교철학",
+  "detail_category": "불교 철학이 사회구조와 인간관계에 끼친 역사적 역할",
   "taxonomy_version": "2.0",
-  "html_path": "outputs/20261222_digital_age_fact_checkin_Report.html",
-  "pdf_path": "outputs/20261222_digital_age_fact_checkin_Report.pdf",
+  "html_path": "outputs/20261223_change_of_oriental_philo_Report.html",
+  "pdf_path": "outputs/20261223_change_of_oriental_philo_Report.pdf",
   "status": "published_api",
-  "html_url": "outputs/20261222_digital_age_fact_checkin_Report.html",
-  "pdf_url": "outputs/20261222_digital_age_fact_checkin_Report.pdf",
-  "report_id": "rpt-20261222-digital-age-fact-checkin"
+  "html_url": "outputs/20261223_change_of_oriental_philo_Report.html",
+  "pdf_url": "outputs/20261223_change_of_oriental_philo_Report.pdf",
+  "report_id": "rpt-20261223-change-of-oriental-philo"
 }
