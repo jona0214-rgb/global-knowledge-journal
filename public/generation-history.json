@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-22",
+    "title": "디지털 시대의 사실 검증과 언론 신뢰도: 미디어 리터러시의 새로운 도전과 과제",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "15 18 * * *",
+    "scheduled_for_kst": "2026-12-22T03:15:00+09:00",
+    "workflow_started_at": "2026-12-22T00:34:09Z",
+    "generation_started_at": "2026-12-22T00:34:57.456025Z",
+    "generation_completed_at": "2026-12-22T00:36:54.067893Z",
+    "catalog_updated_at": "2026-12-22T00:36:55.386820Z",
+    "scheduler_delay_seconds": 22749,
+    "setup_duration_seconds": 48,
+    "generation_duration_seconds": 118,
+    "validation_attempts": 3,
+    "run_id": "50936246424",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/50936246424",
+    "source_sha": "0816ca3eab88b74a3e30230f5158cca9b1a06d8e"
+  },
+  {
     "date": "2026-12-21",
     "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
     "status": "published_api",
@@ -713,30 +733,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "45097521530",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45097521530"
-  },
-  {
-    "date": "2026-11-22",
-    "title": "세계 문자체계 비교 연구: 비문자적 기호와 현대 커뮤니케이션의 상호작용",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-22T00:00:00+09:00",
-    "workflow_started_at": "2026-11-21T20:40:40Z",
-    "generation_started_at": "2026-11-21T20:41:09.583264Z",
-    "generation_completed_at": "2026-11-21T20:41:58.087305Z",
-    "catalog_updated_at": "2026-11-21T20:41:59.189302Z",
-    "scheduler_delay_seconds": 20440,
-    "setup_duration_seconds": 30,
-    "generation_duration_seconds": 50,
-    "validation_attempts": 1,
-    "run_id": "44947532787",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44947532787",
-    "source_sha": "ab9c92ffbbb6ac3cc871b2af8a12a211fa4e4f85",
-    "publication_target_kst": "2026-11-22T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-22T01:35:36.974351Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "44972167645",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/44972167645"
   }
 ]

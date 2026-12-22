@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-21T06:38:07.588913+09:00",
+  "generated_at": "2026-12-22T09:36:55.384286+09:00",
   "stats": {
-    "reports": 125,
-    "tags": 4666,
+    "reports": 126,
+    "tags": 4703,
     "shared_concepts": 43,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -68417,6 +68417,552 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261222-digital-age-fact-checkin",
+      "date": "2026-12-22",
+      "title": "디지털 시대의 사실 검증과 언론 신뢰도: 미디어 리터러시의 새로운 도전과 과제",
+      "main_category": "언어·미디어·지식",
+      "tags": [
+        {
+          "tag_id": "tag-9dcc4eff0514c56b",
+          "label": "가짜 뉴스",
+          "normalized_label": "가짜 뉴스",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "가짜 뉴스"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-78e7d230eb12dcb3",
+          "label": "디지털 미디어 교육",
+          "normalized_label": "디지털 미디어 교육",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "디지털 미디어 교육"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e0413952e2ed0d06",
+          "label": "디지털 정보",
+          "normalized_label": "디지털 정보",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "디지털 정보"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8ed4eaec5ce3456f",
+          "label": "미디어 리터러시",
+          "normalized_label": "미디어 리터러시",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "미디어 리터러시"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "미디어 리터러시"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8a9ed9383957f255",
+          "label": "사실 검증",
+          "normalized_label": "사실 검증",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Fact-Checking"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "사실 검증"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "사실 검증(Fact-Checking)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-42e73d00af4d552a",
+          "label": "신뢰 구축",
+          "normalized_label": "신뢰 구축",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "신뢰 구축"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9edee0198962b87d",
+          "label": "언론 신뢰도",
+          "normalized_label": "언론 신뢰도",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Media Trust"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "언론 신뢰도"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "언론 신뢰도(Media Trust)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fa714a3908e850b5",
+          "label": "정보 편향",
+          "normalized_label": "정보 편향",
+          "type": "problem",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "정보 편향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6dd0ce48e999c85c",
+          "label": "필터 버블",
+          "normalized_label": "필터 버블",
+          "type": "technology",
+          "weight": 0.98,
+          "aliases": [
+            "Filter Bubble"
+          ],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "필터 버블(Filter Bubble)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4563c4ad33cbe3c3",
+          "label": "미디어와 지식",
+          "normalized_label": "미디어와 지식",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "미디어와 지식"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3aad32e1f9320cd4",
+          "label": "미디어 교육",
+          "normalized_label": "미디어 교육",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "미디어 교육"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-cf5ef9575a346420",
+          "label": "디지털 정보 환경에서 미디어 신뢰 확보 전략",
+          "normalized_label": "디지털 정보 환경에서 미디어 신뢰 확보 전략",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "디지털 정보 환경에서 미디어 신뢰 확보 전략"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7ff91f0917cd8cb3",
+          "label": "유엔 교육과학문화기구",
+          "normalized_label": "유엔 교육과학문화기구",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "UNESCO"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "유엔 교육과학문화기구(UNESCO)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8489e1160af2ba12",
+          "label": "미디어 리터러시 교육",
+          "normalized_label": "미디어 리터러시 교육",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "미디어 리터러시 교육"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6b69e1a7e5a7ea44",
+          "label": "사실 검증 및 검토",
+          "normalized_label": "사실 검증 및 검토",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "사실 검증 및 검토"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8a869a89b882945f",
+          "label": "사회적 신뢰 형성",
+          "normalized_label": "사회적 신뢰 형성",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "사회적 신뢰 형성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ebc3edd8736d0203",
+          "label": "정보 생산 및 유통",
+          "normalized_label": "정보 생산 및 유통",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "정보 생산 및 유통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7231fd80eedacddf",
+          "label": "콘텐츠 소비 및 확산",
+          "normalized_label": "콘텐츠 소비 및 확산",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "콘텐츠 소비 및 확산"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-50e6ad200728560d",
+          "label": "디지털 미디어 환경과 신뢰도 현황",
+          "normalized_label": "디지털 미디어 환경과 신뢰도 현황",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "디지털 미디어 환경과 신뢰도 현황"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ccb30711c9ead429",
+          "label": "디지털 사실 검증과 미디어 신뢰의 사회적 의미",
+          "normalized_label": "디지털 사실 검증과 미디어 신뢰의 사회적 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "디지털 사실 검증과 미디어 신뢰의 사회적 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-acc5624d21b0dac0",
+          "label": "디지털 사실 검증과 미디어 신뢰의 핵심 개념",
+          "normalized_label": "디지털 사실 검증과 미디어 신뢰의 핵심 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "디지털 사실 검증과 미디어 신뢰의 핵심 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aa2785ff3ced3dda",
+          "label": "디지털 시대 정보 환경과 미디어 신뢰의 위기",
+          "normalized_label": "디지털 시대 정보 환경과 미디어 신뢰의 위기",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "디지털 시대 정보 환경과 미디어 신뢰의 위기"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8aed2fc0379d7f68",
+          "label": "미디어 리터러시가 개인과 사회에 미친 영향",
+          "normalized_label": "미디어 리터러시가 개인과 사회에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "미디어 리터러시가 개인과 사회에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-11aa25843f281055",
+          "label": "미디어 신뢰도 평가의 구조와 작동 원리",
+          "normalized_label": "미디어 신뢰도 평가의 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "미디어 신뢰도 평가의 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-db27197ff95f7a88",
+          "label": "사실 검증과 미디어 신뢰의 역사적 맥락",
+          "normalized_label": "사실 검증과 미디어 신뢰의 역사적 맥락",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "사실 검증과 미디어 신뢰의 역사적 맥락"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c8b29252c63f6d2c",
+          "label": "사실 검증과 언론 신뢰 강화의 효과적 접근법은 무엇인가?",
+          "normalized_label": "사실 검증과 언론 신뢰 강화의 효과적 접근법은 무엇인가?",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "사실 검증과 언론 신뢰 강화의 효과적 접근법은 무엇인가?"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ea3eb36fc4c23933",
+          "label": "신뢰 측정과 관리 방식의 변화",
+          "normalized_label": "신뢰 측정과 관리 방식의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "신뢰 측정과 관리 방식의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-994854abc283ce63",
+          "label": "팩트체크 조직 ‘국제 팩트검증 네트워크(IFCN)’와 신뢰 구축",
+          "normalized_label": "팩트체크 조직 ‘국제 팩트검증 네트워크(IFCN)’와 신뢰 구축",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "팩트체크 조직 ‘국제 팩트검증 네트워크(IFCN)’와 신뢰 구축"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c58d9d196c83581f",
+          "label": "현대 쟁점과 미래 과제",
+          "normalized_label": "현대 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현대 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-eb68b1a9f6c0a55d",
+          "label": "Global Media and Information Literacy Assessment Framework",
+          "normalized_label": "Global Media and Information Literacy Assessment Framework",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Global Media and Information Literacy Assessment Framework"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d065fa0fcecd14cd",
+          "label": "국제 팩트검증 네트워크(IFCN) 회원 특징",
+          "normalized_label": "국제 팩트검증 네트워크(IFCN) 회원 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 국제 팩트검증 네트워크(IFCN) 회원 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f7c52636adda122e",
+          "label": "디지털 미디어 환경에서의 핵심 쟁점",
+          "normalized_label": "디지털 미디어 환경에서의 핵심 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 디지털 미디어 환경에서의 핵심 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-15a2d9e14739f358",
+          "label": "미디어 신뢰도 회복 방식 비교",
+          "normalized_label": "미디어 신뢰도 회복 방식 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 미디어 신뢰도 회복 방식 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d9ff462f573119f7",
+          "label": "Fact-Checking and Public Policy",
+          "normalized_label": "Fact-Checking and Public Policy",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "Fact-Checking and Public Policy"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2064444b08507e26",
+          "label": "Measuring Media Trust",
+          "normalized_label": "Measuring Media Trust",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "Measuring Media Trust"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5c5642227f518477",
+          "label": "Media Literacy in the Digital Age",
+          "normalized_label": "Media Literacy in the Digital Age",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "Media Literacy in the Digital Age"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -70120,7 +70666,7 @@
       "normalized_label": "선택과 프레이밍",
       "type": "mechanism",
       "provenance": "curated-pattern-rule",
-      "report_count": 9,
+      "report_count": 10,
       "main_categories": [
         "경제·경영",
         "사회·정치·법",
@@ -70239,6 +70785,19 @@
             {
               "reference": "sections[9].body[3]",
               "matched_text": "정보 편향"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261222-digital-age-fact-checkin",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "정보 편향"
+            },
+            {
+              "reference": "sections[4].body[1]",
+              "matched_text": "확증 편향"
             }
           ]
         }
