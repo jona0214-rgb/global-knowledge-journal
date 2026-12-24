@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-23T05:39:01.710073+09:00",
+  "generated_at": "2026-12-24T22:22:44.649587+09:00",
   "stats": {
-    "reports": 127,
-    "tags": 4741,
-    "shared_concepts": 43,
+    "reports": 128,
+    "tags": 4778,
+    "shared_concepts": 44,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -69519,6 +69519,550 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261224-social-trust-origin-and",
+      "date": "2026-12-24",
+      "title": "사회적 신뢰의 기원과 구조: 신뢰는 어떻게 사회를 유지하는가",
+      "main_category": "사회·정치·법",
+      "tags": [
+        {
+          "tag_id": "tag-8d0b468523c78dd6",
+          "label": "공동체",
+          "normalized_label": "공동체",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "공동체"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8cb902823b8aaa8f",
+          "label": "사회 유지",
+          "normalized_label": "사회 유지",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "사회 유지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc373b9e4d6472ef",
+          "label": "사회 질서",
+          "normalized_label": "사회 질서",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회 질서"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d1849244df8921b8",
+          "label": "사회자본",
+          "normalized_label": "사회자본",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "사회자본"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "사회자본"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "사회자본"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-157beb4877884eec",
+          "label": "사회적 신뢰",
+          "normalized_label": "사회적 신뢰",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "사회적 신뢰"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "사회적 신뢰"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bd53b6090c87b24b",
+          "label": "상호작용",
+          "normalized_label": "상호작용",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "상호작용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6a443c0a796e03aa",
+          "label": "신뢰 구조",
+          "normalized_label": "신뢰 구조",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "신뢰 구조"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-68e0665026c2d30e",
+          "label": "신뢰 메커니즘",
+          "normalized_label": "신뢰 메커니즘",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "신뢰 메커니즘"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "신뢰 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8541f99947d9ba79",
+          "label": "제도적 신뢰",
+          "normalized_label": "제도적 신뢰",
+          "type": "institution",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "제도적 신뢰"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c32f6981bc7c26d0",
+          "label": "사회구조",
+          "normalized_label": "사회구조",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "사회구조"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fc9b139745411aec",
+          "label": "신뢰 메커니즘과 사회적 영향",
+          "normalized_label": "신뢰 메커니즘과 사회적 영향",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "신뢰 메커니즘과 사회적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-338b1f9be6efafa2",
+          "label": "Stephen R. Covey",
+          "normalized_label": "Stephen R. Covey",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "미국 경영 컨설턴트"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "Stephen R. Covey(미국 경영 컨설턴트)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d2613939a9c3bbe0",
+          "label": "개인 간 상호작용",
+          "normalized_label": "개인 간 상호작용",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "개인 간 상호작용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aab3913279cdff90",
+          "label": "공동체 신뢰 확산",
+          "normalized_label": "공동체 신뢰 확산",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "공동체 신뢰 확산"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d92576ee3a7de166",
+          "label": "문화적 규범과 가치",
+          "normalized_label": "문화적 규범과 가치",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "문화적 규범과 가치"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-02c7a8643ffa5bf3",
+          "label": "사회적 협력과 안정 유지",
+          "normalized_label": "사회적 협력과 안정 유지",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "사회적 협력과 안정 유지"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8514e1eb57ae200d",
+          "label": "제도 및 법률의 역할",
+          "normalized_label": "제도 및 법률의 역할",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "제도 및 법률의 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5a78996ce0ef7ad3",
+          "label": "북유럽의 사회적 신뢰 모델: 복지국가와 신뢰의 상호작용",
+          "normalized_label": "북유럽의 사회적 신뢰 모델: 복지국가와 신뢰의 상호작용",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "북유럽의 사회적 신뢰 모델: 복지국가와 신뢰의 상호작용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-97b7df61f1be065d",
+          "label": "사회적 신뢰 근본 개념과 관련 용어",
+          "normalized_label": "사회적 신뢰 근본 개념과 관련 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "사회적 신뢰 근본 개념과 관련 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e6134dc69db091cb",
+          "label": "사회적 신뢰, 왜 지금 주목하는가",
+          "normalized_label": "사회적 신뢰, 왜 지금 주목하는가",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "사회적 신뢰, 왜 지금 주목하는가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1e99e763f02cd892",
+          "label": "사회적 신뢰가 개인과 사회에 주는 의미",
+          "normalized_label": "사회적 신뢰가 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "사회적 신뢰가 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-489f5778ef99a616",
+          "label": "사회적 신뢰의 형성과 유지: 핵심 질문과 분석 기준",
+          "normalized_label": "사회적 신뢰의 형성과 유지: 핵심 질문과 분석 기준",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "사회적 신뢰의 형성과 유지: 핵심 질문과 분석 기준"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9c0309b87d9230e0",
+          "label": "신뢰 구조와 작동 원리",
+          "normalized_label": "신뢰 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "신뢰 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1a6009491c6b2c7f",
+          "label": "신뢰의 규칙, 측정과 관리 방식 변화",
+          "normalized_label": "신뢰의 규칙, 측정과 관리 방식 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "신뢰의 규칙, 측정과 관리 방식 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c3b7bcc0caad2cfb",
+          "label": "신뢰의 사회·문화적 영향",
+          "normalized_label": "신뢰의 사회·문화적 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "신뢰의 사회·문화적 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aab8ce81e11863dd",
+          "label": "신뢰의 역사적 기원과 사회적 토대",
+          "normalized_label": "신뢰의 역사적 기원과 사회적 토대",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "신뢰의 역사적 기원과 사회적 토대"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-90caa5232e1322da",
+          "label": "오늘날 사회적 신뢰의 작동과 도전",
+          "normalized_label": "오늘날 사회적 신뢰의 작동과 도전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "오늘날 사회적 신뢰의 작동과 도전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3e1c7813d5b72c87",
+          "label": "The Speed of Trust",
+          "normalized_label": "The Speed of Trust",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "The Speed of Trust"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b27d1a770b39293b",
+          "label": "북유럽 복지국가 신뢰 모델 특징",
+          "normalized_label": "북유럽 복지국가 신뢰 모델 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 북유럽 복지국가 신뢰 모델 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b564e11273da9f63",
+          "label": "사회적 신뢰 주요 개념 비교",
+          "normalized_label": "사회적 신뢰 주요 개념 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 사회적 신뢰 주요 개념 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-272d2624a0864bb6",
+          "label": "현대 사회적 신뢰 관련 쟁점",
+          "normalized_label": "현대 사회적 신뢰 관련 쟁점",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 사회적 신뢰 관련 쟁점"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c3f9f16b4fb6a3b7",
+          "label": "디지털 시대 신뢰 변화",
+          "normalized_label": "디지털 시대 신뢰 변화",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[3].title",
+              "matched_text": "디지털 시대 신뢰 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6395d57afb0fa357",
+          "label": "복지국가와 신뢰",
+          "normalized_label": "복지국가와 신뢰",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[4].title",
+              "matched_text": "복지국가와 신뢰"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f7ac747186c5e9e2",
+          "label": "사회적 신뢰와 경제 발전",
+          "normalized_label": "사회적 신뢰와 경제 발전",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "사회적 신뢰와 경제 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a14a57bb9b145039",
+          "label": "신뢰 측정 방법론",
+          "normalized_label": "신뢰 측정 방법론",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "신뢰 측정 방법론"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-754901c5237a02ee",
+          "label": "신뢰와 제도 혁신",
+          "normalized_label": "신뢰와 제도 혁신",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "신뢰와 제도 혁신"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -72704,6 +73248,38 @@
             {
               "reference": "keywords[6]",
               "matched_text": "빛 공해"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-dc373b9e4d6472ef",
+      "label": "사회 질서",
+      "normalized_label": "사회 질서",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "역사·문화"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261120-royal-rituals-and-power",
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "사회 질서"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261224-social-trust-origin-and",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회 질서"
             }
           ]
         }

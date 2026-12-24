@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-23T05:39:01.710073+09:00",
+  "generated_at": "2026-12-24T22:22:44.649587+09:00",
   "stats": {
     "categories": 10,
-    "reports": 127,
-    "nodes": 522,
-    "edges": 664,
-    "concepts": 43,
-    "concept_edges": 195,
+    "reports": 128,
+    "nodes": 526,
+    "edges": 669,
+    "concepts": 44,
+    "concept_edges": 197,
     "semantic_edges": 0
   },
   "nodes": [
@@ -650,6 +650,20 @@
       "main_categories": [
         "역사·문화",
         "인문·철학"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "concept:con-dc373b9e4d6472ef",
+      "type": "concept",
+      "label": "사회 질서",
+      "level": 5,
+      "concept_id": "con-dc373b9e4d6472ef",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "사회·정치·법",
+        "역사·문화"
       ],
       "provenance": "exact-normalized-tag"
     },
@@ -1566,6 +1580,13 @@
       "label": "산업용 로봇 도입과 경제적 효과",
       "level": 3,
       "main_category": "기술·공학"
+    },
+    {
+      "id": "detail:ecc6504782951a59",
+      "type": "detail",
+      "label": "신뢰 메커니즘과 사회적 영향",
+      "level": 3,
+      "main_category": "사회·정치·법"
     },
     {
       "id": "detail:f140bbe44c7949c0",
@@ -4392,6 +4413,23 @@
       "pdf_url": "outputs/20261223_change_of_oriental_philo_Report.pdf"
     },
     {
+      "id": "report:rpt-20261224-social-trust-origin-and",
+      "type": "report",
+      "label": "사회적 신뢰의 기원과 구조: 신뢰는 어떻게 사회를 유지하는가",
+      "level": 4,
+      "report_id": "rpt-20261224-social-trust-origin-and",
+      "date": "2026-12-24",
+      "main_category": "사회·정치·법",
+      "category_path": [
+        "사회·정치·법",
+        "사회구조",
+        "사회자본",
+        "신뢰 메커니즘과 사회적 영향"
+      ],
+      "html_url": "outputs/20261224_social_trust_origin_and__Report.html",
+      "pdf_url": "outputs/20261224_social_trust_origin_and__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4964,6 +5002,13 @@
       "label": "적응 면역",
       "level": 2,
       "main_category": "생명·건강"
+    },
+    {
+      "id": "sub:96e14bced0315341",
+      "type": "sub",
+      "label": "사회자본",
+      "level": 2,
+      "main_category": "사회·정치·법"
     },
     {
       "id": "sub:97e0fe3dc8a83cee",
@@ -7104,6 +7149,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:4929618bc61f4b4d",
+      "source": "sub:96e14bced0315341",
+      "target": "detail:ecc6504782951a59",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:49e5f6c8f46844fd",
       "source": "middle:c658cad92d6979ae",
       "target": "sub:9126256f16bb64f1",
@@ -8090,6 +8142,21 @@
       "target": "middle:761c2cc0e0a413e5",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:6f05642238790d8c",
+      "source": "report:rpt-20261120-royal-rituals-and-power",
+      "target": "concept:con-dc373b9e4d6472ef",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[3]",
+          "matched_text": "사회 질서"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:6fe43a18253903e3",
@@ -9484,6 +9551,13 @@
       "id": "edge:9d008e5905527a93",
       "source": "middle:8cbf2eefebf157d5",
       "target": "sub:3c32ed30d0be6df7",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:9d1cbd39eaf31551",
+      "source": "middle:7cb71dd6aa0c88dd",
+      "target": "sub:96e14bced0315341",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -11016,6 +11090,21 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:cfe1c1e1285819f8",
+      "source": "report:rpt-20261224-social-trust-origin-and",
+      "target": "concept:con-dc373b9e4d6472ef",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[6]",
+          "matched_text": "사회 질서"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "edge:d0932f7d8c4dc86f",
       "source": "middle:e9259388404aa6fc",
       "target": "sub:72824612031c42aa",
@@ -11618,6 +11707,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:e298628a0696b267",
+      "source": "detail:ecc6504782951a59",
+      "target": "report:rpt-20261224-social-trust-origin-and",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:e2a70b9eed238f31",
