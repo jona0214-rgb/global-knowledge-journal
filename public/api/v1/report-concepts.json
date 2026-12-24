@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-24T22:22:44.649587+09:00",
+  "generated_at": "2026-12-25T05:18:53.374004+09:00",
   "stats": {
-    "reports": 128,
-    "tags": 4778,
+    "reports": 129,
+    "tags": 4815,
     "shared_concepts": 44,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -70063,6 +70063,546 @@
           ]
         }
       ]
+    },
+    {
+      "report_id": "rpt-20261225-stock-market-volatility",
+      "date": "2026-12-25",
+      "title": "주식 시장의 변동성과 투자 심리: 경제 지표와 투자 결정의 상관관계",
+      "main_category": "경제·경영",
+      "tags": [
+        {
+          "tag_id": "tag-432bc9bddadd5bc0",
+          "label": "경제 지표",
+          "normalized_label": "경제 지표",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "경제 지표"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "경제 지표"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-743f27efd31c6e62",
+          "label": "투자 결정",
+          "normalized_label": "투자 결정",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "투자 결정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c9560ebdd045e701",
+          "label": "행동금융학",
+          "normalized_label": "행동금융학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "행동금융학"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "행동금융학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-59d397de885f48f0",
+          "label": "시장 변동",
+          "normalized_label": "시장 변동",
+          "type": "institution",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "시장 변동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-68bfd6bd33bff115",
+          "label": "주식 시장",
+          "normalized_label": "주식 시장",
+          "type": "institution",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "주식 시장"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-90176ba0f5aeba7f",
+          "label": "금융 심리",
+          "normalized_label": "금융 심리",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "금융 심리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aeafc8842f89bf50",
+          "label": "변동성",
+          "normalized_label": "변동성",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "변동성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-570fca37e8c7ed17",
+          "label": "투자 심리",
+          "normalized_label": "투자 심리",
+          "type": "mechanism",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "투자 심리"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "투자 심리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-61d439675c126704",
+          "label": "주식 시장 변동성",
+          "normalized_label": "주식 시장 변동성",
+          "type": "problem",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "주식 시장 변동성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b367eadd35aa44c3",
+          "label": "경제",
+          "normalized_label": "경제",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "경제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-14fe6a3a6197800d",
+          "label": "금융",
+          "normalized_label": "금융",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "금융"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-003256b6428f587b",
+          "label": "투자 행동 분석",
+          "normalized_label": "투자 행동 분석",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "투자 행동 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-660618390f8e9349",
+          "label": "로버트 쉴러",
+          "normalized_label": "로버트 쉴러",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "노벨 경제학상 수상 경제학자"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "로버트 쉴러(노벨 경제학상 수상 경제학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bb9c8715721905b7",
+          "label": "경제 지표 발표",
+          "normalized_label": "경제 지표 발표",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "경제 지표 발표"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-56906474e6c7d4a6",
+          "label": "시장 가격 변동",
+          "normalized_label": "시장 가격 변동",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "시장 가격 변동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ba0605bc59c11fd3",
+          "label": "시장 기대 변화",
+          "normalized_label": "시장 기대 변화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "시장 기대 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7ab11ed68e452a0f",
+          "label": "주식 매매 활동",
+          "normalized_label": "주식 매매 활동",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "주식 매매 활동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-01d6faa433941992",
+          "label": "투자자 심리 반응",
+          "normalized_label": "투자자 심리 반응",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "투자자 심리 반응"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-784d6b6caf671cc9",
+          "label": "08년 금융위기와 투자 심리의 변동성 폭발 사례",
+          "normalized_label": "08년 금융위기와 투자 심리의 변동성 폭발 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "2008년 금융위기와 투자 심리의 변동성 폭발 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a51c2255678bb7d2",
+          "label": "경제 지표와 시장 변동성의 구조적 상호작용",
+          "normalized_label": "경제 지표와 시장 변동성의 구조적 상호작용",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "경제 지표와 시장 변동성의 구조적 상호작용"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-051c52ce18e2a7c5",
+          "label": "경제 지표와 투자 심리, 그리고 시장 변동성의 상호작용: 핵심 질문과 판단 기준",
+          "normalized_label": "경제 지표와 투자 심리, 그리고 시장 변동성의 상호작용: 핵심 질문과 판단 기준",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "경제 지표와 투자 심리, 그리고 시장 변동성의 상호작용: 핵심 질문과 판단 기준"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-37470cf61cce3d4f",
+          "label": "경제 지표와 투자 심리의 측정 및 관리 방법의 발전",
+          "normalized_label": "경제 지표와 투자 심리의 측정 및 관리 방법의 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "경제 지표와 투자 심리의 측정 및 관리 방법의 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fe41edc694379d87",
+          "label": "시장 변동성과 투자 심리 연구의 현재 쟁점과 미래 과제",
+          "normalized_label": "시장 변동성과 투자 심리 연구의 현재 쟁점과 미래 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "시장 변동성과 투자 심리 연구의 현재 쟁점과 미래 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b6b497c26702f33b",
+          "label": "주식 시장 변동성 이해가 개인과 사회에 주는 의미",
+          "normalized_label": "주식 시장 변동성 이해가 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "주식 시장 변동성 이해가 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-698fc9a58f61c5d2",
+          "label": "주식 시장 변동성의 역사적 배경과 투자 심리의 기원",
+          "normalized_label": "주식 시장 변동성의 역사적 배경과 투자 심리의 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "주식 시장 변동성의 역사적 배경과 투자 심리의 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ec95eacca7d19c2c",
+          "label": "주식 시장 변동성의 중요성과 투자 심리의 역할",
+          "normalized_label": "주식 시장 변동성의 중요성과 투자 심리의 역할",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "주식 시장 변동성의 중요성과 투자 심리의 역할"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-15ae96f71c5d6819",
+          "label": "주요 개념과 경제 지표 이해하기",
+          "normalized_label": "주요 개념과 경제 지표 이해하기",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "주요 개념과 경제 지표 이해하기"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dc28b01c307e41b8",
+          "label": "투자 심리가 시장과 사회에 미친 영향",
+          "normalized_label": "투자 심리가 시장과 사회에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "투자 심리가 시장과 사회에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-14e0be175a24391f",
+          "label": "현대 주식 시장에서 변동성과 투자 심리의 역할과 도전",
+          "normalized_label": "현대 주식 시장에서 변동성과 투자 심리의 역할과 도전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현대 주식 시장에서 변동성과 투자 심리의 역할과 도전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-80541e7e6bc78d09",
+          "label": "인간 심리와 금융시장 변동성",
+          "normalized_label": "인간 심리와 금융시장 변동성",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "인간 심리와 금융시장 변동성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-31798293a6c1111a",
+          "label": "2008년 금융위기 사례의 특징",
+          "normalized_label": "2008년 금융위기 사례의 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 2008년 금융위기 사례의 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d145f8fd28149866",
+          "label": "경제 지표와 투자 심리 영향 비교",
+          "normalized_label": "경제 지표와 투자 심리 영향 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 경제 지표와 투자 심리 영향 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2ebed3c055dfc58c",
+          "label": "현대 금융 시장의 변동성 쟁점 비교",
+          "normalized_label": "현대 금융 시장의 변동성 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 현대 금융 시장의 변동성 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-29b9c9462ed9e058",
+          "label": "경제 지표 해석 방법",
+          "normalized_label": "경제 지표 해석 방법",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "경제 지표 해석 방법"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9afdcca8130523ee",
+          "label": "시장 변동성 관리",
+          "normalized_label": "시장 변동성 관리",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "시장 변동성 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ab8644213272ae26",
+          "label": "투자 심리와 행동 금융학",
+          "normalized_label": "투자 심리와 행동 금융학",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "투자 심리와 행동 금융학"
+            }
+          ]
+        }
+      ]
     }
   ],
   "shared_concepts": [
@@ -70947,23 +71487,6 @@
           ]
         },
         {
-          "report_id": "rpt-20261101-social-structure-change",
-          "evidence": [
-            {
-              "reference": "sections[0].body[2]",
-              "matched_text": "시장 변동성"
-            },
-            {
-              "reference": "sections[9].body[2]",
-              "matched_text": "불확실성"
-            },
-            {
-              "reference": "sections[10].body[2]",
-              "matched_text": "불확실성"
-            }
-          ]
-        },
-        {
           "report_id": "rpt-20261115-household-debt-economic",
           "evidence": [
             {
@@ -71022,6 +71545,27 @@
             },
             {
               "reference": "sections[8].body[2]",
+              "matched_text": "불확실성"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261225-stock-market-volatility",
+          "evidence": [
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "시장 변동성"
+            },
+            {
+              "reference": "term_box.items[3].description",
+              "matched_text": "시장 변동성"
+            },
+            {
+              "reference": "sections[0].title",
+              "matched_text": "시장 변동성"
+            },
+            {
+              "reference": "sections[0].body[2]",
               "matched_text": "불확실성"
             }
           ]

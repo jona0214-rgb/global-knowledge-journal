@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2900,6 +2900,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261224_social_trust_origin_and__Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261224_social_trust_origin_and__Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261225-stock-market-volatility-investor-psychology-econ",
+      "date": "2026-12-25",
+      "title": "주식 시장의 변동성과 투자 심리: 경제 지표와 투자 결정의 상관관계",
+      "main_category": "경제·경영",
+      "mid_category": "경제",
+      "sub_category": "금융",
+      "detail_category": "투자 행동 분석",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "주식 시장",
+        "변동성",
+        "투자 심리",
+        "경제 지표",
+        "시장 변동",
+        "투자 결정",
+        "행동금융학",
+        "금융 심리"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261225_stock_market_volatility__Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261225_stock_market_volatility__Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2916,14 +2939,14 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "사회·정치·법",
-    "next_main_category": "경제·경영",
-    "next_index": 2,
+    "last_main_category": "경제·경영",
+    "next_main_category": "과학·수학",
+    "next_index": 3,
     "completed_cycles": 13,
     "published_counts": {
       "인문·철학": 14,
       "사회·정치·법": 13,
-      "경제·경영": 12,
+      "경제·경영": 13,
       "과학·수학": 12,
       "기술·공학": 13,
       "생명·건강": 12,
@@ -2933,7 +2956,6 @@
       "언어·미디어·지식": 14
     },
     "recent_main_categories": [
-      "경제·경영",
       "과학·수학",
       "기술·공학",
       "생명·건강",
@@ -2942,7 +2964,8 @@
       "예술·디자인",
       "언어·미디어·지식",
       "인문·철학",
-      "사회·정치·법"
+      "사회·정치·법",
+      "경제·경영"
     ]
   },
   "candidate_pool": [
@@ -4103,7 +4126,7 @@
       "sub_category": "금융",
       "detail_category": "투자 행동 분석",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-24T22:22:44.649587+09:00",
+  "generated_at": "2026-12-25T05:18:53.374004+09:00",
   "stats": {
     "categories": 10,
-    "reports": 128,
-    "nodes": 526,
-    "edges": 669,
+    "reports": 129,
+    "nodes": 528,
+    "edges": 671,
     "concepts": 44,
     "concept_edges": 197,
     "semantic_edges": 0
@@ -1510,6 +1510,13 @@
       "label": "한국 및 해외 사례를 통한 주민참여 활성화",
       "level": 3,
       "main_category": "사회·정치·법"
+    },
+    {
+      "id": "detail:e356a19078883fb8",
+      "type": "detail",
+      "label": "투자 행동 분석",
+      "level": 3,
+      "main_category": "경제·경영"
     },
     {
       "id": "detail:e4267c8a1cd930d6",
@@ -4430,6 +4437,23 @@
       "pdf_url": "outputs/20261224_social_trust_origin_and__Report.pdf"
     },
     {
+      "id": "report:rpt-20261225-stock-market-volatility",
+      "type": "report",
+      "label": "주식 시장의 변동성과 투자 심리: 경제 지표와 투자 결정의 상관관계",
+      "level": 4,
+      "report_id": "rpt-20261225-stock-market-volatility",
+      "date": "2026-12-25",
+      "main_category": "경제·경영",
+      "category_path": [
+        "경제·경영",
+        "경제",
+        "금융",
+        "투자 행동 분석"
+      ],
+      "html_url": "outputs/20261225_stock_market_volatility__Report.html",
+      "pdf_url": "outputs/20261225_stock_market_volatility__Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -6595,6 +6619,33 @@
       "provenance": "curated-pattern-rule"
     },
     {
+      "id": "edge:342169e0580dc927",
+      "source": "report:rpt-20261225-stock-market-volatility",
+      "target": "concept:con-22940219024d252e",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 1.0,
+      "evidence": [
+        {
+          "reference": "term_box.items[0].term",
+          "matched_text": "시장 변동성"
+        },
+        {
+          "reference": "term_box.items[3].description",
+          "matched_text": "시장 변동성"
+        },
+        {
+          "reference": "sections[0].title",
+          "matched_text": "시장 변동성"
+        },
+        {
+          "reference": "sections[0].body[2]",
+          "matched_text": "불확실성"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
+    },
+    {
       "id": "edge:3479525795ebe41a",
       "source": "report:rpt-20260919-photoframe-how-camera-se",
       "target": "concept:con-9c3ea3b0f43b9c79",
@@ -7216,6 +7267,13 @@
       "id": "edge:4b7f8e35a9032390",
       "source": "middle:ead100e4f8ed5e3d",
       "target": "sub:87e46684e17d53d1",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:4bbd883f53948b0f",
+      "source": "detail:e356a19078883fb8",
+      "target": "report:rpt-20261225-stock-market-volatility",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -8989,29 +9047,6 @@
       "relation_type": "contains"
     },
     {
-      "id": "edge:8bef91489f114c59",
-      "source": "report:rpt-20261101-social-structure-change",
-      "target": "concept:con-22940219024d252e",
-      "kind": "concept",
-      "relation_type": "has_concept",
-      "score": 0.9,
-      "evidence": [
-        {
-          "reference": "sections[0].body[2]",
-          "matched_text": "시장 변동성"
-        },
-        {
-          "reference": "sections[9].body[2]",
-          "matched_text": "불확실성"
-        },
-        {
-          "reference": "sections[10].body[2]",
-          "matched_text": "불확실성"
-        }
-      ],
-      "provenance": "curated-pattern-rule"
-    },
-    {
       "id": "edge:8c222c261f2fdcb9",
       "source": "report:rpt-20261025-gwangseomyu-gisul-inform",
       "target": "concept:con-a2ff54106aeeeb39",
@@ -10286,6 +10321,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:b45a35ae850e32e9",
+      "source": "sub:1cae61b7859c4601",
+      "target": "detail:e356a19078883fb8",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:b4cdb8c00c102952",
