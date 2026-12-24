@@ -159,7 +159,9 @@ GitHub 예약 실행 자체가 지연되면 목표 시각보다 늦게 실행될
 - `OPENAI_TOPIC_MODEL`: 주제 후보 생성 모델, 미설정 시 `OPENAI_MODEL`
 - `OPENAI_MAX_OUTPUT_TOKENS`: 기본 24000
 - `OPENAI_TIMEOUT_SECONDS`: API 요청 제한시간
-- `REPORT_VALIDATION_RETRIES`: 최초 생성 이후 전체 재생성·Deep Dive 부분 보강에 공통으로 쓰는 최대 횟수. 심화 문단만 짧으면 검증을 통과한 나머지 원고는 유지합니다.
+- `REPORT_VALIDATION_RETRIES`: 최초 생성 이후 전체 리포트를 다시 생성할 최대 횟수입니다.
+- `REPORT_PARAGRAPH_REPAIR_BATCH_SIZE`: Deep Dive 부분 보강 요청당 문단 수(기본 3, 범위 1~5)입니다.
+- `REPORT_PARAGRAPH_REPAIR_RETRIES`: 첫 보강 회차 이후 미달 문단만 다시 보강할 최대 회차(기본 2, 범위 0~4)입니다. 전체 재생성 횟수와 별개이며, 이미 통과한 문단은 유지합니다.
 - `REPORT_RECOVER_MISSING_DAYS`: 예약 실행의 누락일 탐색 범위
 
 공개 사이트: https://jona0214-rgb.github.io/global-knowledge-journal/
