@@ -1342,6 +1342,39 @@ def apply_deep_dive_revisions(report: dict, problem: ShortDeepDiveParagraphs, re
     return updated
 
 
+def repair_short_deep_dive(
+    report: dict, problem: ShortDeepDiveParagraphs, *, retries: int, batch_size: int
+) -> tuple[dict, int]:
+    from generate_report import RetryableReportGenerationError, generate_paragraph_revisions
+
+    requests = 0
+    for round_index in range(retries + 1):
+        pending = problem.slots
+        for start in range(0, len(pending), batch_size):
+            batch = ShortDeepDiveParagraphs(pending[start:start + batch_size])
+            context, targets = prepare_deep_dive_repair(report, batch)
+            context["repair_round"] = round_index + 1
+            print(
+                f"Deep Dive 부분 보강 {round_index + 1}/{retries + 1}회차, "
+                f"묶음 {start // batch_size + 1}: {', '.join(targets)}"
+            )
+            requests += 1
+            try:
+                revisions = generate_paragraph_revisions(context, targets)
+                candidate = apply_deep_dive_revisions(report, batch, revisions)
+                validate_report_structure(candidate)
+            except ShortDeepDiveParagraphs as remaining:
+                # 다른 묶음이 아직 짧더라도 이 묶음에서 통과한 문단은 보존한다.
+                report, problem = candidate, remaining
+            except (RetryableReportGenerationError, ValueError) as exc:
+                print(f"Deep Dive 보강 검증 실패: {exc} / 이 묶음의 기존 초안을 유지합니다.")
+            else:
+                return candidate, requests
+
+    print(f"Deep Dive 부분 보강 한도 소진: {requests}회 요청, {len(problem.slots)}개 문단 미달")
+    raise problem
+
+
 def normalize_body_paragraph(paragraph: str) -> str:
     """본문 끝의 반복 마침표만 정리하고, 본문 중간 기호와 말줄임표(…)는 유지한다."""
     paragraph = re.sub(r"\s+", " ", paragraph).strip()
@@ -1779,7 +1812,6 @@ def validate_editorial_format(report: dict) -> None:
 def run_api(report_date: str | None = None):
     from generate_report import (
         RetryableReportGenerationError,
-        generate_paragraph_revisions,
         generate_report,
         generate_topic_candidates_with_api,
     )
@@ -1871,32 +1903,24 @@ def run_api(report_date: str | None = None):
     validation_retries = int(os.getenv("REPORT_VALIDATION_RETRIES", "1"))
     if validation_retries < 0:
         raise ValueError("REPORT_VALIDATION_RETRIES는 0 이상의 정수여야 합니다.")
+    repair_retries = int(os.getenv("REPORT_PARAGRAPH_REPAIR_RETRIES", "2"))
+    batch_size = int(os.getenv("REPORT_PARAGRAPH_REPAIR_BATCH_SIZE", "3"))
+    if not 0 <= repair_retries <= 4:
+        raise ValueError("REPORT_PARAGRAPH_REPAIR_RETRIES는 0~4 사이의 정수여야 합니다.")
+    if not 1 <= batch_size <= 5:
+        raise ValueError("REPORT_PARAGRAPH_REPAIR_BATCH_SIZE는 1~5 사이의 정수여야 합니다.")
 
     validation_feedback = ""
     total_attempts = validation_retries + 1
-    report = None
-    paragraph_problem = None
 
     for attempt_index in range(total_attempts):
         attempt_number = attempt_index + 1
+        print(f"리포트 생성 시도 {attempt_number}/{total_attempts}")
 
         try:
-            if paragraph_problem is None:
-                print(f"리포트 생성 시도 {attempt_number}/{total_attempts}")
-                report = generate_report(
-                    today=today,
-                    selected_topic=topic,
-                    validation_feedback=validation_feedback,
-                )
-                # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
-                report["date"] = today
-                report = enforce_selected_topic(report, topic)
-                candidate = report
-            else:
-                context, targets = prepare_deep_dive_repair(report, paragraph_problem)
-                print(f"Deep Dive 부분 보강 시도 {attempt_number}/{total_attempts}: {', '.join(targets)}")
-                revisions = generate_paragraph_revisions(context, targets)
-                candidate = apply_deep_dive_revisions(report, paragraph_problem, revisions)
+            report = generate_report(
+                today=today, selected_topic=topic, validation_feedback=validation_feedback,
+            )
         except RetryableReportGenerationError as exc:
             if attempt_index >= validation_retries:
                 raise
@@ -1904,27 +1928,25 @@ def run_api(report_date: str | None = None):
             validation_feedback = exc.feedback
             print(
                 "API 응답 복구 가능한 오류: "
-                f"{exc} / 같은 범위의 새 응답을 요청합니다. "
-                f"남은 시도 횟수: {validation_retries - attempt_index}"
+                f"{exc} / 전체 리포트의 새 응답을 요청합니다. "
+                f"남은 재생성 횟수: {validation_retries - attempt_index}"
             )
             continue
 
+        # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
+        report["date"] = today
+        report = enforce_selected_topic(report, topic)
+        repair_requests = 0
         try:
-            validate_report_structure(candidate)
+            validate_report_structure(report)
         except ShortDeepDiveParagraphs as exc:
-            if attempt_index >= validation_retries:
-                raise
-            report = candidate
-            paragraph_problem = exc
             print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
-            continue
+            report, repair_requests = repair_short_deep_dive(
+                report, exc, retries=repair_retries, batch_size=batch_size,
+            )
         except ValueError as exc:
             if attempt_index >= validation_retries:
                 raise
-
-            if paragraph_problem is not None:
-                print(f"Deep Dive 보강 검증 실패: {exc} / 기존 초안을 유지하고 같은 문단을 재시도합니다.")
-                continue
 
             validation_feedback = str(exc)
             print(
@@ -1934,7 +1956,7 @@ def run_api(report_date: str | None = None):
             )
             continue
 
-        report = normalize_table_rows(candidate)
+        report = normalize_table_rows(report)
         generation_completed_at = utc_now_iso()
         save_render_publish_report(report, topic_db, mode="api")
         catalog_updated_at = utc_now_iso()
@@ -1944,7 +1966,7 @@ def run_api(report_date: str | None = None):
                 generation_started_at=generation_started_at,
                 generation_completed_at=generation_completed_at,
                 catalog_updated_at=catalog_updated_at,
-                validation_attempts=attempt_number,
+                validation_attempts=attempt_number + repair_requests,
             )
             print("생성 타임라인 기록 완료")
             print(json.dumps(timeline, ensure_ascii=False))

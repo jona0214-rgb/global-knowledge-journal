@@ -454,7 +454,9 @@ class ReportRecoveryTests(unittest.TestCase):
             patch.dict(os.environ, {
                 "REPORT_DATE": "",
                 "REPORT_SKIP_EXISTING_DATE": "0",
-                "REPORT_VALIDATION_RETRIES": "2",
+                "REPORT_VALIDATION_RETRIES": "0",
+                "REPORT_PARAGRAPH_REPAIR_RETRIES": "1",
+                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "2",
             }),
         ):
             report_runner.run_api()
@@ -473,6 +475,84 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual(bad_report["sources"], published["sources"])
         self.assertEqual(bad_report["takeaways"], published["takeaways"])
         self.assertNotRegex(published["sections"][0]["body"][-1], r"\.(?:\s*\.)+$")
+
+    def test_full_retry_exhaustion_does_not_consume_batched_repairs(self):
+        report = self.load_validatable_report()
+        slots = [(section["id"], 0) for section in report["sections"][3:8]]
+        replacements = {
+            f"{section['id']}_p1": section["body"][0]
+            for section in report["sections"][3:8]
+        }
+        for section in report["sections"][3:8]:
+            section["body"][0] = "짧은 초안이다."
+        topic = {
+            "topic": report["title"],
+            "main_category": report["category"]["main"],
+            "mid_category": report["category"]["middle"],
+            "sub_category": report["category"]["sub"],
+        }
+        # This test checks routing and budget independently of the duplicate detector.
+        def revised(_context, targets):
+            return {key: replacements[key] for key in targets}
+
+        with (
+            patch.object(report_runner, "select_topic", return_value=topic),
+            patch.object(report_generator, "generate_report", side_effect=[
+                report_generator.RetryableReportGenerationError("JSON 미완성"), report
+            ]) as generate,
+            patch.object(report_generator, "generate_paragraph_revisions", side_effect=revised) as repair,
+            patch.object(report_runner, "repeats_deep_dive_content", return_value=False),
+            patch.object(report_runner, "save_render_publish_report") as publish,
+            patch.object(report_runner, "record_generation_timeline", return_value={}),
+            patch.dict(os.environ, {
+                "REPORT_DATE": "",
+                "REPORT_SKIP_EXISTING_DATE": "0",
+                "REPORT_VALIDATION_RETRIES": "1",
+                "REPORT_PARAGRAPH_REPAIR_RETRIES": "0",
+                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "2",
+            }),
+        ):
+            report_runner.run_api()
+
+        self.assertEqual(2, generate.call_count)
+        self.assertEqual([2, 2, 1], [len(call.args[1]) for call in repair.call_args_list])
+        self.assertEqual(
+            [f"{section_id}_p{index + 1}" for section_id, index in slots],
+            [key for call in repair.call_args_list for key in call.args[1]],
+        )
+        publish.assert_called_once()
+
+    def test_batched_repair_exhaustion_never_publishes(self):
+        report = self.load_validatable_report()
+        report["sections"][3]["body"][0] = "짧은 초안이다."
+        topic = {
+            "topic": report["title"],
+            "main_category": report["category"]["main"],
+            "mid_category": report["category"]["middle"],
+            "sub_category": report["category"]["sub"],
+        }
+        with (
+            patch.object(report_runner, "select_topic", return_value=topic),
+            patch.object(report_generator, "generate_report", return_value=report) as generate,
+            patch.object(report_generator, "generate_paragraph_revisions", side_effect=[
+                report_generator.RetryableReportGenerationError("잘못된 보강 응답"),
+                {"03-1_p1": "여전히 짧다."},
+            ]) as repair,
+            patch.object(report_runner, "save_render_publish_report") as publish,
+            patch.dict(os.environ, {
+                "REPORT_DATE": "",
+                "REPORT_SKIP_EXISTING_DATE": "0",
+                "REPORT_VALIDATION_RETRIES": "2",
+                "REPORT_PARAGRAPH_REPAIR_RETRIES": "1",
+                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "3",
+            }),
+        ):
+            with self.assertRaisesRegex(report_runner.ShortDeepDiveParagraphs, "03-1의 1번째 문단"):
+                report_runner.run_api()
+
+        generate.assert_called_once()
+        self.assertEqual([["03-1_p1"], ["03-1_p1"]], [list(call.args[1]) for call in repair.call_args_list])
+        publish.assert_not_called()
 
     def test_repeated_or_near_duplicate_revision_does_not_replace_paragraph(self):
         report = self.load_validatable_report()
