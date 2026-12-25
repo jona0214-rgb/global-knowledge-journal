@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-25T05:18:53.374004+09:00",
+  "generated_at": "2026-12-26T05:14:48.271505+09:00",
   "stats": {
     "categories": 10,
-    "reports": 129,
-    "nodes": 528,
-    "edges": 671,
+    "reports": 130,
+    "nodes": 531,
+    "edges": 674,
     "concepts": 44,
     "concept_edges": 197,
     "semantic_edges": 0
@@ -1608,6 +1608,13 @@
       "label": "야간 조명과 생체 리듬",
       "level": 3,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "detail:f7dc674fcc72ccca",
+      "type": "detail",
+      "label": "게임 이론 기본 개념과 사회현상 적용 사례",
+      "level": 3,
+      "main_category": "과학·수학"
     },
     {
       "id": "detail:f98a89b60c4c9d7d",
@@ -4454,6 +4461,23 @@
       "pdf_url": "outputs/20261225_stock_market_volatility__Report.pdf"
     },
     {
+      "id": "report:rpt-20261226-mathematical-game-theory",
+      "type": "report",
+      "label": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "level": 4,
+      "report_id": "rpt-20261226-mathematical-game-theory",
+      "date": "2026-12-26",
+      "main_category": "과학·수학",
+      "category_path": [
+        "과학·수학",
+        "과학·수학",
+        "수학과 과학적 사고",
+        "게임 이론 기본 개념과 사회현상 적용 사례"
+      ],
+      "html_url": "outputs/20261226_mathematical_game_theory_Report.html",
+      "pdf_url": "outputs/20261226_mathematical_game_theory_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -5040,6 +5064,13 @@
       "label": "향신료와 해상무역",
       "level": 2,
       "main_category": "역사·문화"
+    },
+    {
+      "id": "sub:991f24a2691e056c",
+      "type": "sub",
+      "label": "수학과 과학적 사고",
+      "level": 2,
+      "main_category": "과학·수학"
     },
     {
       "id": "sub:9a8426f404dc94b9",
@@ -7907,6 +7938,13 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "edge:657770508b448646",
+      "source": "middle:9298cfb8e037f7cc",
+      "target": "sub:991f24a2691e056c",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:65c7dd6c5b6e2fdc",
       "source": "detail:704d751b6b29c437",
       "target": "report:rpt-20260922-welfare-state-design-soc",
@@ -9676,6 +9714,13 @@
       "id": "edge:9e0be63f68c0f0d1",
       "source": "detail:0e86e35621503412",
       "target": "report:rpt-20260924-entropy-world-why-disord",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:9e8161f7628ac018",
+      "source": "sub:991f24a2691e056c",
+      "target": "detail:f7dc674fcc72ccca",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -11786,6 +11831,13 @@
         }
       ],
       "provenance": "exact-normalized-tag"
+    },
+    {
+      "id": "edge:e35d91c1b7be1170",
+      "source": "detail:f7dc674fcc72ccca",
+      "target": "report:rpt-20261226-mathematical-game-theory",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:e36d0311bd6327cf",

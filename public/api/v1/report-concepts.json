@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-25T05:18:53.374004+09:00",
+  "generated_at": "2026-12-26T05:14:48.271505+09:00",
   "stats": {
-    "reports": 129,
-    "tags": 4815,
+    "reports": 130,
+    "tags": 4851,
     "shared_concepts": 44,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -70599,6 +70599,542 @@
             {
               "reference": "further_reading[0].title",
               "matched_text": "투자 심리와 행동 금융학"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261226-mathematical-game-theory",
+      "date": "2026-12-26",
+      "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "main_category": "과학·수학",
+      "tags": [
+        {
+          "tag_id": "tag-ae66e6aad24c448b",
+          "label": "내쉬 균형",
+          "normalized_label": "내쉬 균형",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Nash Equilibrium"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "내쉬 균형"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "내쉬 균형(Nash Equilibrium)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aa3d2b60ac0c13cf",
+          "label": "복잡계",
+          "normalized_label": "복잡계",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "복잡계"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c796072775f024ac",
+          "label": "사회과학",
+          "normalized_label": "사회과학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "사회과학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5ecc709be392dabf",
+          "label": "전략적 의사결정",
+          "normalized_label": "전략적 의사결정",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Strategic Decision Making"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "전략적 의사결정"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "전략적 의사결정(Strategic Decision Making)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-71573279f36c59af",
+          "label": "합리적 선택",
+          "normalized_label": "합리적 선택",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "합리적 선택"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3003cb21ca977227",
+          "label": "협력과 경쟁",
+          "normalized_label": "협력과 경쟁",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [
+            "Cooperation and Competition"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "협력과 경쟁"
+            },
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "협력과 경쟁(Cooperation and Competition)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f2d7df8f55ff8373",
+          "label": "게임 이론",
+          "normalized_label": "게임 이론",
+          "type": "method",
+          "weight": 1.0,
+          "aliases": [
+            "Game Theory"
+          ],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "게임 이론"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "게임 이론(Game Theory)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e570aa4632236fdd",
+          "label": "경제 모델",
+          "normalized_label": "경제 모델",
+          "type": "method",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "경제 모델"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afd2314ea5223554",
+          "label": "과학·수학",
+          "normalized_label": "과학·수학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "과학·수학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-87f09212fb815b0f",
+          "label": "수학과 과학적 사고",
+          "normalized_label": "수학과 과학적 사고",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "수학과 과학적 사고"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-afb00497b568683f",
+          "label": "게임 이론 기본 개념과 사회현상 적용 사례",
+          "normalized_label": "게임 이론 기본 개념과 사회현상 적용 사례",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "게임 이론 기본 개념과 사회현상 적용 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2a19b89c9fccd277",
+          "label": "존 내쉬(John Nash",
+          "normalized_label": "존 내쉬(John Nash",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "존 내쉬(John Nash, 수학자)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-677ff39485e69a7a",
+          "label": "내쉬 균형 도출",
+          "normalized_label": "내쉬 균형 도출",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "내쉬 균형 도출"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bc75deb282787ca2",
+          "label": "문제 상황 정의",
+          "normalized_label": "문제 상황 정의",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "문제 상황 정의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fc3552bb650095f0",
+          "label": "보상 및 결과 분석",
+          "normalized_label": "보상 및 결과 분석",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "보상 및 결과 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a8f4cc25bd4ff69f",
+          "label": "전략 상호작용 평가",
+          "normalized_label": "전략 상호작용 평가",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "전략 상호작용 평가"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2551a39c9a8efa02",
+          "label": "플레이어 및 전략 식별",
+          "normalized_label": "플레이어 및 전략 식별",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "플레이어 및 전략 식별"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1dc6f150644e4cf6",
+          "label": "게임 이론에서 전략적 의사결정의 핵심 질문과 판단 기준",
+          "normalized_label": "게임 이론에서 전략적 의사결정의 핵심 질문과 판단 기준",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "게임 이론에서 전략적 의사결정의 핵심 질문과 판단 기준"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5ea8e5f60e70023a",
+          "label": "게임 이론의 구조와 작동 원리",
+          "normalized_label": "게임 이론의 구조와 작동 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "게임 이론의 구조와 작동 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d9650b0828b92f0",
+          "label": "게임 이론의 기준과 규칙 변화",
+          "normalized_label": "게임 이론의 기준과 규칙 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "게임 이론의 기준과 규칙 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-832e645d7ef8b2d2",
+          "label": "게임 이론의 등장과 오늘날의 중요성",
+          "normalized_label": "게임 이론의 등장과 오늘날의 중요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "게임 이론의 등장과 오늘날의 중요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-faf1da7caa52bc0b",
+          "label": "게임 이론의 역사적 출발점과 발전 과정",
+          "normalized_label": "게임 이론의 역사적 출발점과 발전 과정",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "게임 이론의 역사적 출발점과 발전 과정"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7efbb4346c4f6310",
+          "label": "게임 이론의 핵심 개념과 기본 구조",
+          "normalized_label": "게임 이론의 핵심 개념과 기본 구조",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "게임 이론의 핵심 개념과 기본 구조"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d76b8e8ca81fd926",
+          "label": "게임 이론의 현재 적용과 도전 과제",
+          "normalized_label": "게임 이론의 현재 적용과 도전 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "게임 이론의 현재 적용과 도전 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-62480dd1f92109a0",
+          "label": "게임 이론이 개인과 사회에 미치는 다차원적 함의",
+          "normalized_label": "게임 이론이 개인과 사회에 미치는 다차원적 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "게임 이론이 개인과 사회에 미치는 다차원적 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e65afb098e421527",
+          "label": "게임 이론이 사회와 문화에 미친 영향",
+          "normalized_label": "게임 이론이 사회와 문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "게임 이론이 사회와 문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e365646d485a737b",
+          "label": "내쉬 균형 개념과 진화론적 게임 모델의 실제 사례",
+          "normalized_label": "내쉬 균형 개념과 진화론적 게임 모델의 실제 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "내쉬 균형 개념과 진화론적 게임 모델의 실제 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3955129c8195d0cf",
+          "label": "현재 쟁점과 미래의 과제",
+          "normalized_label": "현재 쟁점과 미래의 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재 쟁점과 미래의 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-51c2cc39013cb95b",
+          "label": "Non-Cooperative Games",
+          "normalized_label": "Non-Cooperative Games",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Non-Cooperative Games"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-72934e5aee261f9c",
+          "label": "게임 이론의 현대적 쟁점 비교",
+          "normalized_label": "게임 이론의 현대적 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 게임 이론의 현대적 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d9009190105f4adf",
+          "label": "내쉬 균형 적용 사례의 특징",
+          "normalized_label": "내쉬 균형 적용 사례의 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 내쉬 균형 적용 사례의 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0757e788974940d5",
+          "label": "협력 게임과 비협력 게임 비교",
+          "normalized_label": "협력 게임과 비협력 게임 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 협력 게임과 비협력 게임 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0fa352741d3aeb52",
+          "label": "게임 이론과 경제 행동",
+          "normalized_label": "게임 이론과 경제 행동",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "게임 이론과 경제 행동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-318ba66e6ac6dc94",
+          "label": "사회적 딜레마",
+          "normalized_label": "사회적 딜레마",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "사회적 딜레마"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-502d6416404665b7",
+          "label": "진화적 게임 이론",
+          "normalized_label": "진화적 게임 이론",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "진화적 게임 이론"
             }
           ]
         }

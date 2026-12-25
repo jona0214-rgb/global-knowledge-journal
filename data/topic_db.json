@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "purpose": "Global Knowledge Journal 일일 리포트의 주제 다양성 확보와 발행 이력 관리를 위한 운영용 주제 DB",
   "recent_reports": [
     {
@@ -2923,6 +2923,29 @@
       "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261225_stock_market_volatility__Report.html",
       "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261225_stock_market_volatility__Report.pdf",
       "status": "published_api"
+    },
+    {
+      "report_id": "rpt-20261226-mathematical-game-theory-strategic-decision-and-",
+      "date": "2026-12-26",
+      "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "main_category": "과학·수학",
+      "mid_category": "과학·수학",
+      "sub_category": "수학과 과학적 사고",
+      "detail_category": "게임 이론 기본 개념과 사회현상 적용 사례",
+      "taxonomy_version": "2.0",
+      "keywords": [
+        "게임 이론",
+        "전략적 의사결정",
+        "내쉬 균형",
+        "합리적 선택",
+        "협력과 경쟁",
+        "경제 모델",
+        "사회과학",
+        "복잡계"
+      ],
+      "html_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261226_mathematical_game_theory_Report.html",
+      "pdf_path": "/home/runner/work/global-knowledge-journal/global-knowledge-journal/outputs/20261226_mathematical_game_theory_Report.pdf",
+      "status": "published_api"
     }
   ],
   "category_rotation": {
@@ -2939,15 +2962,15 @@
       "예술·디자인",
       "언어·미디어·지식"
     ],
-    "last_main_category": "경제·경영",
-    "next_main_category": "과학·수학",
-    "next_index": 3,
+    "last_main_category": "과학·수학",
+    "next_main_category": "기술·공학",
+    "next_index": 4,
     "completed_cycles": 13,
     "published_counts": {
       "인문·철학": 14,
       "사회·정치·법": 13,
       "경제·경영": 13,
-      "과학·수학": 12,
+      "과학·수학": 13,
       "기술·공학": 13,
       "생명·건강": 12,
       "자연·환경·지리": 12,
@@ -2956,7 +2979,6 @@
       "언어·미디어·지식": 14
     },
     "recent_main_categories": [
-      "과학·수학",
       "기술·공학",
       "생명·건강",
       "자연·환경·지리",
@@ -2965,7 +2987,8 @@
       "언어·미디어·지식",
       "인문·철학",
       "사회·정치·법",
-      "경제·경영"
+      "경제·경영",
+      "과학·수학"
     ]
   },
   "candidate_pool": [
@@ -4406,7 +4429,7 @@
       "sub_category": "수학과 과학적 사고",
       "detail_category": "게임 이론 기본 개념과 사회현상 적용 사례",
       "priority": 1.0,
-      "status": "candidate",
+      "status": "used",
       "source": "api_generated"
     },
     {

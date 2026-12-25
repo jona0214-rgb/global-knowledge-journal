@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+    "subtitle": "수학적 모델을 통한 전략적 상호작용 이해와 실제 사회 현상 적용",
+    "main_category": "과학·수학",
+    "mid_category": "과학·수학",
+    "sub_category": "수학과 과학적 사고",
+    "detail_category": "게임 이론 기본 개념과 사회현상 적용 사례",
+    "taxonomy_version": "2.0",
+    "html_path": "outputs/20261226_mathematical_game_theory_Report.html",
+    "pdf_path": "outputs/20261226_mathematical_game_theory_Report.pdf",
+    "status": "published_api",
+    "html_url": "outputs/20261226_mathematical_game_theory_Report.html",
+    "pdf_url": "outputs/20261226_mathematical_game_theory_Report.pdf",
+    "report_id": "rpt-20261226-mathematical-game-theory"
+  },
+  {
     "date": "2026-12-25",
     "title": "주식 시장의 변동성과 투자 심리: 경제 지표와 투자 결정의 상관관계",
     "subtitle": "경제 지표가 투자 심리에 미치는 영향과 주식 시장의 변동성 이해",
