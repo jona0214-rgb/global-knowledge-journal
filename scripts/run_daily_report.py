@@ -1,5 +1,6 @@
 import argparse
 from copy import deepcopy
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 from html import escape
 import json
@@ -18,6 +19,7 @@ from playwright.sync_api import sync_playwright
 from report_pipeline.catalog import build_catalog_item, build_report_id, merge_catalog
 from report_pipeline.json_store import load_json as load_json_file
 from report_pipeline.json_store import save_json_atomic
+from report_pipeline.pdf_fonts import PDF_FONT_ALIAS, pdf_font_face, verify_pdf_font
 from report_pipeline.taxonomy import load_aliases as load_taxonomy_aliases_file
 
 
@@ -842,6 +844,9 @@ def render_html(report: dict, output_path: Path):
 
 def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    configured_font = os.getenv("REPORT_PDF_FONT")
+    font_face = pdf_font_face(Path(configured_font)) if configured_font else ""
+    header_font = f"Arial,'{PDF_FONT_ALIAS}'," if font_face else "Arial,"
 
     date_text = escape(str(report.get("date", "")).replace("-", "."))
     category = report.get("category", {})
@@ -855,8 +860,9 @@ def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
     # continuation pages. The footer template repeats reliably, so it carries
     # both the running header (shifted to the top margin) and the page number.
     footer_template = (
+        (f"<style>{font_face}</style>" if font_face else "") +
         '<div style="box-sizing:border-box;width:100%;margin:0 14mm;position:relative;'
-        f'color:{palette["muted"]};font-family:Arial,\'Malgun Gothic\',sans-serif;font-size:9px;">'
+        f'color:{palette["muted"]};font-family:{header_font}\'Malgun Gothic\',sans-serif;font-size:9px;">'
         '<div style="position:absolute;left:1mm;right:1mm;bottom:270mm;'
         f'padding-bottom:6px;border-bottom:1px solid {palette["line"]};font-weight:700;'
         'line-height:1.2;display:flex;justify-content:space-between;gap:18px;">'
@@ -871,6 +877,10 @@ def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+        if font_face:
+            page.emulate_media(media="print")
+            page.add_style_tag(content=font_face + f"\nbody {{ font-family: '{PDF_FONT_ALIAS}', sans-serif; }}")
+            verify_pdf_font(page)
         page.pdf(
             path=str(pdf_path),
             format="A4",
@@ -1249,17 +1259,79 @@ DEEP_DIVE_SECTION_RANGE = re.compile(
 DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
 MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
 DEEP_DIVE_PARAGRAPH_ROLES = ("원인과 과정", "근거와 비교", "적용 범위와 한계")
+FORBIDDEN_INSTRUCTION_FRAGMENTS = (
+    "the final complete json response output",
+    "this is the only output",
+    "json follows",
+    "without explanations",
+    "sorry for the partial response",
+    "section_notes area was requested",
+    "need full json",
+    "partial and corrupt",
+    "body: 5문단 작성 required",
+    "자동화 파이프라인 설명",
+    "section_notes_",
+    "paragraph_count_",
+    "general_structure",
+    "length_minimum_",
+    "paragraphs_maximum_",
+)
+INSTRUCTION_SNAKE_CASE = re.compile(
+    r"\b(?:section|sections|section_notes|paragraph|paragraphs|body|label|labels|"
+    r"schema|json|response|instruction|system|prompt|minimum|maximum|required|must|check)"
+    r"(?:_[a-z0-9]+){2,}\b",
+    re.IGNORECASE,
+)
 
 
-class ShortDeepDiveParagraphs(ValueError):
-    def __init__(self, slots: list[tuple[str, int, int]]):
-        self.slots = slots
+@dataclass(frozen=True)
+class DeepDiveParagraphIssue:
+    section_id: str
+    index: int
+    length: int
+    reasons: tuple[str, ...]
+
+    @property
+    def slot(self) -> tuple[str, int]:
+        return self.section_id, self.index
+
+    @property
+    def key(self) -> str:
+        return f"{self.section_id}_p{self.index + 1}"
+
+
+class DeepDiveParagraphsNeedRepair(ValueError):
+    def __init__(self, issues: list[DeepDiveParagraphIssue]):
+        self.issues = issues
         details = [
-            f"{section_id}의 {index + 1}번째 문단: 정리 후 {length}자, "
-            f"최소 {MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}자 필요"
-            for section_id, index, length in slots
+            f"{issue.section_id}의 {issue.index + 1}번째 문단: {', '.join(issue.reasons)}"
+            for issue in issues
         ]
-        super().__init__("너무 짧은 본문 문단이 있습니다. " + " / ".join(details))
+        super().__init__("보강이 필요한 심화 문단이 있습니다. " + " / ".join(details))
+
+
+def instruction_leak_reasons(text: str) -> list[str]:
+    lowered = text.strip().lower()
+    matched_fragment = next(
+        (fragment for fragment in FORBIDDEN_INSTRUCTION_FRAGMENTS if fragment in lowered),
+        None,
+    )
+    json_key_hits = sum(
+        marker in lowered
+        for marker in ('"sections"', '"label"', '"id"', '"title"', '"body"')
+    )
+    reasons = []
+    if matched_fragment:
+        reasons.append(matched_fragment)
+    if json_key_hits >= 3:
+        reasons.append(f"JSON 필드 표식 {json_key_hits}개")
+    if INSTRUCTION_SNAKE_CASE.search(lowered):
+        reasons.append("내부 지시문 형태의 snake_case 문자열")
+    if any(fragment in lowered for fragment in ("},{", "}],{", "},{\"")):
+        reasons.append("직렬화된 JSON 조각")
+    if len(text) - len(text.rstrip()) > 3:
+        reasons.append("과도한 후행 공백")
+    return reasons
 
 
 def paragraph_sentences(text: str) -> list[str]:
@@ -1270,30 +1342,61 @@ def paragraph_sentences(text: str) -> list[str]:
 
 
 def repeats_deep_dive_content(text: str, existing_sentences: list[str]) -> bool:
+    threshold = 0.88
     seen = existing_sentences.copy()
     for sentence in paragraph_sentences(text):
-        if any(
-            sentence == other or (
-                min(len(sentence), len(other)) >= 30
-                and SequenceMatcher(None, sentence, other, autojunk=False).ratio() >= 0.88
-            )
-            for other in seen
-        ):
-            return True
+        for other in seen:
+            if sentence == other:
+                return True
+            if min(len(sentence), len(other)) < 30:
+                continue
+            # 유사도는 작성 순서와 무관해야 보강 후 전체 검증에서도 같은 결과가 나온다.
+            first, second = sorted((sentence, other))
+            matcher = SequenceMatcher(None, first, second, autojunk=False)
+            if (
+                matcher.real_quick_ratio() >= threshold
+                and matcher.quick_ratio() >= threshold
+                and matcher.ratio() >= threshold
+            ):
+                return True
         seen.append(sentence)
     return False
 
 
-def prepare_deep_dive_repair(report: dict, problem: ShortDeepDiveParagraphs) -> tuple[dict, dict]:
-    sections = {section["id"]: section for section in report["sections"]}
-    affected = dict.fromkeys(section_id for section_id, _, _ in problem.slots)
+def check_deep_dive_paragraph(
+    section_id: str, index: int, text: str, existing_sentences: list[str],
+) -> DeepDiveParagraphIssue | None:
+    length = len(text)
+    reasons = []
+    if length < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS:
+        reasons.append(f"정리 후 {length}자, 최소 {MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}자 필요")
+    if leaks := instruction_leak_reasons(text):
+        reasons.append(f"시스템 지시문·JSON 생성 메모 ({', '.join(leaks)})")
+    if not reasons and repeats_deep_dive_content(text, existing_sentences):
+        reasons.append("같거나 유사한 문장이 반복됨")
+    return DeepDiveParagraphIssue(section_id, index, length, tuple(reasons)) if reasons else None
+
+
+def index_deep_dive_sections(report: dict) -> dict:
+    return {
+        section_id: section
+        for section in report["sections"]
+        if isinstance(section, dict)
+        and (section_id := str(section.get("id", "")).strip()) in DEEP_DIVE_SUBSECTIONS
+    }
+
+
+def prepare_deep_dive_repair(
+    report: dict, issues: list[DeepDiveParagraphIssue],
+) -> tuple[dict, dict]:
+    sections = index_deep_dive_sections(report)
+    affected = dict.fromkeys(issue.section_id for issue in issues)
     context = {
         "title": report["title"],
         "minimum_characters": MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS,
         "analysis_outline": {
             section_id: section["title"]
             for section_id, section in sections.items()
-            if section_id in DEEP_DIVE_SUBSECTIONS
         },
         "affected_sections": {
             section_id: {
@@ -1308,19 +1411,25 @@ def prepare_deep_dive_repair(report: dict, problem: ShortDeepDiveParagraphs) -> 
         },
     }
     targets = {
-        f"{section_id}_p{index + 1}": {
-            "role": DEEP_DIVE_PARAGRAPH_ROLES[index],
-            "characters_before": length,
+        issue.key: {
+            "role": DEEP_DIVE_PARAGRAPH_ROLES[issue.index],
+            "last_attempt_characters": issue.length,
+            "validation_issues": list(issue.reasons),
         }
-        for section_id, index, length in problem.slots
+        for issue in issues
     }
     return context, targets
 
 
-def apply_deep_dive_revisions(report: dict, problem: ShortDeepDiveParagraphs, revisions: dict) -> dict:
-    updated = deepcopy(report)
-    sections = {section["id"]: section for section in updated["sections"]}
-    pending = {(section_id, index) for section_id, index, _ in problem.slots}
+def repair_deep_dive_paragraphs(
+    report: dict, problem: DeepDiveParagraphsNeedRepair, *, retries: int, batch_size: int
+) -> tuple[dict, int]:
+    from generate_report import RetryableReportGenerationError, generate_paragraph_revisions
+
+    report = deepcopy(report)
+    sections = index_deep_dive_sections(report)
+    pending = {issue.slot: issue for issue in problem.issues}
+    # 미달 문단은 나중에 교체되므로 반복 검사 기준은 이미 통과한 문단만 사용한다.
     existing_sentences = [
         sentence
         for section_id in sorted(DEEP_DIVE_SUBSECTIONS)
@@ -1328,30 +1437,11 @@ def apply_deep_dive_revisions(report: dict, problem: ShortDeepDiveParagraphs, re
         if (section_id, index) not in pending
         for sentence in paragraph_sentences(paragraph)
     ]
-    for section_id, index, _ in problem.slots:
-        key = f"{section_id}_p{index + 1}"
-        text = normalize_body_paragraph(revisions.get(key, ""))
-        if len(text) < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS:
-            print(f"Deep Dive 보강 미달: {key} ({len(text)}자)")
-            continue
-        if repeats_deep_dive_content(text, existing_sentences):
-            print(f"Deep Dive 반복 문장으로 보강 거부: {key}")
-            continue
-        sections[section_id]["body"][index] = text
-        existing_sentences.extend(paragraph_sentences(text))
-    return updated
-
-
-def repair_short_deep_dive(
-    report: dict, problem: ShortDeepDiveParagraphs, *, retries: int, batch_size: int
-) -> tuple[dict, int]:
-    from generate_report import RetryableReportGenerationError, generate_paragraph_revisions
-
     requests = 0
     for round_index in range(retries + 1):
-        pending = problem.slots
-        for start in range(0, len(pending), batch_size):
-            batch = ShortDeepDiveParagraphs(pending[start:start + batch_size])
+        round_issues = list(pending.values())
+        for start in range(0, len(round_issues), batch_size):
+            batch = round_issues[start:start + batch_size]
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
             print(
@@ -1361,18 +1451,35 @@ def repair_short_deep_dive(
             requests += 1
             try:
                 revisions = generate_paragraph_revisions(context, targets)
-                candidate = apply_deep_dive_revisions(report, batch, revisions)
-                validate_report_structure(candidate)
-            except ShortDeepDiveParagraphs as remaining:
-                # 다른 묶음이 아직 짧더라도 이 묶음에서 통과한 문단은 보존한다.
-                report, problem = candidate, remaining
-            except (RetryableReportGenerationError, ValueError) as exc:
+            except RetryableReportGenerationError as exc:
                 print(f"Deep Dive 보강 검증 실패: {exc} / 이 묶음의 기존 초안을 유지합니다.")
-            else:
-                return candidate, requests
+                continue
 
-    print(f"Deep Dive 부분 보강 한도 소진: {requests}회 요청, {len(problem.slots)}개 문단 미달")
-    raise problem
+            for issue in batch:
+                raw_text = revisions.get(issue.key)
+                if isinstance(raw_text, str):
+                    text = normalize_body_paragraph(raw_text)
+                    remaining = check_deep_dive_paragraph(
+                        issue.section_id, issue.index, text, existing_sentences,
+                    )
+                else:
+                    remaining = DeepDiveParagraphIssue(
+                        issue.section_id, issue.index, 0, ("응답에 해당 문단의 문자열이 없음",),
+                    )
+                if remaining is not None:
+                    pending[issue.slot] = remaining
+                    print(f"Deep Dive 보강 미달: {issue.key} ({', '.join(remaining.reasons)})")
+                    continue
+                sections[issue.section_id]["body"][issue.index] = text
+                existing_sentences.extend(paragraph_sentences(text))
+                del pending[issue.slot]
+
+        if not pending:
+            validate_report_structure(report)
+            return report, requests
+
+    print(f"Deep Dive 부분 보강 한도 소진: {requests}회 요청, {len(pending)}개 문단 미달")
+    raise DeepDiveParagraphsNeedRepair(list(pending.values()))
 
 
 def normalize_body_paragraph(paragraph: str) -> str:
@@ -1552,35 +1659,21 @@ def validate_report_structure(report: dict) -> None:
 
     too_short = []
     short_paragraphs = []
-    short_deep_dive = []
+    deep_dive_issues = []
+    deep_dive_sentences = []
     total_paragraphs = 0
     total_body_characters = 0
     leaked_instruction_text = []
-    forbidden_fragments = (
-        "the final complete json response output",
-        "this is the only output",
-        "json follows",
-        "without explanations",
-        "sorry for the partial response",
-        "section_notes area was requested",
-        "need full json",
-        "partial and corrupt",
-        "body: 5문단 작성 required",
-        "자동화 파이프라인 설명",
-        "section_notes_",
-        "paragraph_count_",
-        "general_structure",
-        "length_minimum_",
-        "paragraphs_maximum_",
-    )
-    instruction_snake_case = re.compile(
-        r"\b(?:section|sections|section_notes|paragraph|paragraphs|body|label|labels|"
-        r"schema|json|response|instruction|system|prompt|minimum|maximum|required|must|check)"
-        r"(?:_[a-z0-9]+){2,}\b",
-        re.IGNORECASE,
-    )
+    deep_dive_body_paths = {
+        f"report.sections[{index}].body"
+        for index, section in enumerate(sections)
+        if isinstance(section, dict) and str(section.get("id", "")).strip() in DEEP_DIVE_SUBSECTIONS
+    }
 
     def iter_text_nodes(value, path="report"):
+        # 심화 본문은 동일한 누출 검사를 문단별로 수행해 전체 재생성 대신 복구한다.
+        if path in deep_dive_body_paths:
+            return
         if isinstance(value, str):
             yield path, value
         elif isinstance(value, dict):
@@ -1592,32 +1685,37 @@ def validate_report_structure(report: dict) -> None:
 
     for section_id, minimum in min_paragraphs.items():
         raw_body = section_map[section_id].get("body", [])
+        is_deep_dive = section_id in DEEP_DIVE_SUBSECTIONS
+        if is_deep_dive and (
+            not isinstance(raw_body, list) or len(raw_body) != minimum
+            or not all(isinstance(paragraph, str) for paragraph in raw_body)
+        ):
+            count = len(raw_body) if isinstance(raw_body, list) else 0
+            raise ValueError(f"{section_id}: 본문 {count}문단, 정확히 {minimum}문단의 문자열 필요")
         body = (
             [paragraph for paragraph in raw_body if isinstance(paragraph, str) and paragraph.strip()]
             if isinstance(raw_body, list)
             else []
         )
-        total_paragraphs += len(body)
+        total_paragraphs += len(raw_body) if is_deep_dive else len(body)
         total_body_characters += sum(map(len, body))
+        if is_deep_dive:
+            for index, paragraph in enumerate(raw_body):
+                issue = check_deep_dive_paragraph(section_id, index, paragraph, deep_dive_sentences)
+                if issue is None:
+                    deep_dive_sentences.extend(paragraph_sentences(paragraph))
+                else:
+                    deep_dive_issues.append(issue)
+            continue
         if len(body) < minimum:
             too_short.append(f"{section_id}: 유효한 {len(body)}문단, 최소 {minimum}문단 필요")
-        elif section_id in DEEP_DIVE_SUBSECTIONS and (len(body) != minimum or len(raw_body) != minimum):
-            raise ValueError(f"{section_id}: 유효한 {len(body)}문단, 정확히 {minimum}문단 필요 (빈 문단 불가)")
-        minimum_characters = (
-            MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS
-            if section_id in DEEP_DIVE_SUBSECTIONS
-            else min_valid_paragraph_characters
-        )
         for paragraph_index, paragraph in enumerate(body, start=1):
             paragraph_length = len(paragraph)
-            if paragraph_length < minimum_characters:
-                if section_id in DEEP_DIVE_SUBSECTIONS:
-                    short_deep_dive.append((section_id, paragraph_index - 1, paragraph_length))
-                else:
-                    short_paragraphs.append(
-                        f"{section_id}의 {paragraph_index}번째 문단: "
-                        f"정리 후 {paragraph_length}자, 최소 {minimum_characters}자 필요"
-                    )
+            if paragraph_length < min_valid_paragraph_characters:
+                short_paragraphs.append(
+                    f"{section_id}의 {paragraph_index}번째 문단: "
+                    f"정리 후 {paragraph_length}자, 최소 {min_valid_paragraph_characters}자 필요"
+                )
             if section_id == "03" and DEEP_DIVE_SECTION_RANGE.search(paragraph):
                 raise ValueError(
                     f"03 도입부의 {paragraph_index}번째 문단: "
@@ -1625,27 +1723,7 @@ def validate_report_structure(report: dict) -> None:
                 )
 
     for text_path, text_value in iter_text_nodes(report):
-        lowered = text_value.strip().lower()
-        matched_fragment = next(
-            (fragment for fragment in forbidden_fragments if fragment in lowered),
-            None,
-        )
-        json_key_hits = sum(
-            marker in lowered
-            for marker in ('"sections"', '"label"', '"id"', '"title"', '"body"')
-        )
-        leak_reasons = []
-        if matched_fragment:
-            leak_reasons.append(matched_fragment)
-        if json_key_hits >= 3:
-            leak_reasons.append(f"JSON 필드 표식 {json_key_hits}개")
-        if instruction_snake_case.search(lowered):
-            leak_reasons.append("내부 지시문 형태의 snake_case 문자열")
-        if any(fragment in lowered for fragment in ("},{", "}],{", "},{\"")):
-            leak_reasons.append("직렬화된 JSON 조각")
-        if len(text_value) - len(text_value.rstrip()) > 3:
-            leak_reasons.append("과도한 후행 공백")
-        if leak_reasons:
+        if leak_reasons := instruction_leak_reasons(text_value):
             leaked_instruction_text.append(
                 f"{text_path} ({', '.join(dict.fromkeys(leak_reasons))})"
             )
@@ -1665,7 +1743,7 @@ def validate_report_structure(report: dict) -> None:
     if total_paragraphs < 36:
         raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
 
-    if not short_deep_dive and total_body_characters < min_total_body_characters:
+    if not deep_dive_issues and total_body_characters < min_total_body_characters:
         raise ValueError(
             f"본문 총 글자 수가 부족합니다: "
             f"{total_body_characters}자, 최소 {min_total_body_characters}자 필요"
@@ -1748,8 +1826,8 @@ def validate_report_structure(report: dict) -> None:
         )
     # 렌더링·저장 데이터에는 Sources에 적힌 정확한 문자열을 재사용한다.
     quotation["source_url"] = matching_source_url
-    if short_deep_dive:
-        raise ShortDeepDiveParagraphs(short_deep_dive)
+    if deep_dive_issues:
+        raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
 
 
 def validate_editorial_format(report: dict) -> None:
@@ -1939,9 +2017,9 @@ def run_api(report_date: str | None = None):
         repair_requests = 0
         try:
             validate_report_structure(report)
-        except ShortDeepDiveParagraphs as exc:
+        except DeepDiveParagraphsNeedRepair as exc:
             print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
-            report, repair_requests = repair_short_deep_dive(
+            report, repair_requests = repair_deep_dive_paragraphs(
                 report, exc, retries=repair_retries, batch_size=batch_size,
             )
         except ValueError as exc:

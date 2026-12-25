@@ -7,7 +7,7 @@ import types
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -61,6 +61,52 @@ import verify_published_site as publish_verifier
 class ReportRecoveryTests(unittest.TestCase):
     VOLCANO_REPORT_PATH = ROOT_DIR / "outputs/20261219_volcanic_activity_and_la_Report.json"
 
+    def test_font_check_failure_prevents_pdf_printing(self):
+        browser = Mock()
+        page = browser.new_page.return_value
+        playwright = MagicMock()
+        playwright.__enter__.return_value.chromium.launch.return_value = browser
+        error = RuntimeError("글꼴 렌더링 검증 실패")
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(os.environ, {"REPORT_PDF_FONT": "test.ttf"}),
+            patch.object(report_runner, "sync_playwright", return_value=playwright),
+            patch.object(report_runner, "pdf_font_face", return_value="@font-face {}"),
+            patch.object(report_runner, "verify_pdf_font", side_effect=error),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "글꼴 렌더링 검증 실패"):
+                report_runner.render_pdf_with_playwright(
+                    Path(directory) / "test.html", Path(directory) / "test.pdf", {},
+                )
+        page.pdf.assert_not_called()
+    VOLCANO_ANALYSIS_DETAILS = {
+        "03-1": (
+            "문자 기록에 적힌 재의 색깔은 분출 규모보다 기록자가 관찰한 장소를 더 잘 보여줄 때가 있다.",
+            "같은 해에 작성된 항해 일지와 육상 기록을 맞춰 보면 바람이 재를 옮긴 방향을 구분할 수 있다.",
+            "오래된 퇴적층의 위치를 지도에 표시하면 당시 해안선이 지금과 달랐는지도 검토할 수 있다.",
+        ),
+        "03-2": (
+            "상승하는 마그마에서 기체가 팽창하면 통로를 채우는 물질의 성질과 흐름이 함께 달라진다.",
+            "비탈에 남은 용암류와 공중을 거쳐 쌓인 재는 분출 물질이 이동한 경로를 서로 다르게 보여 준다.",
+            "관측소 한 곳에서만 진동이 강해졌다면 지하의 움직임과 센서 주변 잡음을 먼저 구별해야 한다.",
+        ),
+        "03-3": (
+            "토양이 농사에 적합한 마을에서도 분화구 가까운 도로가 막히면 수확물을 옮기기 어려워진다.",
+            "관광 안내와 주민 구술을 나란히 읽어 보면 같은 분화에 붙인 이름과 의미가 다를 수 있다.",
+            "방문객 대피는 주민 대피와 달리 지역 지리에 익숙하지 않은 사람에게도 통하는 안내가 필요하다.",
+        ),
+        "03-4": (
+            "위성에서는 산비탈 전체의 변형이 보이지만 측정 사이의 간격이 길면 짧은 변화를 놓칠 수 있다.",
+            "가스 농도는 분출구의 활동뿐 아니라 당일 풍향과 측정 지점의 거리에 따라서도 달라진다.",
+            "대피 구역을 설정할 때는 분화구에서 가까운 곳 외에 분출물이 흘러갈 계곡도 고려해야 한다.",
+        ),
+        "03-5": (
+            "대기 상층까지 도달한 분출 물질과 산기슭에 머문 재를 구분해야 기후 영향의 범위를 설명할 수 있다.",
+            "비가 많이 내리면 이전 분출에서 쌓인 재가 다시 하천으로 이동해 분화가 끝난 뒤에도 위험을 높인다.",
+            "서로 다른 기관의 기록을 비교하려면 관측 간격과 단위를 먼저 맞추고 결측 구간을 표시한다.",
+        ),
+    }
+
     def load_validatable_report(self):
         report = report_runner.load_json(self.VOLCANO_REPORT_PATH, default={})
 
@@ -84,10 +130,8 @@ class ReportRecoveryTests(unittest.TestCase):
                 )
             if section.get("id") in report_runner.DEEP_DIVE_SUBSECTIONS:
                 body = [
-                    report_runner.normalize_body_paragraph(paragraph)
-                    + " 같은 지역에 남은 기록이라도 관찰 시기나 위치에 따라 다른 양상이 기록될 수 있다. "
-                    "따라서 서로 다른 자료를 비교할 때는 관찰 조건도 함께 확인해야 한다."
-                    for paragraph in body
+                    f"{report_runner.normalize_body_paragraph(paragraph)} {detail}"
+                    for paragraph, detail in zip(body, self.VOLCANO_ANALYSIS_DETAILS[section["id"]], strict=True)
                 ]
             section["body"] = body
             section["source_keys"] = []
@@ -346,6 +390,29 @@ class ReportRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, rf"03-2의 1번째 문단: 정리 후 {len(paragraph)}자, 최소 180자"):
             report_runner.validate_report_structure(report)
 
+    def test_deep_dive_paragraph_length_boundary(self):
+        paragraph = self.load_validatable_report()["sections"][3]["body"][0]
+        issue = report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:179], [])
+        self.assertIn("최소 180자", " ".join(issue.reasons))
+        self.assertIsNone(report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:180], []))
+
+    def test_initial_draft_detects_exact_and_near_duplicate_deep_dive_paragraphs(self):
+        for duplicate in (
+            lambda paragraph: paragraph,
+            lambda paragraph: paragraph.replace("고대부터 인간은", "고대의 인간은"),
+        ):
+            with self.subTest(duplicate=duplicate):
+                report = self.load_validatable_report()
+                first, second = report["sections"][3:5]
+                second["body"][0] = duplicate(first["body"][0])
+                self.assertGreaterEqual(len(second["body"][0]), 180)
+
+                with self.assertRaises(report_runner.DeepDiveParagraphsNeedRepair) as error:
+                    report_runner.validate_report_structure(report)
+
+                self.assertEqual(["03-2_p1"], [issue.key for issue in error.exception.issues])
+                self.assertIn("반복", str(error.exception))
+
     def test_deep_dive_intro_rejects_the_published_table_of_contents_teaser(self):
         report = self.load_validatable_report()
         original = report_runner.load_json(self.VOLCANO_REPORT_PATH, default={})
@@ -359,7 +426,7 @@ class ReportRecoveryTests(unittest.TestCase):
         section = next(section for section in report["sections"] if section["id"] == "03-5")
         section["body"].append(section["body"][-1])
 
-        with self.assertRaisesRegex(ValueError, "03-5: 유효한 4문단, 정확히 3문단 필요"):
+        with self.assertRaisesRegex(ValueError, "03-5: 본문 4문단, 정확히 3문단"):
             report_runner.validate_report_structure(report)
 
     def test_citation_deduplication_is_scoped_to_each_section(self):
@@ -456,7 +523,7 @@ class ReportRecoveryTests(unittest.TestCase):
                 "REPORT_SKIP_EXISTING_DATE": "0",
                 "REPORT_VALIDATION_RETRIES": "0",
                 "REPORT_PARAGRAPH_REPAIR_RETRIES": "1",
-                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "2",
+                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "3",
             }),
         ):
             report_runner.run_api()
@@ -476,6 +543,50 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual(bad_report["takeaways"], published["takeaways"])
         self.assertNotRegex(published["sections"][0]["body"][-1], r"\.(?:\s*\.)+$")
 
+    def test_mixed_repair_keeps_valid_paragraph_and_retries_only_rejected_slots(self):
+        good = self.load_validatable_report()
+        report_runner.validate_report_structure(good)
+        report = copy.deepcopy(good)
+        first, second = report["sections"][3:5]
+        first["body"][0] = " . . ."
+        first["body"][1] = "section_notes_paragraph_count_check"
+        second["body"][0] = first["body"][2]
+        good_first, good_second = good["sections"][3:5]
+        with self.assertRaises(report_runner.DeepDiveParagraphsNeedRepair) as error:
+            report_runner.validate_report_structure(report)
+
+        with patch.object(report_generator, "generate_paragraph_revisions", side_effect=[
+            {
+                "03-1_p1": good_first["body"][0],
+                "03-1_p2": good_first["body"][1] + " section_notes_paragraph_count_check",
+                # This repeats a paragraph just accepted from the same batch.
+                "03-2_p1": good_first["body"][0],
+            },
+            {
+                "03-1_p2": good_first["body"][1],
+                "03-2_p1": good_second["body"][0],
+            },
+        ]) as repair:
+            fixed, requests = report_runner.repair_deep_dive_paragraphs(
+                report, error.exception, retries=1, batch_size=3,
+            )
+
+        self.assertEqual(2, requests)
+        initial = repair.call_args_list[0].args[1]
+        self.assertEqual(["03-1_p1", "03-1_p2", "03-2_p1"], list(initial))
+        self.assertIn("최소 180자", " ".join(initial["03-1_p1"]["validation_issues"]))
+        self.assertIn("시스템 지시문", " ".join(initial["03-1_p2"]["validation_issues"]))
+        self.assertIn("반복", " ".join(initial["03-2_p1"]["validation_issues"]))
+        retry_context, retry = repair.call_args_list[1].args
+        self.assertEqual(["03-1_p2", "03-2_p1"], list(retry))
+        self.assertEqual(
+            good_first["body"][0],
+            retry_context["affected_sections"]["03-1"]["paragraphs"][0],
+        )
+        self.assertIn("시스템 지시문", " ".join(retry["03-1_p2"]["validation_issues"]))
+        self.assertIn("반복", " ".join(retry["03-2_p1"]["validation_issues"]))
+        self.assertEqual(good["sections"], fixed["sections"])
+
     def test_full_retry_exhaustion_does_not_consume_batched_repairs(self):
         report = self.load_validatable_report()
         slots = [(section["id"], 0) for section in report["sections"][3:8]]
@@ -491,7 +602,6 @@ class ReportRecoveryTests(unittest.TestCase):
             "mid_category": report["category"]["middle"],
             "sub_category": report["category"]["sub"],
         }
-        # This test checks routing and budget independently of the duplicate detector.
         def revised(_context, targets):
             return {key: replacements[key] for key in targets}
 
@@ -501,7 +611,6 @@ class ReportRecoveryTests(unittest.TestCase):
                 report_generator.RetryableReportGenerationError("JSON 미완성"), report
             ]) as generate,
             patch.object(report_generator, "generate_paragraph_revisions", side_effect=revised) as repair,
-            patch.object(report_runner, "repeats_deep_dive_content", return_value=False),
             patch.object(report_runner, "save_render_publish_report") as publish,
             patch.object(report_runner, "record_generation_timeline", return_value={}),
             patch.dict(os.environ, {
@@ -509,13 +618,13 @@ class ReportRecoveryTests(unittest.TestCase):
                 "REPORT_SKIP_EXISTING_DATE": "0",
                 "REPORT_VALIDATION_RETRIES": "1",
                 "REPORT_PARAGRAPH_REPAIR_RETRIES": "0",
-                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "2",
+                "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "3",
             }),
         ):
             report_runner.run_api()
 
         self.assertEqual(2, generate.call_count)
-        self.assertEqual([2, 2, 1], [len(call.args[1]) for call in repair.call_args_list])
+        self.assertEqual([3, 2], [len(call.args[1]) for call in repair.call_args_list])
         self.assertEqual(
             [f"{section_id}_p{index + 1}" for section_id, index in slots],
             [key for call in repair.call_args_list for key in call.args[1]],
@@ -547,7 +656,7 @@ class ReportRecoveryTests(unittest.TestCase):
                 "REPORT_PARAGRAPH_REPAIR_BATCH_SIZE": "3",
             }),
         ):
-            with self.assertRaisesRegex(report_runner.ShortDeepDiveParagraphs, "03-1의 1번째 문단"):
+            with self.assertRaisesRegex(report_runner.DeepDiveParagraphsNeedRepair, "03-1의 1번째 문단"):
                 report_runner.run_api()
 
         generate.assert_called_once()
@@ -558,7 +667,8 @@ class ReportRecoveryTests(unittest.TestCase):
         report = self.load_validatable_report()
         section = report["sections"][3]
         section["body"][0] = "짧은 초안이다."
-        problem = report_runner.ShortDeepDiveParagraphs([("03-1", 0, len(section["body"][0]))])
+        with self.assertRaises(report_runner.DeepDiveParagraphsNeedRepair) as error:
+            report_runner.validate_report_structure(report)
         sentence = "비교할 자료에서 측정 간격을 알아야 관측 결과의 차이를 해석하는 기준을 정할 수 있다."
         revision = " ".join([sentence, sentence.replace("자료에서", "자료에는")] * 3)
 
@@ -566,10 +676,12 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertTrue(report_runner.repeats_deep_dive_content(
             sentence.replace("자료에서", "자료에는"), report_runner.paragraph_sentences(sentence)
         ))
-        updated = report_runner.apply_deep_dive_revisions(report, problem, {"03-1_p1": revision})
-        self.assertEqual(report, updated)
-        with self.assertRaises(report_runner.ShortDeepDiveParagraphs):
-            report_runner.validate_report_structure(updated)
+        with (
+            patch.object(report_generator, "generate_paragraph_revisions", return_value={"03-1_p1": revision}),
+            self.assertRaisesRegex(report_runner.DeepDiveParagraphsNeedRepair, "03-1의 1번째 문단: .*반복"),
+        ):
+            report_runner.repair_deep_dive_paragraphs(report, error.exception, retries=0, batch_size=3)
+        self.assertEqual("짧은 초안이다.", section["body"][0])
 
     def test_paragraph_repair_schema_accepts_only_requested_slots(self):
         target = {"03-1_p1": {"role": "원인과 과정", "characters_before": 141}}
@@ -584,6 +696,20 @@ class ReportRecoveryTests(unittest.TestCase):
         schema = client.responses.create.call_args.kwargs["text"]["format"]["schema"]
         self.assertFalse(schema["additionalProperties"])
         self.assertEqual(["03-1_p1"], schema["required"])
+
+    def test_partial_repair_response_does_not_discard_valid_slots(self):
+        expected = {"03-1_p1": "보강 문단", "03-1_p2": None}
+        target = {key: {} for key in ("03-1_p1", "03-1_p2", "03-1_p3")}
+        client = Mock()
+        client.responses.create.return_value = types.SimpleNamespace(
+            id="resp_partial_slots", status="completed", output=[],
+            output_text=json.dumps(expected),
+        )
+        with patch.object(report_generator, "get_openai_client", return_value=client):
+            revisions = report_generator.generate_paragraph_revisions(
+                {"minimum_characters": 180}, target,
+            )
+        self.assertEqual(expected, revisions)
 
     def test_incomplete_api_response_is_retryable_and_saved_for_diagnostics(self):
         response = types.SimpleNamespace(

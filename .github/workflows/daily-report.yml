@@ -125,34 +125,28 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Install Korean fonts
-        timeout-minutes: 10
+      - name: Restore pinned Korean PDF font
+        id: pdf-font-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/report-fonts/NotoSansKR-VF.ttf
+          key: report-korean-pdf-font-${{ runner.os }}-${{ hashFiles('config/pdf_font.json') }}
+
+      - name: Prepare and verify Korean PDF font file
+        timeout-minutes: 3
         env:
-          DEBIAN_FRONTEND: noninteractive
+          REPORT_PDF_FONT: ${{ runner.temp }}/report-fonts/NotoSansKR-VF.ttf
+        shell: bash
         run: |
-          FONT_LIST="$RUNNER_TEMP/font-families.txt"
+          python scripts/report_pipeline/pdf_fonts.py "$REPORT_PDF_FONT"
+          echo "REPORT_PDF_FONT=$REPORT_PDF_FONT" >> "$GITHUB_ENV"
 
-          if command -v fc-list >/dev/null 2>&1; then
-            fc-list : family > "$FONT_LIST"
-          else
-            : > "$FONT_LIST"
-          fi
-
-          if ! grep -qi "Noto Sans CJK" "$FONT_LIST"; then
-            sudo apt-get -o Acquire::Retries=3 update
-            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-              fontconfig \
-              fonts-noto-cjk
-            fc-cache -f
-            fc-list : family > "$FONT_LIST"
-          fi
-
-          if ! grep -qi "Noto Sans CJK" "$FONT_LIST"; then
-            echo "Noto Sans CJK font installation failed." >&2
-            exit 1
-          fi
-
-          grep -i "Noto Sans CJK" "$FONT_LIST" | sort -u | sed -n '1,5p'
+      - name: Save verified Korean PDF font
+        if: steps.pdf-font-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/report-fonts/NotoSansKR-VF.ttf
+          key: ${{ steps.pdf-font-cache.outputs.cache-primary-key }}
 
       - name: Install Playwright browser
         run: python -m playwright install chromium

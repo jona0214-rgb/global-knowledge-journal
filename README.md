@@ -161,7 +161,13 @@ GitHub 예약 실행 자체가 지연되면 목표 시각보다 늦게 실행될
 - `OPENAI_TIMEOUT_SECONDS`: API 요청 제한시간
 - `REPORT_VALIDATION_RETRIES`: 최초 생성 이후 전체 리포트를 다시 생성할 최대 횟수입니다.
 - `REPORT_PARAGRAPH_REPAIR_BATCH_SIZE`: Deep Dive 부분 보강 요청당 문단 수(기본 3, 범위 1~5)입니다.
-- `REPORT_PARAGRAPH_REPAIR_RETRIES`: 첫 보강 회차 이후 미달 문단만 다시 보강할 최대 회차(기본 2, 범위 0~4)입니다. 전체 재생성 횟수와 별개이며, 이미 통과한 문단은 유지합니다.
+- `REPORT_PARAGRAPH_REPAIR_RETRIES`: 첫 보강 회차 이후 미달 문단만 다시 보강할 최대 회차(기본 2, 범위 0~4)입니다. 최초 초안과 보강 응답 모두에서 심화 문단의 정리 후 180자 기준, 반복 문장, 시스템 문구를 검사합니다. 전체 재생성 횟수와 별개이며 같은 묶음에서도 통과한 문단은 보존합니다.
 - `REPORT_RECOVER_MISSING_DAYS`: 예약 실행의 누락일 탐색 범위
+- `REPORT_PDF_FONT`: PDF에 쓸 고정 한글 글꼴 파일. GitHub Actions에서는 자동으로 설정합니다. 로컬에서 미설정 시 기존 시스템 글꼴을 사용합니다.
+
+예약 실행은 `config/pdf_font.json`에 고정한 Noto Sans KR 가변 글꼴 한 파일만 캐시합니다.
+캐시가 없으면 해당 버전을 내려받고, 복원한 파일과 다운로드한 파일 모두 SHA-256을 검사합니다.
+Chromium이 PDF를 만들기 직전 한글 표본을 지정 글꼴로 렌더링했는지 확인하며, 실패하면 발행하지 않습니다.
+글꼴은 PDF 렌더링에만 사용하므로 공개 HTML과 저장소에는 글꼴 바이너리가 추가되지 않습니다.
 
 공개 사이트: https://jona0214-rgb.github.io/global-knowledge-journal/
