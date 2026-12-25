@@ -651,7 +651,9 @@ def generate_paragraph_revisions(
         "근거에서 어떤 해석이 가능하고 어디까지 일반화할 수 있는지 설명하라. "
         f"각 문단은 공백 포함 최소 {minimum}자, 목표 240~280자로 작성한다. "
         "최소 4개의 완결된 문장을 쓰고 한 문장은 대체로 55~70자로 구체적으로 서술한다. "
-        "재시도 때는 검증에 미달한 슬롯이므로, 짧았던 설명에 관찰할 지표나 예외 조건을 추가한다. "
+        "각 슬롯의 validation_issues를 고친다. 길이가 부족하면 관찰할 지표나 예외 조건을 추가하고, "
+        "반복 지적이 있으면 같은 설명을 바꿔 쓰지 말고 다른 근거를 제시한다. "
+        "시스템 지시문이나 JSON 생성 메모가 지적되면 모두 제거하고 독자용 본문만 남긴다. "
         "번호, 제목, 출처 번호나 새 출처를 본문에 넣지 말고 문단 하나를 한 줄의 문자열로 반환한다. "
         "새 정보 없이 문장을 늘리거나 반복 기호와 공백으로 분량을 채우지 않는다."
     )
@@ -681,10 +683,9 @@ def generate_paragraph_revisions(
         "Deep Dive 문단 보강",
     )
     revisions = parse_completed_json(response)
-    if not isinstance(revisions, dict) or revisions.keys() != targets.keys() or any(
-        not isinstance(text, str) for text in revisions.values()
-    ):
+    if not isinstance(revisions, dict) or revisions.keys() - targets.keys():
         raise RetryableReportGenerationError("보강 응답의 문단 키 또는 형식이 요청과 일치하지 않습니다.")
+    # 올바른 슬롯은 후속 검증에 넘긴다. 누락·비문자열 슬롯만 다음 회차에 다시 요청한다.
     return revisions
 
 
