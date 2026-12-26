@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-27",
+    "title": "스마트 시티 인프라와 도시 교통 혁신: 디지털 기술이 교통체증을 어떻게 해결하는가",
+    "subtitle": "디지털 기술이 도심 교통체증을 완화하고 도시 인프라를 혁신하는 메커니즘과 실제 적용 사례",
+    "main_category": "기술·공학",
+    "mid_category": "도시 인프라와 디지털 기술",
+    "sub_category": "스마트 교통",
+    "detail_category": "디지털 기반 교통 관리 시스템",
+    "taxonomy_version": "2.0",
+    "html_path": "outputs/20261227_smart_city_infrastructur_Report.html",
+    "pdf_path": "outputs/20261227_smart_city_infrastructur_Report.pdf",
+    "status": "published_api",
+    "html_url": "outputs/20261227_smart_city_infrastructur_Report.html",
+    "pdf_url": "outputs/20261227_smart_city_infrastructur_Report.pdf",
+    "report_id": "rpt-20261227-smart-city-infrastructur"
+  },
+  {
     "date": "2026-12-26",
     "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
     "subtitle": "수학적 모델을 통한 전략적 상호작용 이해와 실제 사회 현상 적용",

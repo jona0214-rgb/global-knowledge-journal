@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-26T05:14:48.271505+09:00",
+  "generated_at": "2026-12-27T04:08:59.120867+09:00",
   "stats": {
-    "reports": 130,
-    "tags": 4851,
+    "reports": 131,
+    "tags": 4887,
     "shared_concepts": 44,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
@@ -71135,6 +71135,532 @@
             {
               "reference": "further_reading[1].title",
               "matched_text": "진화적 게임 이론"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261227-smart-city-infrastructur",
+      "date": "2026-12-27",
+      "title": "스마트 시티 인프라와 도시 교통 혁신: 디지털 기술이 교통체증을 어떻게 해결하는가",
+      "main_category": "기술·공학",
+      "tags": [
+        {
+          "tag_id": "tag-8149a5e8bafa5f76",
+          "label": "교통체증",
+          "normalized_label": "교통체증",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "교통체증"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "교통체증"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-272376c09b1348ea",
+          "label": "도시 교통",
+          "normalized_label": "도시 교통",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "도시 교통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9524a5f587b1ff8a",
+          "label": "디지털 인프라",
+          "normalized_label": "디지털 인프라",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "디지털 인프라"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-de8244cde2422bde",
+          "label": "빅데이터",
+          "normalized_label": "빅데이터",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "빅데이터"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "빅데이터"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-07c95dff404552e0",
+          "label": "스마트 시티",
+          "normalized_label": "스마트 시티",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "스마트 시티"
+            },
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "스마트 시티"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-550ee03d5f9075ef",
+          "label": "실시간 모니터링",
+          "normalized_label": "실시간 모니터링",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "실시간 모니터링"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e414e799d422b61a",
+          "label": "자동차 통제",
+          "normalized_label": "자동차 통제",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "자동차 통제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1c548cdd2368b6c3",
+          "label": "교통 관리 시스템",
+          "normalized_label": "교통 관리 시스템",
+          "type": "technology",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "교통 관리 시스템"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ffa846f99148625d",
+          "label": "교통 수요 관리",
+          "normalized_label": "교통 수요 관리",
+          "type": "outcome",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "교통 수요 관리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-707692bb2e0ebecc",
+          "label": "도시 인프라와 디지털 기술",
+          "normalized_label": "도시 인프라와 디지털 기술",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "도시 인프라와 디지털 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-55ae60ffafec2ebb",
+          "label": "스마트 교통",
+          "normalized_label": "스마트 교통",
+          "type": "domain",
+          "weight": 0.93,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.sub",
+              "matched_text": "스마트 교통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-91cc6b2fe56ce637",
+          "label": "디지털 기반 교통 관리 시스템",
+          "normalized_label": "디지털 기반 교통 관리 시스템",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "디지털 기반 교통 관리 시스템"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0bb4ca5fd9ba46b3",
+          "label": "국제도시연구기구",
+          "normalized_label": "국제도시연구기구",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [
+            "International Urban Research Institute"
+          ],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "국제도시연구기구(International Urban Research Institute)"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-208189af31676c77",
+          "label": "AI 기반 신호 제어 및 최적화",
+          "normalized_label": "AI 기반 신호 제어 및 최적화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "AI 기반 신호 제어 및 최적화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-72d2ced3caf7df1f",
+          "label": "데이터 수집 및 센싱",
+          "normalized_label": "데이터 수집 및 센싱",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "데이터 수집 및 센싱"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-dac6d9555901fd4a",
+          "label": "실시간 교통 데이터 분석",
+          "normalized_label": "실시간 교통 데이터 분석",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "실시간 교통 데이터 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b0127b0e8eae2088",
+          "label": "운전자 및 시민 정보 제공",
+          "normalized_label": "운전자 및 시민 정보 제공",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "운전자 및 시민 정보 제공"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-aacc083fc420a087",
+          "label": "피드백 기반 시스템 개선",
+          "normalized_label": "피드백 기반 시스템 개선",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "피드백 기반 시스템 개선"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-03e560ae172e40ad",
+          "label": "기본 용어와 교통 관리의 기초 개념",
+          "normalized_label": "기본 용어와 교통 관리의 기초 개념",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "기본 용어와 교통 관리의 기초 개념"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0b1a2fc728a8f512",
+          "label": "기준과 관리 패러다임의 변화",
+          "normalized_label": "기준과 관리 패러다임의 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "기준과 관리 패러다임의 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-701f5296f1a61ae1",
+          "label": "디지털 기반 교통 관리 시스템의 구조와 원리",
+          "normalized_label": "디지털 기반 교통 관리 시스템의 구조와 원리",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "디지털 기반 교통 관리 시스템의 구조와 원리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5e4620b482410a93",
+          "label": "디지털 기술이 도시 교통체증 해결에 미치는 영향과 효과",
+          "normalized_label": "디지털 기술이 도시 교통체증 해결에 미치는 영향과 효과",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "디지털 기술이 도시 교통체증 해결에 미치는 영향과 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ef6b6f7d022f8bce",
+          "label": "스마트 교통 기술의 역사적 발전",
+          "normalized_label": "스마트 교통 기술의 역사적 발전",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "스마트 교통 기술의 역사적 발전"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-619b5746af8eb394",
+          "label": "스마트 교통 혁신이 개인과 사회에 주는 의미",
+          "normalized_label": "스마트 교통 혁신이 개인과 사회에 주는 의미",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "스마트 교통 혁신이 개인과 사회에 주는 의미"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-547c94da4834c235",
+          "label": "스마트 교통이 도시 생활과 사회에 미치는 영향",
+          "normalized_label": "스마트 교통이 도시 생활과 사회에 미치는 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "스마트 교통이 도시 생활과 사회에 미치는 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-df6b66e4ca4b71ae",
+          "label": "스마트 시티와 도시 교통 혁신의 필요성",
+          "normalized_label": "스마트 시티와 도시 교통 혁신의 필요성",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "스마트 시티와 도시 교통 혁신의 필요성"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-1c1e83ca5dcc291f",
+          "label": "싱가포르의 스마트 교통 시스템과 ERP 도입 사례",
+          "normalized_label": "싱가포르의 스마트 교통 시스템과 ERP 도입 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "싱가포르의 스마트 교통 시스템과 ERP 도입 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f864c397a97ea901",
+          "label": "현재 스마트 교통 기술의 적용 현황과 도전 과제",
+          "normalized_label": "현재 스마트 교통 기술의 적용 현황과 도전 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "현재 스마트 교통 기술의 적용 현황과 도전 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-691116ce7a4f1917",
+          "label": "Smart Cities and Urban Mobility Report",
+          "normalized_label": "Smart Cities and Urban Mobility Report",
+          "type": "work",
+          "weight": 0.72,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "Smart Cities and Urban Mobility Report"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d2c0ac994fab2ed0",
+          "label": "스마트 교통 시스템 주요 기술 비교",
+          "normalized_label": "스마트 교통 시스템 주요 기술 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 스마트 교통 시스템 주요 기술 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4f5e6633f7d6c9a0",
+          "label": "스마트 교통 현황별 주요 쟁점 및 대응 방안",
+          "normalized_label": "스마트 교통 현황별 주요 쟁점 및 대응 방안",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 스마트 교통 현황별 주요 쟁점 및 대응 방안"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0a42ad9cad0a481e",
+          "label": "싱가포르 ERP 시스템 특징과 효과",
+          "normalized_label": "싱가포르 ERP 시스템 특징과 효과",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 싱가포르 ERP 시스템 특징과 효과"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b3c140fad78ff970",
+          "label": "도시 교통 정책과 사회 영향",
+          "normalized_label": "도시 교통 정책과 사회 영향",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "도시 교통 정책과 사회 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b7829eed31b9dea2",
+          "label": "디지털 교통 관리 기술",
+          "normalized_label": "디지털 교통 관리 기술",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "디지털 교통 관리 기술"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-fdf9b2a167fb66a6",
+          "label": "스마트 시티 교통 혁신",
+          "normalized_label": "스마트 시티 교통 혁신",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "스마트 시티 교통 혁신"
             }
           ]
         }

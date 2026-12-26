@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-27",
+    "title": "스마트 시티 인프라와 도시 교통 혁신: 디지털 기술이 교통체증을 어떻게 해결하는가",
+    "status": "published_api",
+    "event_name": "schedule",
+    "schedule_cron": "45 14 * * *",
+    "scheduled_for_kst": "2026-12-27T00:00:00+09:00",
+    "workflow_started_at": "2026-12-26T19:06:52Z",
+    "generation_started_at": "2026-12-26T19:07:12.296482Z",
+    "generation_completed_at": "2026-12-26T19:08:49.667184Z",
+    "catalog_updated_at": "2026-12-26T19:08:59.123505Z",
+    "scheduler_delay_seconds": 14812,
+    "setup_duration_seconds": 20,
+    "generation_duration_seconds": 107,
+    "validation_attempts": 6,
+    "run_id": "51994526055",
+    "run_attempt": "1",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/51994526055",
+    "source_sha": "55dfa11bc1eba03ee0371d47caad3ee5d6f14369"
+  },
+  {
     "date": "2026-12-26",
     "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
     "status": "published_api",
@@ -708,30 +728,5 @@
     "publication_schedule_cron": "45 21 * * *",
     "publication_run_id": "46103261297",
     "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/46103261297"
-  },
-  {
-    "date": "2026-11-27",
-    "title": "첨단 제조 기술의 진화와 산업 혁신: 3D 프린팅은 어떻게 생산 방식을 바꾸었나",
-    "status": "published_api",
-    "event_name": "schedule",
-    "schedule_cron": "45 14 * * *",
-    "scheduled_for_kst": "2026-11-27T00:00:00+09:00",
-    "workflow_started_at": "2026-11-26T23:20:15Z",
-    "generation_started_at": "2026-11-26T23:20:43.335586Z",
-    "generation_completed_at": "2026-11-26T23:21:55.550779Z",
-    "catalog_updated_at": "2026-11-26T23:21:56.882425Z",
-    "scheduler_delay_seconds": 30015,
-    "setup_duration_seconds": 28,
-    "generation_duration_seconds": 74,
-    "validation_attempts": 1,
-    "run_id": "45910321826",
-    "run_attempt": "1",
-    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45910321826",
-    "source_sha": "fe3ba2e3000027a8feea1a3ca52dc78bfc3011e0",
-    "publication_target_kst": "2026-11-27T07:00:00+09:00",
-    "publication_pushed_at": "2026-11-27T03:47:18.947590Z",
-    "publication_schedule_cron": "45 21 * * *",
-    "publication_run_id": "45936172716",
-    "publication_run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/45936172716"
   }
 ]

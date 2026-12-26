@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-26T05:14:48.271505+09:00",
+  "generated_at": "2026-12-27T04:08:59.120867+09:00",
   "stats": {
     "categories": 10,
-    "reports": 130,
-    "nodes": 531,
-    "edges": 674,
+    "reports": 131,
+    "nodes": 534,
+    "edges": 677,
     "concepts": 44,
     "concept_edges": 197,
     "semantic_edges": 0
@@ -1398,6 +1398,13 @@
       "label": "디지털 미디어 아트",
       "level": 3,
       "main_category": "예술·디자인"
+    },
+    {
+      "id": "detail:b1d98fea7b7259df",
+      "type": "detail",
+      "label": "디지털 기반 교통 관리 시스템",
+      "level": 3,
+      "main_category": "기술·공학"
     },
     {
       "id": "detail:bd0dd1da7f7d5123",
@@ -4478,6 +4485,23 @@
       "pdf_url": "outputs/20261226_mathematical_game_theory_Report.pdf"
     },
     {
+      "id": "report:rpt-20261227-smart-city-infrastructur",
+      "type": "report",
+      "label": "스마트 시티 인프라와 도시 교통 혁신: 디지털 기술이 교통체증을 어떻게 해결하는가",
+      "level": 4,
+      "report_id": "rpt-20261227-smart-city-infrastructur",
+      "date": "2026-12-27",
+      "main_category": "기술·공학",
+      "category_path": [
+        "기술·공학",
+        "도시 인프라와 디지털 기술",
+        "스마트 교통",
+        "디지털 기반 교통 관리 시스템"
+      ],
+      "html_url": "outputs/20261227_smart_city_infrastructur_Report.html",
+      "pdf_url": "outputs/20261227_smart_city_infrastructur_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4623,6 +4647,13 @@
       "label": "수 개념의 발전",
       "level": 2,
       "main_category": "과학·수학"
+    },
+    {
+      "id": "sub:21a1fc5e42372099",
+      "type": "sub",
+      "label": "스마트 교통",
+      "level": 2,
+      "main_category": "기술·공학"
     },
     {
       "id": "sub:23103ebf68fb591e",
@@ -6018,6 +6049,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:19ecd53c819a75b3",
+      "source": "detail:b1d98fea7b7259df",
+      "target": "report:rpt-20261227-smart-city-infrastructur",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:1a3893c10086e535",
       "source": "middle:54353972a8423855",
       "target": "sub:12dab6780e18f3ed",
@@ -6593,6 +6631,13 @@
       "id": "edge:32428bf51ff0ba10",
       "source": "sub:c5ad09951bb5101f",
       "target": "detail:c885332f6629a322",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:32bff5b19ace4f0e",
+      "source": "middle:b1bf48b32ef4f9dc",
+      "target": "sub:21a1fc5e42372099",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
@@ -7688,6 +7733,13 @@
       "id": "edge:5895f270cbab9fbe",
       "source": "category:b9ccab27f2a0689e",
       "target": "middle:7cb71dd6aa0c88dd",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
+      "id": "edge:58a6f1c5e32f4fde",
+      "source": "sub:21a1fc5e42372099",
+      "target": "detail:b1d98fea7b7259df",
       "kind": "hierarchy",
       "relation_type": "contains"
     },
