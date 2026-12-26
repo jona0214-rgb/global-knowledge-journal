@@ -177,7 +177,9 @@ quotation은 요약을 반복하는 문구가 아니라, 주제와 직접 연결
 
 - source_type: 아래 출처 유형 설정에 등록된 id 중 실제 출처 형태와 일치하는 값
 - kind: 원문을 그대로 옮긴 경우 `direct_quote`, 출처의 내용을 정직하게 풀어쓴 경우 `paraphrase`
-- quote: 인용 문구 또는 전문가 조언의 핵심 내용
+- source_language: 선택한 출처의 인용 구절에 실제로 쓰인 언어를 소문자 ISO 639 코드로 적는다. 두 글자 코드가 있으면 우선 사용한다. 예: 한국어 `ko`, 영어 `en`, 일본어 `ja`, 중국어 `zh`
+- quote: `direct_quote`이면 출처의 언어 그대로 옮긴 짧은 원문, `paraphrase`이면 출처와 같은 언어로 작성한 요약. 이 필드에 번역이나 바깥 인용부호를 넣지 않는다.
+- korean_translation: `source_language`가 `ko`가 아니면 `quote`의 뜻을 충실히 옮긴 한국어 번역을 넣는다. 한국어 출처는 `null`을 넣는다.
 - attribution: 저자·전문가 이름과 필요한 경우 소속
 - source_key: 아래 Sources의 `source_1`~`source_6` 중 인용 근거가 되는 출처의 키
 
@@ -193,6 +195,7 @@ quotation은 요약을 반복하는 문구가 아니라, 주제와 직접 연결
 
 - 직접 인용은 원문을 확인할 수 있을 때만 사용하고 80자 안팎의 짧은 문구로 제한한다.
 - 문구를 정확히 검증하기 어렵다면 `paraphrase`로 작성하고 출처 내용의 요지를 정직하게 풀어쓴다.
+- 외국어 출처는 원문(요약이면 원어 요약) 다음 줄에 한국어 번역을 표시한다. 번역만 적거나 원문을 번역으로 대체하지 않는다. 한국어 번역에는 원문에 없는 해설을 덧붙이지 않는다.
 - 존재하지 않는 책, 전문가, 문구, URL을 만들지 않는다.
 - quotation에는 출처 제목과 URL을 다시 쓰지 않고 `source_key`만 지정한다.
 - 선택한 source_key의 source는 quote의 실제 근거 자료여야 한다. 관련 없는 출처 키를 연결하지 않는다.
@@ -510,6 +513,7 @@ sources는 리포트 작성에 참고한 출처를 담는 고정 키 객체다.
 - sources에 source_1부터 source_6까지 정확히 6개가 있는가
 - quotation.source_type이 출처 유형 설정에 등록되어 있고 실제 출처 형태와 일치하는가
 - quotation.kind가 검증 가능한 직접 인용은 direct_quote, 출처 요약은 paraphrase로 구분되어 있는가
+- quotation.source_language가 출처 구절의 언어와 일치하고, 외국어 quote에 별도 korean_translation이 있는가
 - quotation에 attribution·source_key가 모두 있는가
 - quotation.source_key가 실제 인용 근거가 되는 Sources 키인가
 - category.main·middle과 category.sub·detail이 서로 중복되지 않고 대분류에서 최소 분류로 구체화되는가

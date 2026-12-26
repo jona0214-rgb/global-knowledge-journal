@@ -585,6 +585,8 @@ def create_mock_report(today: str, topic: dict) -> dict:
         "quotation": {
             "source_type": "research",
             "kind": "paraphrase",
+            "source_language": "ko",
+            "korean_translation": None,
             "quote": "영상 번역은 말의 의미뿐 아니라 장면의 시간과 관객의 읽기 속도를 함께 설계해야 한다.",
             "attribution": "영상 번역 연구의 일반 원칙",
             "source_title": "영상 번역 개요 자료",
@@ -828,8 +830,17 @@ def load_quotation_source_types() -> dict[str, str]:
     return source_types
 
 
+def is_source_http_url(value: str) -> bool:
+    try:
+        parts = urlsplit(value)
+        return parts.scheme in {"http", "https"} and bool(parts.hostname)
+    except ValueError:
+        return False
+
+
 def render_html(report: dict, output_path: Path):
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
+    env.tests["source_http_url"] = is_source_http_url
     template = env.get_template("report.html.j2")
     palette = get_report_palette(report.get("category", {}).get("main", ""))
     html = template.render(
@@ -1797,6 +1808,8 @@ def validate_report_structure(report: dict) -> None:
     if quotation.get("kind") not in {"direct_quote", "paraphrase"}:
         raise ValueError("quotation.kind는 direct_quote 또는 paraphrase여야 합니다.")
 
+    validate_quotation_language(quotation)
+
     source_types = load_quotation_source_types()
     quotation_source_type = str(quotation.get("source_type", "")).strip()
     if quotation_source_type not in source_types:
@@ -1828,6 +1841,30 @@ def validate_report_structure(report: dict) -> None:
     quotation["source_url"] = matching_source_url
     if deep_dive_issues:
         raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
+
+
+def validate_quotation_language(quotation: dict) -> None:
+    language = quotation.get("source_language")
+    if not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language) or language == "kor":
+        raise ValueError("quotation.source_language는 두 글자 ISO 639 코드를 우선 사용하세요 (한국어는 ko).")
+
+    translation = quotation.get("korean_translation")
+    if "korean_translation" not in quotation:
+        raise ValueError("quotation.korean_translation 필드가 필요합니다. 한국어 출처에는 null을 사용하세요.")
+    quote = quotation["quote"]
+    if language == "ko":
+        if not isinstance(quote, str) or not re.search(r"[가-힣]", quote):
+            raise ValueError("quotation.source_language가 ko이면 quote에 한국어 인용 또는 요약을 작성하세요.")
+        if translation is not None:
+            raise ValueError("한국어 출처의 quotation.korean_translation은 null이어야 합니다.")
+    elif (
+        not isinstance(translation, str)
+        or not re.search(r"[가-힣]", translation)
+        or not isinstance(quote, str)
+        or not any(char.isalpha() and not ("가" <= char <= "힣") for char in quote)
+        or re.sub(r"\s+", "", translation) == re.sub(r"\s+", "", quote)
+    ):
+        raise ValueError("외국어 출처는 quotation.quote의 원어 문구와 별도 quotation.korean_translation이 필요합니다.")
 
 
 def validate_editorial_format(report: dict) -> None:
