@@ -130,7 +130,16 @@
             "type": "string",
             "minLength": 20,
             "maxLength": 260,
-            "description": "짧고 정확한 직접 인용 또는 출처에 근거한 전문가 조언"
+            "description": "출처와 같은 언어로 작성한 짧고 정확한 직접 인용 또는 요약. 한국어 번역은 별도 필드에 작성한다."
+          },
+          "source_language": {
+            "type": "string",
+            "description": "출처의 해당 구절에 쓰인 언어. 소문자 ISO 639 코드(ko, en, ja, zh 등)."
+          },
+          "korean_translation": {
+            "type": ["string", "null"],
+            "maxLength": 260,
+            "description": "외국어 quote의 충실한 한국어 번역. 한국어 출처는 null."
           },
           "attribution": {
             "type": "string",

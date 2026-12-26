@@ -112,6 +112,7 @@ class ReportRecoveryTests(unittest.TestCase):
 
         quotation = report.get("quotation", {})
         quotation.setdefault("source_type", "book")
+        quotation.update(source_language="ko", korean_translation=None)
         if quotation.get("kind") == "expert_advice":
             quotation["kind"] = "paraphrase"
 
@@ -246,6 +247,9 @@ class ReportRecoveryTests(unittest.TestCase):
         )
         quotation = properties["quotation"]
         self.assertIn("source_key", quotation["required"])
+        self.assertIn("source_language", quotation["required"])
+        self.assertIn("korean_translation", quotation["required"])
+        self.assertEqual(["string", "null"], quotation["properties"]["korean_translation"]["type"])
         self.assertNotIn("source_url", quotation["properties"])
         self.assertNotIn("source_title", quotation["properties"])
         self.assertEqual(
@@ -483,6 +487,38 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertRegex(html, r'03-2\.</span>[^<]+<span class="section-citations">')
         self.assertIn('<th>관심사</th>', html)
         self.assertIn('<th>확인할 질문</th>', html)
+
+    @unittest.skipUnless(hasattr(report_runner.Environment, "get_template"), "Jinja2 is required")
+    def test_source_titles_are_links_only_when_a_usable_url_exists(self):
+        report = self.load_validatable_report()
+        report["sources"] = [
+            {
+                "publisher": "기관 A & B",
+                "title": "지형 & 관측",
+                "url": "https://example.org/report?a=1&b=2",
+                "used_for": "지형 비교",
+            },
+            {"title": "URL 없는 자료", "used_for": "용어 정의"},
+            {"title": "비웹 주소 자료", "url": "ftp://example.org/file"},
+            {"publisher": "제목 없는 발행처", "url": "https://example.org/no-title"},
+            "이전 형식 출처",
+        ]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "report.html"
+            report_runner.render_html(report, path)
+            html = path.read_text(encoding="utf-8")
+
+        sources = html.split('<ul class="source-list">', 1)[1].split("</ul>", 1)[0]
+        self.assertEqual(1, sources.count("<a "))
+        self.assertIn(
+            '<strong>기관 A &amp; B</strong> · <a class="source-title-link" '
+            'href="https://example.org/report?a=1&amp;b=2">지형 &amp; 관측</a> — 지형 비교',
+            sources,
+        )
+        self.assertIn("URL 없는 자료 — 용어 정의", sources)
+        self.assertIn("비웹 주소 자료", sources)
+        self.assertIn("이전 형식 출처", sources)
+        self.assertNotIn(">link<", sources)
 
     def test_api_repairs_only_remaining_short_deep_dive_paragraphs(self):
         good_report = self.load_validatable_report()
@@ -849,7 +885,64 @@ class ReportRecoveryTests(unittest.TestCase):
 
         self.assertIn('"id": "book"', prompt)
         self.assertIn("도서 속의 문장", prompt)
+        self.assertIn("외국어 출처는 원문(요약이면 원어 요약) 다음 줄에 한국어 번역", prompt)
         self.assertNotIn("{{ quotation_source_types }}", prompt)
+
+    def test_foreign_quotation_requires_original_and_korean_translation(self):
+        for kind in ("direct_quote", "paraphrase"):
+            for source_language, original in (
+                ("en", "A shared clock lets towns compare departure times."),
+                ("ja", "共通の時刻表があれば町ごとの出発時刻を比較できる。"),
+            ):
+                for translation in ("공통 시간표가 있으면 마을마다 출발 시각을 비교할 수 있다.", None, original):
+                    with self.subTest(kind=kind, source_language=source_language, translation=translation):
+                        quotation = dict(
+                            kind=kind, source_language=source_language,
+                            quote=original, korean_translation=translation,
+                        )
+                        if translation is None or translation == original:
+                            with self.assertRaisesRegex(ValueError, "korean_translation"):
+                                report_runner.validate_quotation_language(quotation)
+                        else:
+                            report_runner.validate_quotation_language(quotation)
+
+        with self.assertRaisesRegex(ValueError, "원어 문구"):
+            report_runner.validate_quotation_language(dict(
+                kind="direct_quote", source_language="en",
+                quote="마을마다 시간을 다르게 적었다.",
+                korean_translation="각 마을은 다른 시각을 썼다.",
+            ))
+
+    def test_korean_quotation_does_not_repeat_as_translation(self):
+        quotation = self.load_validatable_report()["quotation"]
+        report_runner.validate_quotation_language(quotation)
+        quotation["korean_translation"] = quotation["quote"]
+        with self.assertRaisesRegex(ValueError, "null"):
+            report_runner.validate_quotation_language(quotation)
+
+    def test_quotation_template_renders_translation_after_original_and_supports_legacy(self):
+        report = self.load_validatable_report()
+        quote = "A shared clock lets towns compare departure times."
+        translation = "공통 시간표가 있으면 마을마다 출발 시각을 비교할 수 있다."
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.html"
+            for kind in ("direct_quote", "paraphrase"):
+                report["quotation"].update(
+                    kind=kind, source_language="en", quote=quote, korean_translation=translation,
+                )
+                report_runner.render_html(report, path)
+                block = path.read_text(encoding="utf-8").split('<aside class="quotation-block">')[1].split("</aside>")[0]
+                self.assertLess(block.index(quote), block.index(translation))
+                self.assertIn('lang="en"', block)
+                self.assertIn('class="quotation-translation" lang="ko"', block)
+                self.assertEqual(kind == "direct_quote", f"“{quote}”" in block)
+                self.assertEqual(kind == "paraphrase", "원어 요약" in block)
+            report["quotation"].pop("source_language")
+            report["quotation"].pop("korean_translation")
+            report_runner.render_html(report, path)
+            block = path.read_text(encoding="utf-8").split('<aside class="quotation-block">')[1].split("</aside>")[0]
+            self.assertIn(quote, block)
+            self.assertNotIn("한국어 번역", block)
 
     def test_template_does_not_render_legacy_expert_heading(self):
         template_text = (

@@ -162,7 +162,7 @@ def build_api_response_schema(canonical_schema: Dict[str, Any]) -> Dict[str, Any
         field
         for field in quotation_schema["required"]
         if field not in {"source_title", "source_url"}
-    ] + ["source_key"]
+    ] + ["source_key", "source_language", "korean_translation"]
 
     return schema
 

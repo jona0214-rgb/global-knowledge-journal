@@ -174,6 +174,20 @@ h1 {
   line-height: 1.58;
 }
 
+.quotation-translation {
+  margin: -2px 0 7px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.quotation-text-label {
+  color: var(--muted);
+  font-size: 0.86em;
+  font-weight: 700;
+  margin-right: 0.4em;
+}
+
 .quotation-source {
   margin: 0;
   color: var(--muted);
@@ -603,9 +617,11 @@ th {
   margin-bottom: 0;
 }
 
-.source-list a {
-  color: var(--muted);
-  text-decoration: none;
+.source-title-link {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  overflow-wrap: anywhere;
 }
 
 .footer-note {
@@ -1047,7 +1063,16 @@ th {
         관련 문헌에서의 관점
       {% endif %}
     </p>
-    <blockquote class="quotation-text">{% if report.quotation.kind == "direct_quote" %}“{{ report.quotation.quote }}”{% else %}{{ report.quotation.quote }}{% endif %}</blockquote>
+    {% set quotation_language = report.quotation.source_language|default("") %}
+    {% set translation = report.quotation.korean_translation|default(none) %}
+    {% if report.quotation.kind == "direct_quote" %}
+    <blockquote class="quotation-text"{% if quotation_language %} lang="{{ quotation_language|e }}"{% endif %}>“{{ report.quotation.quote }}”</blockquote>
+    {% else %}
+    <p class="quotation-text">{% if translation %}<span class="quotation-text-label">원어 요약</span>{% endif %}<span{% if quotation_language %} lang="{{ quotation_language|e }}"{% endif %}>{{ report.quotation.quote }}</span></p>
+    {% endif %}
+    {% if translation %}
+    <p class="quotation-translation" lang="ko"><span class="quotation-text-label">한국어 번역</span>{{ translation }}</p>
+    {% endif %}
     <p class="quotation-source">
       — {{ report.quotation.attribution }},
       <a href="{{ report.quotation.source_url }}">{{ report.quotation.source_title }}</a>
@@ -1223,12 +1248,22 @@ th {
       <li id="source-{{ loop.index }}">
         <span class="source-number">[{{ loop.index }}]</span>
         {% if source is mapping %}
-          {% if source.publisher is defined %}<strong>{{ source.publisher }}</strong>{% endif %}
-          {% if source.title is defined %}, {{ source.title }}{% endif %}
-          {% if source.url is defined and source.url %}, <a href="{{ source.url }}">link</a>{% endif %}
-          {% if source.used_for is defined and source.used_for %}, {{ source.used_for }}{% endif %}
+          {% set publisher = (source.publisher or "")|trim %}
+          {% set title = (source.title or "")|trim %}
+          {% set url = (source.url or "")|trim %}
+          {% set used_for = (source.used_for or "")|trim %}
+          {%- if publisher %} <strong>{{ publisher|e }}</strong>{% endif -%}
+          {%- if title -%}
+            {{ " · " if publisher else " " }}
+            {%- if url is source_http_url -%}
+              <a class="source-title-link" href="{{ url|e }}">{{ title|e }}</a>
+            {%- else -%}
+              {{ title|e }}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if used_for %}{{ " — " if publisher or title else " " }}{{ used_for|e }}{% endif %}
         {% else %}
-          {{ source }}
+          {{ source|e }}
         {% endif %}
       </li>
       {% endfor %}
