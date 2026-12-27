@@ -61,6 +61,13 @@ import verify_published_site as publish_verifier
 class ReportRecoveryTests(unittest.TestCase):
     VOLCANO_REPORT_PATH = ROOT_DIR / "outputs/20261219_volcanic_activity_and_la_Report.json"
 
+    def setUp(self):
+        # Existing recovery/structure fixtures are historical reports without web evidence.
+        # Dedicated source-evidence tests exercise the real review gate.
+        patcher = patch.object(report_generator, "review_report_evidence")
+        self.addCleanup(patcher.stop)
+        patcher.start()
+
     def test_font_check_failure_prevents_pdf_printing(self):
         browser = Mock()
         page = browser.new_page.return_value
@@ -819,7 +826,20 @@ class ReportRecoveryTests(unittest.TestCase):
                 "load_json",
                 return_value={"name": "daily_report", "schema": {}},
             ),
-            patch.object(report_generator, "build_api_response_schema", return_value={}),
+            patch.object(report_generator, "build_api_response_schema", return_value={
+                "properties": {
+                    "sources": {"properties": {
+                        k: {"properties": {"url": {}, "title": {}}}
+                        for k in report_generator.API_SOURCE_KEYS
+                    }},
+                    "quotation": {"properties": {"kind": {}}},
+                }
+            }),
+            patch.object(report_generator, "research_report_sources", return_value=[
+                {"url": f"https://example.org/{i}", "title": f"Source {i}", "summary": "Evidence"}
+                for i in range(6)
+            ]),
+            patch.object(report_generator, "validate_source_bindings"),
             patch.object(report_generator, "parse_report_response", return_value={}),
             patch.dict(
                 os.environ,

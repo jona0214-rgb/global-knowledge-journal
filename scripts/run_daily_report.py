@@ -1169,7 +1169,7 @@ def record_generation_timeline(
     return entry
 
 
-def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock"):
+def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock", *, source_evidence: list[dict] | None = None):
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
     report["status"] = f"published_{mode}"
@@ -1199,6 +1199,17 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock")
 
         if mode == "api":
             validate_pdf_page_count(staged_pdf_path)
+
+        if source_evidence is not None:
+            evidence_path = report_json_path.with_name(report_json_path.name.replace("_Report.json", "_Evidence.json"))
+            staged_evidence_path = staging_path / evidence_path.name
+            save_json(staged_evidence_path, {
+                "method": "web_search_citations_and_model_review",
+                "verified_at": utc_now_iso(),
+                "sources": source_evidence,
+                "review": "passed",
+            })
+            staged_evidence_path.replace(evidence_path)
 
         staged_json_path.replace(report_json_path)
         staged_html_path.replace(html_path)
@@ -1433,7 +1444,7 @@ def prepare_deep_dive_repair(
 
 
 def repair_deep_dive_paragraphs(
-    report: dict, problem: DeepDiveParagraphsNeedRepair, *, retries: int, batch_size: int
+    report: dict, problem: DeepDiveParagraphsNeedRepair, *, retries: int, batch_size: int, source_evidence: list[dict] | None = None
 ) -> tuple[dict, int]:
     from generate_report import RetryableReportGenerationError, generate_paragraph_revisions
 
@@ -1455,6 +1466,8 @@ def repair_deep_dive_paragraphs(
             batch = round_issues[start:start + batch_size]
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
+            if source_evidence:
+                context["retrieved_evidence"] = source_evidence
             print(
                 f"Deep Dive 부분 보강 {round_index + 1}/{retries + 1}회차, "
                 f"묶음 {start // batch_size + 1}: {', '.join(targets)}"
@@ -1929,6 +1942,7 @@ def run_api(report_date: str | None = None):
         RetryableReportGenerationError,
         generate_report,
         generate_topic_candidates_with_api,
+        review_report_evidence,
     )
 
     requested_date = str(
@@ -2048,6 +2062,7 @@ def run_api(report_date: str | None = None):
             )
             continue
 
+        source_evidence = report.pop("_retrieved_sources", [])
         # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
         report["date"] = today
         report = enforce_selected_topic(report, topic)
@@ -2057,7 +2072,7 @@ def run_api(report_date: str | None = None):
         except DeepDiveParagraphsNeedRepair as exc:
             print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
             report, repair_requests = repair_deep_dive_paragraphs(
-                report, exc, retries=repair_retries, batch_size=batch_size,
+                report, exc, retries=repair_retries, batch_size=batch_size, source_evidence=source_evidence,
             )
         except ValueError as exc:
             if attempt_index >= validation_retries:
@@ -2072,8 +2087,16 @@ def run_api(report_date: str | None = None):
             continue
 
         report = normalize_table_rows(report)
+        try:
+            review_report_evidence(report, source_evidence)
+        except (ValueError, RetryableReportGenerationError) as exc:
+            if attempt_index >= validation_retries:
+                raise
+            validation_feedback = str(exc)
+            print(f"출처 근거 검증 실패: {validation_feedback} / 재생성합니다.")
+            continue
         generation_completed_at = utc_now_iso()
-        save_render_publish_report(report, topic_db, mode="api")
+        save_render_publish_report(report, topic_db, mode="api", source_evidence=source_evidence)
         catalog_updated_at = utc_now_iso()
         try:
             timeline = record_generation_timeline(

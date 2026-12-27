@@ -1,0 +1,49 @@
+{
+  "method": "manual_public_source_review",
+  "verified_at": "2026-12-27",
+  "review": "corrected",
+  "sources": [
+    {
+      "publisher": "영국 헐 시의회(Hull City Council)",
+      "title": "SCOOT Urban Traffic Control",
+      "url": "https://travel.hull.gov.uk/scoot-urban-traffic-control",
+      "used_for": "적응형 신호 제어의 기능, 검지 및 신호 시간 조정",
+      "summary": "헐 시의회는 SCOOT가 도로 센서의 흐름 데이터를 활용해 교통 신호의 단계 길이, 주기 및 신호 간 시간차를 조정한다고 설명한다."
+    },
+    {
+      "publisher": "싱가포르 육상교통청(LTA)",
+      "title": "Roads",
+      "url": "https://www.lta.gov.sg/content/ltagov/en/who_we_are/our_work/road.html",
+      "used_for": "ERP 도입 역사, 요금 정책, 교통 관제",
+      "summary": "LTA는 1998년 ERP 도입, 과금 지점 통과 시 요금 부과, 도로 조건 및 시간대에 따른 요금 검토, 이동 선택 유도와 ITS 관제의 별도 역할을 설명한다."
+    },
+    {
+      "publisher": "CIVITAS Handshake",
+      "title": "Intelligent Transport",
+      "url": "https://handshakecycling.eu/solutions/intelligent-transport",
+      "used_for": "암스테르담 자전거 검지·우선 신호 시범사업",
+      "summary": "CIVITAS Handshake는 암스테르담의 열 센서를 활용한 자전거 수요 예측 및 신호 조정 시범사업을 소개한다. 평균 대기시간 15% 감소 수치는 이 문서에서 확인되지 않는다."
+    },
+    {
+      "publisher": "미국 연방도로청(FHWA)",
+      "title": "Evaluation Methods and Techniques: Advanced Transportation and Congestion Management Technologies Deployment Program",
+      "url": "https://highways.dot.gov/media/89686#page=67",
+      "used_for": "신호 제어의 검증 방법 및 운영 목표",
+      "summary": "2019년 FHWA의 기술 평가 지침은 적응형 신호 제어의 실제 효과와 비용을 평가할 방법 및 교통 상황 비교의 제약을 설명한다."
+    },
+    {
+      "publisher": "세계은행(World Bank)",
+      "title": "How traffic demand management can improve access, equity, and jobs in transit-oriented cities",
+      "url": "https://blogs.worldbank.org/en/transport/traffic-demand-management",
+      "used_for": "보고타 교통 수요 관리와 형평성, 대중교통 연계",
+      "summary": "2026년 세계은행 기고는 보고타의 교통 수요 관리와 대중교통 연계, 이동 접근성과 형평성, 기술 외 제도적 역량의 중요성을 설명한다."
+    },
+    {
+      "publisher": "싱가포르 육상교통청(LTA)",
+      "title": "Installation of On-Board Units for Next-Generation ERP System to Commence in Second Half of 2021",
+      "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2020/9/news-releases/installation-of-on-board-units-for-next-generation-erp-system-to.html",
+      "used_for": "ERP 2.0 계획과 익명화·집계 데이터 사용 원칙",
+      "summary": "2020년 LTA 보도자료는 ERP 도입 역사, GNSS 기반 차세대 시스템 및 OBU 계획, 교통 관리와 계획 시 익명화 또는 집계 데이터 사용 방침을 설명한다. 당시 발표의 일정은 실제 완료일로 해석하지 않는다."
+    }
+  ]
+}
