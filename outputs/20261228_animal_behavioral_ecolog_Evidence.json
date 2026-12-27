@@ -1,0 +1,37 @@
+{
+  "method": "web_search_citations_and_model_review",
+  "verified_at": "2026-12-27T19:13:25.159485Z",
+  "sources": [
+    {
+      "url": "https://m.yes24.com/goods/detail/14895875?utm_source=openai",
+      "title": "행동생태학",
+      "summary": "이 책은 동물 행동의 진화와 생태적 맥락을 심도 있게 다루며, 동물의 사회적 행동과 의사소통의 진화를 이해하는 데 필수적인 이론과 사례를 제공합니다. ([m.yes24.com](https://m.yes24.com/goods/detail/14895875?utm_source=openai))"
+    },
+    {
+      "url": "https://m.joongdo.co.kr/view.php?key=20150108000001369&utm_source=openai",
+      "title": "[이책 어때요?]동물의 행동으로 본 인간사회 탐구",
+      "summary": "이 기사에서는 동물의 행동을 통해 인간 사회의 구조와 진화를 탐구하며, 동물의 사회적 의사소통과 집단 행동의 진화적 배경을 조명합니다. ([m.joongdo.co.kr](https://m.joongdo.co.kr/view.php?key=20150108000001369&utm_source=openai))"
+    },
+    {
+      "url": "https://www.yes24.com/product/goods/3445863?utm_source=openai",
+      "title": "동물들의 사회",
+      "summary": "이 책은 동물 사회의 구조와 진화를 분석하며, 동물의 사회적 행동과 의사소통의 진화적 기원을 탐구합니다. ([yes24.com](https://www.yes24.com/product/goods/3445863?utm_source=openai))"
+    },
+    {
+      "url": "https://www.kmooc.kr/view/course/detail/16924?utm_source=openai",
+      "title": "동물의 행동 | K-MOOC",
+      "summary": "이 강좌는 동물 행동학의 기초부터 심화까지 다루며, 동물의 사회적 의사소통과 집단 행동의 진화적 측면을 심도 있게 설명합니다. ([kmooc.kr](https://www.kmooc.kr/view/course/detail/16924?utm_source=openai))"
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3081741/?utm_source=openai",
+      "title": "Moving calls: a vocal mechanism underlying quorum decisions in cohesive groups",
+      "summary": "이 연구는 사회적 동물들이 집단 이동 시 사용하는 음성 신호를 분석하여, 집단 행동의 조정 메커니즘을 이해합니다. ([pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC3081741/?utm_source=openai))"
+    },
+    {
+      "url": "https://link.springer.com/content/pdf/10.3758/LB.38.3.265.pdf?utm_source=openai#page=1",
+      "title": "Experimental identification of social learning in wild animals",
+      "summary": "이 연구는 야생 동물에서 사회적 학습의 존재를 실험적으로 확인하며, 동물의 사회적 의사소통과 집단 행동의 진화적 기초를 탐구합니다. ([link.springer.com](https://link.springer.com/content/pdf/10.3758/LB.38.3.265.pdf?utm_source=openai#page=1))"
+    }
+  ],
+  "review": "passed"
+}

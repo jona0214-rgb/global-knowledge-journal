@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "algorithm_version": "structured-evidence-v1",
-  "generated_at": "2026-12-27T04:08:59.120867+09:00",
+  "generated_at": "2026-12-28T04:13:25.174680+09:00",
   "stats": {
-    "reports": 131,
-    "tags": 4887,
-    "shared_concepts": 44,
+    "reports": 132,
+    "tags": 4922,
+    "shared_concepts": 45,
     "min_tags_per_report": 33,
     "max_tags_per_report": 40
   },
@@ -71327,18 +71327,18 @@
           ]
         },
         {
-          "tag_id": "tag-0bb4ca5fd9ba46b3",
-          "label": "국제도시연구기구",
-          "normalized_label": "국제도시연구기구",
+          "tag_id": "tag-49b2b8f9330a623f",
+          "label": "싱가포르 육상교통청",
+          "normalized_label": "싱가포르 육상교통청",
           "type": "entity",
           "weight": 0.84,
           "aliases": [
-            "International Urban Research Institute"
+            "Land Transport Authority"
           ],
           "evidence": [
             {
               "reference": "quotation.attribution",
-              "matched_text": "국제도시연구기구(International Urban Research Institute)"
+              "matched_text": "싱가포르 육상교통청(Land Transport Authority)"
             }
           ]
         },
@@ -71553,16 +71553,16 @@
           ]
         },
         {
-          "tag_id": "tag-691116ce7a4f1917",
-          "label": "Smart Cities and Urban Mobility Report",
-          "normalized_label": "Smart Cities and Urban Mobility Report",
+          "tag_id": "tag-0cbdba15498e0086",
+          "label": "Roads",
+          "normalized_label": "Roads",
           "type": "work",
           "weight": 0.72,
           "aliases": [],
           "evidence": [
             {
               "reference": "quotation.source_title",
-              "matched_text": "Smart Cities and Urban Mobility Report"
+              "matched_text": "Roads"
             }
           ]
         },
@@ -71609,58 +71609,572 @@
           ]
         },
         {
-          "tag_id": "tag-0a42ad9cad0a481e",
-          "label": "싱가포르 ERP 시스템 특징과 효과",
-          "normalized_label": "싱가포르 ERP 시스템 특징과 효과",
+          "tag_id": "tag-308e04df1c56e169",
+          "label": "싱가포르 ERP 시스템의 특징과 검토 항목",
+          "normalized_label": "싱가포르 ERP 시스템의 특징과 검토 항목",
           "type": "theme",
           "weight": 0.68,
           "aliases": [],
           "evidence": [
             {
               "reference": "tables[1].title",
-              "matched_text": "<표2> 싱가포르 ERP 시스템 특징과 효과"
+              "matched_text": "<표2> 싱가포르 ERP 시스템의 특징과 검토 항목"
             }
           ]
         },
         {
-          "tag_id": "tag-b3c140fad78ff970",
-          "label": "도시 교통 정책과 사회 영향",
-          "normalized_label": "도시 교통 정책과 사회 영향",
-          "type": "work",
-          "weight": 0.58,
-          "aliases": [],
-          "evidence": [
-            {
-              "reference": "further_reading[2].title",
-              "matched_text": "도시 교통 정책과 사회 영향"
-            }
-          ]
-        },
-        {
-          "tag_id": "tag-b7829eed31b9dea2",
-          "label": "디지털 교통 관리 기술",
-          "normalized_label": "디지털 교통 관리 기술",
+          "tag_id": "tag-875247534583a1d6",
+          "label": "Intelligent Transport",
+          "normalized_label": "Intelligent Transport",
           "type": "work",
           "weight": 0.58,
           "aliases": [],
           "evidence": [
             {
               "reference": "further_reading[1].title",
-              "matched_text": "디지털 교통 관리 기술"
+              "matched_text": "Intelligent Transport"
             }
           ]
         },
         {
-          "tag_id": "tag-fdf9b2a167fb66a6",
-          "label": "스마트 시티 교통 혁신",
-          "normalized_label": "스마트 시티 교통 혁신",
+          "tag_id": "tag-afdc9628b9da5fa1",
+          "label": "SCOOT Urban Traffic Control",
+          "normalized_label": "SCOOT Urban Traffic Control",
           "type": "work",
           "weight": 0.58,
           "aliases": [],
           "evidence": [
             {
               "reference": "further_reading[0].title",
-              "matched_text": "스마트 시티 교통 혁신"
+              "matched_text": "SCOOT Urban Traffic Control"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report_id": "rpt-20261228-animal-behavioral-ecolog",
+      "date": "2026-12-28",
+      "title": "동물 행동생태학: 야생동물의 사회적 의사소통과 집단 행동의 진화",
+      "main_category": "생명·건강",
+      "tags": [
+        {
+          "tag_id": "tag-b000d36ad8aa9559",
+          "label": "동물 행동생태학",
+          "normalized_label": "동물 행동생태학",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[0]",
+              "matched_text": "동물 행동생태학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3d3cca624e6f5f81",
+          "label": "사회성 동물",
+          "normalized_label": "사회성 동물",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[4]",
+              "matched_text": "사회성 동물"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-73e69fcb007a6cbe",
+          "label": "사회적 의사소통",
+          "normalized_label": "사회적 의사소통",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[1]",
+              "matched_text": "사회적 의사소통"
+            },
+            {
+              "reference": "term_box.items[1].term",
+              "matched_text": "사회적 의사소통"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a4f6b288a2239cec",
+          "label": "사회학습",
+          "normalized_label": "사회학습",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[7]",
+              "matched_text": "사회학습"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b57e5b4763026f98",
+          "label": "신호교환",
+          "normalized_label": "신호교환",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[3]",
+              "matched_text": "신호교환"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-6f5c64e4216af33f",
+          "label": "진화 메커니즘",
+          "normalized_label": "진화 메커니즘",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "진화 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8ca33e529fc7373d",
+          "label": "집단 행동",
+          "normalized_label": "집단 행동",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[2]",
+              "matched_text": "집단 행동"
+            },
+            {
+              "reference": "term_box.items[2].term",
+              "matched_text": "집단 행동"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-c6657961f629b86a",
+          "label": "환경 적응",
+          "normalized_label": "환경 적응",
+          "type": "concept",
+          "weight": 1.0,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "환경 적응"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2b957347fc777553",
+          "label": "사회적 학습",
+          "normalized_label": "사회적 학습",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[3].term",
+              "matched_text": "사회적 학습"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ff17e1e6ba42ec01",
+          "label": "행동생태학",
+          "normalized_label": "행동생태학",
+          "type": "concept",
+          "weight": 0.98,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "term_box.items[0].term",
+              "matched_text": "행동생태학"
+            },
+            {
+              "reference": "category.sub",
+              "matched_text": "행동생태학"
+            },
+            {
+              "reference": "quotation.source_title",
+              "matched_text": "행동생태학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f837d185cbc18817",
+          "label": "생물학",
+          "normalized_label": "생물학",
+          "type": "domain",
+          "weight": 0.94,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.middle",
+              "matched_text": "생물학"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-781f18a6157c5df1",
+          "label": "동물 사회성과 신호교환, 환경 적응 사례 분석",
+          "normalized_label": "동물 사회성과 신호교환, 환경 적응 사례 분석",
+          "type": "domain",
+          "weight": 0.92,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "category.detail",
+              "matched_text": "동물 사회성과 신호교환, 환경 적응 사례 분석"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-d7b649132bb630c8",
+          "label": "행동생태학 저자",
+          "normalized_label": "행동생태학 저자",
+          "type": "entity",
+          "weight": 0.84,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "quotation.attribution",
+              "matched_text": "행동생태학 저자"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0b18afe45a2e7b16",
+          "label": "사회적 행동 진화",
+          "normalized_label": "사회적 행동 진화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[1]",
+              "matched_text": "사회적 행동 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-81c8c07d03d93283",
+          "label": "신호 교환 체계 발달",
+          "normalized_label": "신호 교환 체계 발달",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[2]",
+              "matched_text": "신호 교환 체계 발달"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-f04befa0e60452c4",
+          "label": "집단 내 협력과 갈등 조절",
+          "normalized_label": "집단 내 협력과 갈등 조절",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[3]",
+              "matched_text": "집단 내 협력과 갈등 조절"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-4ea3c3e86948a612",
+          "label": "집단 행동의 조화와 적응력 강화",
+          "normalized_label": "집단 행동의 조화와 적응력 강화",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[4]",
+              "matched_text": "집단 행동의 조화와 적응력 강화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3a1153e4640910a3",
+          "label": "환경 적응 압력",
+          "normalized_label": "환경 적응 압력",
+          "type": "mechanism",
+          "weight": 0.82,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "flow_diagram.steps[0]",
+              "matched_text": "환경 적응 압력"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b7bf6741b9f2f1ab",
+          "label": "동물 사회성 연구의 현재 동향과 도전 과제",
+          "normalized_label": "동물 사회성 연구의 현재 동향과 도전 과제",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[9].title",
+              "matched_text": "동물 사회성 연구의 현재 동향과 도전 과제"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-e36049f10d85c329",
+          "label": "동물 행동생태학의 중요성과 시대적 재조명",
+          "normalized_label": "동물 행동생태학의 중요성과 시대적 재조명",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[0].title",
+              "matched_text": "동물 행동생태학의 중요성과 시대적 재조명"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-bbffa439b481c930",
+          "label": "사회성 진화가 생태와 문화에 미친 영향",
+          "normalized_label": "사회성 진화가 생태와 문화에 미친 영향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[5].title",
+              "matched_text": "사회성 진화가 생태와 문화에 미친 영향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-2d60c311ab5f35d0",
+          "label": "사회적 신호와 의사소통 메커니즘",
+          "normalized_label": "사회적 신호와 의사소통 메커니즘",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[4].title",
+              "matched_text": "사회적 신호와 의사소통 메커니즘"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-7da264b73a6e5f7f",
+          "label": "사회적 의사소통 진화의 개인·사회·기술적 함의",
+          "normalized_label": "사회적 의사소통 진화의 개인·사회·기술적 함의",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[10].title",
+              "matched_text": "사회적 의사소통 진화의 개인·사회·기술적 함의"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-8118cf35bf4ebef6",
+          "label": "사회적 의사소통과 집단 행동의 진화: 핵심 질문과 평가 기준",
+          "normalized_label": "사회적 의사소통과 집단 행동의 진화: 핵심 질문과 평가 기준",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[2].title",
+              "matched_text": "사회적 의사소통과 집단 행동의 진화: 핵심 질문과 평가 기준"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-caddde52e2a134d2",
+          "label": "사회적 행동 연구의 평가 기준과 측정 방법 변화",
+          "normalized_label": "사회적 행동 연구의 평가 기준과 측정 방법 변화",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[6].title",
+              "matched_text": "사회적 행동 연구의 평가 기준과 측정 방법 변화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3b6be32eecd0511a",
+          "label": "사회적 행동의 진화적 기원",
+          "normalized_label": "사회적 행동의 진화적 기원",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[3].title",
+              "matched_text": "사회적 행동의 진화적 기원"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-94f14e49e3463034",
+          "label": "아프리카 코끼리 집단의 의사소통과 집단 행동 사례",
+          "normalized_label": "아프리카 코끼리 집단의 의사소통과 집단 행동 사례",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[8].title",
+              "matched_text": "아프리카 코끼리 집단의 의사소통과 집단 행동 사례"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-3d98f9537fc889b8",
+          "label": "행동생태학 기초 개념과 주요 용어",
+          "normalized_label": "행동생태학 기초 개념과 주요 용어",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[1].title",
+              "matched_text": "행동생태학 기초 개념과 주요 용어"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b5ceeed02d0dffd9",
+          "label": "현재 쟁점과 미래 연구 방향",
+          "normalized_label": "현재 쟁점과 미래 연구 방향",
+          "type": "theme",
+          "weight": 0.78,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "sections[7].title",
+              "matched_text": "현재 쟁점과 미래 연구 방향"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-9593658cf3556f30",
+          "label": "더 읽을 거리",
+          "normalized_label": "더 읽을 거리",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[3].title",
+              "matched_text": "<표4> 더 읽을 거리"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-ab86790eb76e76a4",
+          "label": "동물 사회성 연구 관련 현재 쟁점 비교",
+          "normalized_label": "동물 사회성 연구 관련 현재 쟁점 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[2].title",
+              "matched_text": "<표3> 동물 사회성 연구 관련 현재 쟁점 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-818f36d3e52cef14",
+          "label": "동물 사회성 진화 주요 기전 비교",
+          "normalized_label": "동물 사회성 진화 주요 기전 비교",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[0].title",
+              "matched_text": "<표1> 동물 사회성 진화 주요 기전 비교"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-0d5966a76e55ac26",
+          "label": "아프리카 코끼리 집단 의사소통 특징",
+          "normalized_label": "아프리카 코끼리 집단 의사소통 특징",
+          "type": "theme",
+          "weight": 0.68,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "tables[1].title",
+              "matched_text": "<표2> 아프리카 코끼리 집단 의사소통 특징"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-a4b97f0713a108dd",
+          "label": "동물 사회성 진화",
+          "normalized_label": "동물 사회성 진화",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[0].title",
+              "matched_text": "동물 사회성 진화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-5d9947ff3e8cb571",
+          "label": "사회적 학습과 문화",
+          "normalized_label": "사회적 학습과 문화",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[1].title",
+              "matched_text": "사회적 학습과 문화"
+            }
+          ]
+        },
+        {
+          "tag_id": "tag-b30a7aeb1d6bbe80",
+          "label": "집단 행동 조정 메커니즘",
+          "normalized_label": "집단 행동 조정 메커니즘",
+          "type": "work",
+          "weight": 0.58,
+          "aliases": [],
+          "evidence": [
+            {
+              "reference": "further_reading[2].title",
+              "matched_text": "집단 행동 조정 메커니즘"
             }
           ]
         }
@@ -73863,7 +74377,7 @@
       "normalized_label": "생체 리듬과 환경",
       "type": "mechanism",
       "provenance": "curated-pattern-rule",
-      "report_count": 4,
+      "report_count": 5,
       "main_categories": [
         "기술·공학",
         "생명·건강",
@@ -73940,6 +74454,15 @@
             {
               "reference": "sections[3].title",
               "matched_text": "인공조명"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261228-animal-behavioral-ecolog",
+          "evidence": [
+            {
+              "reference": "sections[9].body[1]",
+              "matched_text": "빛 공해"
             }
           ]
         }
@@ -75062,6 +75585,38 @@
             {
               "reference": "term_box.items[0].term",
               "matched_text": "전통 음악"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "con-6f5c64e4216af33f",
+      "label": "진화 메커니즘",
+      "normalized_label": "진화 메커니즘",
+      "type": "concept",
+      "provenance": "exact-normalized-tag",
+      "report_count": 2,
+      "main_categories": [
+        "생명·건강",
+        "자연·환경·지리"
+      ],
+      "reports": [
+        {
+          "report_id": "rpt-20261007-seom-biologeography-how",
+          "evidence": [
+            {
+              "reference": "keywords[6]",
+              "matched_text": "진화 메커니즘"
+            }
+          ]
+        },
+        {
+          "report_id": "rpt-20261228-animal-behavioral-ecolog",
+          "evidence": [
+            {
+              "reference": "keywords[5]",
+              "matched_text": "진화 메커니즘"
             }
           ]
         }

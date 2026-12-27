@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "taxonomy_version": "2.0",
   "algorithm_version": "hierarchy-concepts-v1",
-  "generated_at": "2026-12-27T04:08:59.120867+09:00",
+  "generated_at": "2026-12-28T04:13:25.174680+09:00",
   "stats": {
     "categories": 10,
-    "reports": 131,
-    "nodes": 534,
-    "edges": 677,
-    "concepts": 44,
-    "concept_edges": 197,
+    "reports": 132,
+    "nodes": 538,
+    "edges": 683,
+    "concepts": 45,
+    "concept_edges": 200,
     "semantic_edges": 0
   },
   "nodes": [
@@ -353,6 +353,20 @@
       "provenance": "exact-normalized-tag"
     },
     {
+      "id": "concept:con-6f5c64e4216af33f",
+      "type": "concept",
+      "label": "진화 메커니즘",
+      "level": 5,
+      "concept_id": "con-6f5c64e4216af33f",
+      "concept_type": "concept",
+      "report_count": 2,
+      "main_categories": [
+        "생명·건강",
+        "자연·환경·지리"
+      ],
+      "provenance": "exact-normalized-tag"
+    },
+    {
       "id": "concept:con-7293f7983e59af61",
       "type": "concept",
       "label": "지속 가능성",
@@ -376,7 +390,7 @@
       "level": 5,
       "concept_id": "con-75dc266a01c9c786",
       "concept_type": "mechanism",
-      "report_count": 4,
+      "report_count": 5,
       "main_categories": [
         "기술·공학",
         "생명·건강",
@@ -1034,6 +1048,13 @@
       "label": "세계화와 민속음악의 변화",
       "level": 3,
       "main_category": "예술·디자인"
+    },
+    {
+      "id": "detail:3f569605b899e3cb",
+      "type": "detail",
+      "label": "동물 사회성과 신호교환, 환경 적응 사례 분석",
+      "level": 3,
+      "main_category": "생명·건강"
     },
     {
       "id": "detail:40d1829c02063f65",
@@ -4502,6 +4523,23 @@
       "pdf_url": "outputs/20261227_smart_city_infrastructur_Report.pdf"
     },
     {
+      "id": "report:rpt-20261228-animal-behavioral-ecolog",
+      "type": "report",
+      "label": "동물 행동생태학: 야생동물의 사회적 의사소통과 집단 행동의 진화",
+      "level": 4,
+      "report_id": "rpt-20261228-animal-behavioral-ecolog",
+      "date": "2026-12-28",
+      "main_category": "생명·건강",
+      "category_path": [
+        "생명·건강",
+        "생물학",
+        "행동생태학",
+        "동물 사회성과 신호교환, 환경 적응 사례 분석"
+      ],
+      "html_url": "outputs/20261228_animal_behavioral_ecolog_Report.html",
+      "pdf_url": "outputs/20261228_animal_behavioral_ecolog_Report.pdf"
+    },
+    {
       "id": "sub:00b963069a84e05f",
       "type": "sub",
       "label": "현대 사상",
@@ -4703,6 +4741,13 @@
       "label": "하천 지형",
       "level": 2,
       "main_category": "자연·환경·지리"
+    },
+    {
+      "id": "sub:2c3f8225923caaab",
+      "type": "sub",
+      "label": "행동생태학",
+      "level": 2,
+      "main_category": "생명·건강"
     },
     {
       "id": "sub:2c44356b006ae72e",
@@ -5517,6 +5562,21 @@
       "target": "report:rpt-20261208-brain-plasticity-how-neu",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:03abf3393f1a3ef4",
+      "source": "report:rpt-20261228-animal-behavioral-ecolog",
+      "target": "concept:con-75dc266a01c9c786",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "sections[9].body[1]",
+          "matched_text": "빛 공해"
+        }
+      ],
+      "provenance": "curated-pattern-rule"
     },
     {
       "id": "edge:03f1c566430faf4d",
@@ -7020,6 +7080,21 @@
       "target": "report:rpt-20260820-sound-architecture-how-s",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:3fd414aca6ff1b82",
+      "source": "report:rpt-20261228-animal-behavioral-ecolog",
+      "target": "concept:con-6f5c64e4216af33f",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[5]",
+          "matched_text": "진화 메커니즘"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:3ff18a9a9c9f0082",
@@ -8826,6 +8901,13 @@
       "relation_type": "contains"
     },
     {
+      "id": "edge:7facbbcabd53fd33",
+      "source": "sub:2c3f8225923caaab",
+      "target": "detail:3f569605b899e3cb",
+      "kind": "hierarchy",
+      "relation_type": "contains"
+    },
+    {
       "id": "edge:80478c1a343c51c2",
       "source": "category:9de06b299a735751",
       "target": "middle:2654ebe566204fa4",
@@ -9294,6 +9376,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:8eebcc2d2ebac8ee",
+      "source": "middle:388a7f51a0fce5c7",
+      "target": "sub:2c3f8225923caaab",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:8f89d2e7287dea72",
@@ -10004,6 +10093,13 @@
         }
       ],
       "provenance": "curated-pattern-rule"
+    },
+    {
+      "id": "edge:a4486fcf98205a72",
+      "source": "detail:3f569605b899e3cb",
+      "target": "report:rpt-20261228-animal-behavioral-ecolog",
+      "kind": "hierarchy",
+      "relation_type": "contains"
     },
     {
       "id": "edge:a4d2dac100beb317",
@@ -11754,6 +11850,21 @@
       "target": "detail:3ba3997b8ef44d53",
       "kind": "hierarchy",
       "relation_type": "contains"
+    },
+    {
+      "id": "edge:def5d04ac6501d8c",
+      "source": "report:rpt-20261007-seom-biologeography-how",
+      "target": "concept:con-6f5c64e4216af33f",
+      "kind": "concept",
+      "relation_type": "has_concept",
+      "score": 0.7,
+      "evidence": [
+        {
+          "reference": "keywords[6]",
+          "matched_text": "진화 메커니즘"
+        }
+      ],
+      "provenance": "exact-normalized-tag"
     },
     {
       "id": "edge:df2db967c8211c0d",
