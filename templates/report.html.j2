@@ -181,13 +181,6 @@ h1 {
   line-height: 1.5;
 }
 
-.quotation-text-label {
-  color: var(--muted);
-  font-size: 0.86em;
-  font-weight: 700;
-  margin-right: 0.4em;
-}
-
 .quotation-source {
   margin: 0;
   color: var(--muted);
@@ -1068,10 +1061,10 @@ th {
     {% if report.quotation.kind == "direct_quote" %}
     <blockquote class="quotation-text"{% if quotation_language %} lang="{{ quotation_language|e }}"{% endif %}>“{{ report.quotation.quote }}”</blockquote>
     {% else %}
-    <p class="quotation-text">{% if translation %}<span class="quotation-text-label">원어 요약</span>{% endif %}<span{% if quotation_language %} lang="{{ quotation_language|e }}"{% endif %}>{{ report.quotation.quote }}</span></p>
+    <p class="quotation-text"><span{% if quotation_language %} lang="{{ quotation_language|e }}"{% endif %}>{{ report.quotation.quote }}</span></p>
     {% endif %}
     {% if translation %}
-    <p class="quotation-translation" lang="ko"><span class="quotation-text-label">한국어 번역</span>{{ translation }}</p>
+    <p class="quotation-translation" lang="ko">{{ translation }}</p>
     {% endif %}
     <p class="quotation-source">
       — {{ report.quotation.attribution }},
