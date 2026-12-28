@@ -1201,12 +1201,13 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             validate_pdf_page_count(staged_pdf_path)
 
         if source_evidence is not None:
+            from report_pipeline.source_documents import public_evidence
             evidence_path = report_json_path.with_name(report_json_path.name.replace("_Report.json", "_Evidence.json"))
             staged_evidence_path = staging_path / evidence_path.name
             save_json(staged_evidence_path, {
-                "method": "web_search_citations_and_model_review",
+                "method": "web_search_direct_document_retrieval_and_anchored_review",
                 "verified_at": utc_now_iso(),
-                "sources": source_evidence,
+                "sources": public_evidence(source_evidence),
                 "review": "passed",
             })
             staged_evidence_path.replace(evidence_path)

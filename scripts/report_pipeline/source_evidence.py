@@ -24,7 +24,7 @@ def get_value(obj, key, default=None):
     return obj.get(key, default) if isinstance(obj, dict) else getattr(obj, key, default)
 
 
-def extract_evidence(response, count: int = 6) -> list[dict]:
+def extract_evidence(response, count: int = 6, *, limit: int | None = None) -> list[dict]:
     """Accept only completed hosted-search responses and actual citation annotations.
 
     Evidence paragraphs are research summaries, not verbatim source passages. Associate
@@ -72,7 +72,7 @@ def extract_evidence(response, count: int = 6) -> list[dict]:
                 pos = end
     if len(results) < count:
         raise EvidenceError(f"독립된 웹 검색 인용 근거 {len(results)}개: 최소 {count}개 필요.")
-    return list(results.values())[:count]
+    return list(results.values())[:limit or count]
 
 
 def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
@@ -88,6 +88,8 @@ def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
     for index, (source, item) in enumerate(zip(sources, evidence), 1):
         if source.get("url") != item["url"] or source.get("title") != item["title"]:
             raise EvidenceError(f"source_{index}의 URL 또는 제목이 실제 검색 인용과 일치하지 않습니다.")
+        if item.get("publisher") and source.get("publisher") != item["publisher"]:
+            raise EvidenceError(f"source_{index}의 발행처가 확인된 원문과 다릅니다.")
     quote = report.get("quotation", {})
     if quote.get("kind") != "paraphrase":
         raise EvidenceError("자동 검색 요약에서는 원문 그대로의 직접 인용을 확인할 수 없습니다. 출처 요약으로 작성하세요.")

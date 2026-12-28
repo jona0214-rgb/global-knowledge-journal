@@ -191,3 +191,19 @@ HTML/PDF·카탈로그 공개를 하지 않습니다. 통과한 리포트는 같
 기존 `OPENAI_API_KEY`를 그대로 사용하며, 필요 시 `OPENAI_RESEARCH_MODEL`과
 `OPENAI_REVIEW_MODEL` 환경변수로 모델을 지정할 수 있습니다. 웹 검색과 별도
 검토 요청이 추가되므로 API 사용량은 이전보다 늘어날 수 있습니다.
+
+
+### Automated source verification (new reports only)
+
+The generator first collects hosted web-search citations, then independently retrieves
+public HTTPS HTML/PDF documents. It rejects inaccessible documents, retail listings,
+irrelevant material and duplicate works; a separate assessment selects six sources,
+including a primary source for the case study. Source publisher, study scope, method
+and limitations are checked against the retrieved text, not just a search summary.
+After deep-dive repairs, an independent reviewer checks claims and translations and
+must supply verbatim original-document evidence for every section/source association
+and the highlighted paraphrase. Missing or unsupported evidence triggers regeneration
+or blocks publication. The Evidence JSON records retrieval URLs, timestamps, source
+classification/scope and hashes of retrieved text and review passages, without
+publishing copied document text. Evidence matching is model-assisted, not a guarantee
+of factual correctness; existing reports are unchanged.

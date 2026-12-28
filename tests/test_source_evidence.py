@@ -34,6 +34,8 @@ def search_response():
 
 def grounded_report():
     evidence = extract_evidence(search_response())
+    for item in evidence:
+        item.update(document_text="Original source passage with research observations and limitations.", kind="primary_research")
     return {
         "sources": [{"url": e["url"], "title": e["title"], "publisher": "Publisher", "used_for": "topic"}
                     for e in evidence],
