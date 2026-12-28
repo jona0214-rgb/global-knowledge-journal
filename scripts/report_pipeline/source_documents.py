@@ -8,15 +8,41 @@ import http.client
 from html.parser import HTMLParser
 import io
 import ipaddress
+import json
 import re
 import socket
 import ssl
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
 
 MAX_BYTES = 8 * 1024 * 1024
-MAX_TEXT = 9000
+MAX_TEXT = 24000
+GAP = " [SOURCE EXTRACT GAP] "
+TOPIC_SECTIONS = re.compile(r"\b(?:abstract|methods?|methodology|materials and methods|results?|discussion|limitations?|conclusions?)\b|초록|연구 방법|연구방법|연구 결과|연구결과|한계|결론", re.I)
+RETRACTION = re.compile(r"\b(?:retracted article|this article has been retracted|retraction notice|retraction of)\b|논문\s*철회", re.I)
+
+
+def select_document_text(text: str) -> str:
+    """Keep the introduction plus bounded passages near methods/results/limitations headings."""
+    text = normalized_text(text)
+    if len(text) <= MAX_TEXT:
+        return text
+    intervals = [(0, 7000)]
+    for match in TOPIC_SECTIONS.finditer(text):
+        if match.start() < 7000:
+            continue
+        intervals.append((max(0, match.start()-150), min(len(text), match.start()+1400)))
+        if len(intervals) >= 12:
+            break
+    intervals.append((max(0, len(text)-2000), len(text)))
+    merged = []
+    for lo, hi in sorted(intervals):
+        if merged and lo <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(hi, merged[-1][1]))
+        else:
+            merged.append((lo, hi))
+    return GAP.join(text[lo:hi] for lo, hi in merged)[:MAX_TEXT]
 RETAIL_DOMAINS = ("yes24.com", "aladin.co.kr", "kyobobook.co.kr", "amazon.com",
                   "amazon.co.jp", "bookshop.org", "barnesandnoble.com")
 
@@ -61,6 +87,7 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
 class DocumentParser(HTMLParser):
     """Keep actual visible content and bibliographic metadata, never scripts."""
     SKIP = {"script", "style", "noscript", "svg", "iframe", "nav", "footer", "header"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
     BREAK = {"p", "div", "section", "article", "h1", "h2", "h3", "li", "br", "tr"}
 
     def __init__(self):
@@ -74,11 +101,14 @@ class DocumentParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if self.skip:
-            if tag in self.SKIP:
+            if tag not in self.VOID:
                 self.skip.append(tag)
             return
-        if tag in self.SKIP:
-            self.skip.append(tag)
+        hidden = ("hidden" in a or str(a.get("aria-hidden", "")).lower() == "true"
+                  or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", str(a.get("style", "")), re.I)))
+        if tag in self.SKIP or hidden:
+            if tag not in self.VOID:
+                self.skip.append(tag)
         elif tag == "title":
             self.in_title = True
         elif tag == "meta":
@@ -94,8 +124,10 @@ class DocumentParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if self.skip:
-            if tag == self.skip[-1]:
-                self.skip.pop()
+            if tag in self.skip:
+                # Close the most recent matching skipped element; do not expose nested hidden text.
+                index = len(self.skip) - 1 - self.skip[::-1].index(tag)
+                del self.skip[index:]
         elif tag == "title":
             self.in_title = False
         elif tag in self.BREAK:
@@ -115,7 +147,7 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
         reader = PdfReader(io.BytesIO(data))
         metadata = {"pdf_title": [str(reader.metadata.title or "")[:400]],
                     "pdf_author": [str(reader.metadata.author or "")[:400]]} if reader.metadata else {}
-        text = "\n".join(page.extract_text() or "" for page in reader.pages[:3])
+        text = "\n".join(page.extract_text() or "" for page in reader.pages[:24])
     elif content_type in {"text/html", "application/xhtml+xml"}:
         parser = DocumentParser()
         try:
@@ -130,10 +162,59 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
         text = "\n".join(abstracts) + "\n" + "".join(parser.parts)
     else:
         raise EvidenceError("unsupported source format")
-    text = normalized_text(text)[:MAX_TEXT]
+    if RETRACTION.search(normalized_text(text)[:3500]) or any(
+            RETRACTION.search(v) for key, values in metadata.items()
+            if key in {"page_title", "citation_title", "pdf_title", "og:title"} for v in values):
+        raise EvidenceError("retracted document or retraction notice")
+    text = select_document_text(text)
     if len(text) < 250:
         raise EvidenceError("insufficient original document text")
     return metadata, text
+
+
+def crossref_record_status(record: dict, doi: str) -> dict:
+    """Check the original DOI's updated-by field (Crossref / Retraction Watch)."""
+    message = record.get("message", {})
+    if record.get("status") != "ok" or message.get("DOI", "").lower() != doi.lower():
+        raise EvidenceError("Crossref DOI identity unverified")
+    updates = message.get("updated-by", [])
+    types = [str(update.get("type", "")).lower() for update in updates]
+    if any(any(term in kind for term in ("retract", "withdraw", "concern", "correction", "erratum")) for kind in types):
+        raise EvidenceError("source has retraction, correction or concern notice")
+    if any(RETRACTION.search(t) or t.lower().startswith("retracted:") for t in message.get("title", [])):
+        raise EvidenceError("Crossref retracted title")
+    return {"status": "crossref_no_linked_adverse_update", "doi": doi,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "metadata_url": "https://api.crossref.org/works/" + quote(doi, safe="/"),
+            "title": message.get("title", [])[:1], "journal": message.get("container-title", [])[:1],
+            "publisher": str(message.get("publisher", ""))[:400],
+            "language": str(message.get("language", ""))[:20],
+            "update_types": types}
+
+
+def check_doi_status(metadata: dict, url: str) -> dict:
+    doi = next(iter(metadata.get("citation_doi", [])), "").strip()
+    if not doi and (urlsplit(url).hostname or "") in {"doi.org", "dx.doi.org"}:
+        doi = unquote(urlsplit(url).path.lstrip("/"))
+    doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.I).strip()
+    if not doi:
+        return {"status": "no_doi_found"}
+    if not re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi, re.I):
+        raise EvidenceError("invalid DOI metadata")
+    host, ip, path = public_https_target("https://api.crossref.org/works/" + quote(doi, safe="/"))
+    conn = PinnedHTTPSConnection(host, ip)
+    try:
+        conn.request("GET", path, headers={"User-Agent": "GlobalKnowledgeJournal/1.0",
+            "Accept": "application/json", "Accept-Encoding": "identity"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise EvidenceError("Crossref status not verified")
+        raw = response.read(2 * 1024 * 1024 + 1)
+        if len(raw) > 2 * 1024 * 1024:
+            raise EvidenceError("Crossref metadata too large")
+        return crossref_record_status(json.loads(raw), doi)
+    finally:
+        conn.close()
 
 
 def retrieve_document(candidate: dict) -> dict:
@@ -165,7 +246,8 @@ def retrieve_document(candidate: dict) -> dict:
             if len(data) > MAX_BYTES:
                 raise EvidenceError("source exceeds retrieval limit")
             metadata, text = extract_document(data, content_type, response.headers.get_content_charset() or "utf-8")
-            return {**candidate, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
+            doi_check = check_doi_status(metadata, candidate["url"])
+            return {**candidate, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
                     "document_sha256": hashlib.sha256(text.encode()).hexdigest(),
                     "document_metadata": metadata, "document_text": text}
         finally:
@@ -188,7 +270,7 @@ def retrieve_candidates(candidates: list[dict]) -> list[dict]:
                 continue
             url = canonical_url(doc["document_url"])
             digest = doc["document_sha256"]
-            doi = next(iter(doc["document_metadata"].get("citation_doi", [])), "").lower()
+            doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
             if url not in seen_url and digest not in seen_hash and (not doi or doi not in seen_doi):
                 selected.append(doc)
                 seen_url.add(url)
@@ -219,8 +301,20 @@ def select_verified_documents(documents: list[dict], assessment: dict) -> list[d
         publisher = str(item.get("publisher", "")).strip()
         scope = str(item.get("scope", "")).strip()
         kind = item.get("kind")
+        metadata = doc.get("document_metadata", {})
+        crossref = doc.get("doi_check", {})
+        journal = next(iter(metadata.get("citation_journal_title", []) or crossref.get("journal", [])), "").strip()
+        if journal:
+            # Publisher identity is locked to publisher-provided metadata when available.
+            publisher = journal
+        actual_title = next(iter(metadata.get("citation_title", []) or crossref.get("title", [])), "")
+        if actual_title:
+            actual_words = set(re.findall(r"\w+", actual_title.casefold()))
+            cited_words = set(re.findall(r"\w+", doc["title"].casefold()))
+            if actual_words and cited_words and len(actual_words & cited_words) / min(len(actual_words), len(cited_words)) < 0.5:
+                continue
         if (kind not in allowed or not publisher or not scope or len(anchor) < 45
-                or anchor not in doc["document_text"]):
+                or GAP.strip() in anchor or anchor not in doc["document_text"]):
             continue
         selected.append({**{k: v for k, v in doc.items() if k != "summary"}, "kind": kind, "publisher": publisher, "scope": scope,
                          "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest()})
@@ -235,8 +329,17 @@ def select_verified_documents(documents: list[dict], assessment: dict) -> list[d
 def public_evidence(documents: list[dict]) -> list[dict]:
     """Do not publish copied document text or full metadata descriptions."""
     fields = {"url", "title", "summary", "document_url", "retrieved_at", "document_sha256",
-              "kind", "publisher", "scope", "anchor_sha256", "review_anchors"}
-    return [{k: v for k, v in doc.items() if k in fields} for doc in documents]
+              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check"}
+    result = []
+    for doc in documents:
+        entry = {k: v for k, v in doc.items() if k in fields}
+        entry["bibliographic_metadata"] = {
+            k: v for k, v in doc.get("document_metadata", {}).items()
+            if k in {"citation_title", "citation_author", "citation_journal_title", "citation_doi",
+                     "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "pdf_title", "pdf_author"}
+        }
+        result.append(entry)
+    return result
 
 
 def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) -> None:
@@ -258,7 +361,7 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
         doc = by_key.get(key)
         anchor = normalized_text(check.get("passage", ""))
         if (not doc or field not in expected or key not in expected[field]
-                or len(anchor) < 45 or anchor not in doc["document_text"]):
+                or len(anchor) < 45 or GAP.strip() in anchor or anchor not in doc["document_text"]):
             raise EvidenceError("검토의 원문 근거 또는 섹션 출처 연결이 잘못되었습니다.")
         covered.add((field, key))
         audit.append((key, {"field": field, "passage_sha256": hashlib.sha256(anchor.encode()).hexdigest()}))

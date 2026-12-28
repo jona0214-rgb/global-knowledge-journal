@@ -860,11 +860,15 @@ th {
   {% set date_kr = raw_date %}
 {% endif %}
 
-{% macro render_note(note) %}
+{% macro claim_refs(group) -%}
+{%- set numbers = report.get("claim_citations", {}).get(group, []) -%}
+{%- if numbers -%}<span class="claim-citations" style="font-size:0.72em;white-space:nowrap"> {% for number in numbers %}<a href="#source-{{ number }}" aria-label="출처 {{ number }}">[{{ number }}]</a>{% endfor %}</span>{%- endif -%}
+{%- endmacro %}
+{% macro render_note(note, index) %}
 {% if note is defined and note %}
 <section class="note-box keep-together">
   {% if note.body is defined and note.body %}
-  <p><strong>{{ note.body }}</strong></p>
+  <p><strong>{{ note.body }}</strong>{{ claim_refs("note." ~ index) }}</p>
   {% endif %}
   {% if note.caption is defined and note.caption %}
   <div class="note-caption">{{ note.caption }}</div>
@@ -878,7 +882,7 @@ th {
   {% for note in report.section_notes %}
     {% set placement_hint = note.get("placement_hint", "") %}
     {% if placement_hint in hints %}
-      {{ render_note(note) }}
+      {{ render_note(note, loop.index0) }}
     {% endif %}
   {% endfor %}
 {% endif %}
@@ -907,24 +911,24 @@ th {
 <section class="section section-id-{{ section_id|replace('-', '_') }} {% if first %}first-section{% endif %} {% if is_subsection %}subsection{% endif %}">
   <div class="section-lead">
   {% if is_subsection %}
-    <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}{{ render_section_citations(section) }}</h2>
+    <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% else %}
     <div class="section-label">{{ section_label }}</div>
-    <h2 class="section-title">{{ section_title }}{{ render_section_citations(section) }}</h2>
+    <h2 class="section-title">{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% endif %}
   {% if section_body %}
-  <p>{{ section_body[0] }}</p>
+  <p>{{ section_body[0] }}{{ claim_refs("section." ~ section_id ~ ".0") }}</p>
   {% endif %}
   </div>
   {% for paragraph in section_body[1:] %}
-  <p>{{ paragraph }}</p>
+  <p>{{ paragraph }}{{ claim_refs("section." ~ section_id ~ "." ~ loop.index) }}</p>
   {% endfor %}
 </section>
 {% endmacro %}
 
 {% macro render_table(table) %}
 <section class="table-block keep-together{% if table.get('placement_hint') == '08' and table.get('headers') == ['관심사', '읽을 자료', '확인할 질문'] %} further-reading-table{% endif %}">
-  <div class="table-title">{{ table.title|string|replace('**', '')|replace('__', '') }}</div>
+  <div class="table-title">{{ table.title|string|replace('**', '')|replace('__', '') }}{{ claim_refs('table.' ~ table.id ~ '.title') }}</div>
   <table>
     <thead>
       <tr>
@@ -934,7 +938,7 @@ th {
       </tr>
     </thead>
     <tbody>
-      {% for row in table.rows %}
+      {% for row in table.rows %}{% set row_index = loop.index0 %}
       {% set column_count = table.headers|length %}
       <tr>
         {% for column_index in range(column_count) %}
@@ -944,6 +948,7 @@ th {
           {% elif column_index < row|length %}
             {{ row[column_index]|string|replace('**', '')|replace('__', '') }}
           {% endif %}
+          {% if column_index == column_count - 1 %}{{ claim_refs("table." ~ table.id ~ "." ~ row_index) }}{% endif %}
         </td>
         {% endfor %}
       </tr>
@@ -951,7 +956,7 @@ th {
     </tbody>
   </table>
   {% if table.caption is defined and table.caption %}
-  <div class="caption">{{ table.caption|string|replace('**', '')|replace('__', '') }}</div>
+  <div class="caption">{{ table.caption|string|replace('**', '')|replace('__', '') }}{{ claim_refs('table.' ~ table.id ~ '.caption') }}</div>
   {% endif %}
 </section>
 {% endmacro %}
@@ -986,8 +991,8 @@ th {
 
   <section class="cover keep-together">
     <p class="journal-label">GLOBAL KNOWLEDGE JOURNAL / {{ report.category.main }} · {{ report.category.middle }}</p>
-    <h1>{{ report.title }}</h1>
-    <p class="subtitle">{{ report.subtitle }}</p>
+    <h1>{{ report.title }}{{ claim_refs("title") }}</h1>
+    <p class="subtitle">{{ report.subtitle }}{{ claim_refs("subtitle") }}</p>
 
     <table class="meta-table">
       <colgroup>
@@ -1020,7 +1025,7 @@ th {
     <div class="keyword-line">
       <strong>핵심어:</strong>
       {% for keyword in report.keywords %}
-        {{ keyword }}{% if not loop.last %} · {% endif %}
+        {{ keyword }}{{ claim_refs("keyword." ~ loop.index0) }}{% if not loop.last %} · {% endif %}
       {% endfor %}
     </div>
     {% endif %}
@@ -1030,14 +1035,14 @@ th {
   <section class="abstract keep-together">
     <h2 class="abstract-title">Abstract</h2>
     {% if report.abstract is string %}
-    <p>{{ report.abstract }}</p>
+    <p>{{ report.abstract }}{{ claim_refs("abstract.0") }}</p>
     {% else %}
       {% for paragraph in report.abstract %}
-      <p>{{ paragraph }}</p>
+      <p>{{ paragraph }}{{ claim_refs("abstract." ~ loop.index0) }}</p>
       {% endfor %}
     {% endif %}
     {% if report.summary_note is defined and report.summary_note and report.summary_note.body is defined and report.summary_note.body %}
-    <p class="abstract-summary">{{ report.summary_note.body }}</p>
+    <p class="abstract-summary">{{ report.summary_note.body }}{{ claim_refs("summary_note") }}</p>
     {% endif %}
   </section>
   {% endif %}
@@ -1068,7 +1073,7 @@ th {
     {% endif %}
     <p class="quotation-source">
       — {{ report.quotation.attribution }},
-      <a href="{{ report.quotation.source_url }}">{{ report.quotation.source_title }}</a>
+      <a href="{{ report.quotation.source_url }}">{{ report.quotation.source_title }}</a>{{ claim_refs("quotation") }}
     </p>
   </aside>
   {% endif %}
@@ -1096,7 +1101,7 @@ th {
       {% for item in report.term_box["items"] %}
       <div class="term-item">
         <p class="term-name">{{ item.term }}</p>
-        <p class="term-description">{{ item.description }}</p>
+        <p class="term-description">{{ item.description }}{{ claim_refs("term." ~ loop.index0) }}</p>
       </div>
       {% endfor %}
     </div>
@@ -1123,7 +1128,7 @@ th {
       {% endfor %}
     </div>
     {% if report.flow_diagram.caption is defined and report.flow_diagram.caption %}
-    <div class="flow-caption">{{ report.flow_diagram.caption }}</div>
+    <div class="flow-caption">{{ report.flow_diagram.caption }}{{ claim_refs("flow") }}</div>
     {% endif %}
   </section>
   {% endif %}
@@ -1191,10 +1196,10 @@ th {
           <h3 class="takeaway-card-title">{{ item.title }}</h3>
           {% endif %}
           {% if item.body is defined %}
-          <p>{{ item.body }}</p>
+          <p>{{ item.body }}{{ claim_refs("takeaway." ~ loop.index0) }}</p>
           {% endif %}
         {% else %}
-          <p>{{ item }}</p>
+          <p>{{ item }}{{ claim_refs("takeaway." ~ loop.index0) }}</p>
         {% endif %}
       </div>
       {% endfor %}
@@ -1215,7 +1220,7 @@ th {
           {% if item.title is defined %}
           <strong>{{ item.title }}</strong>{% if item.author is defined and item.author %} — {{ item.author }}{% endif %}
           {% if item.reason is defined and item.reason %}
-          <br />{{ item.reason }}
+          <br />{{ item.reason }}{{ claim_refs("reading." ~ loop.index0) }}
           {% endif %}
           {% elif item.body is defined %}
           {{ item.body }}
