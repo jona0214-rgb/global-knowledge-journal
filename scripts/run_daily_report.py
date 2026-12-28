@@ -1437,6 +1437,10 @@ def prepare_deep_dive_repair(
             section_id: section["title"]
             for section_id, section in sections.items()
         },
+        "narrative_context": {
+            "abstract": report.get("abstract", ""),
+            "sections": [{"id": s["id"], "title": s["title"], "body": s["body"]} for s in report["sections"]],
+        },
         "affected_sections": {
             section_id: {
                 "paragraphs": sections[section_id]["body"],
@@ -1685,7 +1689,7 @@ def validate_report_structure(report: dict) -> None:
         raise ValueError("필수 섹션이 누락되었습니다: " + ", ".join(missing))
 
     min_paragraphs = {
-        "01": 4,
+        "01": 3,
         "02": 2,
         "03": 2,
         "03-1": 3,
@@ -1693,9 +1697,9 @@ def validate_report_structure(report: dict) -> None:
         "03-3": 3,
         "03-4": 3,
         "03-5": 3,
-        "04": 5,
-        "05": 5,
-        "06": 5,
+        "04": 3,
+        "05": 3,
+        "06": 3,
     }
 
     too_short = []
@@ -1750,6 +1754,9 @@ def validate_report_structure(report: dict) -> None:
             continue
         if len(body) < minimum:
             too_short.append(f"{section_id}: 유효한 {len(body)}문단, 최소 {minimum}문단 필요")
+        max_paragraphs = {"01": 5, "02": 4, "03": 3, "04": 5, "05": 5, "06": 5}
+        if len(body) > max_paragraphs[section_id]:
+            raise ValueError(f"{section_id}: 본문 {len(body)}문단, 최대 {max_paragraphs[section_id]}문단 필요")
         for paragraph_index, paragraph in enumerate(body, start=1):
             paragraph_length = len(paragraph)
             if paragraph_length < min_valid_paragraph_characters:
@@ -1781,8 +1788,8 @@ def validate_report_structure(report: dict) -> None:
             + " / ".join(leaked_instruction_text)
         )
 
-    if total_paragraphs < 36:
-        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
+    if total_paragraphs < sum(min_paragraphs.values()):
+        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단")
 
     if not deep_dive_issues and total_body_characters < min_total_body_characters:
         raise ValueError(
@@ -2114,6 +2121,20 @@ def _run_api_impl(report_date: str | None = None):
             )
             continue
 
+        # Experimental copyedit is opt-in. All accepted text is reviewed AGAIN below.
+        # Diagnostics are advisory, not a publication or factual-quality gate.
+        from report_pipeline.editorial_quality import apply_copyedit, body_paragraphs, diagnostics, compare
+        if os.getenv("JOURNAL_EDITORIAL_COPYEDIT", "0") == "1":
+            from generate_report import generate_editorial_revision
+            try:
+                candidate = apply_copyedit(report, generate_editorial_revision(report))
+                validate_report_structure(candidate)
+                print("Editorial comparison: " + json.dumps(
+                    compare(body_paragraphs(report), body_paragraphs(candidate)), ensure_ascii=False))
+                report = candidate
+            except (ValueError, RetryableReportGenerationError) as exc:
+                print(f"편집 실험 후보 구조/수치 검사 미통과: 원고 유지 ({type(exc).__name__})")
+        print("Editorial diagnostics: " + json.dumps(diagnostics(body_paragraphs(report)), ensure_ascii=False))
         report = normalize_table_rows(report)
         try:
             review_report_evidence(report, source_evidence)

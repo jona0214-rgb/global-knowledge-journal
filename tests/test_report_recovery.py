@@ -241,9 +241,9 @@ class ReportRecoveryTests(unittest.TestCase):
                 self.assertNotIn("minLength", body["items"])
                 self.assertEqual((3, 3), (body["minItems"], body["maxItems"]))
             else:
-                self.assertEqual(150, body["items"]["minLength"])
+                self.assertEqual(80, body["items"]["minLength"])
         self.assertEqual(
-            150,
+            80,
             canonical_schema["properties"]["sections"]["items"]["anyOf"][0]
             ["properties"]["body"]["items"]["minLength"],
         )

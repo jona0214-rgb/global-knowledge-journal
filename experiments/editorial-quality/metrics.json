@@ -1,0 +1,773 @@
+{
+  "baseline": [
+    {
+      "date": "20261219",
+      "title": "화산 활동과 지형 형성 과정: 지구 내부 역동성이 자연환경에 미치는 영향",
+      "category": "자연·환경·지리",
+      "sha256": "c03d1f7df0368f93536a879c214a7535d48dffdd649c0082dbcfb022bbe2d4e1",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 6142,
+        "sentences_approx": 166,
+        "mean_sentence_chars": 36.23,
+        "median_sentence_chars": 40.5,
+        "p90_sentence_chars": 77,
+        "long_sentence_share_gt80": 0.0964,
+        "connective_counts": {
+          "이러한": 10,
+          "따라서": 0,
+          "이를 통해": 2,
+          "이에 따라": 0,
+          "이로 인해": 0
+        },
+        "connectives_per_100_sentences": 7.23,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 0,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 0.6,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 4315
+      }
+    },
+    {
+      "date": "20261220",
+      "title": "전통 건축의 재료와 기술: 지역별 특성과 문화적 의미",
+      "category": "역사·문화",
+      "sha256": "4f8da056f6ed89620486fcf986254ed9847e8107fbde25a0b17613f4713d4559",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 7092,
+        "sentences_approx": 110,
+        "mean_sentence_chars": 63.82,
+        "median_sentence_chars": 62.0,
+        "p90_sentence_chars": 85,
+        "long_sentence_share_gt80": 0.2,
+        "connective_counts": {
+          "이러한": 15,
+          "따라서": 8,
+          "이를 통해": 2,
+          "이에 따라": 0,
+          "이로 인해": 2
+        },
+        "connectives_per_100_sentences": 24.55,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 0,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 0.91,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5172
+      }
+    },
+    {
+      "date": "20261221",
+      "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "category": "예술·디자인",
+      "sha256": "e704023c5cb99c1ab4df427a2a9657d084b5750142cbc6867d1774c9d0ecc872",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 6650,
+        "sentences_approx": 107,
+        "mean_sentence_chars": 61.5,
+        "median_sentence_chars": 63,
+        "p90_sentence_chars": 85,
+        "long_sentence_share_gt80": 0.1682,
+        "connective_counts": {
+          "이러한": 14,
+          "따라서": 4,
+          "이를 통해": 0,
+          "이에 따라": 2,
+          "이로 인해": 1
+        },
+        "connectives_per_100_sentences": 19.63,
+        "formulaic_counts": {
+          "본 리포트": 0,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 2,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 1.87,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 4808
+      }
+    },
+    {
+      "date": "20261222",
+      "title": "디지털 시대의 사실 검증과 언론 신뢰도: 미디어 리터러시의 새로운 도전과 과제",
+      "category": "언어·미디어·지식",
+      "sha256": "112141d418e7dd30f43ac6d64a3276ed8930d7d3896dbc0167e7518f4a02ac92",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 7068,
+        "sentences_approx": 107,
+        "mean_sentence_chars": 65.41,
+        "median_sentence_chars": 65,
+        "p90_sentence_chars": 87,
+        "long_sentence_share_gt80": 0.215,
+        "connective_counts": {
+          "이러한": 8,
+          "따라서": 8,
+          "이를 통해": 0,
+          "이에 따라": 1,
+          "이로 인해": 0
+        },
+        "connectives_per_100_sentences": 15.89,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 0,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 0.93,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5120
+      }
+    },
+    {
+      "date": "20261223",
+      "title": "동양철학의 변화와 불교가 신분제 사회에서 권력과 인간 이해에 미친 영향",
+      "category": "인문·철학",
+      "sha256": "58d8191454a9a96737579089a7bd59ef9403d9161fbc30ceeb7e5372690d7e60",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 7112,
+        "sentences_approx": 109,
+        "mean_sentence_chars": 64.6,
+        "median_sentence_chars": 63,
+        "p90_sentence_chars": 85,
+        "long_sentence_share_gt80": 0.1651,
+        "connective_counts": {
+          "이러한": 7,
+          "따라서": 4,
+          "이를 통해": 0,
+          "이에 따라": 0,
+          "이로 인해": 3
+        },
+        "connectives_per_100_sentences": 12.84,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 0,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 0.92,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5186
+      }
+    },
+    {
+      "date": "20261224",
+      "title": "사회적 신뢰의 기원과 구조: 신뢰는 어떻게 사회를 유지하는가",
+      "category": "사회·정치·법",
+      "sha256": "ae662cd52e4f0d7145d9fe7e9a6f27d6dd42a8d194ee82a91252bb8e050a6feb",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 8042,
+        "sentences_approx": 129,
+        "mean_sentence_chars": 61.64,
+        "median_sentence_chars": 61,
+        "p90_sentence_chars": 86,
+        "long_sentence_share_gt80": 0.1783,
+        "connective_counts": {
+          "이러한": 13,
+          "따라서": 7,
+          "이를 통해": 0,
+          "이에 따라": 1,
+          "이로 인해": 1
+        },
+        "connectives_per_100_sentences": 17.05,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 1,
+          "핵심 요소로": 1
+        },
+        "formulaic_per_100_sentences": 2.33,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5811
+      }
+    },
+    {
+      "date": "20261225",
+      "title": "주식 시장의 변동성과 투자 심리: 경제 지표와 투자 결정의 상관관계",
+      "category": "경제·경영",
+      "sha256": "77857d6be53dcf7d26c00ae7b4c4ab1d91128a06b1d7a33241401f332f3aa31f",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 8085,
+        "sentences_approx": 121,
+        "mean_sentence_chars": 66.13,
+        "median_sentence_chars": 63,
+        "p90_sentence_chars": 96,
+        "long_sentence_share_gt80": 0.2397,
+        "connective_counts": {
+          "이러한": 16,
+          "따라서": 6,
+          "이를 통해": 1,
+          "이에 따라": 1,
+          "이로 인해": 0
+        },
+        "connectives_per_100_sentences": 19.83,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 0,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 0.83,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5908
+      }
+    },
+    {
+      "date": "20261226",
+      "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "category": "과학·수학",
+      "sha256": "9ce66a1209ac972ad331881a9d294284d3cb3f9cc6a1e7f73d0d27a2449c2dec",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 7949,
+        "sentences_approx": 126,
+        "mean_sentence_chars": 62.39,
+        "median_sentence_chars": 61.5,
+        "p90_sentence_chars": 86,
+        "long_sentence_share_gt80": 0.1825,
+        "connective_counts": {
+          "이러한": 19,
+          "따라서": 6,
+          "이를 통해": 4,
+          "이에 따라": 0,
+          "이로 인해": 1
+        },
+        "connectives_per_100_sentences": 23.81,
+        "formulaic_counts": {
+          "본 리포트": 0,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 4,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 3.17,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5792
+      }
+    },
+    {
+      "date": "20261227",
+      "title": "스마트 시티 인프라와 도시 교통 혁신: 디지털 기술이 교통체증을 어떻게 해결하는가",
+      "category": "기술·공학",
+      "sha256": "838228a8adc5e256ca82deca9627507a6b9e72bcd480aae355eb29252e403e3b",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 7500,
+        "sentences_approx": 127,
+        "mean_sentence_chars": 58.35,
+        "median_sentence_chars": 56,
+        "p90_sentence_chars": 82,
+        "long_sentence_share_gt80": 0.1181,
+        "connective_counts": {
+          "이러한": 10,
+          "따라서": 3,
+          "이를 통해": 1,
+          "이에 따라": 0,
+          "이로 인해": 2
+        },
+        "connectives_per_100_sentences": 12.6,
+        "formulaic_counts": {
+          "본 리포트": 1,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 2,
+          "핵심 요소로": 0
+        },
+        "formulaic_per_100_sentences": 2.36,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5339
+      }
+    },
+    {
+      "date": "20261228",
+      "title": "동물 행동생태학: 야생동물의 사회적 의사소통과 집단 행동의 진화",
+      "category": "생명·건강",
+      "sha256": "cd86518e22bc7f594ee21a26e603bbf9686caf137618ec020edf3eb247378616",
+      "metrics": {
+        "paragraphs": 38,
+        "body_chars": 8015,
+        "sentences_approx": 125,
+        "mean_sentence_chars": 63.42,
+        "median_sentence_chars": 63,
+        "p90_sentence_chars": 86,
+        "long_sentence_share_gt80": 0.144,
+        "connective_counts": {
+          "이러한": 21,
+          "따라서": 8,
+          "이를 통해": 7,
+          "이에 따라": 1,
+          "이로 인해": 1
+        },
+        "connectives_per_100_sentences": 30.4,
+        "formulaic_counts": {
+          "본 리포트": 2,
+          "우리는 일상에서": 0,
+          "체계적으로 탐구": 0,
+          "중요한 역할을": 3,
+          "핵심 요소로": 1
+        },
+        "formulaic_per_100_sentences": 4.8,
+        "exact_repeat_sentences": 0,
+        "hangul_chars": 5841
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "date": "20261221",
+      "title": "미술 재료의 변천: 자연에서 합성으로, 표현의 변화는 어떻게 일어났나",
+      "edited_sections": [
+        "01",
+        "02",
+        "03"
+      ],
+      "excerpt": {
+        "A": {
+          "paragraphs": 9,
+          "body_chars": 1588,
+          "sentences_approx": 27,
+          "mean_sentence_chars": 58.15,
+          "median_sentence_chars": 58,
+          "p90_sentence_chars": 78,
+          "long_sentence_share_gt80": 0.0741,
+          "connective_counts": {
+            "이러한": 2,
+            "따라서": 2,
+            "이를 통해": 0,
+            "이에 따라": 1,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 22.22,
+          "formulaic_counts": {
+            "본 리포트": 1,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 1,
+            "중요한 역할을": 0,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 7.41,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 1146
+        },
+        "B": {
+          "paragraphs": 9,
+          "body_chars": 1259,
+          "sentences_approx": 27,
+          "mean_sentence_chars": 45.96,
+          "median_sentence_chars": 42,
+          "p90_sentence_chars": 67,
+          "long_sentence_share_gt80": 0.0,
+          "connective_counts": {
+            "이러한": 0,
+            "따라서": 0,
+            "이를 통해": 0,
+            "이에 따라": 0,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 0.0,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 0,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 0.0,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 915
+        },
+        "body_char_ratio": 0.7928,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -12.19,
+          "p90_sentence_chars": -11,
+          "long_sentence_share_gt80": -0.0741,
+          "connectives_per_100_sentences": -22.22,
+          "formulaic_per_100_sentences": -7.41
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "entire_body": {
+        "A": {
+          "paragraphs": 38,
+          "body_chars": 6650,
+          "sentences_approx": 107,
+          "mean_sentence_chars": 61.5,
+          "median_sentence_chars": 63,
+          "p90_sentence_chars": 85,
+          "long_sentence_share_gt80": 0.1682,
+          "connective_counts": {
+            "이러한": 14,
+            "따라서": 4,
+            "이를 통해": 0,
+            "이에 따라": 2,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 19.63,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 2,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 1.87,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 4808
+        },
+        "B": {
+          "paragraphs": 38,
+          "body_chars": 6379,
+          "sentences_approx": 107,
+          "mean_sentence_chars": 58.97,
+          "median_sentence_chars": 61,
+          "p90_sentence_chars": 85,
+          "long_sentence_share_gt80": 0.1495,
+          "connective_counts": {
+            "이러한": 12,
+            "따라서": 2,
+            "이를 통해": 0,
+            "이에 따라": 1,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 14.02,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 2,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 1.87,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 4618
+        },
+        "body_char_ratio": 0.9592,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -2.53,
+          "p90_sentence_chars": 0,
+          "long_sentence_share_gt80": -0.0187,
+          "connectives_per_100_sentences": -5.61,
+          "formulaic_per_100_sentences": 0.0
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "source_list_unchanged": true,
+      "review_status": "manual editorial trial; fresh semantic/source evaluation pending"
+    },
+    {
+      "date": "20261226",
+      "title": "수학적 게임 이론: 전략적 의사결정과 현실 적용",
+      "edited_sections": [
+        "01",
+        "02",
+        "03"
+      ],
+      "excerpt": {
+        "A": {
+          "paragraphs": 9,
+          "body_chars": 1721,
+          "sentences_approx": 27,
+          "mean_sentence_chars": 63.07,
+          "median_sentence_chars": 62,
+          "p90_sentence_chars": 87,
+          "long_sentence_share_gt80": 0.1852,
+          "connective_counts": {
+            "이러한": 5,
+            "따라서": 1,
+            "이를 통해": 1,
+            "이에 따라": 0,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 25.93,
+          "formulaic_counts": {
+            "본 리포트": 1,
+            "우리는 일상에서": 1,
+            "체계적으로 탐구": 1,
+            "중요한 역할을": 0,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 11.11,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 1251
+        },
+        "B": {
+          "paragraphs": 9,
+          "body_chars": 1390,
+          "sentences_approx": 29,
+          "mean_sentence_chars": 47.24,
+          "median_sentence_chars": 44,
+          "p90_sentence_chars": 72,
+          "long_sentence_share_gt80": 0.0,
+          "connective_counts": {
+            "이러한": 1,
+            "따라서": 2,
+            "이를 통해": 0,
+            "이에 따라": 0,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 10.34,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 0,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 0.0,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 1007
+        },
+        "body_char_ratio": 0.8077,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -15.83,
+          "p90_sentence_chars": -15,
+          "long_sentence_share_gt80": -0.1852,
+          "connectives_per_100_sentences": -15.59,
+          "formulaic_per_100_sentences": -11.11
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "entire_body": {
+        "A": {
+          "paragraphs": 38,
+          "body_chars": 7949,
+          "sentences_approx": 126,
+          "mean_sentence_chars": 62.39,
+          "median_sentence_chars": 61.5,
+          "p90_sentence_chars": 86,
+          "long_sentence_share_gt80": 0.1825,
+          "connective_counts": {
+            "이러한": 19,
+            "따라서": 6,
+            "이를 통해": 4,
+            "이에 따라": 0,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 23.81,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 4,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 3.17,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 5792
+        },
+        "B": {
+          "paragraphs": 38,
+          "body_chars": 7701,
+          "sentences_approx": 128,
+          "mean_sentence_chars": 59.46,
+          "median_sentence_chars": 59.0,
+          "p90_sentence_chars": 84,
+          "long_sentence_share_gt80": 0.1406,
+          "connective_counts": {
+            "이러한": 17,
+            "따라서": 6,
+            "이를 통해": 3,
+            "이에 따라": 0,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 21.09,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 4,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 3.12,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 5609
+        },
+        "body_char_ratio": 0.9688,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -2.93,
+          "p90_sentence_chars": -2,
+          "long_sentence_share_gt80": -0.0419,
+          "connectives_per_100_sentences": -2.72,
+          "formulaic_per_100_sentences": -0.05
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "source_list_unchanged": true,
+      "review_status": "manual editorial trial; fresh semantic/source evaluation pending"
+    },
+    {
+      "date": "20261228",
+      "title": "동물 행동생태학: 야생동물의 사회적 의사소통과 집단 행동의 진화",
+      "edited_sections": [
+        "01",
+        "02",
+        "03"
+      ],
+      "excerpt": {
+        "A": {
+          "paragraphs": 9,
+          "body_chars": 1683,
+          "sentences_approx": 26,
+          "mean_sentence_chars": 64.08,
+          "median_sentence_chars": 66.0,
+          "p90_sentence_chars": 84,
+          "long_sentence_share_gt80": 0.1154,
+          "connective_counts": {
+            "이러한": 4,
+            "따라서": 0,
+            "이를 통해": 3,
+            "이에 따라": 0,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 26.92,
+          "formulaic_counts": {
+            "본 리포트": 3,
+            "우리는 일상에서": 1,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 1,
+            "핵심 요소로": 1
+          },
+          "formulaic_per_100_sentences": 23.08,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 1240
+        },
+        "B": {
+          "paragraphs": 9,
+          "body_chars": 1350,
+          "sentences_approx": 26,
+          "mean_sentence_chars": 51.27,
+          "median_sentence_chars": 53.5,
+          "p90_sentence_chars": 78,
+          "long_sentence_share_gt80": 0.0769,
+          "connective_counts": {
+            "이러한": 0,
+            "따라서": 0,
+            "이를 통해": 0,
+            "이에 따라": 0,
+            "이로 인해": 0
+          },
+          "connectives_per_100_sentences": 0.0,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 0,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 0.0,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 983
+        },
+        "body_char_ratio": 0.8021,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -12.81,
+          "p90_sentence_chars": -6,
+          "long_sentence_share_gt80": -0.0385,
+          "connectives_per_100_sentences": -26.92,
+          "formulaic_per_100_sentences": -23.08
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "entire_body": {
+        "A": {
+          "paragraphs": 38,
+          "body_chars": 8015,
+          "sentences_approx": 125,
+          "mean_sentence_chars": 63.42,
+          "median_sentence_chars": 63,
+          "p90_sentence_chars": 86,
+          "long_sentence_share_gt80": 0.144,
+          "connective_counts": {
+            "이러한": 21,
+            "따라서": 8,
+            "이를 통해": 7,
+            "이에 따라": 1,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 30.4,
+          "formulaic_counts": {
+            "본 리포트": 2,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 3,
+            "핵심 요소로": 1
+          },
+          "formulaic_per_100_sentences": 4.8,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 5841
+        },
+        "B": {
+          "paragraphs": 38,
+          "body_chars": 7739,
+          "sentences_approx": 125,
+          "mean_sentence_chars": 61.22,
+          "median_sentence_chars": 61,
+          "p90_sentence_chars": 85,
+          "long_sentence_share_gt80": 0.136,
+          "connective_counts": {
+            "이러한": 18,
+            "따라서": 8,
+            "이를 통해": 4,
+            "이에 따라": 1,
+            "이로 인해": 1
+          },
+          "connectives_per_100_sentences": 25.6,
+          "formulaic_counts": {
+            "본 리포트": 0,
+            "우리는 일상에서": 0,
+            "체계적으로 탐구": 0,
+            "중요한 역할을": 2,
+            "핵심 요소로": 0
+          },
+          "formulaic_per_100_sentences": 1.6,
+          "exact_repeat_sentences": 0,
+          "hangul_chars": 5630
+        },
+        "body_char_ratio": 0.9656,
+        "numeric_tokens_added": {},
+        "numeric_tokens_removed": {},
+        "delta": {
+          "mean_sentence_chars": -2.2,
+          "p90_sentence_chars": -1,
+          "long_sentence_share_gt80": -0.008,
+          "connectives_per_100_sentences": -4.8,
+          "formulaic_per_100_sentences": -3.2
+        },
+        "warning": "Diagnostics are not comprehension, factual fidelity, or professional-quality scores."
+      },
+      "source_list_unchanged": true,
+      "review_status": "manual editorial trial; fresh semantic/source evaluation pending"
+    }
+  ],
+  "factual_review": "not performed",
+  "live_api_used": false
+}

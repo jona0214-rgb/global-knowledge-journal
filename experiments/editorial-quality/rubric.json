@@ -1,0 +1,15 @@
+{
+  "version": "editorial-rubric-v1",
+  "scale": {"1": "이해하기 어려움", "2": "큰 수정 필요", "3": "읽을 수 있는 초안", "4": "잘 편집된 전문 해설", "5": "탁월한 해설"},
+  "dimensions": [
+    {"id": "coherence", "weight": 25, "question": "중심 질문과 각 문단·섹션이 유기적으로 연결되는가?"},
+    {"id": "natural_korean", "weight": 20, "question": "번역투·추상 명사·어색한 문장 없이 자연스럽게 읽히는가?"},
+    {"id": "terminology", "weight": 15, "question": "정확한 전문 용어를 처음 접하는 독자가 이해할 수 있게 설명하는가?"},
+    {"id": "concreteness", "weight": 15, "question": "구체적 설명과 예시로 독자 관심을 유지하는가?"},
+    {"id": "depth", "weight": 20, "question": "원리·근거·조건·한계를 보존하고 충분히 설명하는가?"},
+    {"id": "redundancy", "weight": 5, "question": "정보를 반복하지 않고 유용한 설명이 추가되는가?"}
+  ],
+  "judge_instructions": "X와 Y의 동일 범위를 따로 평가하되 어느 쪽이 수정본인지는 추정하지 말 것. 각 항목에 1~5 정수, 직접 확인한 문단 번호 및 이유를 기록한다. 두 안 중 선호 X/Y/tie와 그 이유를 기록한다. 양쪽의 중요한 사실·조건·수치·불확실성이 서로 일치하는지 비교하고 실제 근거 확인 없이는 정확성을 승인하지 말 것. 객관적 정답·기사 백분위로 해석하지 않는다.",
+  "hard_checks": ["same_topic_and_evidence", "no_material_claim_loss_or_addition", "source_and_claim_verification_pass", "print_and_mobile_layout_pass"],
+  "target": {"mean_coherence_and_natural_korean_delta_each": 0.5, "B_preference_rate_min": 0.7, "reversed_order_agreement_min": 0.8, "human_comprehension_correct_min": 0.8}
+}
