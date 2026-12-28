@@ -1,0 +1,158 @@
+"""Claim-level evidence checks, with deterministic coverage and compact citation groups."""
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import defaultdict
+
+from .source_documents import GAP, normalized_text
+from .source_evidence import EvidenceError
+
+# Sentence punctuation followed by a space, avoiding decimal points.
+SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
+MEASURE = re.compile(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:%|퍼센트|년|개월|일간|시간|분간|초간|명|마리|km\b|kg\b|mg\b|℃|°C|Hz\b)", re.I)
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+PERCENT = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:%|퍼센트|percent\b|per cent\b)", re.I)
+KINDS = {"fact", "interpretation", "hypothesis", "nonclaim"}
+ALL_KEYS = [f"source_{i}" for i in range(1, 7)]
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def collect_units(report: dict) -> list[dict]:
+    """Enumerate actual text to prevent the reviewer silently skipping report passages."""
+    units = []
+    def add(group, text, keys=None, *, split=True, context=""):
+        if not isinstance(text, str) or not text.strip():
+            return
+        parts = SENTENCE.split(normalized_text(text)) if split else [normalized_text(text)]
+        for index, part in enumerate(parts):
+            if part:
+                units.append({"id": f"{group}.{index}", "group": group, "text": part,
+                              "source_keys": list(keys if keys is not None else ALL_KEYS), "context": context})
+    add("title", report.get("title"), split=False)
+    add("subtitle", report.get("subtitle"), split=False)
+    abstract = report.get("abstract", "")
+    for i, item in enumerate(abstract if isinstance(abstract, list) else [abstract]):
+        add(f"abstract.{i}", item)
+    add("summary_note", report.get("summary_note", {}).get("body"))
+    for i, keyword in enumerate(report.get("keywords", [])):
+        add(f"keyword.{i}", keyword, split=False)
+    quote = report.get("quotation", {})
+    quote_keys = [f"source_{i}" for i, source in enumerate(report.get("sources", []), 1)
+                  if source.get("url") == quote.get("source_url")]
+    # Review the bilingual paraphrase together, including attribution.
+    add("quotation", " | ".join(str(quote.get(k) or "") for k in
+                                ("quote", "korean_translation", "attribution", "source_title")),
+        quote_keys, split=False)
+    for section in report.get("sections", []):
+        sid, keys = section["id"], section.get("source_keys", [])
+        add(f"heading.{sid}", section.get("title"), keys, split=False)
+        for i, paragraph in enumerate(section.get("body", [])):
+            add(f"section.{sid}.{i}", paragraph, keys, context=section.get("title", ""))
+    for i, item in enumerate(report.get("term_box", {}).get("items", [])):
+        add(f"term.{i}", item.get("description"), context=item.get("term", ""))
+    flow = report.get("flow_diagram", {})
+    # Include the complete flow, so unsupported causal arrows are reviewed.
+    add("flow", " → ".join(flow.get("steps", [])) + " | " + flow.get("caption", ""),
+        split=False, context=flow.get("title", ""))
+    for table in report.get("tables", []):
+        tid = table["id"]
+        add(f"table.{tid}.title", table.get("title"), split=False)
+        for i, row in enumerate(table.get("rows", [])):
+            add(f"table.{tid}.{i}", " | ".join(str(x) for x in row), split=False,
+                context=table.get("title", "") + " | " + " | ".join(table.get("headers", [])))
+        add(f"table.{tid}.caption", table.get("caption"), context=table.get("title", ""))
+    for i, item in enumerate(report.get("section_notes", [])):
+        add(f"note.{i}", " | ".join(str(item.get(k, "")) for k in ("body", "caption")), split=False)
+    for i, item in enumerate(report.get("takeaways", [])):
+        add(f"takeaway.{i}", item.get("body") if isinstance(item, dict) else item,
+            context=item.get("title", "") if isinstance(item, dict) else "")
+    for i, item in enumerate(report.get("further_reading", [])):
+        add(f"reading.{i}", " | ".join(str(item.get(k, "")) for k in ("title", "author", "reason")), split=False)
+    for i, source in enumerate(report.get("sources", []), 1):
+        add(f"source.{i}", source.get("used_for"), [f"source_{i}"], context=source.get("title", ""))
+    return units
+
+
+def measurements(text: str) -> set[str]:
+    return {NUMBER.search(m.group().replace(",", "")).group() for m in MEASURE.finditer(text)}
+
+
+def needs_anchor(unit: dict, kind: str) -> bool:
+    # Allow non-factual headings, keywords, open questions and explicit report-plan text only.
+    group, text = unit["group"], unit["text"]
+    structural = (group in {"title", "subtitle"} or group.startswith(("heading.", "keyword."))
+                  or group.endswith(".title") or text.endswith(("?", "？"))
+                  or text.startswith(("본 리포트", "이 리포트", "이 보고서", "본 보고서")))
+    return kind != "nonclaim" or bool(measurements(text)) or not structural
+
+
+def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict) -> list[dict]:
+    by_id = {unit["id"]: unit for unit in units}
+    by_key = dict(zip(ALL_KEYS, documents))
+    if not isinstance(verdict, dict) or not isinstance(verdict.get("claims"), list):
+        raise EvidenceError("주장 검증 응답 누락")
+    audit = []
+    seen = set()
+    for check in verdict["claims"]:
+        if not isinstance(check, dict) or check.get("id") not in by_id or check["id"] in seen:
+            raise EvidenceError("주장 검증 ID 누락 또는 중복")
+        uid = check["id"]
+        unit = by_id[uid]
+        kind, anchors = check.get("kind"), check.get("anchors")
+        if kind not in KINDS or check.get("supported") is not True or check.get("issue") != "":
+            raise EvidenceError(f"주장 {uid} 미검증: {str(check.get('issue', ''))[:300]}")
+        if not isinstance(anchors, list):
+            raise EvidenceError(f"주장 {uid} 근거 누락")
+        # Quantitative observations and named readings cannot be waived as nonclaims.
+        nums = measurements(unit["text"])
+        # Pure headings/questions may be nonclaims, but assertions should be classified as fact or interpretation.
+        must_anchor = needs_anchor(unit, kind) or unit["group"].startswith(("reading.", "source.", "quotation"))
+        if must_anchor and not anchors:
+            raise EvidenceError(f"주장 {uid} 원문 근거 누락")
+        if nums and kind != "fact":
+            raise EvidenceError(f"주장 {uid} 수치 사실 분류 오류")
+        refs = []
+        found_nums = set()
+        found_percents = set()
+        for link in anchors:
+            if not isinstance(link, dict):
+                raise EvidenceError("주장 근거 구조 오류")
+            key = link.get("source_key")
+            passage, assertion = normalized_text(str(link.get("passage", ""))), normalized_text(str(link.get("assertion", "")))
+            if (key not in by_key or key not in unit["source_keys"] or not assertion
+                    or assertion not in unit["text"] or len(passage) < 35 or len(passage) > 500
+                    or GAP.strip() in passage or passage not in by_key[key]["document_text"]):
+                raise EvidenceError(f"주장 {uid} 원문 또는 출처 연결 오류")
+            found_nums.update(NUMBER.findall(passage.replace(",", "")))
+            found_percents.update(x.replace(",", "") for x in PERCENT.findall(passage))
+            refs.append({"source_key": key, "passage_sha256": digest(passage), "assertion_sha256": digest(assertion)})
+        if nums - found_nums or {x.replace(",", "") for x in PERCENT.findall(unit["text"])} - found_percents:
+            raise EvidenceError(f"주장 {uid} 수치 또는 비율이 연결된 원문에 없음")
+        seen.add(uid)
+        audit.append({"id": uid, "text_sha256": digest(unit["text"]), "kind": kind, "anchors": refs})
+    if seen != set(by_id):
+        raise EvidenceError("검증되지 않은 주장 또는 문장 누락")
+    return audit
+
+
+def citation_groups(units: list[dict], audit: list[dict]) -> dict[str, list[int]]:
+    groups = defaultdict(set)
+    ids = {unit["id"]: unit["group"] for unit in units}
+    for item in audit:
+        for anchor in item["anchors"]:
+            groups[ids[item["id"]]].add(int(anchor["source_key"].split("_")[1]))
+    return {group: sorted(keys) for group, keys in groups.items()}
+
+
+def verify_claim_coverage(report: dict, audit: list[dict]) -> None:
+    units = collect_units(report)
+    expected = {u["id"]: digest(u["text"]) for u in units}
+    actual = {a["id"]: a["text_sha256"] for a in audit}
+    if not expected or len(actual) != len(audit) or actual != expected:
+        raise EvidenceError("발행 문서와 주장 검증 기록 불일치")
+    if citation_groups(units, audit) != report.get("claim_citations"):
+        raise EvidenceError("발행 문서 출처 표기와 검증 기록 불일치")

@@ -191,3 +191,58 @@ HTML/PDF·카탈로그 공개를 하지 않습니다. 통과한 리포트는 같
 기존 `OPENAI_API_KEY`를 그대로 사용하며, 필요 시 `OPENAI_RESEARCH_MODEL`과
 `OPENAI_REVIEW_MODEL` 환경변수로 모델을 지정할 수 있습니다. 웹 검색과 별도
 검토 요청이 추가되므로 API 사용량은 이전보다 늘어날 수 있습니다.
+
+
+### Automated source verification (new reports only)
+
+The generator first collects hosted web-search citations, then independently retrieves
+public HTTPS HTML/PDF documents. It rejects inaccessible documents, retail listings,
+irrelevant material and duplicate works; a separate assessment selects six sources,
+including a primary source for the case study. Source publisher, study scope, method
+and limitations are checked against the retrieved text, not just a search summary.
+After deep-dive repairs, an independent reviewer checks claims and translations and
+must supply verbatim original-document evidence for every section/source association
+and the highlighted paraphrase. Missing or unsupported evidence triggers regeneration
+or blocks publication. The Evidence JSON records retrieval URLs, timestamps, source
+classification/scope and hashes of retrieved text and review passages, without
+publishing copied document text. Evidence matching is model-assisted, not a guarantee
+of factual correctness; existing reports are unchanged.
+
+
+### Claim-level integrity gate (new reports)
+
+After document assessment and whole-report review, the generator enumerates report
+sentences, table rows, captions, notes, definitions and further-reading entries.
+An additional independent API review classifies each as fact, interpretation,
+hypothesis or nonclaim and provides exact original-document passages for assertions;
+the code rejects uncovered units, invalid source associations, fabricated passages,
+and unmatched quantitative values/percentages. Semantic support remains model-assisted.
+Reviewed references automatically produce compact numbered citations throughout new
+HTML/PDF reports. The public Evidence JSON contains audit hashes rather than copied
+passages. Publication requires a complete claim audit and matching SHA-256 hashes of
+JSON, HTML and PDF for every changed report bundle, including manual runs and staged
+promotion. Older reports are not re-rendered or retroactively revalidated.
+
+Original document retrieval is bounded (up to 24 PDF pages / 24,000 text characters,
+with selected later method/results/limitations passages). Unread portions are not
+evidence. Hidden HTML and obvious retraction notices are excluded. For a detected DOI,
+Crossref/Retraction Watch linked retraction, correction and concern notices are
+checked against the original DOI; unavailable DOI checks or adverse notices
+exclude the candidate. Sources without a DOI are marked separately. This does
+not guarantee that all retractions have been indexed (see
+https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/). The separate claim review may
+increase generation latency and API use. OPENAI_CLAIM_REVIEW_MODEL can independently
+select a review model; the existing configured model remains the default.
+
+### API usage measurements
+
+Each hosted API response is counted once, including failed validation drafts,
+repairs and independent claim review. The Actions log reports the stage, model,
+input/output/total tokens, cached/reasoning token subsets and web-search calls;
+unsuccessful requests with unavailable usage are tracked separately. The aggregate
+is added to successful generation-history entries and shown on Automation Logs.
+Failed runs retain their usage summary in the Actions job log. The pre-upgrade
+baseline is the observed 24–28 Dec 2026 logged response usage (not total billing;
+search/other calls were not all logged). Compare new full measured usage to the
+observed historical lower bound, and writing/repair/whole review to the 28 Dec
+observed comparison stage. No dollar cost is inferred from tokens alone.

@@ -1,0 +1,377 @@
+"""Retrieve public source documents independently of model-written search summaries."""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
+import http.client
+from html.parser import HTMLParser
+import io
+import ipaddress
+import json
+import re
+import socket
+import ssl
+from urllib.parse import quote, unquote, urljoin, urlsplit
+
+from .source_evidence import EvidenceError, canonical_url
+
+MAX_BYTES = 8 * 1024 * 1024
+MAX_TEXT = 24000
+GAP = " [SOURCE EXTRACT GAP] "
+TOPIC_SECTIONS = re.compile(r"\b(?:abstract|methods?|methodology|materials and methods|results?|discussion|limitations?|conclusions?)\b|초록|연구 방법|연구방법|연구 결과|연구결과|한계|결론", re.I)
+RETRACTION = re.compile(r"\b(?:retracted article|this article has been retracted|retraction notice|retraction of)\b|논문\s*철회", re.I)
+
+
+def select_document_text(text: str) -> str:
+    """Keep the introduction plus bounded passages near methods/results/limitations headings."""
+    text = normalized_text(text)
+    if len(text) <= MAX_TEXT:
+        return text
+    intervals = [(0, 7000)]
+    for match in TOPIC_SECTIONS.finditer(text):
+        if match.start() < 7000:
+            continue
+        intervals.append((max(0, match.start()-150), min(len(text), match.start()+1400)))
+        if len(intervals) >= 12:
+            break
+    intervals.append((max(0, len(text)-2000), len(text)))
+    merged = []
+    for lo, hi in sorted(intervals):
+        if merged and lo <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(hi, merged[-1][1]))
+        else:
+            merged.append((lo, hi))
+    return GAP.join(text[lo:hi] for lo, hi in merged)[:MAX_TEXT]
+RETAIL_DOMAINS = ("yes24.com", "aladin.co.kr", "kyobobook.co.kr", "amazon.com",
+                  "amazon.co.jp", "bookshop.org", "barnesandnoble.com")
+
+
+def normalized_text(text: str) -> str:
+    return " ".join(text.split())
+
+
+def public_https_target(url: str) -> tuple[str, str, str]:
+    """Validate every hop; return a pinned public IP, hostname and request path."""
+    if not canonical_url(url):
+        raise EvidenceError("invalid document URL")
+    p = urlsplit(url)
+    if p.scheme != "https" or p.port not in (None, 443):
+        raise EvidenceError("only public HTTPS documents are allowed")
+    host = p.hostname or ""
+    if any(host == d or host.endswith("." + d) for d in RETAIL_DOMAINS):
+        raise EvidenceError("retail listing is not documentary evidence")
+    addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    ips = [row[4][0] for row in addresses]
+    if not ips or any(not ipaddress.ip_address(ip).is_global for ip in ips):
+        raise EvidenceError("non-public source address")
+    # Pin the resolved IP to prevent a second DNS lookup changing the destination.
+    ip = next((ip for ip in ips if ":" not in ip), ips[0])
+    return host, ip, (p.path or "/") + ("?" + p.query if p.query else "")
+
+
+class PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, host: str, ip: str):
+        super().__init__(host, timeout=12, context=ssl.create_default_context())
+        self.ip = ip
+
+    def connect(self):
+        raw = socket.create_connection((self.ip, 443), self.timeout)
+        try:
+            self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+        except BaseException:
+            raw.close()
+            raise
+
+
+class DocumentParser(HTMLParser):
+    """Keep actual visible content and bibliographic metadata, never scripts."""
+    SKIP = {"script", "style", "noscript", "svg", "iframe", "nav", "footer", "header"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+    BREAK = {"p", "div", "section", "article", "h1", "h2", "h3", "li", "br", "tr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip = []
+        self.parts = []
+        self.meta = {}
+        self.in_title = False
+        self.title = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if self.skip:
+            if tag not in self.VOID:
+                self.skip.append(tag)
+            return
+        hidden = ("hidden" in a or str(a.get("aria-hidden", "")).lower() == "true"
+                  or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", str(a.get("style", "")), re.I)))
+        if tag in self.SKIP or hidden:
+            if tag not in self.VOID:
+                self.skip.append(tag)
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "meta":
+            key = (a.get("name") or a.get("property") or "").lower()
+            if key.startswith(("citation_", "dc.", "og:")) or key in {"description", "abstract", "author"}:
+                content = normalized_text(a.get("content") or "")[:4000]
+                if content:
+                    self.meta.setdefault(key, [])
+                    if len(self.meta[key]) < 10:
+                        self.meta[key].append(content)
+        elif tag in self.BREAK:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if tag in self.skip:
+                # Close the most recent matching skipped element; do not expose nested hidden text.
+                index = len(self.skip) - 1 - self.skip[::-1].index(tag)
+                del self.skip[index:]
+        elif tag == "title":
+            self.in_title = False
+        elif tag in self.BREAK:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.skip:
+            if self.in_title:
+                self.title.append(data)
+            else:
+                self.parts.append(data)
+
+
+def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> tuple[dict, str]:
+    if content_type == "application/pdf":
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        metadata = {"pdf_title": [str(reader.metadata.title or "")[:400]],
+                    "pdf_author": [str(reader.metadata.author or "")[:400]]} if reader.metadata else {}
+        text = "\n".join(page.extract_text() or "" for page in reader.pages[:24])
+    elif content_type in {"text/html", "application/xhtml+xml"}:
+        parser = DocumentParser()
+        try:
+            parser.feed(data.decode(charset, errors="replace"))
+        except LookupError:
+            parser.feed(data.decode("utf-8", errors="replace"))
+        metadata = parser.meta
+        metadata["page_title"] = [normalized_text(" ".join(parser.title))[:400]]
+        # Abstract/description metadata is source-provided, not a search summary.
+        abstracts = [v for key in ("citation_abstract", "dc.description", "description", "og:description", "abstract")
+                     for v in metadata.get(key, [])]
+        text = "\n".join(abstracts) + "\n" + "".join(parser.parts)
+    else:
+        raise EvidenceError("unsupported source format")
+    if RETRACTION.search(normalized_text(text)[:3500]) or any(
+            RETRACTION.search(v) for key, values in metadata.items()
+            if key in {"page_title", "citation_title", "pdf_title", "og:title"} for v in values):
+        raise EvidenceError("retracted document or retraction notice")
+    text = select_document_text(text)
+    if len(text) < 250:
+        raise EvidenceError("insufficient original document text")
+    return metadata, text
+
+
+def crossref_record_status(record: dict, doi: str) -> dict:
+    """Check the original DOI's updated-by field (Crossref / Retraction Watch)."""
+    message = record.get("message", {})
+    if record.get("status") != "ok" or message.get("DOI", "").lower() != doi.lower():
+        raise EvidenceError("Crossref DOI identity unverified")
+    updates = message.get("updated-by", [])
+    types = [str(update.get("type", "")).lower() for update in updates]
+    if any(any(term in kind for term in ("retract", "withdraw", "concern", "correction", "erratum")) for kind in types):
+        raise EvidenceError("source has retraction, correction or concern notice")
+    if any(RETRACTION.search(t) or t.lower().startswith("retracted:") for t in message.get("title", [])):
+        raise EvidenceError("Crossref retracted title")
+    return {"status": "crossref_no_linked_adverse_update", "doi": doi,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "metadata_url": "https://api.crossref.org/works/" + quote(doi, safe="/"),
+            "title": message.get("title", [])[:1], "journal": message.get("container-title", [])[:1],
+            "publisher": str(message.get("publisher", ""))[:400],
+            "language": str(message.get("language", ""))[:20],
+            "update_types": types}
+
+
+def check_doi_status(metadata: dict, url: str) -> dict:
+    doi = next(iter(metadata.get("citation_doi", [])), "").strip()
+    if not doi and (urlsplit(url).hostname or "") in {"doi.org", "dx.doi.org"}:
+        doi = unquote(urlsplit(url).path.lstrip("/"))
+    doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.I).strip()
+    if not doi:
+        return {"status": "no_doi_found"}
+    if not re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi, re.I):
+        raise EvidenceError("invalid DOI metadata")
+    host, ip, path = public_https_target("https://api.crossref.org/works/" + quote(doi, safe="/"))
+    conn = PinnedHTTPSConnection(host, ip)
+    try:
+        conn.request("GET", path, headers={"User-Agent": "GlobalKnowledgeJournal/1.0",
+            "Accept": "application/json", "Accept-Encoding": "identity"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise EvidenceError("Crossref status not verified")
+        raw = response.read(2 * 1024 * 1024 + 1)
+        if len(raw) > 2 * 1024 * 1024:
+            raise EvidenceError("Crossref metadata too large")
+        return crossref_record_status(json.loads(raw), doi)
+    finally:
+        conn.close()
+
+
+def retrieve_document(candidate: dict) -> dict:
+    url = candidate["url"]
+    for _ in range(4):
+        host, ip, path = public_https_target(url)
+        conn = PinnedHTTPSConnection(host, ip)
+        try:
+            conn.request("GET", path, headers={
+                "User-Agent": "GlobalKnowledgeJournal/1.0 (public source verification)",
+                "Accept": "text/html,application/xhtml+xml,application/pdf",
+                "Accept-Encoding": "identity",
+            })
+            response = conn.getresponse()
+            if response.status in {301, 302, 303, 307, 308}:
+                target = response.getheader("Location")
+                if not target:
+                    raise EvidenceError("redirect without target")
+                url = urljoin(url, target)
+                continue
+            if response.status != 200:
+                raise EvidenceError(f"source HTTP {response.status}")
+            if response.getheader("Content-Encoding", "identity").lower() != "identity":
+                raise EvidenceError("unsupported source compression")
+            content_type = response.headers.get_content_type()
+            if content_type not in {"text/html", "application/xhtml+xml", "application/pdf"}:
+                raise EvidenceError("unsupported source format")
+            data = response.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                raise EvidenceError("source exceeds retrieval limit")
+            metadata, text = extract_document(data, content_type, response.headers.get_content_charset() or "utf-8")
+            doi_check = check_doi_status(metadata, candidate["url"])
+            return {**candidate, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
+                    "document_sha256": hashlib.sha256(text.encode()).hexdigest(),
+                    "document_metadata": metadata, "document_text": text}
+        finally:
+            conn.close()
+    raise EvidenceError("too many redirects")
+
+
+def retrieve_candidates(candidates: list[dict]) -> list[dict]:
+    def safely_fetch(candidate):
+        try:
+            return retrieve_document(candidate)
+        except Exception:
+            # Unreachable, private, paywalled or unreadable candidates are not evidence.
+            return None
+    selected = []
+    seen_url, seen_hash, seen_doi = set(), set(), set()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for doc in pool.map(safely_fetch, candidates[:12]):
+            if doc is None:
+                continue
+            url = canonical_url(doc["document_url"])
+            digest = doc["document_sha256"]
+            doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
+            if url not in seen_url and digest not in seen_hash and (not doi or doi not in seen_doi):
+                selected.append(doc)
+                seen_url.add(url)
+                seen_hash.add(digest)
+                if doi:
+                    seen_doi.add(doi)
+    if len(selected) < 6:
+        raise EvidenceError(f"직접 읽을 수 있는 독립 원문 {len(selected)}개: 최소 6개 필요.")
+    return selected
+
+
+def select_verified_documents(documents: list[dict], assessment: dict) -> list[dict]:
+    """Require a source-specific, verbatim evidence anchor for each accepted document."""
+    allowed = {"primary_research", "official_report", "primary_document", "scholarly_review", "authoritative_reference"}
+    primary = {"primary_research", "official_report", "primary_document"}
+    if not isinstance(assessment, dict) or not isinstance(assessment.get("sources"), list):
+        raise EvidenceError("원문 출처 평가 응답이 잘못되었습니다.")
+    selected = []
+    seen = set()
+    for item in assessment["sources"]:
+        if not isinstance(item, dict):
+            continue
+        index = item.get("index")
+        if type(index) is not int or not 0 <= index < len(documents) or index in seen:
+            continue
+        doc = documents[index]
+        anchor = normalized_text(str(item.get("anchor", "")))
+        publisher = str(item.get("publisher", "")).strip()
+        scope = str(item.get("scope", "")).strip()
+        kind = item.get("kind")
+        metadata = doc.get("document_metadata", {})
+        crossref = doc.get("doi_check", {})
+        journal = next(iter(metadata.get("citation_journal_title", []) or crossref.get("journal", [])), "").strip()
+        if journal:
+            # Publisher identity is locked to publisher-provided metadata when available.
+            publisher = journal
+        actual_title = next(iter(metadata.get("citation_title", []) or crossref.get("title", [])), "")
+        if actual_title:
+            actual_words = set(re.findall(r"\w+", actual_title.casefold()))
+            cited_words = set(re.findall(r"\w+", doc["title"].casefold()))
+            if actual_words and cited_words and len(actual_words & cited_words) / min(len(actual_words), len(cited_words)) < 0.5:
+                continue
+        if (kind not in allowed or not publisher or not scope or len(anchor) < 45
+                or GAP.strip() in anchor or anchor not in doc["document_text"]):
+            continue
+        selected.append({**{k: v for k, v in doc.items() if k != "summary"}, "kind": kind, "publisher": publisher, "scope": scope,
+                         "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest()})
+        seen.add(index)
+    selected.sort(key=lambda item: item["kind"] not in primary)
+    selected = selected[:6]
+    if len(selected) != 6 or not any(item["kind"] in primary for item in selected):
+        raise EvidenceError("적합한 원문 6개와 최소 1개 1차 자료가 필요합니다.")
+    return selected
+
+
+def public_evidence(documents: list[dict]) -> list[dict]:
+    """Do not publish copied document text or full metadata descriptions."""
+    fields = {"url", "title", "summary", "document_url", "retrieved_at", "document_sha256",
+              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check"}
+    result = []
+    for doc in documents:
+        entry = {k: v for k, v in doc.items() if k in fields}
+        entry["bibliographic_metadata"] = {
+            k: v for k, v in doc.get("document_metadata", {}).items()
+            if k in {"citation_title", "citation_author", "citation_journal_title", "citation_doi",
+                     "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "pdf_title", "pdf_author"}
+        }
+        result.append(entry)
+    return result
+
+
+def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) -> None:
+    """Require independently retrieved passages for every section and highlighted paraphrase."""
+    by_key = {f"source_{i}": doc for i, doc in enumerate(documents, 1)}
+    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", [])}
+    quote = report.get("quotation", {})
+    expected["quotation"] = {k for k, d in by_key.items() if d["url"] == quote.get("source_url")}
+    covered = set()
+    audit = []
+    primary_case = False
+    anchors = verdict.get("anchors")
+    if not isinstance(anchors, list):
+        raise EvidenceError("원문 근거 검토 결과가 누락되었습니다.")
+    for check in anchors:
+        if not isinstance(check, dict) or not isinstance(check.get("passage"), str):
+            raise EvidenceError("원문 근거 검토 형식이 잘못되었습니다.")
+        field, key = check.get("field"), check.get("source_key")
+        doc = by_key.get(key)
+        anchor = normalized_text(check.get("passage", ""))
+        if (not doc or field not in expected or key not in expected[field]
+                or len(anchor) < 45 or GAP.strip() in anchor or anchor not in doc["document_text"]):
+            raise EvidenceError("검토의 원문 근거 또는 섹션 출처 연결이 잘못되었습니다.")
+        covered.add((field, key))
+        audit.append((key, {"field": field, "passage_sha256": hashlib.sha256(anchor.encode()).hexdigest()}))
+        if field == "04" and doc["kind"] in {"primary_research", "official_report", "primary_document"}:
+            primary_case = True
+    required = {(field, key) for field, keys in expected.items() for key in keys}
+    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not primary_case):
+        raise EvidenceError("모든 섹션의 출처별 원문 근거·인용 요약 및 사례의 직접 1차 근거가 필요합니다.")
+    for doc in documents:
+        doc["review_anchors"] = []
+    for key, entry in audit:
+        if entry not in by_key[key]["review_anchors"]:
+            by_key[key]["review_anchors"].append(entry)

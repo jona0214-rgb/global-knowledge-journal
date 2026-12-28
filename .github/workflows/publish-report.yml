@@ -86,6 +86,8 @@ jobs:
             exit 1
           fi
 
+          python scripts/verify_report_integrity.py --base origin/main
+
           python scripts/record_publication.py
           REPORT_DATE="$(python -c 'import json; print(json.load(open("public/latest.json", encoding="utf-8"))["date"])')"
           echo "REPORT_EFFECTIVE_DATE=$REPORT_DATE" >> "$GITHUB_ENV"

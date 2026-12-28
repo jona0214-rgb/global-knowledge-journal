@@ -839,7 +839,7 @@ def is_source_http_url(value: str) -> bool:
 
 
 def render_html(report: dict, output_path: Path):
-    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
+    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     env.tests["source_http_url"] = is_source_http_url
     template = env.get_template("report.html.j2")
     palette = get_report_palette(report.get("category", {}).get("main", ""))
@@ -1149,6 +1149,10 @@ def record_generation_timeline(
         "source_sha": os.getenv("GITHUB_SHA", ""),
     }
 
+    from report_pipeline.api_usage import LEDGER
+    if LEDGER.entries:
+        entry["api_usage"] = LEDGER.summary()
+
     history = load_json(GENERATION_HISTORY_PATH, default=[])
     if not isinstance(history, list):
         history = []
@@ -1170,6 +1174,13 @@ def record_generation_timeline(
 
 
 def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock", *, source_evidence: list[dict] | None = None):
+    from report_pipeline.claim_evidence import verify_claim_coverage
+    from report_pipeline.publication_gate import file_sha256
+    claim_audit = report.pop("_claim_audit", None)
+    if mode == "api":
+        if not source_evidence or not claim_audit:
+            raise ValueError("API report requires validated source documents and claim audit.")
+        verify_claim_coverage(report, claim_audit)
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
     report["status"] = f"published_{mode}"
@@ -1201,13 +1212,19 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             validate_pdf_page_count(staged_pdf_path)
 
         if source_evidence is not None:
+            from report_pipeline.source_documents import public_evidence
             evidence_path = report_json_path.with_name(report_json_path.name.replace("_Report.json", "_Evidence.json"))
             staged_evidence_path = staging_path / evidence_path.name
             save_json(staged_evidence_path, {
-                "method": "web_search_citations_and_model_review",
+                "method": "web_search_direct_document_claim_review_v2",
                 "verified_at": utc_now_iso(),
-                "sources": source_evidence,
+                "sources": public_evidence(source_evidence),
                 "review": "passed",
+                "claims": claim_audit,
+                "artifact_sha256": {
+                    path.name: file_sha256(path) for path in
+                    (staged_json_path, staged_html_path, staged_pdf_path)
+                },
             })
             staged_evidence_path.replace(evidence_path)
 
@@ -1938,6 +1955,17 @@ def validate_editorial_format(report: dict) -> None:
 
 
 def run_api(report_date: str | None = None):
+    from report_pipeline.api_usage import LEDGER
+    LEDGER.reset()
+    try:
+        return _run_api_impl(report_date)
+    finally:
+        # Include consumption from rejected attempts and failed runs in Actions logs.
+        if LEDGER.entries:
+            print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
+
+
+def _run_api_impl(report_date: str | None = None):
     from generate_report import (
         RetryableReportGenerationError,
         generate_report,

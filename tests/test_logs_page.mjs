@@ -31,6 +31,15 @@ const history = [
     generation_duration_seconds: 180,
     run_url: "https://github.com/example/actions/runs/1",
     publication_run_url: "https://github.com/example/actions/runs/2",
+    api_usage: {
+      totals: { total_tokens: 120000, input_tokens: 110000, output_tokens: 10000,
+        requests: 15, web_search_calls: 3, complete_response_usage: true,
+        cached_input_tokens: 1000, reasoning_output_tokens: 0, failed_requests: 0 },
+      new_verification_stages: { total_tokens: 40000 },
+      comparison: { legacy_logged_mean: {delta_tokens: 32496.8, delta_pct: 37.1},
+        legacy_20261228_comparable: {delta_tokens: 1000, delta_pct: 1} },
+      stages: {claim_review: { input_tokens: 35000, output_tokens: 5000, total_tokens: 40000, requests: 7 }},
+    },
   },
 ];
 const source = await fs.readFile(
@@ -65,4 +74,10 @@ assert.match(historyElement.innerHTML, /생성 Actions 로그/);
 assert.match(historyElement.innerHTML, /공개 Actions 로그/);
 assert.match(historyElement.innerHTML, /공개 승격 완료/);
 
+assert.match(historyElement.innerHTML, /120,000/);
+assert.match(historyElement.innerHTML, /40,000/);
+assert.match(historyElement.innerHTML, /기존 기록 평균 대비/);
+assert.match(historyElement.innerHTML, /\+37.1%/);
+assert.match(historyElement.innerHTML, /개별 주장 검증/);
+assert.match(historyElement.innerHTML, /실제 청구액 비교가 아닙니다/);
 console.log("logs_page_test=ok");

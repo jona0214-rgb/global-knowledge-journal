@@ -1,0 +1,83 @@
+"""Fail closed for new/changed report bundles before staging or public promotion."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from .claim_evidence import ALL_KEYS, KINDS, collect_units, needs_anchor, verify_claim_coverage
+from .source_evidence import EvidenceError, validate_source_bindings
+
+METHOD = "web_search_direct_document_claim_review_v2"
+DIGEST = re.compile(r"^[0-9a-f]{64}$")
+ARTIFACT = re.compile(r"^outputs/([^/]+)_(?:Report\.(?:json|html|pdf)|Evidence\.json)$")
+
+
+def file_sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_bundle(prefix: Path) -> None:
+    paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
+    evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
+    try:
+        manifest = json.loads(evidence_path.read_text(encoding="utf-8"))
+        report = json.loads(paths[0].read_text(encoding="utf-8"))
+        if manifest["method"] != METHOD or manifest["review"] != "passed":
+            raise EvidenceError("missing current claim verification")
+        if manifest["artifact_sha256"] != {path.name: file_sha256(path) for path in paths}:
+            raise EvidenceError("report JSON/HTML/PDF hash mismatch")
+        sources = manifest["sources"]
+        validate_source_bindings(report, sources)
+        if any(not DIGEST.fullmatch(source.get("document_sha256", "")) or
+               not source.get("retrieved_at") or not source.get("review_anchors")
+               or source.get("doi_check", {}).get("status") not in {
+                   "no_doi_found", "crossref_no_linked_adverse_update"} for source in sources):
+            raise EvidenceError("incomplete original-source evidence")
+        audit = manifest["claims"]
+        verify_claim_coverage(report, audit)
+        units = {unit["id"]: unit for unit in collect_units(report)}
+        for item in audit:
+            unit = units[item["id"]]
+            if item["kind"] not in KINDS:
+                raise EvidenceError("unknown claim classification")
+            if (needs_anchor(unit, item["kind"]) or
+                    unit["group"].startswith(("reading.", "source.", "quotation"))) and not item["anchors"]:
+                raise EvidenceError("unanchored claim")
+            for anchor in item["anchors"]:
+                if (anchor["source_key"] not in ALL_KEYS or anchor["source_key"] not in unit["source_keys"]
+                        or not DIGEST.fullmatch(anchor["passage_sha256"])
+                        or not DIGEST.fullmatch(anchor["assertion_sha256"])):
+                    raise EvidenceError("invalid claim evidence record")
+        html = paths[1].read_text(encoding="utf-8")
+        for numbers in report["claim_citations"].values():
+            for number in numbers:
+                if f'href="#source-{number}"' not in html or f'id="source-{number}"' not in html:
+                    raise EvidenceError("missing rendered citation link")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise EvidenceError(f"{prefix.name}: {exc}") from exc
+
+
+def verify_changed_reports(root: Path, diff_args: list[str]) -> int:
+    paths = subprocess.check_output(
+        ["git", "diff", "--name-only", "-z", *diff_args, "--", "outputs/", "public/reports.json", "public/latest.json"],
+        cwd=root, text=True,
+    ).split("\0")
+    prefixes = {match.group(1) for path in paths if (match := ARTIFACT.fullmatch(path))}
+    for name in sorted(prefixes):
+        verify_bundle(root / "outputs" / name)
+    if prefixes or "public/latest.json" in paths or "public/reports.json" in paths:
+        catalog = json.loads((root / "public/reports.json").read_text(encoding="utf-8"))
+        latest = json.loads((root / "public/latest.json").read_text(encoding="utf-8"))
+        if latest not in catalog:
+            raise EvidenceError("latest pointer is inconsistent with catalog")
+        for name in prefixes:
+            report = json.loads((root / "outputs" / (name + "_Report.json")).read_text(encoding="utf-8"))
+            items = [row for row in catalog if row.get("html_path") == f"outputs/{name}_Report.html"]
+            if (len(items) != 1 or items[0].get("pdf_path") != f"outputs/{name}_Report.pdf"
+                    or items[0].get("title") != report.get("title") or items[0].get("date") != report.get("date")):
+                raise EvidenceError(f"{name}: catalog does not match verified bundle")
+    return len(prefixes)

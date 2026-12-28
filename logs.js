@@ -42,6 +42,48 @@ function actionLink(url, label) {
     : "";
 }
 
+function formatTokens(value) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }).format(value)
+    : "-";
+}
+function formatDelta(value) {
+  return typeof value === "number" && Number.isFinite(value) ? (value > 0 ? "+" : "") + formatTokens(value) : "-";
+}
+function renderApiUsage(usage) {
+  if (!usage || !usage.totals || !usage.comparison) {
+    return '<p class="timeline-description">API 사용량: 미집계(기존 기록)</p>';
+  }
+  const total = usage.totals;
+  const legacy = usage.comparison.legacy_logged_mean;
+  const comparable = usage.comparison.legacy_20261228_comparable;
+  const extra = usage.new_verification_stages || {};
+  const stageLabels = {
+    research: "출처 검색", source_assessment: "원문 적합성 검증", writing: "리포트 작성",
+    repair: "문단 보완", whole_review: "전체 리포트 검토", claim_review: "개별 주장 검증",
+    topic_selection: "주제 후보 보충", other: "기타"
+  };
+  const rows = Object.entries(usage.stages || {}).map(([key, stage]) =>
+    `<li>${escapeHtml(stageLabels[key] || key)}: 입력 ${escapeHtml(formatTokens(stage.input_tokens))} / 출력 ${escapeHtml(formatTokens(stage.output_tokens))} / 합계 ${escapeHtml(formatTokens(stage.total_tokens))} 토큰, ${escapeHtml(formatTokens(stage.requests))}회</li>`
+  ).join("");
+  const completeness = total.complete_response_usage ? "수신한 응답의 토큰 집계 완료" : "일부 요청 사용량 미확인(하한)";
+  return `
+    <div class="timeline-usage">
+      <dl class="timeline-grid">
+        <div><dt>API 총 토큰</dt><dd>${escapeHtml(formatTokens(total.total_tokens))}</dd></div>
+        <div><dt>입력 / 출력 토큰</dt><dd>${escapeHtml(formatTokens(total.input_tokens))} / ${escapeHtml(formatTokens(total.output_tokens))}</dd></div>
+        <div><dt>API 요청 / 검색 호출</dt><dd>${escapeHtml(formatTokens(total.requests))} / ${escapeHtml(formatTokens(total.web_search_calls))}회</dd></div>
+        <div><dt>신규 검증 단계 토큰</dt><dd>${escapeHtml(formatTokens(extra.total_tokens))}</dd></div>
+        <div><dt>기존 기록 평균 대비</dt><dd>${legacy ? escapeHtml(formatDelta(legacy.delta_tokens) + " 토큰 (" + formatDelta(legacy.delta_pct) + "%)") : "-"}</dd></div>
+        <div><dt>12/28 동일 단계 대비</dt><dd>${comparable ? escapeHtml(formatDelta(comparable.delta_tokens) + " 토큰 (" + formatDelta(comparable.delta_pct) + "%)") : "-"}</dd></div>
+      </dl>
+      <p class="timeline-description">${escapeHtml(completeness)} · 기존 12/24~28 평균은 검색 등 일부 미기록 사용량을 제외한 수치입니다. 실제 청구액 비교가 아닙니다.</p>
+      <details><summary>단계별 API 사용량</summary><ul>${rows}</ul>
+        <p class="timeline-description">캐시 입력 ${escapeHtml(formatTokens(total.cached_input_tokens))} · 추론 출력 ${escapeHtml(formatTokens(total.reasoning_output_tokens))} 토큰 (전체 토큰에 포함), 요청 실패 ${escapeHtml(formatTokens(total.failed_requests))}회</p>
+      </details>
+    </div>`;
+}
+
 function renderGenerationHistory(history) {
   const entries = Array.isArray(history)
     ? history.filter((item) => item && typeof item === "object").slice(0, 30)
@@ -84,6 +126,7 @@ function renderGenerationHistory(history) {
             <div><dt>환경 준비</dt><dd>${escapeHtml(formatDuration(entry.setup_duration_seconds))}</dd></div>
             <div><dt>생성·검증</dt><dd>${escapeHtml(formatDuration(entry.generation_duration_seconds))}</dd></div>
           </dl>
+          ${renderApiUsage(entry.api_usage)}
         </article>
       `;
     })
