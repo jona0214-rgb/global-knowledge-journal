@@ -1,0 +1,51 @@
+{
+  "description": "Observed unique response metadata from 2026-12-24–28 successful generation job logs; previous web-search and some calls did not emit usage, so this is a lower bound, not total billed usage. 12/28 logging included writing, repair and whole-report review. Earlier editions did not yet have that same source review.",
+  "reports": [
+    {
+      "date": "2026-12-28",
+      "run_id": "52157683611",
+      "response_records": 7,
+      "input_tokens": 90509,
+      "output_tokens": 9235,
+      "total_tokens": 99744,
+      "generation_duration_seconds": 123
+    },
+    {
+      "date": "2026-12-27",
+      "run_id": "51994526055",
+      "response_records": 6,
+      "input_tokens": 78248,
+      "output_tokens": 8578,
+      "total_tokens": 86826,
+      "generation_duration_seconds": 107
+    },
+    {
+      "date": "2026-12-26",
+      "run_id": "51841715548",
+      "response_records": 6,
+      "input_tokens": 75678,
+      "output_tokens": 8739,
+      "total_tokens": 84417,
+      "generation_duration_seconds": 97
+    },
+    {
+      "date": "2026-12-25",
+      "run_id": "51659978093",
+      "response_records": 6,
+      "input_tokens": 74793,
+      "output_tokens": 8587,
+      "total_tokens": 83380,
+      "generation_duration_seconds": 88
+    },
+    {
+      "date": "2026-12-24",
+      "run_id": "51593375397",
+      "response_records": 6,
+      "input_tokens": 74313,
+      "output_tokens": 8836,
+      "total_tokens": 83149,
+      "generation_duration_seconds": 139
+    }
+  ],
+  "comparable_date": "2026-12-28"
+}

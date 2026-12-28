@@ -18,6 +18,7 @@ from report_pipeline.json_store import save_json_atomic
 from report_pipeline.source_evidence import EvidenceError, extract_evidence, validate_source_bindings
 from report_pipeline.source_documents import retrieve_candidates, select_verified_documents, validate_review_anchors
 from report_pipeline.claim_evidence import collect_units, validate_claim_batch, citation_groups
+from report_pipeline.api_usage import LEDGER, elapsed
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -375,13 +376,18 @@ def call_openai_with_transient_retries(
         raise ValueError("OPENAI_RETRY_BASE_SECONDS는 0 이상이어야 합니다.")
 
     for attempt_index in range(retry_count + 1):
+        started = time.monotonic()
         try:
-            return operation()
-        except APITimeoutError:
+            response = operation()
+            LEDGER.response(operation_name, response, elapsed(started))
+            return response
+        except APITimeoutError as exc:
+            LEDGER.error(operation_name, exc, elapsed(started))
             # 요청당 제한이 600초이므로 시간 초과를 반복하면 job 제한을 넘는다.
             # 타임아웃은 호출부의 명확한 오류 안내로 즉시 넘긴다.
             raise
         except TRANSIENT_OPENAI_ERRORS as exc:
+            LEDGER.error(operation_name, exc, elapsed(started))
             if attempt_index >= retry_count:
                 raise RuntimeError(
                     f"{operation_name}의 일시적 오류가 재시도 후에도 계속되었습니다: "
@@ -398,6 +404,9 @@ def call_openai_with_transient_retries(
                 f"{attempt_index + 1}/{retry_count}"
             )
             time.sleep(delay_seconds)
+        except Exception as exc:
+            LEDGER.error(operation_name, exc, elapsed(started))
+            raise
 
     raise RuntimeError(f"{operation_name} 재시도 흐름이 비정상 종료되었습니다.")
 

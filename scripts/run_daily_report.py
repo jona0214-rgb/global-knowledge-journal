@@ -1149,6 +1149,10 @@ def record_generation_timeline(
         "source_sha": os.getenv("GITHUB_SHA", ""),
     }
 
+    from report_pipeline.api_usage import LEDGER
+    if LEDGER.entries:
+        entry["api_usage"] = LEDGER.summary()
+
     history = load_json(GENERATION_HISTORY_PATH, default=[])
     if not isinstance(history, list):
         history = []
@@ -1951,6 +1955,17 @@ def validate_editorial_format(report: dict) -> None:
 
 
 def run_api(report_date: str | None = None):
+    from report_pipeline.api_usage import LEDGER
+    LEDGER.reset()
+    try:
+        return _run_api_impl(report_date)
+    finally:
+        # Include consumption from rejected attempts and failed runs in Actions logs.
+        if LEDGER.entries:
+            print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
+
+
+def _run_api_impl(report_date: str | None = None):
     from generate_report import (
         RetryableReportGenerationError,
         generate_report,

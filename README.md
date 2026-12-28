@@ -233,3 +233,16 @@ not guarantee that all retractions have been indexed (see
 https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/). The separate claim review may
 increase generation latency and API use. OPENAI_CLAIM_REVIEW_MODEL can independently
 select a review model; the existing configured model remains the default.
+
+### API usage measurements
+
+Each hosted API response is counted once, including failed validation drafts,
+repairs and independent claim review. The Actions log reports the stage, model,
+input/output/total tokens, cached/reasoning token subsets and web-search calls;
+unsuccessful requests with unavailable usage are tracked separately. The aggregate
+is added to successful generation-history entries and shown on Automation Logs.
+Failed runs retain their usage summary in the Actions job log. The pre-upgrade
+baseline is the observed 24–28 Dec 2026 logged response usage (not total billing;
+search/other calls were not all logged). Compare new full measured usage to the
+observed historical lower bound, and writing/repair/whole review to the 28 Dec
+observed comparison stage. No dollar cost is inferred from tokens alone.
