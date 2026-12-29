@@ -16,6 +16,7 @@ import ssl
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
+from .case_evidence import qualified_case, has_case, valid_case, empty_case
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 24000
@@ -333,12 +334,13 @@ def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
 
 def finalize_verified_documents(documents: list[dict]) -> list[dict]:
     selected = unique_documents(documents)
-    if len(selected) < 6 or not any(item["kind"] in DIRECT_SOURCE_KINDS for item in selected):
-        raise EvidenceError("적합한 원문 6개와 사례의 직접 1차 근거가 필요합니다.")
-    chosen = selected[:6]
-    if not any(item["kind"] in DIRECT_SOURCE_KINDS for item in chosen):
-        chosen[-1] = next(item for item in selected[6:] if item["kind"] in DIRECT_SOURCE_KINDS)
-    return chosen
+    case = qualified_case(selected)
+    if len(selected) < 6 or not case:
+        raise EvidenceError("적합한 원문 6개와 검증된 실제 사례 근거가 필요합니다.")
+    # Lock exactly one case, reserving both corroborating originals when necessary.
+    chosen = case + [doc for doc in selected if doc not in case][:6-len(case)]
+    # Keep the original selection ordering for stable source keys.
+    return [doc if doc in case else {**doc, "case_evidence": empty_case()} for doc in selected if doc in chosen]
 
 
 def select_verified_documents(documents: list[dict], assessment: dict, *, require_complete: bool = True) -> list[dict]:
@@ -355,6 +357,7 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
             continue
         doc = documents[index]
         anchor = normalized_text(str(item.get("anchor", "")))
+        case = item.get("case_evidence", empty_case())
         publisher = str(item.get("publisher", "")).strip()
         scope = str(item.get("scope", "")).strip()
         kind = item.get("kind")
@@ -371,11 +374,12 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
             if actual_words and cited_words and len(actual_words & cited_words) / min(len(actual_words), len(cited_words)) < 0.5:
                 continue
         if (kind not in SOURCE_KINDS or not publisher or not scope or len(anchor) < 45
-                or GAP.strip() in anchor or anchor not in doc["document_text"]):
+                or len(anchor) > 240 or GAP.strip() in anchor or anchor not in doc["document_text"]
+                or not valid_case(case, kind)):
             continue
         anchor_start = doc["document_text"].find(anchor)
-        selected.append({**{k: v for k, v in doc.items() if k != "summary"}, "kind": kind, "publisher": publisher, "scope": scope,
-                         "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest(),
+        selected.append({**{k: v for k, v in doc.items() if k not in {"summary", "case_hint"}}, "kind": kind, "publisher": publisher, "scope": scope,
+                         "case_evidence": case, "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest(),
                          "qualification_anchor_start": anchor_start, "qualification_anchor_end": anchor_start + len(anchor)})
         seen.add(index)
     return finalize_verified_documents(selected) if require_complete else selected
@@ -384,7 +388,7 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
 def public_evidence(documents: list[dict]) -> list[dict]:
     """Do not publish copied document text or full metadata descriptions."""
     fields = {"url", "title", "discovery", "document_url", "retrieved_at", "document_sha256",
-              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check"}
+              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check", "case_evidence"}
     result = []
     for doc in documents:
         entry = {k: v for k, v in doc.items() if k in fields}
@@ -406,7 +410,7 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
     expected["quotation"] = {k for k, d in by_key.items() if d["url"] == quote.get("source_url")}
     covered = set()
     audit = []
-    primary_case = False
+    case_documents = []
     anchors = verdict.get("anchors")
     if not isinstance(anchors, list):
         raise EvidenceError("원문 근거 검토 결과가 누락되었습니다.")
@@ -425,11 +429,11 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
         if "passage_id" in check:
             entry.update({k: check[k] for k in ("passage_id", "start", "end")})
         audit.append((key, entry))
-        if field == "04" and doc["kind"] in DIRECT_SOURCE_KINDS:
-            primary_case = True
+        if field == "04" and doc not in case_documents:
+            case_documents.append(doc)
     required = {(field, key) for field, keys in expected.items() for key in keys}
-    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not primary_case):
-        raise EvidenceError("모든 섹션의 출처별 원문 근거·인용 요약 및 사례의 직접 1차 근거가 필요합니다.")
+    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not has_case(case_documents)):
+        raise EvidenceError("모든 섹션의 출처별 원문 근거·인용 요약 및 검증된 실제 사례 근거가 필요합니다.")
     for doc in documents:
         doc["review_anchors"] = []
     for key, entry in audit:

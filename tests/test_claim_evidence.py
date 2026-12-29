@@ -102,6 +102,34 @@ class ClaimTests(unittest.TestCase):
             evidence_file.write_text(json.dumps(manifest), encoding="utf-8")
             with self.assertRaisesRegex(EvidenceError, "case study has no direct"):
                 verify_bundle(prefix)
+            # Current case-policy manifest can admit independent secondary case
+            # sources but not source type alone or a missing second anchor.
+            b_sources = copy.deepcopy(DOCS)
+            b_report = copy.deepcopy(report)
+            b_report["sections"][0]["source_keys"] = ["source_1", "source_2"]
+            for i, source in enumerate(b_sources):
+                source["case_evidence"] = {"role":"context","name":"","origin":""}
+                if i < 2:
+                    source.update(kind="editorial_report", publisher=f"Publisher {i}",
+                                  url=f"https://publisher{i}.org/case", document_sha256=str(i+1)*64,
+                                  case_evidence={"role":"secondary","name":"Named case","origin":f"Origin {i}"})
+                    b_report["sources"][i].update(url=source["url"],publisher=source["publisher"])
+            b_report["quotation"]["source_url"] = b_sources[0]["url"]
+            b_units = collect_units(b_report)
+            b_audit = []
+            for unit in b_units:
+                b_audit.extend(validate_claim_batch([unit], b_sources, self.verdict(unit)))
+            b_report["claim_citations"] = citation_groups(b_units,b_audit)
+            files[0].write_text(json.dumps(b_report), encoding="utf-8")
+            b_manifest = {**manifest,"case_evidence_version":1,"claims":b_audit,"sources":b_sources,
+                          "artifact_sha256":{f.name:file_sha256(f) for f in files}}
+            evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
+            verify_bundle(prefix, require_case_policy=True)
+            b_sources[1]["case_evidence"]["origin"] = b_sources[0]["case_evidence"]["origin"]
+            evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
+            with self.assertRaisesRegex(EvidenceError,"independent corroboration"):
+                verify_bundle(prefix, require_case_policy=True)
+            files[0].write_text(json.dumps(report), encoding="utf-8")
             manifest["sources"] = DOCS
             evidence_file.write_text(json.dumps(manifest), encoding="utf-8")
             files[1].write_text("tampered", encoding="utf-8")

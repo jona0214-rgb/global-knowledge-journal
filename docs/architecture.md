@@ -22,7 +22,7 @@ The following are derived and must not be edited by hand:
 
 ## Publication boundary
 
-1. Select the daily taxonomy topic, discover candidates from search metadata, retrieve and qualify six distinct originals (including direct case evidence), and generate against the locked source packet.
+1. Select the daily taxonomy topic, discover candidates from search metadata, retrieve and qualify six distinct originals (including a verified named case with primary evidence or two independent corroborating secondary originals), and generate against the locked source packet.
 2. Normalize and validate the report body, independently review section links and all claim-level anchors.
 3. Render HTML and PDF into a temporary directory.
 4. Validate the PDF page count.

@@ -1218,6 +1218,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             save_json(staged_evidence_path, {
                 "method": "web_search_direct_document_claim_review_v2",
                 "passage_index_version": 1,
+                "case_evidence_version": 1,
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),
                 "review": "passed",

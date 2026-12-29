@@ -31,7 +31,8 @@ def doc(i):
 
 def decision(index, anchor=ANCHOR, kind="primary_document", reason="accepted"):
     return {"index": index, "kind": kind, "publisher": "Journal", "scope": "Wetland observations",
-            "anchor": anchor, "reason": reason}
+            "anchor": anchor, "reason": reason,
+            "case_evidence": {"role":"firsthand","name":"Wetland field survey","origin":"Journal"} if kind=="primary_document" else {"role":"context","name":"","origin":""}}
 
 
 class SourceAssessmentTests(unittest.TestCase):

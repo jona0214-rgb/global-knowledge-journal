@@ -22,14 +22,14 @@ runner's temporary directory. The workflow obtains its own restricted
 - `source_registry.json`: date, hashed exact topic/category selection,
   qualification policy/model fingerprint, producer run/attempt. Each eligible
   public source entry contains canonical source/final URL, title, publisher,
-  source kind, DOI/status, qualified-at, original extracted text digest,
+  source kind and explicit case role/name/origin, DOI/status, qualified-at, original extracted text digest,
   bibliographic identity digest, qualification anchor SHA-256 and exact original
   offsets, last-selected flag. All eligible candidates are retained (up to 72),
   not only the six selected. Entries expire three days after **original**
   qualification, not every revalidation.
 - `recovery_state.json`: matching context, registry file hash, last phase and
-  controlled error code/type, missing source/direct-case count, attempted clean
-  URLs and status, search routes/counts, attempt numbers, source reuse metrics,
+  controlled error code/type, missing source/case count, attempted safe public
+  URLs or hash-only identities and controlled URL/rejection reasons, search routes/counts, attempt numbers, source reuse metrics,
   recorded API usage by unique run+attempt and cumulative observed totals.
 
 Files are saved atomically after discovered batches, successful compact
@@ -38,7 +38,7 @@ source selection and each major subsequent phase. The job uploads the two
 files on normal success or failure, including writer/reviewer/PDF failures.
 The files are outside repository and report output folders. No raw document,
 copied source passage, search response, manuscript, scope text, API token,
-signed/query URL, or full metadata is uploaded. The old diagnostic artifact is
+signed/credential/unknown query URL, or full metadata is uploaded. Known public document selectors are allowed only on explicit public routes with narrow value validation. The old diagnostic artifact is
 not a source registry and is not consumed by this feature.
 
 A process/runner abruptly killed before artifact upload may lose the latest
@@ -63,7 +63,7 @@ remain separate.
    independent newer run that did not see older candidates does not silently
    erase them. Usage totals de-duplicate by run ID and attempt; missing historical
    records are not counted as zero billed usage.
-3. Restore selected originals first and prioritize direct sources, re-read up to
+3. Restore selected originals first and prioritize case-qualified sources, re-read up to
    twelve candidates in two bounded batches from the actual publicly accessible
    source using existing pinned public HTTPS retrieval. The source title is
    derived from current publisher metadata, not blindly supplied from the cache.
@@ -75,15 +75,22 @@ remain separate.
    evidence for a claim. Changed readable originals go through existing paid
    source qualification only if unchanged originals cannot supply the required
    set. Inaccessible/withdrawn/retracted/identity-unverified originals are not
-   used. Query URLs are conservatively excluded from persistent storage to avoid
-   leaking access credentials; live research can still retrieve valid public
-   URLs according to existing policy.
+   used. Cache schema v3 normalizes tracking-only parameters such as utm_source
+   and gclid, preserves only explicitly permitted public document selectors
+   (route and value grammar), and rejects unsafe, ambiguous or unknown
+   parameters. A changed normalized destination is never treated as the
+   proven original: re-fetch from the safe cached URL and compare original
+   digest, bibliographic identity, DOI and exact anchor. Original live
+   retrieval is unchanged. A blocked URL is represented in state by its
+   SHA-256 and controlled reason only, never sent to search history. See
+   [URL policy](cache-url-policy.md).
 4. Deduplicate canonical URL, original hash and DOI using the existing gate.
-   If six distinct qualified originals with at least one direct case source
-   are obtained, return immediately without a paid search/qualification call.
+   If six distinct qualified originals with a verified real case (one A-grade
+   original or two independent B-grade accounts of the same case) are obtained,
+   return immediately without a paid search/qualification call.
    Otherwise direct remaining search toward deficient roles; with six or more
-   qualified context sources but zero direct cases, search only original case
-   documents/official records/firsthand reporting. Prior search status is
+   qualified context sources but no verified case, search the named case and
+   missing firsthand or independent corroborating documents. Prior search status is
    guidance, not proof or permanent blacklist. The existing maximum 36
    different URL retrievals includes restored candidates, two hosted search
    rounds and external metadata fallback.

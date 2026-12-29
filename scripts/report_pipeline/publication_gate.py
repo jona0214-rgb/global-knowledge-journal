@@ -10,6 +10,7 @@ import subprocess
 from .claim_evidence import ALL_KEYS, KINDS, collect_units, needs_anchor, verify_claim_coverage
 from .source_evidence import EvidenceError, validate_source_bindings
 from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS
+from .case_evidence import has_case, valid_case
 
 METHOD = "web_search_direct_document_claim_review_v2"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -50,7 +51,7 @@ def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
             or not any(field == "quotation" for field, _ in covered)):
         raise EvidenceError("indexed section evidence coverage mismatch")
 
-def verify_bundle(prefix: Path) -> None:
+def verify_bundle(prefix: Path, *, require_case_policy=False) -> None:
     paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
     evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
     try:
@@ -69,10 +70,16 @@ def verify_bundle(prefix: Path) -> None:
             raise EvidenceError("incomplete original-source evidence")
         if any(section.get("id") == "04" for section in report.get("sections", [])):
             case = next(section for section in report["sections"] if section.get("id") == "04")
-            if not any(source["kind"] in DIRECT_SOURCE_KINDS
-                       and f"source_{i}" in case.get("source_keys", [])
-                       and any(anchor.get("field") == "04" for anchor in source["review_anchors"])
-                       for i, source in enumerate(sources, 1)):
+            case_sources = [source for i, source in enumerate(sources, 1)
+                            if f"source_{i}" in case.get("source_keys", [])
+                            and any(anchor.get("field") == "04" for anchor in source["review_anchors"])]
+            version = manifest.get("case_evidence_version")
+            if version == 1 and type(version) is int:
+                if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or not has_case(case_sources):
+                    raise EvidenceError("case study lacks qualified same-case original or independent corroboration")
+            elif require_case_policy or version is not None:
+                raise EvidenceError("missing current case evidence policy")
+            elif not any(s["kind"] in DIRECT_SOURCE_KINDS for s in case_sources):
                 raise EvidenceError("case study has no direct original-source review anchor")
         index_version = manifest.get("passage_index_version")
         if index_version is not None:
@@ -112,7 +119,7 @@ def verify_changed_reports(root: Path, diff_args: list[str]) -> int:
     ).split("\0")
     prefixes = {match.group(1) for path in paths if (match := ARTIFACT.fullmatch(path))}
     for name in sorted(prefixes):
-        verify_bundle(root / "outputs" / name)
+        verify_bundle(root / "outputs" / name, require_case_policy=True)
     if prefixes or "public/latest.json" in paths or "public/reports.json" in paths:
         catalog = json.loads((root / "public/reports.json").read_text(encoding="utf-8"))
         latest = json.loads((root / "public/latest.json").read_text(encoding="utf-8"))
