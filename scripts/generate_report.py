@@ -24,6 +24,7 @@ from report_pipeline.source_assessment import (
     MAX_EXPANDED_DOCUMENTS, json_size,
 )
 from report_pipeline.case_evidence import CASE_POLICY, case_candidates, qualified_case, has_case
+from report_pipeline.provisional_case import enabled as provisional_case, POLICY as PROVISIONAL_POLICY
 from report_pipeline.source_qualification import QualificationIndex, qualification_schema, unique_object, RECOVERY_CHARS
 from report_pipeline.external_discovery import discover_external_candidates
 from report_pipeline.source_search_policy import (search_phase, case_type, case_lead_title, language_counts,
@@ -736,7 +737,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
     assessment_budget = {"remaining_expansions": MAX_EXPANDED_DOCUMENTS, "remaining_repairs": 1, "remaining_recovery_chars": RECOVERY_CHARS}
     max_attempted = MAX_RETRIEVALS  # shared bound, includes cache and every route
     def direct_missing():
-        return not has_case(qualified)
+        return not provisional_case() and not has_case(qualified)
 
     def gap_feedback():
         prefix = (f"Attempted {len(attempted)} distinct URLs, read {len(observed_documents)} distinct documents, "
@@ -759,7 +760,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             "search_rounds": search_rounds, "external_discovery_used": external_used,
             "attempted": len(attempted), "readable_distinct": len(observed_documents),
             "qualified": len(qualified), "selected": len(selected),
-            "case_grade": "A" if len(qualified_case(qualified)) == 1 else "B",
+            "case_grade": "A" if len(qualified_case(qualified)) == 1 else "B" if qualified_case(qualified) else "pending_provisional",
             "qualified_original_language_groups": language_counts(qualified),
             "selected_original_language_groups": language_counts(selected),
             "cache_revalidated": recovery.revalidation_count if recovery else 0,
@@ -921,8 +922,8 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                         "use the actual names, actor, place, year and original report terms in focused follow-up search. "
                         "For case_only with case_targets, seek the original or independent corroboration of that named case. "
                         "Unverified_case_search_hints are solely query leads, never facts. If no leads exist, search for a "
-                        "documented event/project/study in the category, then a specific named case. "
-                        "For context_gaps, search ONLY missing contextual facets around the verified case/topic. "
+                        "documented event/project/study in the category, then a specific named case. " +
+                        ("For context_gaps, search ONLY missing contextual facets around the verified case/topic. " if not provisional_case() else "For context_gaps in this provisional trial, search credible original documents covering the mechanism, field observations, limitations and a named real wetland project; use separate Korean and English original-language search queries. A/B case prequalification is not required. ") +
                         "For case_and_context, use separate case-first and background query slots, not a generic combined query; "
                         "prioritize actual case records and use the remaining slot for missing context only. "
                         "Search internationally: issue distinct Korean and English queries where useful, plus the relevant "
@@ -945,6 +946,17 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             ), "리포트 웹 검색 근거 수집")
         try:
             candidates, stats = discover_candidates(response, limit=60)
+            if provisional_case() and round_index == 0:
+                # Previously inspected original URLs are leads only; fetch and qualify anew.
+                candidates = [{"url": "https://www.suncheon.go.kr/kr/news/0006/0001/?mode=view&seq=67415", "title": ""},
+                              {"url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200160", "title": ""},
+                              {"url": "https://www.epa.gov/wetlands/why-are-wetlands-important", "title": ""},
+                              {"url": "https://www.ramsar.org/about/our-mission/importance-wetlands", "title": ""},
+                              {"url": "https://www.sfwmd.gov/our-work/kissimmee-river", "title": ""},
+                              {"url": "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge", "title": ""},
+                              {"url": "https://www.coast.noaa.gov/states/stories/southbridge-wetlands.html", "title": ""},
+                              {"url": "https://water.usgs.gov/nwsum/WSP2425/functions.html", "title": ""}] + candidates
+                print("Provisional assisted discovery: 8 independently located candidate leads; normal original retrieval and qualification required.")
             if direct_missing():
                 candidates = prioritize_case_candidates(candidates, case_candidates(qualified) or search_hints)
                 search_hints = list(dict.fromkeys(discovery_case_hints(candidates)+search_hints))[:4]
@@ -986,8 +998,8 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
     print("Source original language groups: "+json.dumps(language_counts(qualified),ensure_ascii=False))
     failure = EvidenceError(
         f"출처 수집 종료: 적합 원문 {len(qualified)}개, 실제 사례 후보 "
-        f"{sum(d.get('case_evidence', {}).get('role') in {'firsthand', 'secondary'} for d in qualified)}개. "
-        "6개 적격 원문과 검증된 실제 사례 근거를 충족하지 못해 작성·발행을 중단합니다."
+        f"{sum(d.get('case_evidence', {}).get('role') in {'firsthand', 'secondary'} for d in qualified)}개. " +
+        ("6개 적격 원문을 충족하지 못해 임시 검토본도 작성하지 않습니다." if provisional_case() else "6개 적격 원문과 검증된 실제 사례 근거를 충족하지 못해 작성·발행을 중단합니다.")
     )
     failure.code = ("source_gate_missing_count_and_direct" if len(qualified)<6 and direct_missing()
                     else "source_gate_missing_direct" if direct_missing() else "source_gate_missing_count")
@@ -1051,7 +1063,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
                         "prefer a foreign-language original when suitable, without forcing language or inventing attribution. "
                         "Return focus (Korean, concise, proposed claims and limitations) and one to eight "
                         "directly supporting anchors with source_key and exact passage_id from the input per field. "
-                        "Use all six sources where relevant. " + CASE_POLICY + " "
+                         "Use all six sources where relevant. " + (PROVISIONAL_POLICY if provisional_case() else CASE_POLICY) + " "
                         "No invented facts or evidence. If evidence is insufficient return an empty anchors array "
                         "for that field; do not invent references. Use ONLY supplied passages; no search summaries.")},
                     {"role": "user", "content": json.dumps({"topic": topic, "documents": packet}, ensure_ascii=False)},
@@ -1121,7 +1133,7 @@ def review_report_evidence(report: dict, evidence: list[dict]) -> None:
         "a related topic or review is not direct evidence. A meerkat experiment cannot support an elephant GPS finding. "
         "Reject causal/quantitative claims where evidence only suggests association. For every cited source_key of "
         "each section ID and quotation supply one or more directly supporting exact passage_id(s) from the supplied "
-        "[id, passage] arrays. Do not copy or synthesize passages. " + CASE_POLICY + " "
+        "[id, passage] arrays. Do not copy or synthesize passages. " + (PROVISIONAL_POLICY if provisional_case() else CASE_POLICY) + " "
         "Reject unsupported or overstated facts, irrelevant sources, misattributions, fabricated readings, "
         "speculation as fact, and mismatched translations. Check Korean narrative and bilingual paraphrase against the actual foreign-language originals: "
         "preserve subject, numbers/units, uncertainty, comparison, conditions, negation and causal limits, and preserve native source titles/attribution. "
@@ -1241,11 +1253,13 @@ def generate_report_with_api(
         "Use approved sources in the given source_1 to source_6 order, including exact titles, URLs and verified publishers. "
         "Only document_text and document_metadata support facts; never rely on model-generated search summaries. Choose only source_keys actually supporting each section. "
         "Match the specific subject/event, period, setting, method and limitations as applicable. "
-        + CASE_POLICY + " Do not invent instruments or measurements. "
+        + (PROVISIONAL_POLICY if provisional_case() else CASE_POLICY) + " Do not invent instruments or measurements. "
         "Use paraphrase only, not direct quotes; preserve the original language and Korean translation. "
         "Cite only sources supporting each section. Further reading and named works must come from the packet. "
         "Use all six sources where genuinely relevant, and avoid unsupported details even to meet length requirements. Separate established facts from interpretation and hypothetical analysis. Qualify conclusions; if a datum is not supported, omit it or explain the limitation instead."
     )
+    if provisional_case():
+        user_prompt += "\n\n" + PROVISIONAL_POLICY
     plan_index = PassageIndex(evidence)
     planned_passages = {link["passage_id"]: plan_index.resolve(
         link["source_key"], link["passage_id"], field=field).text

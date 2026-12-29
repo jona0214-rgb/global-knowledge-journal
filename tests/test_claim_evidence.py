@@ -144,6 +144,15 @@ class ClaimTests(unittest.TestCase):
             evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
             with self.assertRaisesRegex(EvidenceError,"independent corroboration"):
                 verify_bundle(prefix, require_case_policy=True)
+            # Provisional case-only bypass is opt-in, hash-bound, and never normal publication.
+            b_report["status"]="provisional_case_review_pending"
+            b_manifest["provisional_case_review_pending"]=True
+            files[0].write_text(json.dumps(b_report),encoding="utf-8")
+            b_manifest["artifact_sha256"]={f.name:file_sha256(f) for f in files}
+            evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
+            with self.assertRaisesRegex(EvidenceError,"must never enter normal publication"):
+                verify_bundle(prefix,require_case_policy=True,require_identity_policy=True)
+            verify_bundle(prefix,require_case_policy=True,require_identity_policy=True,allow_provisional=True)
             files[0].write_text(json.dumps(report), encoding="utf-8")
             manifest["sources"] = DOCS
             evidence_file.write_text(json.dumps(manifest), encoding="utf-8")

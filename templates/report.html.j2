@@ -991,6 +991,7 @@ th {
 
   <section class="cover keep-together">
     <p class="journal-label">GLOBAL KNOWLEDGE JOURNAL / {{ report.category.main }} · {{ report.category.middle }}</p>
+    {% if report.status == "provisional_case_review_pending" %}<p style="color:#963d1d;font-weight:700">임시 검토본 · 사례 출처의 A/B 독립성 검증은 별도 진행 예정</p>{% endif %}
     <h1>{{ report.title }}{{ claim_refs("title") }}</h1>
     <p class="subtitle">{{ report.subtitle }}{{ claim_refs("subtitle") }}</p>
 

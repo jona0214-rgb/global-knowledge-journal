@@ -1,0 +1,93 @@
+name: Journal provisional case-review preview
+on:
+  push:
+    branches: [codex/provisional-case-report-20261229]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      REPORT_DATE: "2026-12-29"
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MODE: api
+      REPORT_VALIDATION_RETRIES: "0"
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_OUTPUT_TOKENS: "24000"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "2"
+      REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/provisional-source-state
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Verify default and provisional case-only behavior before paid generation
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Prepare Korean font
+        run: |
+          python scripts/report_pipeline/pdf_fonts.py "$RUNNER_TEMP/NotoSansKR-VF.ttf"
+          echo "REPORT_PDF_FONT=$RUNNER_TEMP/NotoSansKR-VF.ttf" >> "$GITHUB_ENV"
+      - run: python -m playwright install chromium
+      - name: Single isolated API generation
+        env:
+          REPORT_PROVISIONAL_CASE: "1"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from report_pipeline.provisional_case import enabled
+          from run_daily_report import select_topic, load_json, TOPIC_DB_PATH, run_api
+          assert enabled()
+          topic = select_topic(load_json(TOPIC_DB_PATH, default={}))
+          assert topic.get("topic") == "습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          run_api("2026-12-29")
+          PY
+      - name: Verify preview bundle and normal publication rejection
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          import os, shutil, json
+          from report_pipeline.publication_gate import verify_bundle, EvidenceError
+          from pypdf import PdfReader
+          files=list(Path("outputs").glob("20261229_*_Report.json"))
+          assert len(files)==1
+          prefix=files[0].with_name(files[0].name.removesuffix("_Report.json"))
+          verify_bundle(prefix,require_case_policy=True,require_identity_policy=True,allow_provisional=True)
+          try:
+              verify_bundle(prefix,require_case_policy=True,require_identity_policy=True)
+          except EvidenceError as e:
+              assert "provisional preview must never enter normal publication" in str(e)
+          else:
+              raise AssertionError("Provisional report must not pass regular gate")
+          out=Path(os.environ["RUNNER_TEMP"])/"provisional-report"
+          out.mkdir()
+          for ext in ("_Report.json","_Report.html","_Report.pdf","_Evidence.json"):
+              shutil.copyfile(str(prefix)+ext,out/(prefix.name+ext))
+          report=json.loads(files[0].read_text(encoding="utf-8"))
+          assert report["status"]=="provisional_case_review_pending"
+          print("Provisional bundle passed; production gate rejected; PDF pages:", len(PdfReader(str(prefix)+"_Report.pdf").pages))
+          PY
+      - name: Upload isolated report preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-provisional-preview-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/provisional-report/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save isolated source-state metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-provisional-source-state-${{ github.run_id }}-1
+          path: |
+            ${{ runner.temp }}/provisional-source-state/upload/source_registry.json
+            ${{ runner.temp }}/provisional-source-state/upload/recovery_state.json
+          if-no-files-found: ignore
+          retention-days: 7

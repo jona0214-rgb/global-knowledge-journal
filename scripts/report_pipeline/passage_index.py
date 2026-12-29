@@ -11,6 +11,7 @@ import re
 
 from .source_documents import GAP
 from .case_evidence import qualified_case, has_case
+from .provisional_case import enabled as provisional_case
 from .source_evidence import EvidenceError
 from .source_assessment import BIBLIOGRAPHY, preview_text
 
@@ -195,7 +196,7 @@ def validate_plan(plan, index: PassageIndex, shown: set[str]) -> dict:
                 raise ReviewResponseError("plan_duplicate_anchor", field, key)
             seen.add(p.id)
             field_keys.add(key)
-        if field == "04" and not has_case([index.documents[k] for k in field_keys]):
+        if field == "04" and not provisional_case() and not has_case([index.documents[k] for k in field_keys]):
             raise ReviewResponseError("plan_no_direct_case", field)
         if field == "quotation" and len(field_keys) != 1:
             raise ReviewResponseError("plan_quotation_source_count", field)
@@ -234,7 +235,7 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
     for field, keys in expected.items():
         if not keys:
             raise UnsupportedEvidenceError(f"원고 출처 연결 누락: {field}", code="draft_source_missing", field=field)
-    if "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
+    if "04" in expected and not provisional_case() and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
         raise UnsupportedEvidenceError("원고 검증된 실제 사례 근거 누락: 04", code="draft_case_direct_source_missing", field="04")
     if not isinstance(value.get("anchors"), list):
         raise ReviewResponseError("whole_anchors_missing")

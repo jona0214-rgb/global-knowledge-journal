@@ -17,6 +17,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
+from .provisional_case import enabled as provisional_case
 from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record
 from .source_similarity import text_fingerprint, near_duplicate
 from .text_integrity import decode_html, usable_text
@@ -378,12 +379,12 @@ def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
 def finalize_verified_documents(documents: list[dict]) -> list[dict]:
     selected = unique_documents(documents)
     case = qualified_case(selected)
-    if len(selected) < 6 or not case:
+    if len(selected) < 6 or (not case and not provisional_case()):
         raise EvidenceError("적합한 원문 6개와 검증된 실제 사례 근거가 필요합니다.")
     # Lock exactly one case, reserving both corroborating originals when necessary.
     chosen = choose_context_with_language(selected, case)
     # Keep the original selection ordering for stable source keys.
-    return [doc if doc in case else {**doc, "case_evidence": empty_case()} for doc in selected if doc in chosen]
+    return [doc if doc in case or provisional_case() else {**doc, "case_evidence": empty_case()} for doc in selected if doc in chosen]
 
 
 def select_verified_documents(documents: list[dict], assessment: dict, *, require_complete: bool = True) -> list[dict]:
@@ -475,7 +476,7 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
         if field == "04" and doc not in case_documents:
             case_documents.append(doc)
     required = {(field, key) for field, keys in expected.items() for key in keys}
-    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not has_case(case_documents)):
+    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not provisional_case() and not has_case(case_documents)):
         raise EvidenceError("모든 섹션의 출처별 원문 근거·인용 요약 및 검증된 실제 사례 근거가 필요합니다.")
     for doc in documents:
         doc["review_anchors"] = []

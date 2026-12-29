@@ -17,6 +17,7 @@ from jinja2 import Environment, FileSystemLoader
 from playwright.sync_api import sync_playwright
 
 from report_pipeline.catalog import build_catalog_item, build_report_id, merge_catalog
+from report_pipeline.provisional_case import enabled as provisional_case, STATUS as PROVISIONAL_STATUS
 from report_pipeline.json_store import load_json as load_json_file
 from report_pipeline.json_store import save_json_atomic
 from report_pipeline.pdf_fonts import PDF_FONT_ALIAS, pdf_font_face, verify_pdf_font
@@ -877,7 +878,7 @@ def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
         '<div style="position:absolute;left:1mm;right:1mm;bottom:270mm;'
         f'padding-bottom:6px;border-bottom:1px solid {palette["line"]};font-weight:700;'
         'line-height:1.2;display:flex;justify-content:space-between;gap:18px;">'
-        f'<span>GLOBAL KNOWLEDGE JOURNAL / {date_text}</span>'
+        f'<span>GLOBAL KNOWLEDGE JOURNAL / {date_text}{" / PROVISIONAL" if report.get("status") == PROVISIONAL_STATUS else ""}</span>'
         f'<span>{category_text}</span></div>'
         f'<div style="padding-top:6px;border-top:1px solid {palette["line"]};'
         'font-family:Arial,sans-serif;text-align:center;">'
@@ -1183,7 +1184,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
         verify_claim_coverage(report, claim_audit)
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
-    report["status"] = f"published_{mode}"
+    report["status"] = PROVISIONAL_STATUS if mode == "api" and provisional_case() else f"published_{mode}"
     if mode == "api":
         report["taxonomy_version"] = load_topic_taxonomy()["taxonomy_version"]
 
@@ -1220,6 +1221,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
                 "passage_index_version": 1,
                 "case_evidence_version": 1,
                 "identity_evidence_version": 1,
+                **({"provisional_case_review_pending": True} if provisional_case() else {}),
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),
                 "review": "passed",
@@ -1235,7 +1237,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
         staged_html_path.replace(html_path)
         staged_pdf_path.replace(pdf_path)
 
-    if mode == "api":
+    if mode == "api" and not provisional_case():
         update_topic_db(topic_db, report, html_path, pdf_path)
         rebuild_sqlite(topic_db)
         update_public_catalog(report, html_path, pdf_path)
@@ -1244,7 +1246,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
     print(f"리포트 JSON: {report_json_path}")
     print(f"HTML: {html_path}")
     print(f"PDF: {pdf_path}")
-    if mode == "api":
+    if mode == "api" and not provisional_case():
         print(f"주제 DB JSON: {TOPIC_DB_PATH}")
         print(f"주제 DB SQLite: {TOPIC_DB_SQLITE_PATH}")
         print(f"공개 목록: {REPORTS_JSON_PATH}")
@@ -2167,6 +2169,9 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery:
             recovery.set_phase("rendered")
         try:
+            if provisional_case():
+                print("Provisional preview: no public catalog, DB or publication timeline update.")
+                return
             timeline = record_generation_timeline(
                 report=report,
                 generation_started_at=generation_started_at,

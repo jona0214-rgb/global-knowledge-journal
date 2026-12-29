@@ -52,12 +52,16 @@ def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
             or not any(field == "quotation" for field, _ in covered)):
         raise EvidenceError("indexed section evidence coverage mismatch")
 
-def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_policy=False) -> None:
+def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_policy=False, allow_provisional=False) -> None:
     paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
     evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
     try:
         manifest = json.loads(evidence_path.read_text(encoding="utf-8"))
         report = json.loads(paths[0].read_text(encoding="utf-8"))
+        provisional = manifest.get("provisional_case_review_pending") is True
+        if provisional or report.get("status") == "provisional_case_review_pending":
+            if not (allow_provisional and provisional and report.get("status") == "provisional_case_review_pending"):
+                raise EvidenceError("provisional preview must never enter normal publication")
         if manifest["method"] != METHOD or manifest["review"] != "passed":
             raise EvidenceError("missing current claim verification")
         if manifest["artifact_sha256"] != {path.name: file_sha256(path) for path in paths}:
@@ -86,7 +90,7 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                             and any(anchor.get("field") == "04" for anchor in source["review_anchors"])]
             version = manifest.get("case_evidence_version")
             if version == 1 and type(version) is int:
-                if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or not has_case(case_sources):
+                if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or (not provisional and not has_case(case_sources)):
                     raise EvidenceError("case study lacks qualified same-case original or independent corroboration")
             elif require_case_policy or version is not None:
                 raise EvidenceError("missing current case evidence policy")
