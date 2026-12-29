@@ -158,7 +158,7 @@ class DocumentParser(HTMLParser):
                 self.parts.append(data)
 
 
-def extract_document(data: bytes, content_type: str, charset: str | None = None) -> tuple[dict, str]:
+def extract_document(data: bytes, content_type: str, charset: str | None = None, document_url: str = "") -> tuple[dict, str]:
     if content_type == "application/pdf":
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))
@@ -177,7 +177,10 @@ def extract_document(data: bytes, content_type: str, charset: str | None = None)
         parser.feed(raw_text)
         metadata = parser.meta
         metadata["original_encoding"] = [encoding]
-        records, heading = html_identity(raw_text)
+        proof = {}
+        records, heading = html_identity(raw_text, document_url, proof)
+        if proof:
+            metadata["official_identity_evidence"] = proof
         body_raw = "".join(parser.parts)
         metadata["identity_records"] = records[:10] + origin_records(body_raw)[:6]
         if heading and identity_norm(heading) in identity_norm(body_raw):
@@ -305,7 +308,7 @@ def retrieve_document(candidate: dict) -> dict:
             data = response.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
                 raise EvidenceError("source exceeds retrieval limit")
-            metadata, text = extract_document(data, content_type, response.headers.get_content_charset())
+            metadata, text = extract_document(data, content_type, response.headers.get_content_charset(), url)
             doi_check = check_doi_status(metadata, candidate["url"])
             expected_doi = candidate.get("expected_doi")
             if expected_doi and doi_check.get("doi", "").lower() != expected_doi.lower():
@@ -439,7 +442,7 @@ def public_evidence(documents: list[dict]) -> list[dict]:
             k: v for k, v in doc.get("document_metadata", {}).items()
             if k in {"citation_title", "citation_author", "citation_journal_title", "citation_doi",
                      "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "dc.creator",
-                     "author", "article:author", "article:published_time", "og:site_name", "pdf_title", "pdf_author"}
+                     "author", "article:author", "article:published_time", "og:site_name", "pdf_title", "pdf_author", "official_identity_evidence"}
         }
         result.append(entry)
     return result

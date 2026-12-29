@@ -19,7 +19,7 @@ from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
 from .document_identity import metadata_records, publisher_proof, source_origins, make_record, valid_publisher_proof, verify_publisher_proof, body_publisher_is_explicit
 
-VERSION = 5
+VERSION = 6
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -68,7 +68,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -94,6 +94,7 @@ def identity_digest(doc):
     identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY or k in {"application-name","html_language","original_encoding"}}
     return sha(json_bytes({"metadata": identity, "doi": {k: doi.get(k) for k in ("doi", "status", "title", "journal", "publisher")},
                            "identity_records":metadata_records(doc),"identity_heading":meta.get("identity_heading",[]),
+                           "official_identity_evidence":meta.get("official_identity_evidence",{}),
                            "document_url": public_url(doc.get("document_url"))}))
 
 

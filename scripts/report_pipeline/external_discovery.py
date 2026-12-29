@@ -7,6 +7,7 @@ from urllib.parse import quote, urlencode
 
 from .source_documents import PinnedHTTPSConnection, public_https_target
 from .source_evidence import EvidenceError, canonical_url, get_value
+from .official_sources import facet_queries
 
 MAX_JSON_BYTES = 2 * 1024 * 1024
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/\S{1,200}", re.I)
@@ -124,7 +125,7 @@ def europepmc_candidates(query: str, *, limit: int = 10) -> list[dict]:
 def discover_external_candidates(response, topic: str, category: str = "", *,
                                  case_targets=(), case_missing=False) -> list[dict]:
     """At most one call/provider. Prefer accessible OA repositories for life/environment."""
-    terms = search_query_terms(response, topic)
+    terms = list(dict.fromkeys(facet_queries(topic,category)+search_query_terms(response, topic)))[:4]
     if case_missing:
         # Candidate names are hints only, obtained from actual source metadata.
         # Prefer a known name to the broad report title; use original search

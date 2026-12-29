@@ -12,6 +12,8 @@ import json
 import re
 from .text_integrity import usable_text
 import unicodedata
+from .official_sources import identity_for_url
+from urllib.parse import urljoin, urlsplit
 
 MAX_RECORDS=16
 MAX_ZONE=12000
@@ -20,7 +22,7 @@ VOID={"area","base","br","col","embed","hr","img","input","link","meta","param",
 STRUCTURE={"header","footer","nav"}
 BLOCK={"p","div","section","article","h1","h2","h3","li","br","tr","span"}
 BLOCKED={"style","noscript","svg","iframe","script"}
-ORG_HINT=re.compile(r"학회|협회|협의회|연합|재단|센터|위원회|연구[원소]|공단|공사|대학|박물관|도서관|청|시청|신문|교육청|공원|(?:부|시|군|구)$|Society|Institute|University|Association|Council|Foundation|City Hall|Agency|Museum|Library|Department|Ministry|Press|Journal",re.I)
+ORG_HINT=re.compile(r"학회|협회|협의회|연합|재단|센터|위원회|연구[원소]|공단|공사|대학|박물관|도서관|청|시청|신문|교육청|공원|(?:부|시|군|구)$|Society|Institute|University|Association|Council|Foundation|City Hall|Agency|Museum|Library|Department|Ministry|Press|Journal|Service|Survey|Convention|Administration|Bureau|Commission|District|Authority|Organization|Organisation",re.I)
 CONTACT=re.compile(r"@|https?://|www\.|(?:\d[- .()]*){8,}|(?:대표자|개인정보|주소|연락처|전화|사업자등록|이메일|팩스|전화번호|hosting provider|hosted by|호스팅 제공자|web hosting)",re.I)
 FIELD_STOP=re.compile(r"\s*(?:[|｜;\n]|(?:대표자|대표|사업자(?:등록)?번호|사업자고유번호|개인정보(?:보호책임자)?|소재지|사업장주소|주소|연락처|전화번호|전화|TEL|FAX|EMAIL|이메일|호스팅 제공자|All rights reserved|Copyright)\s*[:：]?)",re.I)
 LABEL=re.compile(r"(?:(발행기관명|발행기관|발행처|발행자|발행인|운영기관|운영주체|법인명|상호명|기관명|publisher|operator)\s*[:：]\s*|(published by|operated by)\s+)",re.I)
@@ -29,12 +31,12 @@ ATTR=re.compile(r"(원문\s*출처|자료\s*출처|출처|originally published b
 ROLES={"journal","publisher","operator","rights_holder","site_label","cited_origin","article_origin"}
 METHODS={"citation_journal_title","crossref_journal","dc.publisher","citation_publisher","crossref_publisher",
          "jsonld_publisher","html_meta_publisher","explicit_publisher","explicit_operator","copyright_holder","site_label_corroborated",
-         "pdf_imprint","body_attribution","body_publisher_passage"}
+         "pdf_imprint","body_attribution","body_publisher_passage","official_site_brand"}
 METHOD_ROLE={
  "citation_journal_title":{"journal"},"crossref_journal":{"journal"},
  "dc.publisher":{"publisher"},"citation_publisher":{"publisher"},"crossref_publisher":{"publisher"},
  "jsonld_publisher":{"publisher"},"html_meta_publisher":{"publisher"},"explicit_publisher":{"publisher"},"explicit_operator":{"operator"},
- "copyright_holder":{"rights_holder"},"site_label_corroborated":{"site_label"},
+ "copyright_holder":{"rights_holder"},"site_label_corroborated":{"site_label"},"official_site_brand":{"site_label"},
  "pdf_imprint":{"publisher","operator"},"body_attribution":{"cited_origin","article_origin"},
  "body_publisher_passage":{"publisher"},
 }
@@ -137,8 +139,9 @@ def origin_records(body):
 
 
 class IdentityParser(HTMLParser):
-    def __init__(self):
+    def __init__(self, document_url=""):
         super().__init__(convert_charrefs=True)
+        self.document_url=document_url
         self.stack=[];self.zones=defaultdict(list);self.sizes=defaultdict(int)
         self.headings=defaultdict(list);self.title=[];self.hints=[];self.ld=[];self.ld_current=[];self.explicit_meta=[]
     def _add(self,zone,value):
@@ -153,6 +156,14 @@ class IdentityParser(HTMLParser):
         blocked=hidden or (tag in BLOCKED and not ld)
         if tag=="script" and ld:self.ld_current=[]
         zone=structural_region(tag,a) or parent[2]
+        if tag=="a" and not zone and identity_for_url(self.document_url):
+            try:
+                href=urlsplit(urljoin(self.document_url,str(a.get("href",""))))
+                host=urlsplit(self.document_url).hostname
+                if href.scheme=="https" and (href.hostname==host or (identity_for_url(href.geturl()) and identity_for_url(href.geturl())[0]==identity_for_url(self.document_url)[0])) and href.path in {"","/"} and not href.query and not href.fragment:
+                    zone="header"
+                    if a.get("aria-label") and not blocked:self._add(zone,str(a["aria-label"])[:160]+"\n")
+            except ValueError:pass
         if zone=="nav":zone="header"
         heading=tag if tag in {"h1","h2","h3"} and not zone else parent[3]
         if not blocked and not ld:
@@ -196,7 +207,7 @@ class IdentityParser(HTMLParser):
             if candidates:return candidates[0] if len(candidates)==1 else ""
         return ""
 
-    def records(self):
+    def records(self, document_url="", evidence_out=None):
         zones={k:"".join(v) for k,v in self.zones.items()}
         joined="\n".join(zones.values())
         # Bounded masthead/footer lines. Preserve separators so addresses and
@@ -212,10 +223,36 @@ class IdentityParser(HTMLParser):
             for candidate in re.split(r"\s+[|｜–—»]\s+|\s+[-:]\s+",hint):
                 name=clean_name(candidate)
                 org_shaped=bool(name and (re.search(r"(?:학회|협회|협의회|연합|재단|센터|위원회|연구[원소]|공단|공사|대학|박물관|도서관|청|시청|신문|교육청|(?:부|시|군|구))$",name)
-                    or re.search(r"(?:Society|Institute|University|Association|Council|Foundation|City Hall|Agency|Museum|Library|Department|Ministry|Press|Journal)$",name,re.I)))
+                    or re.search(r"(?:Society|Institute|University|Association|Council|Foundation|City Hall|Agency|Museum|Library|Department|Ministry|Press|Journal|Service|Survey|Convention|Administration|Bureau|Commission|District|Authority|Organization|Organisation)$",name,re.I)))
                 if org_shaped and org_key(name) and org_key(name) in org_key(joined):
                     r=make_record(name,"site_label","site_label_corroborated")
                     if r:rows.append(r)
+        # The exact reviewed official host must independently agree with visible brand
+        # and page/site title signals. Never promote arbitrary body mentions or a domain alone.
+        registry=identity_for_url(document_url)
+        if registry:
+            canonical,aliases=registry
+            names=list(dict.fromkeys((canonical,*aliases)))
+            def includes(value,alias):
+                n=norm(alias);v=norm(value)
+                return bool(n and (v==n or re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",v)))
+            title_signals=["".join(self.title),*self.hints]
+            # Exact visible brand in chrome (including image alt); strong full
+            # official name in chrome can stand with the reviewed host.
+            full_names=[a for a in names if len(norm(a))>=10 and includes(joined,a)]
+            title_names=[a for a in names if any(includes(t,a) for t in title_signals) and includes(joined,a)]
+            matched=next(iter(full_names or title_names),"")
+            if matched:
+                r=make_record(canonical,"site_label","official_site_brand")
+                if r:
+                    # Explicit metadata/publisher responsibility stays higher priority.
+                    rows=[x for x in rows if not (x["role"]=="site_label" and org_key(x["name"]) in {org_key(a) for a in names})]
+                    rows.insert(0,r)
+                    if evidence_out is not None:
+                        evidence_out.update({"identity_id":r["id"],"alias":matched,
+                            "signal":"visible_full_name" if full_names else "title_and_visible_brand",
+                            "evidence_sha256":hashlib.sha256(norm(matched).encode()).hexdigest(),
+                            "chrome_sha256":hashlib.sha256(norm(joined).encode()).hexdigest()})
         heading=self.heading()
         title=" ".join(self.title)
         def visit(obj,depth=0):
@@ -241,10 +278,10 @@ class IdentityParser(HTMLParser):
         return _dedup(rows)
 
 
-def html_identity(raw_text):
-    p=IdentityParser()
+def html_identity(raw_text, document_url="", evidence_out=None):
+    p=IdentityParser(document_url)
     p.feed(raw_text)
-    return p.records(),p.heading()
+    return p.records(document_url,evidence_out),p.heading()
 
 
 def metadata_records(doc):
@@ -258,7 +295,19 @@ def metadata_records(doc):
             r=make_record(name,role,method)
             if r:rows.append(r)
     extracted=meta.get("identity_records",[])
-    if isinstance(extracted,list):rows.extend(r for r in extracted if valid_record(r))
+    if isinstance(extracted,list):
+        for r in extracted:
+            if not valid_record(r):continue
+            if r["method"]=="official_site_brand":
+                registration=identity_for_url(doc.get("document_url",""))
+                proof=meta.get("official_identity_evidence",{})
+                if not registration or r["name"]!=registration[0] or not isinstance(proof,dict):continue
+                alias=proof.get("alias","")
+                if (alias not in (registration[0],*registration[1]) or proof.get("identity_id")!=r["id"]
+                        or proof.get("signal") not in {"visible_full_name","title_and_visible_brand"}
+                        or not isinstance(proof.get("chrome_sha256"),str) or not HEX.fullmatch(proof["chrome_sha256"])
+                        or proof.get("evidence_sha256")!=hashlib.sha256(norm(alias).encode()).hexdigest()):continue
+            rows.append(r)
     return _dedup([r for r in rows if r["role"] not in {"cited_origin","article_origin"}])[:10]+_dedup([r for r in rows if r["role"] in {"cited_origin","article_origin"}])[:6]
 
 
@@ -270,7 +319,18 @@ def publisher_proof(doc):
         if not records:continue
         groups={org_key(r["name"]) for r in records}
         if len(groups)>1:
-            return None,"publisher_identity_conflict"
+            # Only reconcile known aliases of the exact registered host with
+            # an actual verified brand record; true contradictory names fail.
+            registry=identity_for_url(doc.get("document_url",""))
+            official=next((r for r in candidates if r["method"]=="official_site_brand"),None)
+            if not (registry and official and groups<={org_key(a) for a in (registry[0],*registry[1])}):
+                return None,"publisher_identity_conflict"
+            return official,""
+        if role in {"operator","rights_holder","site_label"}:
+            brand=next((r for r in candidates if r["method"]=="official_site_brand"),None)
+            registry=identity_for_url(doc.get("document_url",""))
+            if brand and registry and groups<={org_key(a) for a in (registry[0],*registry[1])}:
+                return brand,""
         if role=="rights_holder":
             # Copyright alone is not enough unless it explicitly names an
             # accountable organization, not a web domain or a person.
@@ -286,6 +346,12 @@ def source_origins(doc):
 
 def valid_publisher_proof(proof,publisher):
     return valid_record(proof) and proof["role"] not in {"cited_origin","article_origin"} and proof["name"]==publisher
+
+
+def body_publisher_label_present(text):
+    words=norm(text)
+    labels=("발행기관","발행처","발행자","발행인","운영기관","법인명","상호명","published by","publisher","operated by")
+    return any(re.search(r"(?<!\w)"+re.escape(label)+r"\s+\w",words) for label in labels)
 
 
 def body_publisher_is_explicit(publisher,text):

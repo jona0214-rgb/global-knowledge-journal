@@ -215,6 +215,7 @@ class QualificationIndex:
         if not isinstance(rows,dict) or DUPLICATE in rows:
             rows={}
         accepted, pending, reasons={}, {}, Counter()
+        self.last_diagnostics={}
         if isinstance(rows,dict):
             reasons["unexpected_document_id"]+=len(set(rows)-set(packet))
             if not reasons["unexpected_document_id"]:
@@ -224,6 +225,7 @@ class QualificationIndex:
             doc=self.documents[key]
             def fail(reason, recovery=None):
                 reasons[reason]+=1
+                self.last_diagnostics.setdefault(key,[]).append(reason)
                 if recovery:
                     pending[key]=(reason,recovery)
             if row is None:
@@ -243,6 +245,7 @@ class QualificationIndex:
                     fail("insufficient_original_extract")
                 continue
             if decision!="accept" or reason!="accepted" or not isinstance(kind,str) or kind not in SOURCE_KINDS:
+                self.last_diagnostics.setdefault(key,[]).append("invalid_decision" if decision!="accept" else "invalid_reason" if reason!="accepted" else "invalid_kind")
                 fail("invalid_decision_or_kind","repair");continue
             if doc.get("doi_check",{}).get("status") not in {"no_doi_found","crossref_no_linked_adverse_update"}:
                 fail("doi_status_unverified");continue
@@ -312,6 +315,7 @@ class QualificationIndex:
                 "anchor_sha256":case_anchor.sha256, "qualification_anchor_start":case_anchor.start,
                 "qualification_anchor_end":case_anchor.end}
             reasons["accepted_context_pending_case" if case_problem else "accepted"]+=1
+            self.last_diagnostics.setdefault(key,[]).append("accepted_context_pending_case" if case_problem else "accepted")
         return accepted,pending,dict(reasons)
 
     def recovery_packet(self,pending,*,need_source,need_case,remaining_expansions,remaining_chars):

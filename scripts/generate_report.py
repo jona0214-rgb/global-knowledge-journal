@@ -26,6 +26,8 @@ from report_pipeline.source_assessment import (
 from report_pipeline.case_evidence import CASE_POLICY, case_candidates, qualified_case, has_case
 from report_pipeline.source_qualification import QualificationIndex, qualification_schema, unique_object, RECOVERY_CHARS
 from report_pipeline.external_discovery import discover_external_candidates
+from report_pipeline.official_sources import official_candidates, facet_queries
+from report_pipeline.document_identity import publisher_proof, body_publisher_label_present
 from report_pipeline.source_search_policy import (search_phase, case_type, case_lead_title, language_counts,
     prioritize_languages, MAX_HOSTED_RESPONSES, MAX_TOOL_CALLS_PER_RESPONSE, FIRST_CASE_URLS, MAX_RETRIEVALS)
 from report_pipeline.claim_evidence import collect_units, validate_claim_batch, citation_groups
@@ -646,6 +648,23 @@ def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *
     """Code-owned original IDs plus a single bounded run-wide targeted recovery."""
     if not documents:
         return []
+    # Actual retrieved documents with no possible explicit identity evidence
+    # are not sent to AI. Synthetic legacy fixtures still exercise the evaluator.
+    from collections import Counter
+    ready=[];identity_stats=Counter()
+    for d in documents:
+        proof,error=publisher_proof(d)
+        if error:
+            identity_stats[error]+=1
+        elif proof:
+            identity_stats["locked_"+proof["method"]]+=1;ready.append(d)
+        elif not d.get("retrieved_at") or body_publisher_label_present(d.get("document_text","")):
+            identity_stats["body_evidence_needed"]+=1;ready.append(d)
+        else:
+            identity_stats["unresolved_before_ai"]+=1
+    print("Source identity preflight: "+json.dumps({"documents":len(documents),"sent_to_ai":len(ready),"statuses":dict(identity_stats)}))
+    documents=ready
+    if not documents:return []
     index=QualificationIndex(documents,topic + " " + " ".join(case_targets))
     payload,shown=index.packet()
     old_bytes=json_size([{k:v for k,v in d.items() if k not in {"summary","case_hint"}}
@@ -668,6 +687,15 @@ def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *
             verdict={}
             print("Source assessment response: " + json.dumps({"error":"invalid_or_incomplete_response"}))
         accepted,pending,reasons=index.evaluate(packet,ids,verdict)
+        # Only code-owned reason codes and hashed URL identities; no raw response,
+        # source bodies, signed URLs or search queries in logs.
+        from urllib.parse import urlsplit
+        import hashlib
+        print("Source qualification per original: "+json.dumps([
+            {"document": key, "host":urlsplit(index.documents[key]["url"]).hostname,
+             "url_id":hashlib.sha256(attempt_key(index.documents[key]["url"]).encode()).hexdigest()[:16],
+             "decisions":why}
+            for key,why in index.last_diagnostics.items()]))
         return accepted,pending,reasons,tokens
 
     accepted,pending,reasons,input_tokens=ask(payload,shown,case_targets)
@@ -878,6 +906,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             feedback = gap_feedback()
 
     external_used = False
+    official_used = False
 
     def gather_external(response, round_number):
         nonlocal external_used
@@ -903,14 +932,15 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                    "unverified_case_search_hints": search_hints,
                    "verified_case": [d["case_evidence"]["name"] for d in qualified_case(qualified)][:1],
                    "search_phase": phase, "original_language_groups": language_counts(qualified),
-                   "missing_context_count": max(0,6-len(qualified))}
+                   "missing_context_count": max(0,6-len(qualified)),
+                   "approved_query_facets": facet_queries(topic,category)}
         if recovery and recovery.attempts:
             request["prior_attempt_history"] = recovery.search_history()
         response = call_openai_with_transient_retries(
             lambda: client.responses.create(
                 model=os.getenv("OPENAI_RESEARCH_MODEL", "gpt-4.1-mini").strip(),
                 tools=[{"type": "web_search", "search_context_size": "high"}],
-                tool_choice="required", include=["web_search_call.action.sources"],
+                tool_choice="required", include=["web_search_call.action.sources","web_search_call.results"],
                 max_tool_calls=MAX_TOOL_CALLS_PER_RESPONSE,
                 input=[
                     {"role": "system", "content": (
@@ -963,7 +993,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         print("Source discovery funnel: " + json.dumps({
             "round": round_index+1, "phase": phase, "response_id": get_value(response,"id","unknown"),
             "new_candidates":new,"lead_count":len(search_hints),
-            "result_status":"usable_candidates" if new else "no_new_urls",
+            "result_status":"usable_candidates" if new else "all_duplicate_urls" if candidates else "no_new_urls",
             "phase_retrieval_limit":capacity, **stats}, ensure_ascii=False))
         if recovery:
             recovery.record_route("hosted_search", round_index+1, len(candidates))
@@ -980,6 +1010,14 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             selected = gather_external(response, round_index+1)
             if selected:
                 return finish(selected, round_index+1, True)
+        if not official_used and (len(qualified)<6 or direct_missing()) and (not new or len(qualified)<6 or round_index==MAX_HOSTED_RESPONSES-1):
+            leads=official_candidates(topic,category,case_missing=direct_missing())
+            if leads:
+                official_used=True
+                print("Official catalogue fallback: "+json.dumps({"candidates":len(leads),"missing_count":max(0,6-len(qualified)),"missing_case":direct_missing()}))
+                if recovery:recovery.record_route("official_catalogue",round_index+1,len(leads))
+                picked=consume_candidates(prioritize_languages(leads,12),min(12,max_attempted-len(attempted)),6,"official_catalogue")
+                if picked:return finish(picked,round_index+1,external_used)
         feedback = gap_feedback()
         print("Source recovery: " + feedback)
     # Log diversity even on a gate failure; this is not a language quota.

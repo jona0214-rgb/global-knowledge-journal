@@ -39,7 +39,7 @@ class DiscoveryRecovery(unittest.TestCase):
         self.assertEqual(6, len(selected))
         self.assertEqual(2, client.responses.create.call_count)
         first, second = client.responses.create.call_args_list
-        self.assertEqual(["web_search_call.action.sources"], first.kwargs["include"])
+        self.assertEqual(["web_search_call.action.sources","web_search_call.results"], first.kwargs["include"])
         self.assertIn("qualified 4", second.kwargs["input"][1]["content"])
         self.assertEqual([4, 2], [len(b) for b in seen_batches])
 

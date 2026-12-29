@@ -42,7 +42,9 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
     stats = {"completed_search_calls": len(completed), "raw_annotations": 0,
              "raw_tool_urls": 0, "invalid_urls": 0, "duplicate_urls": 0,
              "missing_titles": 0, "action_types": {}, "query_script_counts": {},
-             "message_count": 0, "output_text_parts": 0}
+             "message_count": 0, "output_text_parts": 0,
+             "raw_text_results": 0, "search_sources_present": 0, "search_sources_nonempty": 0,
+             "results_present": 0, "results_nonempty": 0, "annotations_nonempty": 0}
     results = {}
 
     def add(url, title, origin, summary="", case_hint=""):
@@ -77,6 +79,7 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
             text = get_value(part, "text", "") or ""
             annotations = [a for a in get_value(part, "annotations", []) or []
                            if get_value(a, "type") == "url_citation"]
+            stats["annotations_nonempty"] += int(bool(annotations))
             for annotation in annotations:
                 stats["raw_annotations"] += 1
                 start, stop = get_value(annotation, "start_index"), get_value(annotation, "end_index")
@@ -108,6 +111,18 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
     for item in completed:
         action = get_value(item, "action")
         action_type = get_value(action,"type")
+        # Optional SDK extras: API text_result URLs are candidates only.
+        results_field=get_value(item,"results")
+        stats["results_present"]+=int(results_field is not None)
+        if isinstance(results_field,list):
+            stats["results_nonempty"]+=int(bool(results_field))
+            for row in results_field:
+                if get_value(row,"type")=="text_result":
+                    stats["raw_text_results"]+=1
+                    add(get_value(row,"url",""),get_value(row,"title","") or "","web_search_text_result")
+        sources_field=get_value(action,"sources")
+        stats["search_sources_present"]+=int(sources_field is not None)
+        if isinstance(sources_field,list):stats["search_sources_nonempty"]+=int(bool(sources_field))
         action_types[action_type if action_type in {"search","open_page","find_in_page"} else "unknown"] += 1
         if action_type in {"open_page","find_in_page"}:
             url=get_value(action,"url","")
@@ -115,6 +130,10 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
                 stats["raw_tool_urls"]+=1
                 add(url,"","web_search_sources")
         if action_type != "search":
+            for source in sources_field or []:
+                if get_value(source,"type")=="url":
+                    stats["raw_tool_urls"]+=1
+                    add(get_value(source,"url",""),"","web_search_sources")
             continue
         queries=get_value(action,"queries",[]) or []
         if not isinstance(queries,list):

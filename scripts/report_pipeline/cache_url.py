@@ -25,6 +25,8 @@ PUBLIC_SELECTORS = {
     ("bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("www.bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("nepis.epa.gov", "/Exe/ZyPDF.cgi"): {"Dockey": r"[A-Za-z0-9]{6,24}(?:\.PDF|\.pdf)?"},
+    # Public articles observed on the National Institute of Ecology site.
+    ("www.nie.re.kr", "/nie/main/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     # Public original read from the actual Suncheon City press-release route.
     ("www.suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
     ("suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
