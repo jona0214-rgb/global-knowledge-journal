@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import http.client
@@ -18,6 +19,13 @@ from .source_evidence import EvidenceError, canonical_url
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 24000
+# Primary means firsthand evidence for the particular case, not necessarily a paper.
+DIRECT_SOURCE_KINDS = frozenset({"primary_research", "official_report", "primary_document",
+                                "firsthand_reporting", "primary_media"})
+SOURCE_KINDS = DIRECT_SOURCE_KINDS | frozenset({
+    "scholarly_review", "authoritative_reference", "professional_explainer",
+    "editorial_report", "reference_work", "documentary_transcript",
+})
 GAP = " [SOURCE EXTRACT GAP] "
 TOPIC_SECTIONS = re.compile(r"\b(?:abstract|methods?|methodology|materials and methods|results?|discussion|limitations?|conclusions?)\b|초록|연구 방법|연구방법|연구 결과|연구결과|한계|결론", re.I)
 RETRACTION = re.compile(r"\b(?:retracted article|this article has been retracted|retraction notice|retraction of)\b|논문\s*철회", re.I)
@@ -113,7 +121,7 @@ class DocumentParser(HTMLParser):
             self.in_title = True
         elif tag == "meta":
             key = (a.get("name") or a.get("property") or "").lower()
-            if key.startswith(("citation_", "dc.", "og:")) or key in {"description", "abstract", "author"}:
+            if key.startswith(("citation_", "dc.", "og:", "article:")) or key in {"description", "abstract", "author"}:
                 content = normalized_text(a.get("content") or "")[:4000]
                 if content:
                     self.meta.setdefault(key, [])
@@ -217,6 +225,22 @@ def check_doi_status(metadata: dict, url: str) -> dict:
         conn.close()
 
 
+def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> str:
+    """Use a tool-provided title or resolve absent metadata from a retrieved document."""
+    title = candidate.get("title", "")
+    if isinstance(title, str) and title.strip() and not any(c in title for c in "<>\r\n"):
+        return title.strip()
+    values = (metadata.get("citation_title", []) + doi_check.get("title", [])
+              + metadata.get("dc.title", []) + metadata.get("og:title", [])
+              + metadata.get("pdf_title", []) + metadata.get("page_title", []))
+    for title in values:
+        if (isinstance(title, str) and len(title.strip()) >= 5
+                and not any(c in title for c in "<>\r\n")
+                and title.strip().casefold() not in {"home", "login", "sign in", "access denied", "untitled", "error"}):
+            return title.strip()
+    raise EvidenceError("document title not verifiable")
+
+
 def retrieve_document(candidate: dict) -> dict:
     url = candidate["url"]
     for _ in range(4):
@@ -247,7 +271,8 @@ def retrieve_document(candidate: dict) -> dict:
                 raise EvidenceError("source exceeds retrieval limit")
             metadata, text = extract_document(data, content_type, response.headers.get_content_charset() or "utf-8")
             doi_check = check_doi_status(metadata, candidate["url"])
-            return {**candidate, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
+            title = resolve_document_title(candidate, metadata, doi_check)
+            return {**candidate, "title": title, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
                     "document_sha256": hashlib.sha256(text.encode()).hexdigest(),
                     "document_metadata": metadata, "document_text": text}
         finally:
@@ -255,37 +280,62 @@ def retrieve_document(candidate: dict) -> dict:
     raise EvidenceError("too many redirects")
 
 
-def retrieve_candidates(candidates: list[dict]) -> list[dict]:
-    def safely_fetch(candidate):
-        try:
-            return retrieve_document(candidate)
-        except Exception:
-            # Unreachable, private, paywalled or unreadable candidates are not evidence.
-            return None
+def unique_documents(documents: list[dict]) -> list[dict]:
     selected = []
     seen_url, seen_hash, seen_doi = set(), set(), set()
+    for doc in documents:
+        url = canonical_url(doc["document_url"])
+        digest = doc["document_sha256"]
+        doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
+        if url and url not in seen_url and digest not in seen_hash and (not doi or doi not in seen_doi):
+            selected.append(doc)
+            seen_url.add(url)
+            seen_hash.add(digest)
+            if doi:
+                seen_doi.add(doi)
+    return selected
+
+
+def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True) -> list[dict]:
+    def safely_fetch(candidate):
+        try:
+            return retrieve_document(candidate), None
+        except EvidenceError as exc:
+            # Controlled error labels from our own retrieval code, not content or URLs.
+            return None, str(exc)
+        except Exception as exc:
+            return None, type(exc).__name__
+    failures = Counter()
+    fetched = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for doc in pool.map(safely_fetch, candidates[:12]):
-            if doc is None:
-                continue
-            url = canonical_url(doc["document_url"])
-            digest = doc["document_sha256"]
-            doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
-            if url not in seen_url and digest not in seen_hash and (not doi or doi not in seen_doi):
-                selected.append(doc)
-                seen_url.add(url)
-                seen_hash.add(digest)
-                if doi:
-                    seen_doi.add(doi)
-    if len(selected) < 6:
+        for doc, failure in pool.map(safely_fetch, candidates[:12]):
+            if failure:
+                failures[failure] += 1
+            elif doc:
+                fetched.append(doc)
+    selected = unique_documents(fetched)
+    print("Source retrieval funnel: " + json.dumps({
+        "attempted": min(12, len(candidates)), "retrieved": len(fetched),
+        "unique_documents": len(selected), "duplicates": len(fetched) - len(selected),
+        "rejected": dict(failures),
+    }, ensure_ascii=False))
+    if require_minimum and len(selected) < 6:
         raise EvidenceError(f"직접 읽을 수 있는 독립 원문 {len(selected)}개: 최소 6개 필요.")
     return selected
 
 
-def select_verified_documents(documents: list[dict], assessment: dict) -> list[dict]:
+def finalize_verified_documents(documents: list[dict]) -> list[dict]:
+    selected = unique_documents(documents)
+    if len(selected) < 6 or not any(item["kind"] in DIRECT_SOURCE_KINDS for item in selected):
+        raise EvidenceError("적합한 원문 6개와 사례의 직접 1차 근거가 필요합니다.")
+    chosen = selected[:6]
+    if not any(item["kind"] in DIRECT_SOURCE_KINDS for item in chosen):
+        chosen[-1] = next(item for item in selected[6:] if item["kind"] in DIRECT_SOURCE_KINDS)
+    return chosen
+
+
+def select_verified_documents(documents: list[dict], assessment: dict, *, require_complete: bool = True) -> list[dict]:
     """Require a source-specific, verbatim evidence anchor for each accepted document."""
-    allowed = {"primary_research", "official_report", "primary_document", "scholarly_review", "authoritative_reference"}
-    primary = {"primary_research", "official_report", "primary_document"}
     if not isinstance(assessment, dict) or not isinstance(assessment.get("sources"), list):
         raise EvidenceError("원문 출처 평가 응답이 잘못되었습니다.")
     selected = []
@@ -313,22 +363,18 @@ def select_verified_documents(documents: list[dict], assessment: dict) -> list[d
             cited_words = set(re.findall(r"\w+", doc["title"].casefold()))
             if actual_words and cited_words and len(actual_words & cited_words) / min(len(actual_words), len(cited_words)) < 0.5:
                 continue
-        if (kind not in allowed or not publisher or not scope or len(anchor) < 45
+        if (kind not in SOURCE_KINDS or not publisher or not scope or len(anchor) < 45
                 or GAP.strip() in anchor or anchor not in doc["document_text"]):
             continue
         selected.append({**{k: v for k, v in doc.items() if k != "summary"}, "kind": kind, "publisher": publisher, "scope": scope,
                          "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest()})
         seen.add(index)
-    selected.sort(key=lambda item: item["kind"] not in primary)
-    selected = selected[:6]
-    if len(selected) != 6 or not any(item["kind"] in primary for item in selected):
-        raise EvidenceError("적합한 원문 6개와 최소 1개 1차 자료가 필요합니다.")
-    return selected
+    return finalize_verified_documents(selected) if require_complete else selected
 
 
 def public_evidence(documents: list[dict]) -> list[dict]:
     """Do not publish copied document text or full metadata descriptions."""
-    fields = {"url", "title", "summary", "document_url", "retrieved_at", "document_sha256",
+    fields = {"url", "title", "discovery", "document_url", "retrieved_at", "document_sha256",
               "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check"}
     result = []
     for doc in documents:
@@ -336,7 +382,8 @@ def public_evidence(documents: list[dict]) -> list[dict]:
         entry["bibliographic_metadata"] = {
             k: v for k, v in doc.get("document_metadata", {}).items()
             if k in {"citation_title", "citation_author", "citation_journal_title", "citation_doi",
-                     "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "pdf_title", "pdf_author"}
+                     "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "dc.creator",
+                     "author", "article:author", "article:published_time", "og:site_name", "pdf_title", "pdf_author"}
         }
         result.append(entry)
     return result
@@ -365,7 +412,7 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
             raise EvidenceError("검토의 원문 근거 또는 섹션 출처 연결이 잘못되었습니다.")
         covered.add((field, key))
         audit.append((key, {"field": field, "passage_sha256": hashlib.sha256(anchor.encode()).hexdigest()}))
-        if field == "04" and doc["kind"] in {"primary_research", "official_report", "primary_document"}:
+        if field == "04" and doc["kind"] in DIRECT_SOURCE_KINDS:
             primary_case = True
     required = {(field, key) for field, keys in expected.items() for key in keys}
     if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not primary_case):

@@ -3,6 +3,22 @@
 OpenAI API와 GitHub Actions를 이용해 한국어 지식 리포트를 생성·검증하고,
 HTML/PDF와 공개 카탈로그를 GitHub Pages에 게시하는 프로젝트입니다.
 
+## 프로젝트 목적
+
+Global Knowledge Journal은 매일 하나의 주제를 통해 서로 다른 학문·사회·문화·기술 분야의
+지식을 폭넓게 탐구하는 **교양형 심층 지식 저널**입니다. 10개 대분류를 순환하며,
+해당 분야 비전공 성인이 배경과 핵심 원리를 이해하고 구체적인 사례, 현재의 의미,
+적용 범위와 한계를 연결해 자신의 지식과 관점을 넓힐 수 있도록 합니다.
+학술 논문의 작성이나 새로운 연구 결과의 생산이 목적이 아닙니다. 전문성과 자연스러운
+가독성을 균형 있게 유지하고, 시간이 지나도 읽을 수 있는 지식 아카이브를 구축합니다.
+
+출처는 형식이나 학술성 자체보다 **신원과 원문 확인 가능성, 편집·발행 책임,
+주장에 대한 직접성 및 적합성**으로 평가합니다. 논문, 공식 보고서·기록, 전문 매체와
+신뢰할 수 있는 보도, 도서·박물관·아카이브 자료, 공개된 공식 다큐멘터리·강연·인터뷰
+전사문을 사용할 수 있습니다. 구체적 과학·기술 수치와 방법은 원 연구·공식 데이터나
+기술 문서의 확인 가능한 범위에서 기술합니다. 단순 뉴스 재요약·광고·출처 없는 의견,
+영상 제목이나 소개만 있는 페이지는 근거가 아닙니다.
+
 ## 주요 기능
 
 - taxonomy v2의 10개 대분류 순환과 중·소분류 다양화
@@ -172,42 +188,32 @@ Chromium이 PDF를 만들기 직전 한글 표본을 지정 글꼴로 렌더링�
 
 공개 사이트: https://jona0214-rgb.github.io/global-knowledge-journal/
 
-### 출처 근거 검증 (2026-12-27 이후 생성분)
+### 출처 취득 및 원문 검증 (신규 생성분)
 
-API 모드는 리포트 생성 전에 Responses API 웹 검색으로 주제 관련 근거를 수집합니다.
-웹 검색 응답의 실제 URL 인용 메타데이터에서 서로 다른 문서 6개를 확보해야
-생성 단계로 넘어가며, 생성 스키마와 코드 검증에서 제목·URL을 해당 문서로 고정합니다.
-출처의 원문 문장 자체를 확보한 것이 아니라 검색 결과 요약을 사용하기 때문에,
-자동 생성 인용은 원어 요약(`paraphrase`)과 한국어 번역만 허용합니다.
+1. Responses API에서 실제 URL 인용 메타데이터와 검색 도구의 consulted URL 목록을
+   수집합니다. 검색 결과의 문장 길이, 줄바꿈이나 복수 인용은 후보 배제 사유가 아닙니다.
+   AI 본문에만 등장하는 URL은 후보가 아닙니다.
+2. 공개 HTTPS HTML/PDF 원문을 독립적으로 가져옵니다. 누락된 제목은 실제 원문 또는
+   DOI 메타데이터로 확인하며, 출처의 신원·발행자·자료 유형·범위와 내용을 대조합니다.
+   접근 불가, 중복, 광고·단순 재요약, 불충분한 본문, 주제 불일치 등은 제외합니다.
+   다큐멘터리·강연·인터뷰는 공식 전사문 등에서 실제 내용을 확인할 때만 사용할 수 있으며,
+   영상 자체를 자동으로 재생하거나 전사하지 않습니다.
+3. 1차 검색의 최대 24개 후보를 12개씩 확인하고, 부족할 때만 새로운 검색어·자료 경로로
+   최대 1회 추가 검색해 신규 후보 최대 12개를 확인합니다. 서로 다른 적격 원문 6개와
+   사례에 직접 연결 가능한 1차 근거(논문, 공식 기록, 직접 취재 또는 공식 원자료)를
+   확보하지 못하면 작성·발행을 차단합니다.
+4. 여섯 출처의 제목·URL·발행자를 고정하고, 원문에 실제 있는 근거만 사용해 작성합니다.
+   같은 실행의 작성·형식 재시도에는 검증된 원문을 재사용합니다. 자동 생성 인용은
+   원어 요약과 필요한 한국어 번역만 사용합니다.
+5. 작성과 부분 보강 후 전체 출처 대조 및 주장 단위 독립 검증을 수행합니다.
+   사례에는 직접 근거, 수치에는 해당 수치가 포함된 원문, 모든 주장에는 적합한 근거가
+   필요합니다. 불충분하거나 불일치하면 발행하지 않습니다.
 
-생성·부분 문단 보강·표 정규화가 끝나면 별도 검토 요청에서 본문의 구체적인 수치,
-사례, 인용·번역, 표, 추천 자료와 각 섹션 출처의 근거 일치 여부를 검사합니다.
-근거 부족 또는 검토 실패 시 기존 재생성 한도 내에서 재시도하며, 한도 소진 시
-HTML/PDF·카탈로그 공개를 하지 않습니다. 통과한 리포트는 같은 이름의
-`*_Evidence.json`에 해당 검색 근거와 검토 시각을 남깁니다.
-이는 검색 결과와 모델 검토를 활용하는 보조 검증이며, 원문 전체를 직접 검토한
-전문가 심사나 모든 사실의 정확성 보증은 아닙니다. 과거 발행분은 자동 소급 검증하지 않습니다.
-
-기존 `OPENAI_API_KEY`를 그대로 사용하며, 필요 시 `OPENAI_RESEARCH_MODEL`과
-`OPENAI_REVIEW_MODEL` 환경변수로 모델을 지정할 수 있습니다. 웹 검색과 별도
-검토 요청이 추가되므로 API 사용량은 이전보다 늘어날 수 있습니다.
-
-
-### Automated source verification (new reports only)
-
-The generator first collects hosted web-search citations, then independently retrieves
-public HTTPS HTML/PDF documents. It rejects inaccessible documents, retail listings,
-irrelevant material and duplicate works; a separate assessment selects six sources,
-including a primary source for the case study. Source publisher, study scope, method
-and limitations are checked against the retrieved text, not just a search summary.
-After deep-dive repairs, an independent reviewer checks claims and translations and
-must supply verbatim original-document evidence for every section/source association
-and the highlighted paraphrase. Missing or unsupported evidence triggers regeneration
-or blocks publication. The Evidence JSON records retrieval URLs, timestamps, source
-classification/scope and hashes of retrieved text and review passages, without
-publishing copied document text. Evidence matching is model-assisted, not a guarantee
-of factual correctness; existing reports are unchanged.
-
+Actions 로그에 검색 응답 ID와 후보→접근→적격 수, 중복·실패 원인, 재검색 여부와 API
+사용량을 기록합니다. 검색 결과는 후보일 뿐 출처 검증을 대체하지 않습니다.
+Evidence JSON은 실제 원문 접근 정보와 검증 해시를 보관하되 원문 전문은 공개하지 않습니다.
+원문 전체에 대한 전문가 심사나 모든 사실의 정확성을 보장하는 것은 아닙니다.
+과거 발행분은 변경하거나 자동 소급 검증하지 않습니다.
 
 ### Claim-level integrity gate (new reports)
 

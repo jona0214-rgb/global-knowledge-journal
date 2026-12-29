@@ -16,7 +16,7 @@ import run_daily_report as runner
 
 ORIGINAL = "The researchers observed a 12% increase in movement during the field experiment; causation was not established."
 DOCS = [{"url": f"https://example.org/paper/{i}", "title": f"Paper {i}", "publisher": "Journal",
-         "document_text": ORIGINAL, "document_sha256": "a"*64, "retrieved_at": "2026-12-28T00:00:00Z",
+         "kind": "primary_research", "document_text": ORIGINAL, "document_sha256": "a"*64, "retrieved_at": "2026-12-28T00:00:00Z",
          "review_anchors": [{"field": "04", "passage_sha256": "b"*64}], "doi_check": {"status": "no_doi_found"}}
         for i in range(6)]
 
@@ -97,6 +97,13 @@ class ClaimTests(unittest.TestCase):
             evidence_file = Path(str(prefix)+"_Evidence.json")
             evidence_file.write_text(json.dumps(manifest), encoding="utf-8")
             verify_bundle(prefix)
+            manifest["sources"] = copy.deepcopy(DOCS)
+            manifest["sources"][0]["kind"] = "editorial_report"
+            evidence_file.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(EvidenceError, "case study has no direct"):
+                verify_bundle(prefix)
+            manifest["sources"] = DOCS
+            evidence_file.write_text(json.dumps(manifest), encoding="utf-8")
             files[1].write_text("tampered", encoding="utf-8")
             with self.assertRaisesRegex(EvidenceError, "hash mismatch"):
                 verify_bundle(prefix)

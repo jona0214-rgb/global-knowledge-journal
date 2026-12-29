@@ -24,56 +24,81 @@ def get_value(obj, key, default=None):
     return obj.get(key, default) if isinstance(obj, dict) else getattr(obj, key, default)
 
 
-def extract_evidence(response, count: int = 6, *, limit: int | None = None) -> list[dict]:
-    """Accept only completed hosted-search responses and actual citation annotations.
+def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]:
+    """Discover URLs from trusted tool metadata only; no prose-format gate.
 
-    Evidence paragraphs are research summaries, not verbatim source passages. Associate
-    each only with its one annotated URL; discard ambiguous/multi-source paragraphs.
+    Neither annotations nor consulted URLs establish factual support. Every candidate
+    must pass independent original-document retrieval and qualification before use.
     """
     output = get_value(response, "output", []) or []
-    if get_value(response, "status") != "completed" or not any(
-        get_value(item, "type") == "web_search_call" and get_value(item, "status") == "completed"
-        for item in output
-    ):
+    completed = [item for item in output if get_value(item, "type") == "web_search_call"
+                 and get_value(item, "status") == "completed"]
+    if get_value(response, "status") != "completed" or not completed:
         raise EvidenceError("완료된 웹 검색 결과가 없습니다.")
+    stats = {"completed_search_calls": len(completed), "raw_annotations": 0,
+             "raw_tool_urls": 0, "invalid_urls": 0, "duplicate_urls": 0,
+             "missing_titles": 0}
     results = {}
+
+    def add(url, title, origin, summary=""):
+        key = canonical_url(url)
+        if not key or urlsplit(key).scheme != "https":
+            stats["invalid_urls"] += 1
+            return
+        if not isinstance(title, str) or any(c in title for c in "<>\r\n"):
+            title = ""
+        title = title.strip()
+        if key in results:
+            stats["duplicate_urls"] += 1
+            if title and not results[key]["title"]:
+                results[key]["title"] = title
+            return
+        results[key] = {"url": url, "title": title, "discovery": origin}
+        if summary:
+            results[key]["summary"] = summary
+
     for item in output:
         if get_value(item, "type") != "message":
             continue
         for part in get_value(item, "content", []) or []:
             if get_value(part, "type") != "output_text":
                 continue
-            text = get_value(part, "text", "")
-            annotations = get_value(part, "annotations", []) or []
-            pos = 0
-            for line in text.splitlines(keepends=True):
-                end = pos + len(line)
-                citations = {}
-                for annotation in annotations:
-                    if get_value(annotation, "type") != "url_citation":
-                        continue
-                    start = get_value(annotation, "start_index")
-                    stop = get_value(annotation, "end_index")
-                    url = get_value(annotation, "url", "")
-                    title = get_value(annotation, "title", "")
-                    normalized = canonical_url(url)
-                    if (
-                        isinstance(start, int) and isinstance(stop, int)
-                        and pos <= start < end and start <= stop <= end
-                        and normalized and isinstance(title, str) and title.strip()
-                        and not any(c in title for c in "<>\r\n")
-                    ):
-                        citations[normalized] = {"url": url, "title": title.strip()}
-                summary = line.strip()
-                if len(summary) >= 80 and len(citations) == 1:
-                    key, source = next(iter(citations.items()))
-                    if key not in results:
-                        results[key] = {**source, "summary": summary[:3000]}
-                pos = end
-    if len(results) < count:
-        raise EvidenceError(f"독립된 웹 검색 인용 근거 {len(results)}개: 최소 {count}개 필요.")
-    return list(results.values())[:limit or count]
+            text = get_value(part, "text", "") or ""
+            annotations = [a for a in get_value(part, "annotations", []) or []
+                           if get_value(a, "type") == "url_citation"]
+            for annotation in annotations:
+                stats["raw_annotations"] += 1
+                start, stop = get_value(annotation, "start_index"), get_value(annotation, "end_index")
+                # Optional search summary is diagnostic context only, never evidence.
+                summary = ""
+                if isinstance(start, int) and isinstance(stop, int) and 0 <= start <= stop <= len(text):
+                    lo = text.rfind("\n", 0, start) + 1
+                    hi = text.find("\n", stop)
+                    if hi < 0:
+                        hi = len(text)
+                    summary = text[lo:hi].strip()[:3000]
+                add(get_value(annotation, "url", ""), get_value(annotation, "title", ""),
+                    "url_citation", summary)
+    for item in completed:
+        action = get_value(item, "action")
+        if get_value(action, "type") != "search":
+            continue
+        for source in get_value(action, "sources", []) or []:
+            if get_value(source, "type") != "url":
+                continue
+            stats["raw_tool_urls"] += 1
+            add(get_value(source, "url", ""), "", "web_search_sources")
+    stats["unique_candidates"] = len(results)
+    stats["missing_titles"] = sum(not d["title"] for d in results.values())
+    stats["returned_candidates"] = min(limit, len(results))
+    return list(results.values())[:limit], stats
 
+
+def extract_evidence(response, count: int = 6, *, limit: int | None = None) -> list[dict]:
+    candidates, _ = discover_candidates(response, limit=limit or count)
+    if len(candidates) < count:
+        raise EvidenceError(f"독립된 웹 검색 출처 후보 {len(candidates)}개: 최소 {count}개 필요.")
+    return candidates
 
 def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
     """Enforce provenance deterministically even if model schema is bypassed."""
