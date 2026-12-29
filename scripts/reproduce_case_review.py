@@ -185,7 +185,7 @@ if __name__=="__main__":
             print("Controlled AI contract negative fixture: "+json.dumps({"test":label,"blocked":True,"decisions":diag},ensure_ascii=False))
         assert accepted[0]["kind"]=="primary_research" and accepted[1]["kind"]=="official_report"
         print("Verified identity routing: "+json.dumps({key:{"prior_kind":x["prior_kind"],"firsthand_kind":x["firsthand_kind"],
-            "research_allowed":x["research_allowed"],"identity_types":[y["type"] for y in x["identity_candidates"]]} for key,x in packet.items()},ensure_ascii=False))
+            "research_allowed":x["research_allowed"],"identity_types":[y["type"] for y in x["identity_candidates"]],"identity_names":[y["name"] for y in x["identity_candidates"]]} for key,x in packet.items()},ensure_ascii=False))
         print("Controlled AI contract exact-source result: "+json.dumps({"sources":3,"firsthand":2,"context":1,"note":"Human-supplied classifications, no model API",
             "raw_packet_chars":len(json.dumps(exact.packet,ensure_ascii=False,separators=(",",":"))),
             "compact_packet_chars":len(json.dumps(packet,ensure_ascii=False,separators=(",",":"))),

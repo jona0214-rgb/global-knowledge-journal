@@ -332,6 +332,12 @@ class CaseReviewTests(unittest.TestCase):
         self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
         self.assertEqual(1,p.evaluate_model(bad)[1]["invalid_case_model_contract"])
 
+    def test_research_author_candidates_prefer_article_metadata_and_deduplicate(self):
+        d=original(1,research=True)
+        d["document_metadata"].update(citation_author=["Researcher, A.","A. Researcher","Other Researcher"],author=["Generic website author"],**{"dc.creator":["Unrelated page creator"]})
+        p=CaseReviewPacket([d],"wetlands");data,_=p.model_view()
+        self.assertEqual(["Researcher, A.","Other Researcher"],[x["name"] for x in data["source_1"]["identity_candidates"]])
+
     def test_metadata_identity_does_not_prove_body_action_and_unverified_publisher_not_offered(self):
         d=original(1)
         p=CaseReviewPacket([d],"wetlands");data,_=p.model_view()

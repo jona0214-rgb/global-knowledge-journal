@@ -103,15 +103,25 @@ def verified_identity_options(doc):
         seen.add(org_key(publisher))
     if scholarly or direct_kind in {"firsthand_reporting","primary_media","primary_document"}:
         meta=doc.get("document_metadata",{})
-        for k in AUTHOR_FIELDS:
+        # Prefer the explicit article author field over weaker generic page/
+        # PDF bylines; do not merge alternate metadata spellings into a new
+        # author roster. Keep the original literal spelling for proof.
+        for k in ("citation_author","dc.creator","author","pdf_author"):
             vals=meta.get(k,[])
             if not isinstance(vals,list):continue
+            authors=[];author_keys=set()
             for v in vals:
-                if len([x for x in candidates if x["type"]=="author"])>=MAX_AUTHOR_IDENTITIES:break
+                if len(authors)>=MAX_AUTHOR_IDENTITIES:break
                 if not isinstance(v,str) or not sane(v,160) or generic_name(v) or not org_key(v) or org_key(v) in seen:continue
                 if re.search(r"@|https?://|[\r\n\x00]",v):continue
                 if org_key(v)==org_key(publisher):continue
-                seen.add(org_key(v));candidates.append({"name":v,"type":"author"})
+                # Reversed author-name ordering is an alternate spelling,
+                # not a second researcher. Do not substitute names.
+                name_key=tuple(sorted(norm(v).split()))
+                if not name_key or name_key in author_keys:continue
+                author_keys.add(name_key);authors.append({"name":v,"type":"author"})
+            if authors:
+                candidates.extend(authors);break
     return direct_kind,scholarly,candidates
 
 def _enum(values):
