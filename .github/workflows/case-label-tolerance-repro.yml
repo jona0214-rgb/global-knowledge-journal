@@ -1,0 +1,24 @@
+name: Journal case label tolerance reproduction
+on:
+  push:
+    branches:
+      - codex/case-evidence-tolerance-repro2-20261230
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Full deterministic tests (no OpenAI)
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Re-read exact originals and verify actor identity roster and type routing
+        run: python scripts/reproduce_case_review.py
