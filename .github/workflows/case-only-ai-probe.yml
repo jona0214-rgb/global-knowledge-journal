@@ -1,0 +1,149 @@
+name: Journal prior-source revalidation and case-only AI probe
+on:
+  push:
+    branches:
+      - codex/case-reassessment-ai-only-20261229
+permissions:
+  contents: read
+  actions: read
+jobs:
+  case-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      OPENAI_TIMEOUT_SECONDS: "600"
+      REPORT_TIMEZONE: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Deterministic case and URL tests (no OpenAI)
+        run: python -m unittest discover -s tests -p 'test_case_reassessment.py'
+      - name: Revalidate exactly 14 cached originals, then one case-only AI request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          from generate_report import get_openai_client, reassess_qualified_cases, source_recovery_policy
+          from run_daily_report import load_json, TOPIC_DB_PATH, select_topic
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive
+          from report_pipeline.source_registry import (SourceRecovery, validate_entry, reuse_entry,
+              identity_digest, valid_anchor, utcnow, key_for_topic, public_url, sha)
+          from report_pipeline.document_identity import verify_publisher_proof
+          from report_pipeline.source_documents import retrieve_document, EvidenceError, unique_documents
+          from report_pipeline.case_reassessment import new_budget, pick_documents, proof_valid
+          from report_pipeline.case_evidence import qualified_case
+          from report_pipeline.api_usage import LEDGER
+
+          assert os.environ["GITHUB_REPOSITORY"] == "jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"] == "codex/case-reassessment-ai-only-20261229"
+          assert os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
+          topic=select_topic(load_json(TOPIC_DB_PATH, default={}))
+          title=topic["topic"]
+          assert title == "습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          gh=GitHubArtifacts(os.environ["GITHUB_REPOSITORY"],os.environ["GH_TOKEN"])
+          artifact_id=18124894378
+          meta=gh.get(f"/actions/artifacts/{artifact_id}")
+          digest="ebb3483210114f160bb4caed8b88dea54dff6f4e6c653da6286c187cc5db8f40"
+          assert meta["id"]==artifact_id and meta["name"]=="journal-isolated-test-state-52476426553-1"
+          assert meta["digest"]=="sha256:"+digest and meta["expired"] is False
+          assert meta["workflow_run"]["id"]==52476426553 and meta["workflow_run"]["head_sha"]=="3bd167e53949273a176868ddbf635c9e866305a9"
+          target=Path(os.environ["RUNNER_TEMP"])/"prior-isolated-source-checkpoint"
+          restore_archive(gh.download(artifact_id),digest,target,52476426553,1)
+          raw=(target/"source_registry.json").read_bytes()
+          assert sha(raw)=="047bb8b98a7195e4ac52fd053821decd366f6a333c3a5b7cf93e2b64697c6f7f"
+          reg=json.loads(raw); state=json.loads((target/"recovery_state.json").read_bytes())
+          assert reg["schema_version"]==state["schema_version"]==6
+          assert reg["report_date"]=="2026-12-29" and reg["topic_key"]==key_for_topic(topic)
+          assert state["error_code"]=="source_gate_missing_direct" and state["missing_sources"]==0
+          entries=[{**r,"case_review_proof":{}} for r in reg["entries"]]
+          assert len(entries)==14 and all(validate_entry(r,utcnow()) and r["case_evidence"]["role"]=="context" and not r["selected"] for r in entries)
+          # Changes between policy versions cannot authorize a production cache restore.
+          # This isolated trial permits only an exact fresh reread of the known safe original,
+          # qualified previously for this same topic. No new discovery or source qualification AI.
+          def revalidate(entry):
+              try:
+                  fresh=retrieve_document({"url":entry["url"],"title":""})
+                  doi=fresh.get("doi_check",{})
+                  checks={
+                      "title":fresh.get("title")==entry["title"],
+                      "url":public_url(fresh.get("url"))==entry["url"] and public_url(fresh.get("document_url"))==entry["document_url"],
+                      "doi":doi.get("status")==entry["doi_status"] and str(doi.get("doi","")).casefold()==entry["doi"].casefold(),
+                      "document":sha(fresh.get("document_text",""))==entry["document_sha256"] and fresh.get("document_sha256")==entry["document_sha256"],
+                      "identity":identity_digest(fresh)==entry["identity_sha256"],
+                      "publisher":verify_publisher_proof(fresh,entry["publisher_identity"],entry["publisher"]),
+                      "anchor":valid_anchor(fresh,entry["anchor_start"],entry["anchor_end"],entry["anchor_sha256"])}
+                  result=reuse_entry(entry,fresh)
+                  return entry["url"],result,"exact_revalidated" if result else "changed_or_mismatched",checks
+              except Exception as exc:
+                  return entry["url"],None,str(exc) if isinstance(exc,EvidenceError) else type(exc).__name__,{}
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(revalidate,entries))
+          for url,doc,status,checks in results:
+              print("Prior original revalidation: "+json.dumps({"url":url,"status":status,"checks":checks},ensure_ascii=False))
+          eligible=unique_documents([doc for _,doc,_,_ in results if doc])
+          print("Case-only revalidated count:",len(eligible))
+          recovery=SourceRecovery(Path(os.environ["RUNNER_TEMP"])/"case-only-state","2026-12-29",topic,source_recovery_policy(),int(os.environ["GITHUB_RUN_ID"]),1)
+          recovery.record_qualified(eligible)
+          recovery.sync_qualified(eligible)
+          recovery.persist()
+          LEDGER.reset()
+          budget=new_budget()
+          budget["remaining_requests"]=1
+          chosen=pick_documents(eligible,budget)
+          print("Case-only AI selection: "+json.dumps([{"url":doc["url"],"title":doc["title"],"kind":doc["kind"]} for doc in chosen],ensure_ascii=False))
+          error=None
+          try:
+              if not chosen:
+                  error=EvidenceError("no eligible revalidated case candidate")
+                  error.code="case_only_no_candidate"
+              else:
+                  changes=reassess_qualified_cases(get_openai_client(),title,eligible,budget)
+                  for d in changes:
+                      assert proof_valid(d["case_review_proof"],d["kind"],d["case_evidence"],d["document_text"])
+                      print("Case-only verified classification: "+json.dumps({"url":d["url"],"title":d["title"],
+                          "kind":d["kind"],"case":d["case_evidence"],"proof":d["case_review_proof"]},ensure_ascii=False))
+                  recovery.record_qualified(changes)
+                  updated={d["url"]:d for d in changes}
+                  recovery.sync_qualified([updated.get(d["url"],d) for d in eligible])
+                  cases=qualified_case(changes)
+                  print("Case-only result: "+json.dumps({"upgraded":len(changes),"grade":"A" if len(cases)==1 else "B" if len(cases)==2 else "none",
+                          "case_count":len(cases),"remaining_requests":budget["remaining_requests"]}))
+                  if not cases:
+                      error=EvidenceError("no verified A/B after one case-only request")
+                      error.code="case_only_no_valid_case"
+          except Exception as exc:
+              error=exc
+              print("Case-only runtime error:",type(exc).__name__)
+              raise
+          finally:
+              LEDGER.source_recovery=recovery.metrics()
+              recovery.finish(error=error,usage=LEDGER.aggregate(LEDGER.entries))
+              print("Case-only checkpoint metrics: "+json.dumps(recovery.metrics(),ensure_ascii=False))
+              print("OpenAI API usage summary: "+json.dumps(LEDGER.summary(),ensure_ascii=False))
+          if error:
+              print("Case-only gate:",getattr(error,"code","case_error"))
+              raise SystemExit(1)
+          PY
+      - name: Upload isolated case-only metadata (no raw original passages)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-case-only-state-${{ github.run_id }}-1
+          path: |
+            ${{ runner.temp }}/case-only-state/upload/source_registry.json
+            ${{ runner.temp }}/case-only-state/upload/recovery_state.json
+          if-no-files-found: ignore
+          retention-days: 3
