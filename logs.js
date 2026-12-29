@@ -59,8 +59,9 @@ function renderApiUsage(usage) {
   const comparable = usage.comparison.legacy_20261228_comparable;
   const extra = usage.new_verification_stages || {};
   const assessment = usage.comparison.source_assessment_input_reference;
+  const recovery = usage.comparison.writer_recovery_reference;
   const stageLabels = {
-    research: "출처 검색", source_assessment: "원문 적합성 검증", writing: "리포트 작성",
+    research: "출처 검색", source_assessment: "원문 적합성 검증", evidence_plan: "작성 근거 계획", writing: "리포트 작성",
     repair: "문단 보완", whole_review: "전체 리포트 검토", claim_review: "개별 주장 검증",
     topic_selection: "주제 후보 보충", other: "기타"
   };
@@ -79,6 +80,9 @@ function renderApiUsage(usage) {
         <div><dt>12/28 동일 단계 대비</dt><dd>${comparable ? escapeHtml(formatDelta(comparable.delta_tokens) + " 토큰 (" + formatDelta(comparable.delta_pct) + "%)") : "-"}</dd></div>
       </dl>
       ${assessment ? `<p class="timeline-description">원문 적합성 평가 입력: ${escapeHtml(formatTokens(assessment.actual_input_tokens))} 토큰 · 12/29 기준 ${escapeHtml(formatTokens(assessment.reference_tokens))} 대비 ${escapeHtml(formatDelta(assessment.delta_pct))}% (목표 ${escapeHtml(formatTokens(assessment.target_reduction_pct))}% 절감). 당시 원문 10개 평가값과 비교한 참고 수치이며, 동일 문서·품질 비교를 의미하지 않습니다.</p>` : ""}
+      ${recovery && Object.keys(recovery.stages || {}).length ? Object.entries(recovery.stages).map(([key, stage]) =>
+        `<p class="timeline-description">${escapeHtml(stageLabels[key] || key)} 1회 평균 입력: ${escapeHtml(formatTokens(stage.actual_input_per_response))} 토큰 · 12/29 실패 실행 참고값 대비 ${escapeHtml(formatDelta(stage.delta_pct))}% (목표 ${escapeHtml(formatTokens(stage.target_input_per_response))} 이하)</p>`
+      ).join("") + '<p class="timeline-description">동일 원문·정상 발행본 간 비교가 아니며, 절감 달성은 실제 품질 검증과 함께 판단합니다.</p>' : ""}
       <p class="timeline-description">${escapeHtml(completeness)} · 기존 12/24~28 평균은 검색 등 일부 미기록 사용량을 제외한 수치입니다. 실제 청구액 비교가 아닙니다.</p>
       <details><summary>단계별 API 사용량</summary><ul>${rows}</ul>
         <p class="timeline-description">캐시 입력 ${escapeHtml(formatTokens(total.cached_input_tokens))} · 추론 출력 ${escapeHtml(formatTokens(total.reasoning_output_tokens))} 토큰 (전체 토큰에 포함), 요청 실패 ${escapeHtml(formatTokens(total.failed_requests))}회</p>

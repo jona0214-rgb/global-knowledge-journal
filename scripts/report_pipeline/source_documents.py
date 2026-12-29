@@ -414,7 +414,11 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
                 or len(anchor) < 45 or GAP.strip() in anchor or anchor not in doc["document_text"]):
             raise EvidenceError("검토의 원문 근거 또는 섹션 출처 연결이 잘못되었습니다.")
         covered.add((field, key))
-        audit.append((key, {"field": field, "passage_sha256": hashlib.sha256(anchor.encode()).hexdigest()}))
+        entry = {"field": field, "passage_sha256": hashlib.sha256(anchor.encode()).hexdigest()}
+        # ID and offsets are generated and resolved in passage_index, never model-written offsets.
+        if "passage_id" in check:
+            entry.update({k: check[k] for k in ("passage_id", "start", "end")})
+        audit.append((key, entry))
         if field == "04" and doc["kind"] in DIRECT_SOURCE_KINDS:
             primary_case = True
     required = {(field, key) for field, keys in expected.items() for key in keys}

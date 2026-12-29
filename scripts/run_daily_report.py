@@ -1217,6 +1217,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             staged_evidence_path = staging_path / evidence_path.name
             save_json(staged_evidence_path, {
                 "method": "web_search_direct_document_claim_review_v2",
+                "passage_index_version": 1,
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),
                 "review": "passed",
@@ -1484,7 +1485,10 @@ def repair_deep_dive_paragraphs(
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
             if source_evidence:
-                context["retrieved_evidence"] = source_evidence
+                from report_pipeline.passage_index import writer_packet
+                # Preserve original source keys; only the affected sections' cited originals.
+                packet = writer_packet(source_evidence)
+                context["retrieved_evidence"] = {key: packet[key] for key in context["sources"] if key in packet}
             print(
                 f"Deep Dive 부분 보강 {round_index + 1}/{retries + 1}회차, "
                 f"묶음 {start // batch_size + 1}: {', '.join(targets)}"
@@ -2120,11 +2124,15 @@ def _run_api_impl(report_date: str | None = None):
         try:
             review_report_evidence(report, source_evidence)
         except (ValueError, RetryableReportGenerationError) as exc:
-            if attempt_index >= validation_retries:
-                raise
-            validation_feedback = str(exc)
-            print(f"출처 근거 검증 실패: {validation_feedback} / 재생성합니다.")
-            continue
+            # P0: reviewer output errors already have one isolated retry. A substantive
+            # evidence failure must not trigger a costly unrelated full draft rewrite.
+            # Localized claim/section repair is the next development phase.
+            print("Evidence validation blocked: " + json.dumps({
+                "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
+                "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
+                "next": "block_publication_no_full_rewrite",
+            }, ensure_ascii=False))
+            raise
         generation_completed_at = utc_now_iso()
         save_render_publish_report(report, topic_db, mode="api", source_evidence=source_evidence)
         catalog_updated_at = utc_now_iso()

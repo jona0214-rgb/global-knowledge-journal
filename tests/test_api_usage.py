@@ -42,6 +42,20 @@ class UsageTests(unittest.TestCase):
         self.assertEqual(200, kpi["actual_input_tokens"])
         self.assertEqual(50, kpi["target_reduction_pct"])
 
+    def test_writer_recovery_stage_budget_records_actual_average_and_plan(self):
+        ledger = UsageLedger()
+        ledger.response("리포트 작성 근거 계획", response("p", 12000, 800), 1)
+        ledger.response("OpenAI 리포트 생성", response("w", 42000, 6000), 20)
+        ledger.response("Deep Dive 문단 보강", response("r1", 7000, 500), 3)
+        ledger.response("Deep Dive 문단 보강", response("r2", 9000, 500), 3)
+        summary = ledger.summary()
+        kpi = summary["comparison"]["writer_recovery_reference"]
+        self.assertEqual(42000, kpi["stages"]["writing"]["actual_input_per_response"])
+        self.assertEqual(45000, kpi["stages"]["writing"]["target_input_per_response"])
+        self.assertEqual(8000, kpi["stages"]["repair"]["actual_input_per_response"])
+        self.assertEqual(643980, kpi["failed_run_total"]["reference_tokens"])
+        self.assertEqual(12800, summary["new_verification_stages"]["total_tokens"])
+
     def test_unmetered_response_not_zero_usage_claim(self):
         ledger = UsageLedger()
         ledger.response("OpenAI 주제 후보 생성", {"id": "missing", "status": "completed"}, 1)

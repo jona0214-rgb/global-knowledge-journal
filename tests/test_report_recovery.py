@@ -836,9 +836,10 @@ class ReportRecoveryTests(unittest.TestCase):
                 }
             }),
             patch.object(report_generator, "research_report_sources", return_value=[
-                {"url": f"https://example.org/{i}", "title": f"Source {i}", "summary": "Evidence"}
+                {"url": f"https://example.org/{i}", "title": f"Source {i}", "summary": "Evidence", "document_text": "A complete original passage with relevant context and evidence for the report."}
                 for i in range(6)
             ]),
+            patch.object(report_generator, "create_report_evidence_plan", return_value={"fields": {}}),
             patch.object(report_generator, "validate_source_bindings"),
             patch.object(report_generator, "parse_report_response", return_value={}),
             patch.dict(

@@ -65,6 +65,7 @@ class DiscoveryRecovery(unittest.TestCase):
              patch.object(generator, "load_json", return_value={"schema": {}}), \
              patch.object(generator, "build_api_response_schema", return_value=schema), \
              patch.object(generator, "research_report_sources", return_value=docs) as research, \
+             patch.object(generator, "create_report_evidence_plan", return_value={"fields": {}}) as plan, \
              patch.object(generator, "parse_report_response", side_effect=[
                  generator.RetryableReportGenerationError("invalid draft"), {}]), \
              patch.object(generator, "validate_source_bindings"):
@@ -72,6 +73,7 @@ class DiscoveryRecovery(unittest.TestCase):
                 generator.generate_report_with_api("2026-12-29", {"topic": "history"}, source_cache=cache)
             result = generator.generate_report_with_api("2026-12-29", {"topic": "history"}, source_cache=cache)
         research.assert_called_once()
+        plan.assert_called_once()
         self.assertEqual(6, len(result["_retrieved_sources"]))
 
     def test_metadata_fallback_fills_gap_without_second_paid_search(self):

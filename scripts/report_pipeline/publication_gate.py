@@ -21,6 +21,35 @@ def file_sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+
+def verify_index_anchor(anchor: dict, source_key: str) -> None:
+    """Validate new audit IDs/offsets against their recorded passage digest.
+    Original text is intentionally not published; the generator performs the
+    exact original-slice comparison before storing this record.
+    """
+    start, end = anchor.get("start"), anchor.get("end")
+    digest = anchor.get("passage_sha256", "")
+    if (type(start) is not int or type(end) is not int or start < 0
+            or not 45 <= end-start <= 240 or not DIGEST.fullmatch(digest)
+            or anchor.get("passage_id") != f"{source_key}.{start}.{digest[:10]}"):
+        raise EvidenceError("invalid indexed passage evidence record")
+
+
+def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
+    covered = set()
+    expected = {(section["id"], key) for section in report["sections"]
+                for key in section.get("source_keys", [])}
+    expected |= {("quotation", f"source_{i}") for i, source in enumerate(sources, 1)
+                 if source["url"] == report.get("quotation", {}).get("source_url")}
+    for i, source in enumerate(sources, 1):
+        key = f"source_{i}"
+        for anchor in source["review_anchors"]:
+            verify_index_anchor(anchor, key)
+            covered.add((anchor["field"], key))
+    if (covered != expected or any(not section.get("source_keys") for section in report["sections"])
+            or not any(field == "quotation" for field, _ in covered)):
+        raise EvidenceError("indexed section evidence coverage mismatch")
+
 def verify_bundle(prefix: Path) -> None:
     paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
     evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
@@ -45,6 +74,11 @@ def verify_bundle(prefix: Path) -> None:
                        and any(anchor.get("field") == "04" for anchor in source["review_anchors"])
                        for i, source in enumerate(sources, 1)):
                 raise EvidenceError("case study has no direct original-source review anchor")
+        index_version = manifest.get("passage_index_version")
+        if index_version is not None:
+            if type(index_version) is not int or index_version != 1:
+                raise EvidenceError("unknown passage index version")
+            verify_indexed_source_coverage(report, sources)
         audit = manifest["claims"]
         verify_claim_coverage(report, audit)
         units = {unit["id"]: unit for unit in collect_units(report)}
@@ -60,6 +94,8 @@ def verify_bundle(prefix: Path) -> None:
                         or not DIGEST.fullmatch(anchor["passage_sha256"])
                         or not DIGEST.fullmatch(anchor["assertion_sha256"])):
                     raise EvidenceError("invalid claim evidence record")
+                if index_version == 1:
+                    verify_index_anchor(anchor, anchor["source_key"])
         html = paths[1].read_text(encoding="utf-8")
         for numbers in report["claim_citations"].values():
             for number in numbers:

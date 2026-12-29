@@ -58,5 +58,18 @@
     "total_tokens": 39889,
     "target_reduction_pct": 50,
     "note": "Observed pre-optimization qualification input from one actual failed publication attempt; not a matched-document benchmark. Compare stage usage and source counts; no claim of equal quality/cost from token count alone."
+  },
+  "writer_recovery_reference": {
+    "date": "2026-12-29",
+    "run_id": "52428617324",
+    "job_id": "162207565471",
+    "writing_input_first_request": 92061,
+    "writing_target_input_per_request": 45000,
+    "repair_input_total": 207214,
+    "repair_requests": 10,
+    "repair_target_input_per_request": 8000,
+    "failed_run_total_tokens": 643980,
+    "total_target_reduction_pct": 50,
+    "note": "Failed report attempt before P0/P1. Not a matched-document or successful-report baseline. Claim review was never reached; evidence planning adds a new stage. Token targets are experimental, not spend guarantees."
   }
 }
