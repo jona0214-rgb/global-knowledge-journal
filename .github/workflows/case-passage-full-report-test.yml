@@ -26,7 +26,6 @@ jobs:
       OPENAI_CONNECTION_RETRIES: "0"
       REPORT_VALIDATION_RETRIES: "0"
       REPORT_PARAGRAPH_REPAIR_RETRIES: "2"
-      REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/journal-isolated-full-state
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,6 +44,7 @@ jobs:
       - name: Single full isolated generation using production source and report checks
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/journal-isolated-full-state
         run: |
           PYTHONPATH=scripts python -u - <<'PY'
           import os
