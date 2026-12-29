@@ -38,7 +38,8 @@ const history = [
       new_verification_stages: { total_tokens: 40000 },
       comparison: { legacy_logged_mean: {delta_tokens: 32496.8, delta_pct: 37.1},
         legacy_20261228_comparable: {delta_tokens: 1000, delta_pct: 1},
-        source_assessment_input_reference: {actual_input_tokens: 18000,reference_tokens: 39493,delta_pct: -54.4,target_reduction_pct:50} },
+        source_assessment_input_reference: {actual_input_tokens: 18000,reference_tokens: 39493,delta_pct: -54.4,target_reduction_pct:50},
+        writer_recovery_reference: { stages: {writing: {actual_input_per_response:42000,target_input_per_response:45000,delta_pct:-54.4}}} },
       stages: {claim_review: { input_tokens: 35000, output_tokens: 5000, total_tokens: 40000, requests: 7 }},
     },
   },
@@ -84,4 +85,7 @@ assert.match(historyElement.innerHTML, /원문 적합성 평가 입력/);
 assert.match(historyElement.innerHTML, /39,493/);
 assert.match(historyElement.innerHTML, /-54.4%/);
 assert.match(historyElement.innerHTML, /실제 청구액 비교가 아닙니다/);
+assert.match(historyElement.innerHTML, /리포트 작성 1회 평균 입력/);
+assert.match(historyElement.innerHTML, /42,000/);
+assert.match(historyElement.innerHTML, /45,000/);
 console.log("logs_page_test=ok");

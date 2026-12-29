@@ -7,6 +7,7 @@ from collections import defaultdict
 
 from .source_documents import GAP, normalized_text
 from .source_evidence import EvidenceError
+from .passage_index import ReviewResponseError, UnsupportedEvidenceError
 
 # Sentence punctuation followed by a space, avoiding decimal points.
 SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
@@ -104,7 +105,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
         unit = by_id[uid]
         kind, anchors = check.get("kind"), check.get("anchors")
         if kind not in KINDS or check.get("supported") is not True or check.get("issue") != "":
-            raise EvidenceError(f"주장 {uid} 미검증: {str(check.get('issue', ''))[:300]}")
+            raise UnsupportedEvidenceError(f"주장 {uid} 미검증: {str(check.get('issue', ''))[:300]}", code="claim_unsupported", field=uid)
         if not isinstance(anchors, list):
             raise EvidenceError(f"주장 {uid} 근거 누락")
         # Quantitative observations and named readings cannot be waived as nonclaims.
@@ -112,9 +113,9 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
         # Pure headings/questions may be nonclaims, but assertions should be classified as fact or interpretation.
         must_anchor = needs_anchor(unit, kind) or unit["group"].startswith(("reading.", "source.", "quotation"))
         if must_anchor and not anchors:
-            raise EvidenceError(f"주장 {uid} 원문 근거 누락")
+            raise ReviewResponseError("claim_required_anchor_missing", uid)
         if nums and kind != "fact":
-            raise EvidenceError(f"주장 {uid} 수치 사실 분류 오류")
+            raise ReviewResponseError("claim_numeric_classification", uid)
         refs = []
         found_nums = set()
         found_percents = set()
@@ -129,9 +130,12 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
                 raise EvidenceError(f"주장 {uid} 원문 또는 출처 연결 오류")
             found_nums.update(NUMBER.findall(passage.replace(",", "")))
             found_percents.update(x.replace(",", "") for x in PERCENT.findall(passage))
-            refs.append({"source_key": key, "passage_sha256": digest(passage), "assertion_sha256": digest(assertion)})
+            ref = {"source_key": key, "passage_sha256": digest(passage), "assertion_sha256": digest(assertion)}
+            if "passage_id" in link:
+                ref.update({k: link[k] for k in ("passage_id", "start", "end")})
+            refs.append(ref)
         if nums - found_nums or {x.replace(",", "") for x in PERCENT.findall(unit["text"])} - found_percents:
-            raise EvidenceError(f"주장 {uid} 수치 또는 비율이 연결된 원문에 없음")
+            raise UnsupportedEvidenceError(f"주장 {uid} 수치 또는 비율이 연결된 원문에 없음", code="claim_numeric_mismatch", field=uid)
         seen.add(uid)
         audit.append({"id": uid, "text_sha256": digest(unit["text"]), "kind": kind, "anchors": refs})
     if seen != set(by_id):

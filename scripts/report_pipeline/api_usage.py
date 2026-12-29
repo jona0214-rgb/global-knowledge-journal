@@ -11,13 +11,14 @@ STAGES = {
     "리포트 웹 검색 근거 수집": "research",
     "원문 출처 적합성 검증": "source_assessment",
     "OpenAI 리포트 생성": "writing",
+    "리포트 작성 근거 계획": "evidence_plan",
     "Deep Dive 문단 보강": "repair",
     "출처 근거 독립 검토": "whole_review",
     "개별 주장 원문 근거 검증": "claim_review",
     "OpenAI 주제 후보 생성": "topic_selection",
 }
 COMPARABLE = {"writing", "repair", "whole_review"}
-EXTRA_VERIFICATION = {"source_assessment", "claim_review"}
+EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review"}
 FIELDS = ("requests", "responses", "failed_requests", "unmetered_responses", "incomplete_responses",
           "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
           "reasoning_output_tokens", "web_search_calls", "duration_seconds")
@@ -114,6 +115,21 @@ class UsageLedger:
                 actual_input_tokens=assessment["input_tokens"], target_reduction_pct=reference["target_reduction_pct"],
                 note=reference["note"],
             )
+        recovery_reference = baseline.get("writer_recovery_reference", {})
+        recovery_kpis = {}
+        for stage, ref_tokens, target in (
+            ("writing", recovery_reference.get("writing_input_first_request"),
+             recovery_reference.get("writing_target_input_per_request")),
+            ("repair", (recovery_reference.get("repair_input_total", 0) /
+                        max(1, recovery_reference.get("repair_requests", 1))),
+             recovery_reference.get("repair_target_input_per_request")),
+        ):
+            measured = self.aggregate(groups.get(stage, []))
+            if ref_tokens and measured["responses"] and measured["complete_response_usage"]:
+                average = measured["input_tokens"] / measured["responses"]
+                recovery_kpis[stage] = {**compare(average, ref_tokens),
+                    "actual_input_per_response": round(average, 1),
+                    "responses": measured["responses"], "target_input_per_response": target}
         return {"version": 1, "totals": total, "stages": {key: self.aggregate(v) for key, v in sorted(groups.items())},
                 "new_verification_stages": extra, "comparable_stages": comparable,
                 "comparison": {
@@ -121,6 +137,13 @@ class UsageLedger:
                     "legacy_20261228_comparable": compare(comparable["total_tokens"], previous["total_tokens"])
                     if comparable["requests"] else None,
                     "source_assessment_input_reference": assessment_kpi,
+                    "writer_recovery_reference": {
+                        "stages": recovery_kpis,
+                        "failed_run_total": compare(total["total_tokens"], recovery_reference.get("failed_run_total_tokens"))
+                            if self.entries else None,
+                        "target_reduction_pct": recovery_reference.get("total_target_reduction_pct"),
+                        "note": recovery_reference.get("note"),
+                    } if recovery_reference else None,
                     "legacy_dates": [r["date"] for r in past],
                     "legacy_record_incomplete": True,
                     "note": baseline["description"],
