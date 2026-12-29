@@ -17,6 +17,8 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
+from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record
+from .source_similarity import text_fingerprint, near_duplicate
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 24000
@@ -115,7 +117,7 @@ class DocumentParser(HTMLParser):
             return
         hidden = ("hidden" in a or str(a.get("aria-hidden", "")).lower() == "true"
                   or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", str(a.get("style", "")), re.I)))
-        if tag in self.SKIP or hidden:
+        if tag in self.SKIP or structural_region(tag,a) or hidden:
             if tag not in self.VOID:
                 self.skip.append(tag)
         elif tag == "title":
@@ -156,14 +158,23 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
         reader = PdfReader(io.BytesIO(data))
         metadata = {"pdf_title": [str(reader.metadata.title or "")[:400]],
                     "pdf_author": [str(reader.metadata.author or "")[:400]]} if reader.metadata else {}
-        text = "\n".join(page.extract_text() or "" for page in reader.pages[:24])
+        pages = [page.extract_text() or "" for page in reader.pages[:24]]
+        text = "\n".join(pages)
+        metadata["identity_records"] = labelled_records(pages[0], pdf=True)[:10] if pages else []
+        metadata["identity_records"] += origin_records(text)[:6]
     elif content_type in {"text/html", "application/xhtml+xml"}:
         parser = DocumentParser()
         try:
-            parser.feed(data.decode(charset, errors="replace"))
+            raw_text = data.decode(charset, errors="replace")
         except LookupError:
-            parser.feed(data.decode("utf-8", errors="replace"))
+            raw_text = data.decode("utf-8", errors="replace")
+        parser.feed(raw_text)
         metadata = parser.meta
+        records, heading = html_identity(raw_text)
+        body_raw = "".join(parser.parts)
+        metadata["identity_records"] = records[:10] + origin_records(body_raw)[:6]
+        if heading and identity_norm(heading) in identity_norm(body_raw):
+            metadata["identity_heading"] = [heading]
         metadata["page_title"] = [normalized_text(" ".join(parser.title))[:400]]
         # Abstract/description metadata is source-provided, not a search summary.
         abstracts = [v for key in ("citation_abstract", "dc.description", "description", "og:description", "abstract")
@@ -176,6 +187,9 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
             if key in {"page_title", "citation_title", "pdf_title", "og:title"} for v in values):
         raise EvidenceError("retracted document or retraction notice")
     text = select_document_text(text)
+    # The heading is a verified fallback only if it survives the actual body extract.
+    if metadata.get("identity_heading") and identity_norm(metadata["identity_heading"][0]) not in identity_norm(text):
+        metadata.pop("identity_heading",None)
     if len(text) < 250:
         raise EvidenceError("insufficient original document text")
     return metadata, text
@@ -227,18 +241,26 @@ def check_doi_status(metadata: dict, url: str) -> dict:
 
 
 def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> str:
-    """Prefer independently retrieved bibliographic title; search title is fallback only."""
-    values = (metadata.get("citation_title", []) + doi_check.get("title", [])
-              + metadata.get("dc.title", []) + metadata.get("og:title", [])
-              + metadata.get("pdf_title", []) + metadata.get("page_title", []))
-    for title in values:
-        if (isinstance(title, str) and len(title.strip()) >= 5
-                and not any(c in title for c in "<>\r\n")
-                and title.strip().casefold() not in {"home", "login", "sign in", "access denied", "untitled", "error"}):
-            return title.strip()
-    title = candidate.get("title", "")
-    if isinstance(title, str) and title.strip() and not any(c in title for c in "<>\r\n"):
-        return title.strip()
+    """Prefer original bibliographic title; use a proven content heading as fallback."""
+    bibliographic=(metadata.get("citation_title",[])+doi_check.get("title",[])+metadata.get("dc.title",[]))
+    ordinary=(metadata.get("og:title",[])+metadata.get("pdf_title",[])+metadata.get("page_title",[]))
+    heading=next(iter(metadata.get("identity_heading",[])),"")
+    site_names={org_key(r["name"]) for r in metadata.get("identity_records",[]) if valid_record(r) and
+                r["role"] in {"site_label","operator","rights_holder"}}
+    def good(t):
+        return isinstance(t,str) and len(t.strip())>=3 and not any(c in t for c in "<>\r\n") and t.strip().casefold() not in {"home","login","sign in","access denied","untitled","error","홈","로그인"}
+    for t in bibliographic:
+        if good(t):return t.strip()
+    for t in ordinary:
+        if good(t):
+            # A masthead-only HTML title is not an article title when the
+            # actual document supplies one unambiguous body heading.
+            if good(heading) and org_key(t) in site_names:
+                return heading.strip()
+            return t.strip()
+    if good(heading):return heading.strip()
+    t=candidate.get("title","")
+    if good(t):return t.strip()
     raise EvidenceError("document title not verifiable")
 
 
@@ -289,16 +311,22 @@ def retrieve_document(candidate: dict) -> dict:
 def unique_documents(documents: list[dict]) -> list[dict]:
     selected = []
     seen_url, seen_hash, seen_doi = set(), set(), set()
+    fingerprints=[]
     for doc in documents:
         url = canonical_url(doc["document_url"])
         digest = doc["document_sha256"]
         doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
-        if url and url not in seen_url and digest not in seen_hash and (not doi or doi not in seen_doi):
-            selected.append(doc)
-            seen_url.add(url)
-            seen_hash.add(digest)
-            if doi:
-                seen_doi.add(doi)
+        if not url or url in seen_url or digest in seen_hash or (doi and doi in seen_doi):
+            continue
+        body_fp=text_fingerprint(doc.get("document_text",""))
+        if any(near_duplicate(body_fp, existing) for existing in fingerprints):
+            continue
+        selected.append(doc)
+        fingerprints.append(body_fp)
+        seen_url.add(url)
+        seen_hash.add(digest)
+        if doi:
+            seen_doi.add(doi)
     return selected
 
 
@@ -390,7 +418,7 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
 def public_evidence(documents: list[dict]) -> list[dict]:
     """Do not publish copied document text or full metadata descriptions."""
     fields = {"url", "title", "discovery", "document_url", "retrieved_at", "document_sha256",
-              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check", "case_evidence"}
+              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check", "case_evidence", "publisher_identity", "source_origins"}
     result = []
     for doc in documents:
         entry = {k: v for k, v in doc.items() if k in fields}

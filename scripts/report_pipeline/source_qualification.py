@@ -14,12 +14,13 @@ from .case_evidence import empty_case, valid_case
 from .passage_index import PassageIndex, ReviewResponseError
 from .source_assessment import BIBLIOGRAPHY, PREVIEW_CHARS, REASONS, preview_text
 from .source_documents import GAP, SOURCE_KINDS, resolve_document_title
+from .document_identity import metadata_records, publisher_proof, source_origins, make_record, org_key, body_publisher_is_explicit
 
 RECOVERY_CHARS = 12000
 EXTRA_CHARS = 1800
 MAX_RECOVERY_DOCS = 4
 DUPLICATE = "__duplicate_json_key__"
-ROW_FIELDS={"decision","kind","publisher","publisher_passage_id","scope","evidence_passage_id","case_evidence","case_passage_id","reason"}
+ROW_FIELDS={"decision","kind","publisher","publisher_identity_id","publisher_passage_id","scope","evidence_passage_id","case_evidence","case_passage_id","reason"}
 
 
 def unique_object(pairs):
@@ -54,13 +55,8 @@ def metadata_value(values):
 
 
 def locked_publisher(doc):
-    meta, doi = doc.get("document_metadata",{}), doc.get("doi_check",{})
-    for values in (meta.get("citation_journal_title"), doi.get("journal"),
-                   meta.get("dc.publisher"), doi.get("publisher"), meta.get("og:site_name")):
-        value = metadata_value(values)
-        if value and norm(value) not in {"unknown", "home", "login", "untitled"}:
-            return value
-    return ""
+    proof,error=publisher_proof(doc)
+    return proof["name"] if proof and not error else ""
 
 
 def _compatible_titles(a,b):
@@ -85,6 +81,9 @@ def title_identity(doc):
     except ValueError:
         authoritative=""
     if authoritative:
+        heading=metadata_value(meta.get("identity_heading"))
+        if authoritative==heading and norm(heading) not in norm(doc["document_text"]):
+            return "", "title_heading_not_in_original"
         return authoritative, ""
     title=doc.get("title","")
     if sane(title) and norm(title) and norm(title) in norm(doc["document_text"]):
@@ -101,7 +100,7 @@ def qualification_schema(keys):
     props={
         "decision":{"type":"string","enum":["accept","reject","needs_more"]},
         "kind":{"type":"string","enum":sorted(SOURCE_KINDS|{"unknown"})},
-        "publisher":string,"publisher_passage_id":string,"scope":string,
+        "publisher":string,"publisher_identity_id":string,"publisher_passage_id":string,"scope":string,
         "evidence_passage_id":string,"case_evidence":case,"case_passage_id":string,
         "reason":{"type":"string","enum":sorted(REASONS)},
     }
@@ -175,8 +174,14 @@ class QualificationIndex:
                       if k in BIBLIOGRAPHY and isinstance(values,list)}
             doi=d.get("doi_check",{})
             title,title_error=title_identity(d)
+            proof,publisher_error=publisher_proof(d)
+            identity=[{"identity_id":key+"."+r["id"],"name":r["name"],"role":r["role"],"method":r["method"]}
+                      for r in metadata_records(d)]
             result[key]={"title":title or d["title"],"title_status":title_error or "verified",
-                "url":d["url"],"publisher":locked_publisher(d),"metadata":metadata,
+                "url":d["url"],"publisher":proof["name"] if proof else "",
+                "publisher_status":publisher_error or ("verified" if proof else "body_evidence_needed"),
+                "publisher_identity_id":key+"."+proof["id"] if proof else "",
+                "identity_evidence":identity,"metadata":metadata,
                 "doi_check":{k:doi[k] for k in ("status","doi","title","journal","publisher") if k in doi},
                 "partial_view":len(passages)!=len(self.index.by_source[key]),
                 "passages":[[self.alias_by_passage[p.id],p.text] for p in passages]}
@@ -246,18 +251,32 @@ class QualificationIndex:
                 fail("evidence_"+err,"repair");continue
             if doc.get("discovery_title") and doc["discovery_title"]!=title:
                 reasons["title_resolved_from_original_metadata"]+=1
-            publisher=locked_publisher(doc)
-            if publisher and row["publisher"]!=publisher:
-                reasons["publisher_locked_to_metadata"]+=1
-            if not publisher:
+            proof,publisher_error=publisher_proof(doc)
+            if publisher_error:
+                fail(publisher_error);continue
+            publisher=proof["name"] if proof else ""
+            if publisher:
+                # The actual source's unique verified identity wins over model
+                # text/ID. Never promote an unverified model-provided identity.
+                if row["publisher"]!=publisher:
+                    reasons["publisher_locked_to_metadata"]+=1
+                if row["publisher_identity_id"] not in ("", key+"."+proof["id"]):
+                    reasons["publisher_identity_model_mismatch"]+=1
+            else:
+                if row["publisher_identity_id"]:
+                    fail("unverified_publisher_identity_id","repair");continue
                 publisher=row["publisher"]
-                if not sane(publisher,300):
+                if not sane(publisher,120):
                     fail("publisher_not_identified","expand" if self.extra(key) else None);continue
                 pub,err=self._resolve(key,row["publisher_passage_id"],shown)
                 if err:
                     fail("publisher_"+err,"repair");continue
-                if not norm(publisher) or norm(publisher) not in norm(pub.text):
+                if not body_publisher_is_explicit(publisher,pub.text):
                     fail("publisher_not_in_original_passage","expand" if self.extra(key) else None);continue
+                proof=make_record(publisher,"publisher","body_publisher_passage")
+                if not proof:
+                    fail("publisher_not_identified");continue
+            origins=source_origins(doc)
             # General source eligibility and case role are separate. A bad case
             # claim cannot count as case evidence, but a valid core is retained.
             case=row.get("case_evidence")
@@ -269,6 +288,8 @@ class QualificationIndex:
             elif not valid_case(case,kind):
                 case_problem=("case_insufficient_excerpt" if isinstance(case,dict) and
                               case.get("role")=="needs_more" else "invalid_case_role_or_identity")
+            elif case["role"]=="firsthand" and any(r["role"]=="article_origin" and org_key(r["name"])!=org_key(publisher) for r in origins):
+                case_problem="case_origin_republished"
             elif case["role"]!="context":
                 case_anchor,err=self._resolve(key,case_pid,shown)
                 if err:
@@ -277,9 +298,10 @@ class QualificationIndex:
                 case_problem="context_has_case_anchor"
             if case_problem:
                 case,case_anchor=empty_case(),core
-                fail(case_problem,"case_expand" if case_problem=="case_insufficient_excerpt" and self.extra(key) else "case_repair")
+                fail(case_problem,None if case_problem=="case_origin_republished" else "case_expand" if case_problem=="case_insufficient_excerpt" and self.extra(key) else "case_repair")
             accepted[key]={**{k:v for k,v in doc.items() if k not in {"summary","case_hint","discovery_title"}},
-                "title":title,"kind":kind,"publisher":publisher,"scope":row["scope"],"case_evidence":case,
+                "title":title,"kind":kind,"publisher":publisher,"publisher_identity":proof,"source_origins":origins,
+                "scope":row["scope"],"case_evidence":case,
                 "anchor_sha256":case_anchor.sha256, "qualification_anchor_start":case_anchor.start,
                 "qualification_anchor_end":case_anchor.end}
             reasons["accepted_context_pending_case" if case_problem else "accepted"]+=1

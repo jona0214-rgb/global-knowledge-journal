@@ -24,7 +24,7 @@ def row(packet,key,*,role="context",kind="primary_document", decision="accept",r
     p=packet[key]
     pid=p["passages"][0][0]
     return {"decision":decision,"kind":kind,"publisher":p.get("publisher") or "Journal",
-            "publisher_passage_id":"","scope":"Documented wetland observations",
+            "publisher_identity_id":p.get("publisher_identity_id",""),"publisher_passage_id":"","scope":"Documented wetland observations",
             "evidence_passage_id":pid,"case_evidence":{"role":role,
                 "name":"Wetland survey" if role in {"firsthand","secondary"} else "",
                 "origin":"Field Institute" if role in {"firsthand","secondary"} else ""},

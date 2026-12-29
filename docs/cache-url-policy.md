@@ -64,3 +64,7 @@ savings. Real retry diagnostics should report qualified vs cache-eligible vs
 registered, and actual savings only after a subsequent run successfully reuses
 matched originals. Target: 100% cache-eligible qualified originals registered;
 zero unsafe URL values persisted; no unverified reuse.
+
+## Follow-up schema v4
+
+The URL policy is unchanged. The source cache now retains the minimal verified publisher identity record and includes source-owned identity/attribution records and title-heading evidence in its revalidation digest. v3 artifacts are rejected as incompatible. No raw site chrome or contact details are persisted.

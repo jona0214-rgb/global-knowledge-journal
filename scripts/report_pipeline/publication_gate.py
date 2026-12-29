@@ -11,6 +11,7 @@ from .claim_evidence import ALL_KEYS, KINDS, collect_units, needs_anchor, verify
 from .source_evidence import EvidenceError, validate_source_bindings
 from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS
 from .case_evidence import has_case, valid_case
+from .document_identity import valid_publisher_proof, valid_record
 
 METHOD = "web_search_direct_document_claim_review_v2"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -51,7 +52,7 @@ def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
             or not any(field == "quotation" for field, _ in covered)):
         raise EvidenceError("indexed section evidence coverage mismatch")
 
-def verify_bundle(prefix: Path, *, require_case_policy=False) -> None:
+def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_policy=False) -> None:
     paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
     evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
     try:
@@ -68,6 +69,16 @@ def verify_bundle(prefix: Path, *, require_case_policy=False) -> None:
                or source.get("doi_check", {}).get("status") not in {
                    "no_doi_found", "crossref_no_linked_adverse_update"} for source in sources):
             raise EvidenceError("incomplete original-source evidence")
+        identity_version=manifest.get("identity_evidence_version")
+        if identity_version is not None or require_identity_policy:
+            if type(identity_version) is not int or identity_version != 1:
+                raise EvidenceError("missing current publisher identity policy")
+            for source in sources:
+                if not valid_publisher_proof(source.get("publisher_identity"),source.get("publisher")):
+                    raise EvidenceError("invalid publisher identity record")
+                origins=source.get("source_origins")
+                if not isinstance(origins,list) or len(origins)>6 or not all(valid_record(r) and r["role"] in {"cited_origin","article_origin"} for r in origins):
+                    raise EvidenceError("invalid original source attribution records")
         if any(section.get("id") == "04" for section in report.get("sections", [])):
             case = next(section for section in report["sections"] if section.get("id") == "04")
             case_sources = [source for i, source in enumerate(sources, 1)
@@ -119,7 +130,7 @@ def verify_changed_reports(root: Path, diff_args: list[str]) -> int:
     ).split("\0")
     prefixes = {match.group(1) for path in paths if (match := ARTIFACT.fullmatch(path))}
     for name in sorted(prefixes):
-        verify_bundle(root / "outputs" / name, require_case_policy=True)
+        verify_bundle(root / "outputs" / name, require_case_policy=True, require_identity_policy=True)
     if prefixes or "public/latest.json" in paths or "public/reports.json" in paths:
         catalog = json.loads((root / "public/reports.json").read_text(encoding="utf-8"))
         latest = json.loads((root / "public/latest.json").read_text(encoding="utf-8"))

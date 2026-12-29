@@ -82,3 +82,7 @@ rejections. These tests use controlled semantic labels, not live API/model
 judgments; actual editorial recall/precision and production token reductions
 must be observed later with independently reviewed real originals across
 the category rotation. No historical reports are changed.
+
+## 2026-12-29 follow-up: separate source identity
+
+The operating #319 publisher mismatch was traced to missing masthead/footers or selecting a non-identity body passage. The successor identity policy captures explicit publisher/operating entity, copyright organization, corroborated site label, and title-bound structured metadata separately from claim passages. See [document identity policy](document-identity-policy.md). Cache schema v4 binds the verified identity proof and revalidates it on retrieval. The initial fixed document/passage IDs and recovery caps remain unchanged.

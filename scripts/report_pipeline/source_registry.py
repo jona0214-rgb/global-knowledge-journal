@@ -15,8 +15,9 @@ from .source_documents import SOURCE_KINDS, GAP, MAX_TEXT, normalized_text
 from .source_assessment import BIBLIOGRAPHY
 from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
+from .document_identity import metadata_records, publisher_proof, source_origins, make_record, valid_publisher_proof, verify_publisher_proof, body_publisher_is_explicit
 
-VERSION = 3
+VERSION = 4
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -65,7 +66,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -84,12 +85,13 @@ def identity_digest(doc):
     meta = doc.get("document_metadata", {})
     doi = doc.get("doi_check", {})
     actual = (meta.get("citation_title", []) + doi.get("title", []) + meta.get("dc.title", [])
-              + meta.get("og:title", []) + meta.get("pdf_title", []) + meta.get("page_title", []))
+              + meta.get("og:title", []) + meta.get("pdf_title", []) + meta.get("page_title", []) + meta.get("identity_heading", []))
     # Without an identifiable source title, requalification is required.
     if not any(safe_text(x) for x in actual):
         return ""
     identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY}
     return sha(json_bytes({"metadata": identity, "doi": {k: doi.get(k) for k in ("doi", "status", "title", "journal", "publisher")},
+                           "identity_records":metadata_records(doc),"identity_heading":meta.get("identity_heading",[]),
                            "document_url": public_url(doc.get("document_url"))}))
 
 
@@ -125,7 +127,16 @@ def cache_entry_result(doc, now, run_id, attempt):
         return None, "invalid_title_or_publisher"
     if doi.get("status") not in {"no_doi_found", "crossref_no_linked_adverse_update"}:
         return None, "invalid_doi_status"
-    entry = {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],
+    proof=doc.get("publisher_identity")
+    if proof is None:
+        # Compatibility for pre-qualified in-memory test/data adapters. Never
+        # accept a publisher without independently verifiable metadata/body.
+        proof,error=publisher_proof(doc)
+        if not proof and not error and body_publisher_is_explicit(doc["publisher"],text):
+            proof=make_record(doc["publisher"],"publisher","body_publisher_passage")
+    if not verify_publisher_proof(doc,proof,doc["publisher"]):
+        return None,"invalid_publisher_identity"
+    entry = {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],"publisher_identity":proof,
             "kind": doc["kind"], "case_evidence": doc.get("case_evidence", empty_case()), "doi": doi.get("doi", ""), "doi_status": doi["status"],
             "document_sha256": doc["document_sha256"], "identity_sha256": identity,
             "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
@@ -147,7 +158,7 @@ def validate_entry(row, now, *, allow_expired=False):
     """Only allow exact metadata schema, bounded sizes, and recent records."""
     expected = {"url", "document_url", "title", "publisher", "kind", "doi", "doi_status", "document_sha256",
                 "identity_sha256", "anchor_sha256", "anchor_start", "anchor_end", "qualified_at",
-                "qualified_run_id", "qualified_attempt", "selected", "case_evidence"}
+                "qualified_run_id", "qualified_attempt", "selected", "case_evidence", "publisher_identity"}
     if not isinstance(row, dict) or set(row) != expected:
         return False
     at = timestamp(row["qualified_at"], now)
@@ -156,6 +167,7 @@ def validate_entry(row, now, *, allow_expired=False):
             and public_url(row["document_url"]) == row["document_url"] and bool(row["document_url"])
             and bool(safe_text(row["title"])) and bool(safe_text(row["publisher"])) and row["kind"] in SOURCE_KINDS
             and valid_case(row["case_evidence"], row["kind"])
+            and valid_publisher_proof(row["publisher_identity"],row["publisher"])
             and isinstance(doi, str) and (doi == "" or re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi) is not None)
             and row["doi_status"] == ("crossref_no_linked_adverse_update" if doi else "no_doi_found")
             and all(isinstance(row[k], str) and HEX.fullmatch(row[k]) for k in ("document_sha256", "identity_sha256", "anchor_sha256"))
@@ -173,12 +185,14 @@ def reuse_entry(entry, fresh):
             or doi.get("status") != entry["doi_status"] or str(doi.get("doi", "")).casefold() != entry["doi"].casefold()
             or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
             or identity_digest(fresh) != entry["identity_sha256"]
+            or not verify_publisher_proof(fresh,entry["publisher_identity"],entry["publisher"])
             or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])):
         return None
     # New retrieval timestamp and actual current original remain attached.
     # Never reuse search text or ascribe facts to the cached classification.
     return {**fresh, "title": entry["title"], "publisher": entry["publisher"], "kind": entry["kind"], "case_evidence": entry["case_evidence"],
             "scope": "Previously qualified for this exact topic; original and identity freshly revalidated.",
+            "publisher_identity":entry["publisher_identity"],"source_origins":source_origins(fresh),
             "anchor_sha256": entry["anchor_sha256"], "qualification_anchor_start": entry["anchor_start"],
             "qualification_anchor_end": entry["anchor_end"]}
 

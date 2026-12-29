@@ -19,6 +19,7 @@ def account(i, *, name="Kissimmee restoration project", origin=None, domain=None
     d = doc(i, direct=role=="firsthand")
     d["url"] = d["document_url"] = f"https://{domain or f'publisher{i}.org'}/case"
     d["publisher"] = f"Publisher {i}"
+    d["document_metadata"]["citation_journal_title"]=[d["publisher"]]
     d["case_evidence"] = {"role": role, "name": name, "origin": origin or f"Evidence producer {i}"}
     return d
 

@@ -125,6 +125,21 @@ class ClaimTests(unittest.TestCase):
                           "artifact_sha256":{f.name:file_sha256(f) for f in files}}
             evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
             verify_bundle(prefix, require_case_policy=True)
+            from report_pipeline.document_identity import make_record
+            with self.assertRaisesRegex(EvidenceError,"missing current publisher identity"):
+                verify_bundle(prefix, require_case_policy=True, require_identity_policy=True)
+            b_manifest["identity_evidence_version"]=1
+            for source in b_sources:
+                source["publisher_identity"]=make_record(source["publisher"],"publisher","explicit_publisher")
+                source["source_origins"]=[]
+            evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
+            verify_bundle(prefix,require_case_policy=True,require_identity_policy=True)
+            saved=b_sources[0]["publisher_identity"]
+            b_sources[0]["publisher_identity"]=make_record("Invented publisher","publisher","explicit_publisher")
+            evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
+            with self.assertRaisesRegex(EvidenceError,"invalid publisher identity"):
+                verify_bundle(prefix,require_case_policy=True,require_identity_policy=True)
+            b_sources[0]["publisher_identity"]=saved
             b_sources[1]["case_evidence"]["origin"] = b_sources[0]["case_evidence"]["origin"]
             evidence_file.write_text(json.dumps(b_manifest),encoding="utf-8")
             with self.assertRaisesRegex(EvidenceError,"independent corroboration"):
