@@ -20,7 +20,6 @@ jobs:
       OPENAI_MAX_OUTPUT_TOKENS: "24000"
       OPENAI_MAX_RETRIES: "0"
       OPENAI_CONNECTION_RETRIES: "2"
-      REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/provisional-source-state
     steps:
       - uses: actions/checkout@v5
         with:
@@ -39,6 +38,7 @@ jobs:
       - name: Single isolated API generation
         env:
           REPORT_PROVISIONAL_CASE: "1"
+          REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/provisional-source-state
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           PYTHONPATH=scripts python - <<'PY'
