@@ -218,8 +218,14 @@ class CaseReviewPacket:
                 if kind=="primary_research" and official_alias_matches(doc,case["origin"]):
                     # A journal is a venue, not automatically the investigators.
                     reject("research_origin_is_publisher");continue
-                if not ACTION.search(passes["detail"].text) or not (ORIGIN.search(passes["origin"].text) or ACTION.search(passes["origin"].text)):
-                    reject("case_action_or_origin_not_grounded");continue
+                # Execution and observed result are different facts. A study's
+                # measured increase/result need not repeat an execution verb.
+                if not EXECUTED.search(passes["action"].text):
+                    reject("case_action_not_grounded");continue
+                if not OBSERVED.search(passes["detail"].text):
+                    reject("case_outcome_not_grounded");continue
+                if not (ORIGIN.search(passes["origin"].text) or EXECUTED.search(passes["origin"].text)):
+                    reject("case_responsibility_not_grounded");continue
                 if not CASE.search(passes["case"].text+" "+doc["title"]):
                     reject("case_specificity_not_grounded");continue
             specificity={}

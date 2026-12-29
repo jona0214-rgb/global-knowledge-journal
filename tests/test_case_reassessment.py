@@ -61,6 +61,18 @@ def row(p,research=False):
         action_id=choose(p,"conducted field measurements" if research else "was completed"),
         case_id=case,origin_id=origin,detail_id=choose(p,"results documented changes" if research else "recorded additional habitat"),methods_id=mi,results_id=ri)
 
+def row_for_research_outcome(p):
+    mi=choose(p,"sampling|transects|field measurements")
+    ri=choose(p,"results indicated|increased significantly",mi)
+    return dict(kind="primary_research",role="firsthand",name="Oak Marsh restoration project",
+        origin="A. Researcher",reason="case_confirmed",scope="specific_actual",time_basis="period",
+        action_status="observed",target="Oak Marsh",actor="A. Researcher",period="2021",
+        action="conducted field measurements",outcome="species richness increased significantly",
+        actor_id=choose(p,r"A\. Researcher"),target_id=choose(p,"Oak Marsh"),period_id=choose(p,"2021"),
+        action_id=choose(p,"conducted field measurements"),case_id=choose(p,"Oak Marsh"),
+        origin_id=choose(p,"conducted|Field Institute"),detail_id=choose(p,"species richness increased significantly"),methods_id=mi,results_id=ri)
+
+
 class CaseReviewTests(unittest.TestCase):
     def test_official_source_case_and_wrong_review_kind_recovered(self):
         docs=[original(1),original(2,research=True)]
@@ -197,6 +209,17 @@ class CaseReviewTests(unittest.TestCase):
         self.assertEqual(empty_case(),defer_initial_case(d)["case_evidence"])
         self.assertFalse(proof_valid({},d["kind"],d["case_evidence"],require_specific=True))
         self.assertEqual("Oak Marsh restoration project",defer_initial_case(d)["case_hint"])
+
+    def test_research_observed_outcome_does_not_require_execution_verb_in_result(self):
+        d=original(1,research=True)
+        d["document_text"]=d["document_text"].replace("The results documented changes in vegetation and observed differences between the monitored areas.","The results indicated species richness increased significantly and vegetation diversity improved markedly.")
+        d["document_sha256"]=hashlib.sha256(d["document_text"].encode()).hexdigest()
+        p=CaseReviewPacket([d],"wetlands")
+        raw=p.packet["source_1"]
+        base=row_for_research_outcome(raw)
+        changed,why=p.evaluate({"sources":{"source_1":base}})
+        self.assertEqual(1,len(changed),why)
+        self.assertEqual("primary_research",changed[0]["kind"])
 
     def test_exact_new_cache_routes_and_secrets(self):
         valid=[
