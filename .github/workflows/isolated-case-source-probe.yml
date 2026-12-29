@@ -1,0 +1,86 @@
+name: Journal official identity reproduction and source-only probe
+on:
+  push:
+    branches:
+      - codex/official-identity-source-test-20261229
+permissions:
+  contents: read
+jobs:
+  source-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_RESEARCH_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "2"
+      OPENAI_RETRY_BASE_SECONDS: "10"
+      REPORT_TIMEZONE: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run deterministic unit tests (no OpenAI)
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Reproduce publisher identity on same newly fetched original bytes (no OpenAI)
+        run: python scripts/reproduce_official_identity.py
+      - name: Run existing research and qualification only (no writer or publication)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from generate_report import get_openai_client, research_report_sources, source_recovery_policy
+          from run_daily_report import load_json, TOPIC_DB_PATH, select_topic
+          from report_pipeline.source_registry import SourceRecovery
+          from report_pipeline.api_usage import LEDGER
+          from report_pipeline.case_evidence import qualified_case
+          from report_pipeline.source_evidence import EvidenceError
+          topic = select_topic(load_json(TOPIC_DB_PATH, default={}))
+          title = topic["topic"]
+          assert title == "습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간", "Unexpected selected topic; stop before API"
+          print("Probe topic:", title)
+          # Fresh, test-only checkpoint. Never restore from production or publish.
+          root = Path(os.environ["RUNNER_TEMP"]) / "journal-isolated-case-probe"
+          recovery = SourceRecovery(root, "2026-12-29", topic, source_recovery_policy(),
+                                    int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
+          LEDGER.reset()
+          error = None
+          try:
+              selected = research_report_sources(get_openai_client(), "2026-12-29", title,
+                  category=str(topic.get("main_category") or ""), recovery=recovery)
+              print("Probe selected count:", len(selected))
+              print("Probe verified case count:", len(qualified_case(selected)))
+          except EvidenceError as exc:
+              error = exc
+              print("Probe gate:", getattr(exc, "code", "source_evidence_error"))
+          except Exception as exc:
+              error = exc
+              print("Probe runtime error:", type(exc).__name__)
+              raise
+          finally:
+              LEDGER.source_recovery = recovery.metrics()
+              recovery.finish(error=error, usage=LEDGER.aggregate(LEDGER.entries))
+              print("Probe metrics:", json.dumps(recovery.metrics(), ensure_ascii=False))
+              print("OpenAI API usage summary:", json.dumps(LEDGER.summary(), ensure_ascii=False))
+          if error:
+              raise SystemExit(1)
+          PY
+      - name: Save test-only metadata checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-isolated-test-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journal-isolated-case-probe/upload/source_registry.json
+            ${{ runner.temp }}/journal-isolated-case-probe/upload/recovery_state.json
+          if-no-files-found: ignore
+          retention-days: 3
