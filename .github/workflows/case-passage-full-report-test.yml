@@ -1,0 +1,118 @@
+name: Journal full report validation (isolated)
+on:
+  push:
+    branches:
+      - codex/case-passage-full-report-test-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate-report:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_OUTPUT_TOKENS: "24000"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      REPORT_VALIDATION_RETRIES: "0"
+      REPORT_PARAGRAPH_REPAIR_RETRIES: "2"
+      REPORT_SOURCE_RECOVERY_DIR: ${{ runner.temp }}/journal-isolated-full-state
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run deterministic tests (no OpenAI)
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Prepare pinned Korean font
+        run: |
+          python scripts/report_pipeline/pdf_fonts.py "$RUNNER_TEMP/NotoSansKR-VF.ttf"
+          echo "REPORT_PDF_FONT=$RUNNER_TEMP/NotoSansKR-VF.ttf" >> "$GITHUB_ENV"
+      - run: python -m playwright install chromium
+      - name: Single full isolated generation using production source and report checks
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python -u - <<'PY'
+          import os
+          from pathlib import Path
+          from unittest.mock import patch
+          from run_daily_report import select_topic,load_json,TOPIC_DB_PATH,REPORTS_JSON_PATH,run_api
+          from report_pipeline.source_registry import SourceRecovery
+          assert os.environ["GITHUB_REPOSITORY"]=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/case-passage-full-report-test-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          date=os.environ["REPORT_DATE"]
+          assert date=="2026-12-29"
+          assert all(x["date"]!=date for x in load_json(REPORTS_JSON_PATH,default=[]))
+          topic=select_topic(load_json(TOPIC_DB_PATH,default={}))
+          assert topic["topic"]=="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          root=Path(os.environ["REPORT_SOURCE_RECOVERY_DIR"]).resolve()
+          temp=Path(os.environ["RUNNER_TEMP"]).resolve()
+          assert root.is_relative_to(temp) and root!=temp and not root.exists()
+          # Keep the main-only production trust guard intact. A fresh, entirely
+          # isolated local cache records this test's metadata; never restore an
+          # older policy or route any source past normal eligibility checks.
+          def isolated(cls,today,topic,policy):
+              assert today==date
+              return cls(root,today,topic,policy,int(os.environ["GITHUB_RUN_ID"]),1,strict_cases=True)
+          with patch.object(SourceRecovery,"from_env",classmethod(isolated)):
+              run_api(report_date=date)
+          PY
+      - name: Verify generated report, knowledge graph and publication gate locally
+        run: |
+          python scripts/build_knowledge_graph.py
+          git add data public
+          find outputs -maxdepth 1 -type f -name '20261229_*' \( -name '*.json' -o -name '*.html' -o -name '*.pdf' \) -exec git add -f {} +
+          python scripts/verify_report_integrity.py --cached
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from pypdf import PdfReader
+          out=Path("outputs")
+          reports=list(out.glob("20261229_*_Report.json"))
+          assert len(reports)==1
+          p=reports[0]; report=json.loads(p.read_text())
+          manifest=json.loads(p.with_name(p.name.replace("_Report.json","_Evidence.json")).read_text())
+          pdf=p.with_suffix(".pdf"); html=p.with_suffix(".html")
+          sources=manifest["sources"]
+          assert len(sources)==6 and manifest["review"]=="passed" and manifest["case_evidence_version"]==2
+          pages=len(PdfReader(pdf).pages)
+          assert pages>=6 and html.stat().st_size>1000
+          print("ISOLATED VALIDATED REPORT: "+json.dumps({"date":report["date"],"title":report["title"],"sources":len(sources),"case_roles":[{"url":s["url"],"kind":s["kind"],"case":s.get("case_evidence",{})} for s in sources],"claims":len(manifest["claims"]),"pages":pages,"json":p.name,"html":html.name,"pdf":pdf.name,"hashes":manifest["artifact_sha256"],"publication":"not published; runner-local only"},ensure_ascii=False))
+          PY
+      - name: Upload only validated report preview
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-isolated-validated-report-${{ github.run_id }}
+          path: |
+            outputs/20261229_*_Report.json
+            outputs/20261229_*_Report.html
+            outputs/20261229_*_Report.pdf
+            outputs/20261229_*_Evidence.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Preserve isolated metadata-only source recovery checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-isolated-full-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journal-isolated-full-state/upload/source_registry.json
+            ${{ runner.temp }}/journal-isolated-full-state/upload/recovery_state.json
+          if-no-files-found: ignore
+          retention-days: 7
