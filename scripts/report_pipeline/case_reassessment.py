@@ -38,8 +38,8 @@ SPEC_FIELDS={"scope","time_basis","action_status",*LITERALS}
 CASE_IDS={"case_id","origin_id","detail_id","actor_id","target_id","period_id","action_id"}
 FIELDS={"kind","role","name","origin","reason",*SPEC_FIELDS,*ANCHORS}
 METHOD_SECTION=re.compile(r"\b(?:materials and methods|sampling methodology|study design|field methods|data collection|methodology|methods)\b|연구\s*방법|재료\s*및\s*방법|조사\s*방법|調査方法",re.I)
-METHOD_EXEC=re.compile(r"\b(?:we (?:conducted|established|collected|observed|recorded|used|applied|measured)|field campaign|study reaches|sampling methodology|surveyors followed|transects|quadrats)\b|본 연구.{0,65}(?:조사|측정|분석)|조사하였다|측정하였다|실험하였다",re.I)
-RESULT_EXEC=re.compile(r"\b(?:results documented|we found|we observed|were recorded|were observed|were detected|results showed|observed differences|study revealed|in total)\b|(?:연구|조사|분석) 결과.{0,80}(?:확인|증가|감소|나타났)|관찰되었다|확인되었다",re.I)
+METHOD_EXEC=re.compile(r"\b(?:we (?:conducted|combined|resurveyed|established|collected|observed|recorded|used|applied|measured)|our study was conducted|field campaign|study reaches|sampling methodology|surveyors followed|transects|quadrats)\b|본 연구.{0,65}(?:조사|측정|분석)|조사하였다|측정하였다|실험하였다",re.I)
+RESULT_EXEC=re.compile(r"\b(?:our research results indicate|results indicate|results documented|we found|we observed|were recorded|were observed|were detected|results showed|observed differences|study revealed|in total|increased significantly|improved markedly)\b|(?:연구|조사|분석) 결과.{0,80}(?:확인|증가|감소|나타났)|관찰되었다|확인되었다",re.I)
 RESULT_SECTION=re.compile(r"\b(?:results and discussion|study results|findings|results)\b|연구\s*결과|조사\s*결과|分析結果",re.I)
 
 def new_budget():
@@ -145,7 +145,9 @@ class CaseReviewPacket:
             # Build separate evidence buckets from actual extracted original headings/cues,
             # not model-written evidence or navigation. Priority on original method/results.
             study=doc["kind"] in {"primary_research","scholarly_review"}
-            groups=[order(CASE),order(ORIGIN),order(PERIOD),order(EXECUTED),order(OBSERVED)]
+            period_linked=sorted((p for p in passages if PERIOD.search(p.text) and (CASE.search(p.text) or relevance(p)>0)),
+                key=lambda p:(-relevance(p),-int(bool(EXECUTED.search(p.text))),p.start))
+            groups=[order(CASE),order(ORIGIN),period_linked+order(PERIOD),order(EXECUTED),order(OBSERVED)]
             if study:
                 def source_action_order(regex):
                     return sorted((p for p in passages if regex.search(p.text)),key=lambda p:(-int(bool(re.search(r"\b(?:we|our|this study|were recorded|were observed)\b|본 연구|조사하였다|확인되었다",p.text,re.I))),-relevance(p),p.start))

@@ -32,10 +32,10 @@ def fixture_row(p):
         name="Whychus Creek";kind="primary_research"
         origin=next((v for vals in p["authors"].values() for v in vals if "krivtsov" in v.casefold()),"Vladimir Krivtsov")
         ca,target=find(r"Whychus Creek")
-        pid,period=find(r"August 2018|2018")
+        pid,period=find(r"2012 and 2016|August 2018|2018|2016")
         org,_=find(r"(?:we|our study|this study)\s+(?:conducted|collected|observed|established|recorded|measured|used)")
-        action_id,action=find(r"conducted detailed floristic observations|established focal plant community study areas|recorded all plant species observed|collected data|applied comparative statistical analyses|carried out|field campaign")
-        det,outcome=find(r"recorded all plant species observed|were recorded|observed differences|results documented|were observed|were detected|were found")
+        action_id,action=find(r"combined pre- and post-restoration vegetation surveys|resurveyed the reach|conducted detailed floristic observations|established focal plant community study areas|recorded all plant species observed|collected data|applied comparative statistical analyses|carried out|field campaign")
+        det,outcome=find(r"species richness and structural diversity increased significantly|increased significantly|improved markedly|recorded all plant species observed|were recorded|observed differences|results documented|were observed|were detected|were found")
         met,_=find(r"transects|quadrats|sampling|field campaign",det)
         res,_=find(r"were recorded|results|recorded all plant species observed",met)
         if not org:org=action_id
