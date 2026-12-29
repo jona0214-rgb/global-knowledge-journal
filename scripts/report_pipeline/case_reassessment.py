@@ -17,7 +17,7 @@ from .source_search_policy import case_lead_title
 from .official_sources import identity_for_url
 from .source_qualification import norm, sane
 from .case_specificity import (SCOPE,TIME_BASIS,STATUS,LITERALS,PERIOD,RECORD,EXECUTED,OBSERVED,
-    generic_name,official_alias_matches,concrete_evidence,valid_specificity,bind_case_identity)
+    generic_name,official_alias_matches,concrete_evidence,valid_specificity,bind_case_identity,original_fact_span,PASSAGE_FACT_FIELDS)
 
 MAX_REVIEW_REQUESTS=2
 MAX_REVIEW_DOCUMENTS=6
@@ -78,7 +78,7 @@ def pick_documents(documents,budget):
 # immutable original passage IDs; stored proof still uses offsets and hashes.
 CONTEXT_SCOPES=sorted(SCOPE-{"specific_actual"})
 CONTEXT_REASONS=sorted(REASONS-{"case_confirmed","primary_study_confirmed"})
-MODEL_CASE_FIELDS={"name","origin","time_basis","action_status",*LITERALS,*CASE_IDS}
+MODEL_CASE_FIELDS={"name","origin","time_basis","action_status",*(set(LITERALS)-PASSAGE_FACT_FIELDS),*CASE_IDS}
 
 # Source type is independently qualified before case review. Only narrow,
 # evidence-backed type corrections are offered, not a fresh arbitrary choice.
@@ -152,8 +152,9 @@ def schema(packet):
             if not values:return None
             defs[key+"_"+name]=_enum(values)
             return {"$ref":"#/$defs/"+key+"_"+name}
-        action=group_ref("action",["executed"])
-        outcome=group_ref("outcome",["observed"])
+        action=group_ref("action",["executed_fact"])
+        outcome=group_ref("outcome",["observed_fact"])
+        time=group_ref("time",["time_fact"])
         origin=group_ref("origin",["origin","executed"])
         method=group_ref("methods",["methods"])
         result=group_ref("results",["results"])
@@ -168,11 +169,11 @@ def schema(packet):
         research={"methods_id":method,"results_id":result}
         if scholarly and authors and method and result and old!="primary_research":
             variants.append(_object({"decision":_enum(["research_context"]),**context,**research}))
-        if action and outcome and origin:
+        if action and outcome and origin and time:
             s={"type":"string"}
             common={"name":s,"time_basis":_enum(sorted(TIME_BASIS)),"action_status":_enum(sorted(STATUS)),
-                    **{k:s for k in LITERALS if k!="actor"},
-                    "case_id":ids,"origin_id":origin,"actor_id":ids,"target_id":ids,"period_id":ids,
+                    "target":s,
+                    "case_id":ids,"origin_id":origin,"actor_id":ids,"target_id":ids,"period_id":time,
                     "action_id":action,"detail_id":outcome}
             actor_ref=group_ref("identity_actor",["identity_actor"])
             study_origin=group_ref("research_origin",["research_origin"])
@@ -322,6 +323,9 @@ class CaseReviewPacket:
             named=lambda t:any(n in (" "+norm(t)+" ") for n in names)
             first_person=re.compile(r"\b(?:we|our|this study|the authors)\b|본 연구|우리 연구|研究者|本研究",re.I)
             groups={group:[mapping[pid] for pid in ids] for group,ids in doc["passage_groups"].items()}
+            groups["executed_fact"]=[mapping[pid] for pid,t in doc["passages"] if original_fact_span(t,"action")]
+            groups["observed_fact"]=[mapping[pid] for pid,t in doc["passages"] if original_fact_span(t,"outcome")]
+            groups["time_fact"]=[mapping[pid] for pid,t in doc["passages"] if original_fact_span(t,"period") or original_fact_span(t,"period","record_identifier")]
             groups["identity_actor"]=[mapping[pid] for pid,t in doc["passages"] if named(t) or EXECUTED.search(t)]
             groups["research_origin"]=[mapping[pid] for pid,t in doc["passages"] if (named(t) or first_person.search(t)) and (ORIGIN.search(t) or EXECUTED.search(t))]
             packet[key]={k:v for k,v in doc.items() if k not in {"authors","passages","passage_groups"}}
@@ -371,6 +375,10 @@ class CaseReviewPacket:
                 row.update(methods_id=raw["methods_id"],results_id=raw["results_id"])
             for k in ANCHORS:
                 if row[k]:row[k]=lookup[key][row[k]]
+            if row["role"]!="context":
+                for field,anchor_field in (("period","period_id"),("action","action_id"),("outcome","detail_id")):
+                    p=self.index.resolve(key,row[anchor_field],field="case_reassessment",allowed_ids=self.shown)
+                    row[field]=original_fact_span(p.text,field,row["time_basis"])
             canonical[key]=row
         changes,reasons=self.evaluate({"sources":canonical})
         if bad:

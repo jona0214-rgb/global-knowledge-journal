@@ -41,13 +41,44 @@ def official_alias_matches(doc,name):
                 and org_key(name) in {org_key(x) for x in (reg[0],*reg[1])}
                 and verify_publisher_proof(doc,proof,publisher))
 
-def literal_record(p,value):
-    if not isinstance(value,str) or not 3<=len(value.strip())<=160 or any(c in value for c in "\r\n\x00"):
+def literal_record(p,value,limit=160):
+    if not isinstance(value,str) or not 3<=len(value.strip())<=limit or any(c in value for c in "\r\n\x00"):
         return None
     m=re.search(re.escape(value.strip()),p.text,re.I)
     if not m:return None
     return {"start":p.start+m.start(),"end":p.start+m.end(),
             "sha256":hashlib.sha256(m.group().encode()).hexdigest()}
+
+# The model selects actual case evidence, not a newly worded claim.
+# The following selectors only locate original text; they do not certify
+# semantic relevance or causality. The model verdict and later claim review
+# separately verify those. Never trim away a negation/future qualifier.
+PASSAGE_FACT_FIELDS={"period","action","outcome"}
+NONACTUAL=re.compile(r"\b(?:not yet|never|not (?:completed|conducted|implemented|restored|observed|measured|recorded)|no (?:actual|completed) (?:project|implementation|research))\b|아직.{0,15}(?:미완료|않았|못했)|미실시|미완료|未完成|未実施",re.I)
+OBSERVED_FACT=re.compile(r"\b(?:found|observed|recorded|detected|increased|decreased|completed|restored|confirmed|revealed|created|showed|improved|reported|returned|opened|repaired|identified|documented|published|established|preserved|enacted|decided|issued|ongoing)\b|(?:확인했|확인됐|확인된|증가했|감소했|관찰했|관찰된|발견했|발견된|복원했|복원된|복원됐|완료했|완료된|완료됐|구축했|구축된|기록했|기록된|진행 중|수행 중|나타났|발행했|발행된|지정됐|결정했|確認|完了|已完成|发现了)",re.I)
+
+def original_fact_span(text,field,time_basis="period"):
+    """Return an original contiguous clause, or an explicit event year/record.
+    Selected passages are bounded original windows; no model literal, invented
+    date or numeric estimate is ever accepted in their place.
+    """
+    if not isinstance(text,str) or not text or field not in PASSAGE_FACT_FIELDS:return ""
+    # Period may be a year/range or stable record in a selected actual-case
+    # passage. Publication/metadata dates are not case-event dates.
+    clauses=[v.strip() for v in re.split(r"(?<=[.!?;。！？；])\s+|(?<=[。！？；])",text) if v.strip()]
+    for clause in clauses:
+        if FUTURE.search(clause) or NONACTUAL.search(clause):continue
+        if field=="period":
+            if META_DATE.search(clause):continue
+            cue=PERIOD if time_basis=="period" else RECORD if time_basis=="record_identifier" else None
+            m=cue.search(clause) if cue else None
+            if m and 3<=len(m.group())<=160:return m.group()
+        else:
+            cue=EXECUTED if field=="action" else OBSERVED_FACT
+            # Preserve the full available clause, including qualifiers.
+            # Original passages are <=240 chars, so no truncation is needed.
+            if 3<=len(clause)<=240 and cue.search(clause):return clause
+    return ""
 
 def bind_case_identity(row,passes,doc):
     """One verifiable case identifier is enough; duplicate AI labels need not
@@ -122,7 +153,7 @@ def valid_specificity(proof,anchors,text=None,publisher_identity=None,metadata=N
         if not isinstance(row,dict) or set(row)!={"start","end","sha256"} or not isinstance(a,dict):return False
         lo,hi,h=row["start"],row["end"],row["sha256"]
         if (type(lo) is not int or type(hi) is not int or not a["start"]<=lo<hi<=a["end"]
-                or not 3<=hi-lo<=160 or not isinstance(h,str) or not HEX.fullmatch(h)):return False
+                or not 3<=hi-lo<=(240 if field in PASSAGE_FACT_FIELDS else 160) or not isinstance(h,str) or not HEX.fullmatch(h)):return False
         if text is not None and (hi>len(text) or hashlib.sha256(text[lo:hi].encode()).hexdigest()!=h):return False
     return True
 
@@ -139,7 +170,7 @@ def concrete_evidence(row,passes,doc):
         return {},"case_not_bound_to_body"
     literals={}
     for field,anchor in LITERALS.items():
-        record=literal_record(passes[anchor],row[field])
+        record=literal_record(passes[anchor],row[field],240 if field in PASSAGE_FACT_FIELDS else 160)
         if record is None and field=="actor" and row["role"]=="firsthand" and official_alias_matches(doc,row["actor"]) and official_alias_matches(doc,row["origin"]):
             # The original issuer brand can be outside the body. Actual responsibility/action
             # must still be documented in the body rather than inferred from the host.

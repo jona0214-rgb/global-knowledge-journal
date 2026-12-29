@@ -132,8 +132,11 @@ if __name__=="__main__":
                 "field_groups":{k:v for k,v in item["passage_groups"].items() if k in {"identity_actor","research_origin","executed","observed","origin"}}},ensure_ascii=False))
     assert _matches_model_schema({"sources":live},contract,contract["$defs"]), "Human fixture violates the actual model-facing contract"
     changes,reasons=p.evaluate_model({"sources":live})
-    assert [d["case_review_proof"] for d in raw_changes]==[d["case_review_proof"] for d in changes], "Alias roundtrip changed original proof"
-    print("Model contract original proof roundtrip: "+json.dumps({"cases":len(changes),"all_proofs_equal":True,"compact_ids":sum(len(m) for m in lookup.values()),"prior_packet_chars":len(json.dumps(p.packet,ensure_ascii=False,separators=(",",":"))),"compact_packet_chars":len(json.dumps(model_packet,ensure_ascii=False,separators=(",",":"))),"contract_chars":len(json.dumps(contract,ensure_ascii=False,separators=(",",":")))},ensure_ascii=False))
+    from report_pipeline.case_reassessment import proof_valid
+    assert [d["case_evidence"] for d in raw_changes]==[d["case_evidence"] for d in changes], "Alias roundtrip changed case identity"
+    assert [d["case_review_proof"]["anchors"] for d in raw_changes]==[d["case_review_proof"]["anchors"] for d in changes], "Alias roundtrip changed original passage"
+    assert all(proof_valid(d["case_review_proof"],d["kind"],d["case_evidence"],d["document_text"],require_specific=True,publisher_identity=d["publisher_identity"],metadata=d.get("document_metadata",{})) for d in changes)
+    print("Model contract original proof roundtrip: "+json.dumps({"cases":len(changes),"all_anchors_equal":True,"all_proofs_valid":True,"compact_ids":sum(len(m) for m in lookup.values()),"prior_packet_chars":len(json.dumps(p.packet,ensure_ascii=False,separators=(",",":"))),"compact_packet_chars":len(json.dumps(model_packet,ensure_ascii=False,separators=(",",":"))),"contract_chars":len(json.dumps(contract,ensure_ascii=False,separators=(",",":")))},ensure_ascii=False))
     print("Specific case packet reproduction: "+json.dumps({"previous_candidates":len(results),"exact_revalidated":len(docs),
         "review_candidates":len(p.packet),"passage_chars":p.chars,"missing_required_signals":missing,"fixture_decisions":reasons,
         "fixture_upgrades":[{"url":d["url"],"kind":d["kind"],"case":d["case_evidence"]} for d in changes],

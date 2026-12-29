@@ -274,7 +274,14 @@ class CaseReviewTests(unittest.TestCase):
         self.assertTrue(_matches_model_schema(live,contract,contract["$defs"]))
         old,why=p.evaluate(legacy);self.assertEqual(2,len(old),why)
         new,why=p.evaluate_model(live);self.assertEqual(2,len(new),why)
-        self.assertEqual([x["case_review_proof"] for x in old],[x["case_review_proof"] for x in new])
+        self.assertEqual([x["case_evidence"] for x in old],[x["case_evidence"] for x in new])
+        for a,b in zip(old,new):
+            self.assertEqual(a["case_review_proof"]["anchors"],b["case_review_proof"]["anchors"])
+            self.assertTrue(proof_valid(b["case_review_proof"],b["kind"],b["case_evidence"],b["document_text"],require_specific=True))
+            for field in ("period","action","outcome"):
+                receipt=b["case_review_proof"]["specificity"]["literals"][field]
+                self.assertTrue(b["document_text"][receipt["start"]:receipt["end"]])
+                self.assertNotIn(field,live["sources"]["source_1"]["evidence"])
         for key,item in compact.items():
             for short,txt in item["passages"]:
                 self.assertEqual(txt,p.index.resolve(key,lookup[key][short],allowed_ids=p.shown).text)
@@ -318,7 +325,7 @@ class CaseReviewTests(unittest.TestCase):
         data,_=p.model_view()
         valid=model_fixture_row(row(data["source_1"],True),data["source_1"])
         bad={**valid,"evidence":{**valid["evidence"],"period":"1999"}}
-        self.assertEqual({"ungrounded_period":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
+        self.assertEqual({"invalid_case_model_contract":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
         # Schema enforces shown IDs; semantic checks still enforce distinct methods and results.
         method_ids=set(data["source_1"]["passage_groups"]["methods"])
         result_ids=set(data["source_1"]["passage_groups"]["results"])
@@ -331,6 +338,34 @@ class CaseReviewTests(unittest.TestCase):
         out,why=p.evaluate_model({"sources":{"source_1":correction}})
         self.assertEqual(1,len(out),why)
         self.assertEqual("context",out[0]["case_evidence"]["role"])
+
+    def test_passage_fact_selection_preserves_original_and_blocks_nonactual(self):
+        from report_pipeline.case_specificity import original_fact_span
+        text="The restoration was completed in 2016. Monitoring recorded 120 hectares. More work is planned in 2027."
+        self.assertEqual("2016",original_fact_span(text,"period"))
+        self.assertEqual("The restoration was completed in 2016.",original_fact_span(text,"action"))
+        self.assertTrue(original_fact_span(text,"outcome") in text)
+        self.assertFalse(original_fact_span("Published online in 2025. Copyright 2026.","period"))
+        self.assertFalse(original_fact_span("The project will be completed in 2027.","action"))
+        self.assertFalse(original_fact_span("The project was not completed in 2021.","action"))
+        self.assertFalse(original_fact_span("Expected results may be recorded in 2028.","outcome"))
+        self.assertFalse(original_fact_span("Results and discussion of general wetlands.","outcome"))
+        self.assertFalse(original_fact_span("The project was not yet completed.","outcome"))
+        self.assertTrue("AB-123" in original_fact_span("The agency recorded ID AB-123.","period","record_identifier"))
+        p=CaseReviewPacket([original(1)],"wetlands")
+        data,_=p.model_view()
+        fixture=model_fixture_row(row(data["source_1"]),data["source_1"])
+        for field,value in [("period","1999"),("action","performed invented action"),("outcome","recorded 500 animals")]:
+            bad=copy.deepcopy(fixture)
+            bad["evidence"][field]=value
+            self.assertEqual({"invalid_case_model_contract":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
+        for field,label in [("period_id","time_fact"),("action_id","executed_fact"),("detail_id","observed_fact")]:
+            # Non-evidence IDs must not be legal selections merely because
+            # they are in the same original document.
+            other=next((pid for pid,_ in data["source_1"]["passages"] if pid not in data["source_1"]["passage_groups"][label]),None)
+            if other:
+                bad=copy.deepcopy(fixture);bad["evidence"][field]=other
+                self.assertEqual({"invalid_case_model_contract":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
 
     def test_document_owned_identity_selection_and_source_type_lock(self):
         p=CaseReviewPacket([original(1),original(2,research=True)],"wetlands")
