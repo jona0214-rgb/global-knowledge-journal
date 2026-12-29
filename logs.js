@@ -60,6 +60,7 @@ function renderApiUsage(usage) {
   const extra = usage.new_verification_stages || {};
   const assessment = usage.comparison.source_assessment_input_reference;
   const recovery = usage.comparison.writer_recovery_reference;
+  const sourceRecovery = usage.source_recovery;
   const stageLabels = {
     research: "출처 검색", source_assessment: "원문 적합성 검증", evidence_plan: "작성 근거 계획", writing: "리포트 작성",
     repair: "문단 보완", whole_review: "전체 리포트 검토", claim_review: "개별 주장 검증",
@@ -83,6 +84,7 @@ function renderApiUsage(usage) {
       ${recovery && Object.keys(recovery.stages || {}).length ? Object.entries(recovery.stages).map(([key, stage]) =>
         `<p class="timeline-description">${escapeHtml(stageLabels[key] || key)} 1회 평균 입력: ${escapeHtml(formatTokens(stage.actual_input_per_response))} 토큰 · 12/29 실패 실행 참고값 대비 ${escapeHtml(formatDelta(stage.delta_pct))}% (목표 ${escapeHtml(formatTokens(stage.target_input_per_response))} 이하)</p>`
       ).join("") + '<p class="timeline-description">동일 원문·정상 발행본 간 비교가 아니며, 절감 달성은 실제 품질 검증과 함께 판단합니다.</p>' : ""}
+      ${sourceRecovery ? `<p class="timeline-description">출처 복구: 이전 후보 ${escapeHtml(formatTokens(sourceRecovery.restored_candidates))}개 · 재확인 ${escapeHtml(formatTokens(sourceRecovery.revalidated))}개 · 재사용 ${escapeHtml(formatTokens(sourceRecovery.reused))}개 · 변경 ${escapeHtml(formatTokens(sourceRecovery.changed))}개 · 접근 불가/제외 ${escapeHtml(formatTokens(sourceRecovery.unavailable))}개 · 추가 검색 ${escapeHtml(formatTokens(sourceRecovery.hosted_search_rounds))}회</p>` : ""}
       <p class="timeline-description">${escapeHtml(completeness)} · 기존 12/24~28 평균은 검색 등 일부 미기록 사용량을 제외한 수치입니다. 실제 청구액 비교가 아닙니다.</p>
       <details><summary>단계별 API 사용량</summary><ul>${rows}</ul>
         <p class="timeline-description">캐시 입력 ${escapeHtml(formatTokens(total.cached_input_tokens))} · 추론 출력 ${escapeHtml(formatTokens(total.reasoning_output_tokens))} 토큰 (전체 토큰에 포함), 요청 실패 ${escapeHtml(formatTokens(total.failed_requests))}회</p>

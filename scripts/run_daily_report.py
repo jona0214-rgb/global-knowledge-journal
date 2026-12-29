@@ -1961,21 +1961,32 @@ def validate_editorial_format(report: dict) -> None:
 def run_api(report_date: str | None = None):
     from report_pipeline.api_usage import LEDGER
     LEDGER.reset()
+    holder = {}
+    error = None
     try:
-        return _run_api_impl(report_date)
+        return _run_api_impl(report_date, recovery_holder=holder)
+    except BaseException as exc:
+        error = exc
+        raise
     finally:
+        # Normal success and failure both preserve metadata; abrupt runner loss may not upload.
+        if holder.get("recovery"):
+            LEDGER.source_recovery = holder["recovery"].metrics()
+            holder["recovery"].finish(error=error, usage=LEDGER.aggregate(LEDGER.entries))
         # Include consumption from rejected attempts and failed runs in Actions logs.
         if LEDGER.entries:
             print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
 
 
-def _run_api_impl(report_date: str | None = None):
+def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | None = None):
     from generate_report import (
         RetryableReportGenerationError,
         generate_report,
         generate_topic_candidates_with_api,
         review_report_evidence,
+        source_recovery_policy,
     )
+    from report_pipeline.source_registry import SourceRecovery
 
     requested_date = str(
         report_date if report_date is not None else os.getenv("REPORT_DATE", "")
@@ -2073,11 +2084,18 @@ def _run_api_impl(report_date: str | None = None):
 
     validation_feedback = ""
     source_cache = {}  # retain qualified originals across draft/format retries within this run
+    recovery = SourceRecovery.from_env(today, topic, source_recovery_policy()) if os.getenv("REPORT_SOURCE_RECOVERY_DIR") else None
+    if recovery:
+        source_cache["_recovery"] = recovery
+        if recovery_holder is not None:
+            recovery_holder["recovery"] = recovery
     total_attempts = validation_retries + 1
 
     for attempt_index in range(total_attempts):
         attempt_number = attempt_index + 1
         print(f"리포트 생성 시도 {attempt_number}/{total_attempts}")
+        if recovery:
+            recovery.set_phase("source_pending", attempt_number)
 
         try:
             report = generate_report(
@@ -2101,10 +2119,14 @@ def _run_api_impl(report_date: str | None = None):
         report["date"] = today
         report = enforce_selected_topic(report, topic)
         repair_requests = 0
+        if recovery:
+            recovery.set_phase("structure")
         try:
             validate_report_structure(report)
         except DeepDiveParagraphsNeedRepair as exc:
             print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
+            if recovery:
+                recovery.set_phase("repair")
             report, repair_requests = repair_deep_dive_paragraphs(
                 report, exc, retries=repair_retries, batch_size=batch_size, source_evidence=source_evidence,
             )
@@ -2121,6 +2143,8 @@ def _run_api_impl(report_date: str | None = None):
             continue
 
         report = normalize_table_rows(report)
+        if recovery:
+            recovery.set_phase("review")
         try:
             review_report_evidence(report, source_evidence)
         except (ValueError, RetryableReportGenerationError) as exc:
@@ -2134,8 +2158,12 @@ def _run_api_impl(report_date: str | None = None):
             }, ensure_ascii=False))
             raise
         generation_completed_at = utc_now_iso()
+        if recovery:
+            recovery.set_phase("render")
         save_render_publish_report(report, topic_db, mode="api", source_evidence=source_evidence)
         catalog_updated_at = utc_now_iso()
+        if recovery:
+            recovery.set_phase("rendered")
         try:
             timeline = record_generation_timeline(
                 report=report,

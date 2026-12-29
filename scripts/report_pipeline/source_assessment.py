@@ -130,10 +130,16 @@ def qualify_assessment(documents: list[dict], views: list[dict], verdict: dict) 
                                                require_complete=False)
             if result:
                 accepted = result[0]
-                selected.append({**{k: v for k, v in original.items() if k != "summary"},
-                                 **{k: accepted[k] for k in ("kind", "publisher", "scope", "anchor_sha256")}})
-                reasons["accepted"] += 1
-                continue
+                # The assessor sees a compact view, so map its exact anchor to the
+                # complete extracted original before persisting coordinates.
+                anchor = view["document_text"][accepted["qualification_anchor_start"]:accepted["qualification_anchor_end"]]
+                start = original["document_text"].find(anchor)
+                if start >= 0:
+                    selected.append({**{k: v for k, v in original.items() if k != "summary"},
+                                     **{k: accepted[k] for k in ("kind", "publisher", "scope", "anchor_sha256")},
+                                     "qualification_anchor_start": start, "qualification_anchor_end": start+len(anchor)})
+                    reasons["accepted"] += 1
+                    continue
             reason = "invalid_title_publisher_scope_or_anchor"
         elif row.get("kind") == "needs_more" and row.get("reason") == "insufficient_excerpt":
             reason = "insufficient_excerpt"

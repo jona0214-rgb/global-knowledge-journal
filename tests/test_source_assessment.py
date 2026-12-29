@@ -89,6 +89,20 @@ class SourceAssessmentTests(unittest.TestCase):
         self.assertEqual(2, len(ask.call_args_list[1].args[2]))
         self.assertTrue(all(not d["partial_view"] for d in ask.call_args_list[1].args[2]))
 
+    def test_compact_accepted_checkpoint_saved_before_failed_expansion(self):
+        docs = [doc(0), doc(1)]
+        rows = [decision(0), decision(1, "", kind="needs_more", reason="insufficient_excerpt")]
+        checkpoint = Mock()
+        with patch.object(generator, "request_source_assessment", return_value={"usage": {"input_tokens": 50}}), \
+             patch.object(generator, "parse_completed_json", side_effect=[
+                 {"sources": rows}, generator.RetryableReportGenerationError("expanded output incomplete")]):
+            with self.assertRaises(generator.RetryableReportGenerationError):
+                generator.assess_source_documents(Mock(), "wetland", docs, on_qualified=checkpoint)
+        checkpoint.assert_called_once()
+        self.assertEqual([docs[0]["url"]], [d["url"] for d in checkpoint.call_args.args[0]])
+        retained = checkpoint.call_args.args[0][0]
+        self.assertEqual(ANCHOR, BODY[retained["qualification_anchor_start"]:retained["qualification_anchor_end"]])
+
     def test_no_expansion_when_six_and_direct_adequate(self):
         docs = [doc(i) for i in range(8)]
         rows = [decision(i) for i in range(6)] + [
