@@ -19,6 +19,8 @@ from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
 from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record
 from .source_similarity import text_fingerprint, near_duplicate
+from .text_integrity import decode_html, usable_text
+from .source_search_policy import choose_context_with_language
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 24000
@@ -120,11 +122,15 @@ class DocumentParser(HTMLParser):
         if tag in self.SKIP or structural_region(tag,a) or hidden:
             if tag not in self.VOID:
                 self.skip.append(tag)
+        elif tag == "html":
+            language = str(a.get("lang") or a.get("xml:lang") or "").strip()
+            if re.fullmatch(r"[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8}){0,3}",language):
+                self.meta["html_language"]=[language.lower()]
         elif tag == "title":
             self.in_title = True
         elif tag == "meta":
             key = (a.get("name") or a.get("property") or "").lower()
-            if key.startswith(("citation_", "dc.", "og:", "article:")) or key in {"description", "abstract", "author"}:
+            if key.startswith(("citation_", "dc.", "og:", "article:")) or key in {"description", "abstract", "author", "application-name"}:
                 content = normalized_text(a.get("content") or "")[:4000]
                 if content:
                     self.meta.setdefault(key, [])
@@ -152,7 +158,7 @@ class DocumentParser(HTMLParser):
                 self.parts.append(data)
 
 
-def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> tuple[dict, str]:
+def extract_document(data: bytes, content_type: str, charset: str | None = None) -> tuple[dict, str]:
     if content_type == "application/pdf":
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))
@@ -165,11 +171,12 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
     elif content_type in {"text/html", "application/xhtml+xml"}:
         parser = DocumentParser()
         try:
-            raw_text = data.decode(charset, errors="replace")
-        except LookupError:
-            raw_text = data.decode("utf-8", errors="replace")
+            raw_text, encoding = decode_html(data, charset)
+        except ValueError as exc:
+            raise EvidenceError("document encoding not verifiable") from exc
         parser.feed(raw_text)
         metadata = parser.meta
+        metadata["original_encoding"] = [encoding]
         records, heading = html_identity(raw_text)
         body_raw = "".join(parser.parts)
         metadata["identity_records"] = records[:10] + origin_records(body_raw)[:6]
@@ -190,6 +197,8 @@ def extract_document(data: bytes, content_type: str, charset: str = "utf-8") -> 
     # The heading is a verified fallback only if it survives the actual body extract.
     if metadata.get("identity_heading") and identity_norm(metadata["identity_heading"][0]) not in identity_norm(text):
         metadata.pop("identity_heading",None)
+    if "�" in text:
+        raise EvidenceError("document text encoding not verifiable")
     if len(text) < 250:
         raise EvidenceError("insufficient original document text")
     return metadata, text
@@ -247,20 +256,24 @@ def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> 
     heading=next(iter(metadata.get("identity_heading",[])),"")
     site_names={org_key(r["name"]) for r in metadata.get("identity_records",[]) if valid_record(r) and
                 r["role"] in {"site_label","operator","rights_holder"}}
+    site_names.update(org_key(t) for key in ("og:site_name","application-name")
+                      for t in metadata.get(key,[]) if usable_text(t))
     def good(t):
-        return isinstance(t,str) and len(t.strip())>=3 and not any(c in t for c in "<>\r\n") and t.strip().casefold() not in {"home","login","sign in","access denied","untitled","error","홈","로그인"}
+        return usable_text(t) and len(t.strip())>=3 and not any(c in t for c in "<>\r\n") and t.strip().casefold() not in {"home","login","sign in","access denied","untitled","error","홈","로그인"}
     for t in bibliographic:
         if good(t):return t.strip()
     for t in ordinary:
         if good(t):
             # A masthead-only HTML title is not an article title when the
             # actual document supplies one unambiguous body heading.
-            if good(heading) and org_key(t) in site_names:
-                return heading.strip()
+            if org_key(t) in site_names:
+                if good(heading) and org_key(heading) not in site_names:
+                    return heading.strip()
+                continue
             return t.strip()
-    if good(heading):return heading.strip()
+    if good(heading) and org_key(heading) not in site_names:return heading.strip()
     t=candidate.get("title","")
-    if good(t):return t.strip()
+    if good(t) and org_key(t) not in site_names:return t.strip()
     raise EvidenceError("document title not verifiable")
 
 
@@ -292,7 +305,7 @@ def retrieve_document(candidate: dict) -> dict:
             data = response.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
                 raise EvidenceError("source exceeds retrieval limit")
-            metadata, text = extract_document(data, content_type, response.headers.get_content_charset() or "utf-8")
+            metadata, text = extract_document(data, content_type, response.headers.get_content_charset())
             doi_check = check_doi_status(metadata, candidate["url"])
             expected_doi = candidate.get("expected_doi")
             if expected_doi and doi_check.get("doi", "").lower() != expected_doi.lower():
@@ -368,7 +381,7 @@ def finalize_verified_documents(documents: list[dict]) -> list[dict]:
     if len(selected) < 6 or not case:
         raise EvidenceError("적합한 원문 6개와 검증된 실제 사례 근거가 필요합니다.")
     # Lock exactly one case, reserving both corroborating originals when necessary.
-    chosen = case + [doc for doc in selected if doc not in case][:6-len(case)]
+    chosen = choose_context_with_language(selected, case)
     # Keep the original selection ordering for stable source keys.
     return [doc if doc in case else {**doc, "case_evidence": empty_case()} for doc in selected if doc in chosen]
 

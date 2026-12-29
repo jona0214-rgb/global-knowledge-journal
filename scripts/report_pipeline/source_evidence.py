@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from .source_search_policy import case_lead_title
+from .text_integrity import HANGUL, source_language_group, foreign_group
 from urllib.parse import urlsplit, urlunsplit
 
 
@@ -38,7 +41,8 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
         raise EvidenceError("완료된 웹 검색 결과가 없습니다.")
     stats = {"completed_search_calls": len(completed), "raw_annotations": 0,
              "raw_tool_urls": 0, "invalid_urls": 0, "duplicate_urls": 0,
-             "missing_titles": 0}
+             "missing_titles": 0, "action_types": {}, "query_script_counts": {},
+             "message_count": 0, "output_text_parts": 0}
     results = {}
 
     def add(url, title, origin, summary="", case_hint=""):
@@ -65,9 +69,11 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
     for item in output:
         if get_value(item, "type") != "message":
             continue
+        stats["message_count"] += 1
         for part in get_value(item, "content", []) or []:
             if get_value(part, "type") != "output_text":
                 continue
+            stats["output_text_parts"] += 1
             text = get_value(part, "text", "") or ""
             annotations = [a for a in get_value(part, "annotations", []) or []
                            if get_value(a, "type") == "url_citation"]
@@ -84,19 +90,44 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
                     summary = text[lo:hi].strip()[:3000]
                 # Optional annotated case label is a routing hint only, never evidence.
                 # No label requirement: even unlabelled/consulted URLs stay eligible.
-                match = re.match(r"^\s*(?:[-*]\s*)?CASE:\s*([^|\r\n]{3,160})\s*\|", summary, re.I)
+                # Common Markdown labels remain discovery hints only.
+                clean = re.sub(r"[*_`#]", "", summary).strip(" -•")
+                match = re.match(r"^(?:CASE(?:\s+\d+)?|사례(?:\s*\d+)?)\s*[:：]\s*([^|\r\n]{3,150})(?:\||$)", clean, re.I)
+                if not match and isinstance(start,int) and 0<=start<=len(text):
+                    lo = text.rfind("\n",0,start)+1
+                    prev = text[text.rfind("\n",0,max(0,lo-1))+1:max(0,lo-1)]
+                    prev = re.sub(r"[*_`#]", "", prev).strip(" -•")
+                    match = re.match(r"^(?:CASE(?:\s+\d+)?|사례(?:\s*\d+)?)\s*[:：]\s*([^|\r\n]{3,150})(?:\||$)", prev,re.I)
                 hint = match.group(1).strip() if match else ""
+                if re.search(r"https?://|@|[<>\x00]",hint):
+                    hint = ""
+                hint = hint or case_lead_title(get_value(annotation, "title", ""))
                 add(get_value(annotation, "url", ""), get_value(annotation, "title", ""),
                     "url_citation", summary, hint)
+    action_types, query_scripts = Counter(), Counter()
     for item in completed:
         action = get_value(item, "action")
-        if get_value(action, "type") != "search":
+        action_type = get_value(action,"type")
+        action_types[action_type if action_type in {"search","open_page","find_in_page"} else "unknown"] += 1
+        if action_type in {"open_page","find_in_page"}:
+            url=get_value(action,"url","")
+            if url:
+                stats["raw_tool_urls"]+=1
+                add(url,"","web_search_sources")
+        if action_type != "search":
             continue
+        queries=get_value(action,"queries",[]) or []
+        if not isinstance(queries,list):
+            queries=[]
+        for q in dict.fromkeys(str(x) for x in queries+[get_value(action,"query","")] if isinstance(x,str) and x.strip()):
+            query_scripts["ko" if HANGUL.search(q) else "non_ko_or_other"]+=1
         for source in get_value(action, "sources", []) or []:
             if get_value(source, "type") != "url":
                 continue
             stats["raw_tool_urls"] += 1
             add(get_value(source, "url", ""), "", "web_search_sources")
+    stats["action_types"] = dict(action_types)
+    stats["query_script_counts"] = dict(query_scripts)
     stats["unique_candidates"] = len(results)
     stats["missing_titles"] = sum(not d["title"] for d in results.values())
     stats["returned_candidates"] = min(limit, len(results))
@@ -130,6 +161,11 @@ def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
     source = known.get(canonical_url(quote.get("source_url", "")))
     if not source or quote.get("source_url") != source["url"] or quote.get("source_title") != source["title"]:
         raise EvidenceError("인용·첨언의 출처가 실제 검색 근거와 일치하지 않습니다.")
+    # Strong script inconsistency only; bilingual/mixed sources still require
+    # independent semantic review of the selected original passage.
+    original = source.get("document_text","")
+    if quote.get("source_language") == "ko" and foreign_group(source_language_group(source)) and not HANGUL.search(original):
+        raise EvidenceError("외국어 원문 인용은 원어 요약과 한국어 번역을 별도로 제공해야 합니다.")
 
 
 def prioritize_case_candidates(candidates, targets=()):
@@ -146,4 +182,5 @@ def prioritize_case_candidates(candidates, targets=()):
 
 def discovery_case_hints(candidates):
     """Bounded names from real annotated URLs; never a qualification or cache record."""
-    return list(dict.fromkeys(c["case_hint"] for c in candidates if c.get("case_hint")))[:4]
+    return list(dict.fromkeys(h for c in candidates if
+                 (h:=c.get("case_hint") or case_lead_title(c.get("title","")))))[:4]

@@ -25,6 +25,9 @@ PUBLIC_SELECTORS = {
     ("bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("www.bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("nepis.epa.gov", "/Exe/ZyPDF.cgi"): {"Dockey": r"[A-Za-z0-9]{6,24}(?:\.PDF|\.pdf)?"},
+    # Public original read from the actual Suncheon City press-release route.
+    ("www.suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
+    ("suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
 }
 SENSITIVE = re.compile(r"(?:^|[-_])(?:token|session|secret|signature|auth|password|credential|key|code|nonce|jwt|ticket|expires|access|api)(?:$|[-_])", re.I)
 HOST = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
@@ -67,6 +70,8 @@ def normalize_cache_url(value):
                    for segment in path.split("/"))):
         return "", "unsafe_path"
     if not parts.query:
+        if len(PUBLIC_SELECTORS.get((host,parts.path),{}))>1:
+            return "", "invalid_selector"
         return url, "clean"
     if ";" in parts.query or BAD_ENCODING.search(parts.query):
         return "", "malformed_query"
@@ -97,6 +102,14 @@ def normalize_cache_url(value):
             return "", "sensitive_query"
         else:
             return "", "unapproved_query"
+    # All selectors of a known route must be present if any functional
+    # selector is present; a partial multi-key selector may select another page.
+    if seen and seen != set(selectors):
+        return "", "invalid_selector"
+    # A known multi-key document detail route must not turn tracking-only
+    # URLs into a purported document URL.
+    if len(selectors)>1 and not seen:
+        return "", "invalid_selector"
     safe = urlunsplit((parts.scheme, parts.netloc, parts.path, "&".join(kept), ""))
     return safe, ("selector_and_tracking" if kept and dropped else
                   "public_selector" if kept else "tracking_removed")

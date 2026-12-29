@@ -82,7 +82,8 @@ class CaseEvidenceTests(unittest.TestCase):
              patch.object(gen,"discover_external_candidates",return_value=[]):
             result=gen.research_report_sources(client,"2026-12-29","wetlands")
         requests=[json.loads(c.kwargs["input"][1]["content"]) for c in client.responses.create.call_args_list]
-        self.assertEqual("case_first",requests[0]["search_phase"])
+        self.assertEqual("case_discovery",requests[0]["search_phase"])
+        self.assertEqual("case_only",requests[1]["search_phase"])
         self.assertEqual([first["case_evidence"]["name"]],requests[1]["case_targets"])
         self.assertEqual([first["case_evidence"]["name"]],assess.call_args.kwargs["case_targets"])
         self.assertEqual(2,len(qualified_case(result)))

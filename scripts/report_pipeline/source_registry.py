@@ -5,6 +5,8 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import inspect
+from .text_integrity import usable_text
+from .source_search_policy import language_counts
 import json
 import os
 from pathlib import Path
@@ -17,7 +19,7 @@ from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
 from .document_identity import metadata_records, publisher_proof, source_origins, make_record, valid_publisher_proof, verify_publisher_proof, body_publisher_is_explicit
 
-VERSION = 4
+VERSION = 5
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -66,7 +68,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -77,7 +79,7 @@ def safe_label(value, default="unknown"):
 
 
 def safe_text(value, limit=500):
-    return value if isinstance(value, str) and 0 < len(value) <= limit and not any(c in value for c in "\r\n\x00") else ""
+    return value if usable_text(value) and 0 < len(value) <= limit else ""
 
 
 def identity_digest(doc):
@@ -89,7 +91,7 @@ def identity_digest(doc):
     # Without an identifiable source title, requalification is required.
     if not any(safe_text(x) for x in actual):
         return ""
-    identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY}
+    identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY or k in {"application-name","html_language","original_encoding"}}
     return sha(json_bytes({"metadata": identity, "doi": {k: doi.get(k) for k in ("doi", "status", "title", "journal", "publisher")},
                            "identity_records":metadata_records(doc),"identity_heading":meta.get("identity_heading",[]),
                            "document_url": public_url(doc.get("document_url"))}))
@@ -181,7 +183,8 @@ def validate_entry(row, now, *, allow_expired=False):
 def reuse_entry(entry, fresh):
     """Restore prior classification only after an independent fresh retrieval."""
     doi = fresh.get("doi_check", {})
-    if (public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
+    if (fresh.get("title") != entry["title"]
+            or public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
             or doi.get("status") != entry["doi_status"] or str(doi.get("doi", "")).casefold() != entry["doi"].casefold()
             or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
             or identity_digest(fresh) != entry["identity_sha256"]
@@ -247,6 +250,7 @@ class SourceRecovery:
         self.sources_valid = set()
         self.direct_valid = set()
         self.case_current = {}
+        self.selected_language_groups = {}
         self.phase = "source_pending"
         self.attempt_number = 0
         self.revalidation_count = 0
@@ -339,6 +343,8 @@ class SourceRecovery:
         return {"restored_candidates": self.restored_count, "revalidated": self.revalidation_count,
                 "reused": self.reused_count, "changed": self.changed_count, "unavailable": self.unavailable_count,
                 "qualified_current": len(self.sources_valid),
+                "qualified_original_language_groups": language_counts(self.case_current.values()),
+                "selected_original_language_groups": self.selected_language_groups,
                 "direct_case_current": sum(d.get("case_evidence", {}).get("role") == "firsthand" for d in self.case_current.values()),
                 "secondary_case_current": sum(d.get("case_evidence", {}).get("role") == "secondary" for d in self.case_current.values()),
                 "case_grade": ("A" if len(self.direct_valid)==1 else "B") if self.direct_valid else "",
@@ -425,6 +431,7 @@ class SourceRecovery:
         urls = {public_url(d["url"]) for d in selected}
         for entry in self.entries.values():
             entry["selected"] = entry["url"] in urls
+        self.selected_language_groups = language_counts(selected)
         self.phase = "source_ready"
         self.persist()
 

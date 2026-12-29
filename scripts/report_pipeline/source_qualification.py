@@ -11,6 +11,7 @@ import hashlib
 import unicodedata
 
 from .case_evidence import empty_case, valid_case
+from .text_integrity import usable_text
 from .passage_index import PassageIndex, ReviewResponseError
 from .source_assessment import BIBLIOGRAPHY, PREVIEW_CHARS, REASONS, preview_text
 from .source_documents import GAP, SOURCE_KINDS, resolve_document_title
@@ -44,7 +45,7 @@ def norm(text):
 
 
 def sane(value, limit=500):
-    return (isinstance(value, str) and bool(value.strip()) and len(value) <= limit
+    return (usable_text(value) and len(value) <= limit
             and not any(c in value for c in "\r\n\x00<>"))
 
 
@@ -87,7 +88,11 @@ def title_identity(doc):
         return authoritative, ""
     title=doc.get("title","")
     if sane(title) and norm(title) and norm(title) in norm(doc["document_text"]):
-        return title, ""
+        try:
+            if resolve_document_title({"title":title},meta,doi)==title:
+                return title, ""
+        except ValueError:
+            pass
     return "", "title_not_verified_in_original"
 
 
@@ -125,7 +130,7 @@ class QualificationIndex:
                 alias=f"q{ordinal}p{i}"
                 self.alias_by_passage[p.id]=alias
                 self.passage_by_alias[alias]=p.id
-            preview=preview_text(doc["document_text"],topic,doc["title"])
+            preview=preview_text(doc["document_text"],topic+" "+str(doc.get("case_hint",""))[:150],doc["title"])
             pieces=preview.split(GAP)
             candidates=[p for p in self.index.by_source[key] if any(p.text in part for part in pieces)]
             if not candidates:
@@ -185,6 +190,8 @@ class QualificationIndex:
                 "doi_check":{k:doi[k] for k in ("status","doi","title","journal","publisher") if k in doi},
                 "partial_view":len(passages)!=len(self.index.by_source[key]),
                 "passages":[[self.alias_by_passage[p.id],p.text] for p in passages]}
+            if d.get("case_hint"):
+                result[key]["unverified_case_search_hint"]=str(d["case_hint"])[:150]
             if prior_errors and key in prior_errors:
                 result[key]["previous_error"]=prior_errors[key]
             shown.update(self.alias_by_passage[p.id] for p in passages)

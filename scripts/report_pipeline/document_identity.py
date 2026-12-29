@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 import hashlib
 import json
 import re
+from .text_integrity import usable_text
 import unicodedata
 
 MAX_RECORDS=16
@@ -54,7 +55,7 @@ def org_key(name):
 def clean_name(value):
     if not isinstance(value,str):return ""
     value=" ".join(value.split()).strip(" |:：,;–—.")
-    if not 2<=len(value)<=120 or CONTACT.search(value) or any(c in value for c in "<>\x00\r\n"):
+    if not usable_text(value) or not 2<=len(value)<=120 or CONTACT.search(value) or any(c in value for c in "<>\x00\r\n"):
         return ""
     if norm(value) in {"home","login","unknown","untitled","error","website","all rights reserved","copyright","홈","로그인"}:
         return ""
