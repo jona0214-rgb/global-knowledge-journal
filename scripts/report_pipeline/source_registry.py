@@ -65,7 +65,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))

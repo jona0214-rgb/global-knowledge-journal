@@ -51,3 +51,7 @@ The local cloud environment returned DNS resolution errors on both real public
 metadata endpoints. Provider parsing, routing, failure behavior and continued
 qualification were tested with fixtures. Do not claim successful live retrieval
 from those providers until the operating runner verifies it.
+
+## 2026-12-29 follow-up
+
+The operating #318 response revealed combined eligibility failures and missing decisions. The successor policy moves source qualification to code-owned passage IDs and fixed document-key decisions, preserves verified context on case-only issues, and limits repair to bounded targeted excerpts. See [source qualification v2](source-qualification-v2.md). Earlier full-expansion budget documentation is historical.

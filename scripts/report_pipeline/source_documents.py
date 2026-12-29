@@ -227,10 +227,7 @@ def check_doi_status(metadata: dict, url: str) -> dict:
 
 
 def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> str:
-    """Use a tool-provided title or resolve absent metadata from a retrieved document."""
-    title = candidate.get("title", "")
-    if isinstance(title, str) and title.strip() and not any(c in title for c in "<>\r\n"):
-        return title.strip()
+    """Prefer independently retrieved bibliographic title; search title is fallback only."""
     values = (metadata.get("citation_title", []) + doi_check.get("title", [])
               + metadata.get("dc.title", []) + metadata.get("og:title", [])
               + metadata.get("pdf_title", []) + metadata.get("page_title", []))
@@ -239,6 +236,9 @@ def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> 
                 and not any(c in title for c in "<>\r\n")
                 and title.strip().casefold() not in {"home", "login", "sign in", "access denied", "untitled", "error"}):
             return title.strip()
+    title = candidate.get("title", "")
+    if isinstance(title, str) and title.strip() and not any(c in title for c in "<>\r\n"):
+        return title.strip()
     raise EvidenceError("document title not verifiable")
 
 
@@ -276,7 +276,9 @@ def retrieve_document(candidate: dict) -> dict:
             if expected_doi and doi_check.get("doi", "").lower() != expected_doi.lower():
                 raise EvidenceError("bibliographic DOI does not match retrieved original")
             title = resolve_document_title(candidate, metadata, doi_check)
-            return {**candidate, "title": title, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
+            discovery_title = candidate.get("title", "")
+            return {**candidate, "title": title, "discovery_title": discovery_title if discovery_title != title else "",
+                    "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
                     "document_sha256": hashlib.sha256(text.encode()).hexdigest(),
                     "document_metadata": metadata, "document_text": text}
         finally:

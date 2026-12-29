@@ -22,7 +22,7 @@ role separately from source kind from exact original anchors. Carry up to four
 qualified case names into the next assessment and search; if the case is ready
 seek only missing context. Reserve at least 12 of the 36 URL attempt budget for
 the second search, with unused capacity available in that round. No extra
-hosted searches: at most two, with at most two full-source expansions.
+hosted searches: at most two, with at most two targeted source excerpt expansions; see [source qualification v2](source-qualification-v2.md).
 Reserve A or both B originals in the six selected; the original evidence plan,
 whole-review section anchors, claim review and publication bundle all remain
 mandatory. New manifests carry case_evidence_version=1. Cache version 3 records
