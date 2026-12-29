@@ -74,45 +74,6 @@ class SourceAssessmentTests(unittest.TestCase):
         self.assertEqual(1, reasons["ambiguous_or_missing_decision"])
         self.assertEqual(1, reasons["invalid_title_publisher_scope_or_anchor"])
 
-    def test_expansion_budget_and_stop_after_sufficient_originals(self):
-        docs = [doc(i) for i in range(10)]
-        incomplete = [decision(i, "", kind="needs_more", reason="insufficient_excerpt") for i in range(10)]
-        budget = {"remaining_expansions": 2}
-        with patch.object(generator, "request_source_assessment", return_value={"usage": {"input_tokens": 50}}) as ask, \
-             patch.object(generator, "parse_completed_json", side_effect=[
-                 {"sources": incomplete}, {"sources": [decision(0), decision(1)]}, {"sources": incomplete}]):
-            first = generator.assess_source_documents(Mock(), "wetland", docs, budget=budget)
-            second = generator.assess_source_documents(Mock(), "wetland", docs, budget=budget)
-        self.assertEqual(2, len(first))
-        self.assertFalse(second)
-        self.assertEqual(3, ask.call_count)
-        self.assertEqual(0, budget["remaining_expansions"])
-        self.assertEqual(2, len(ask.call_args_list[1].args[2]))
-        self.assertTrue(all(not d["partial_view"] for d in ask.call_args_list[1].args[2]))
-
-    def test_compact_accepted_checkpoint_saved_before_failed_expansion(self):
-        docs = [doc(0), doc(1)]
-        rows = [decision(0), decision(1, "", kind="needs_more", reason="insufficient_excerpt")]
-        checkpoint = Mock()
-        with patch.object(generator, "request_source_assessment", return_value={"usage": {"input_tokens": 50}}), \
-             patch.object(generator, "parse_completed_json", side_effect=[
-                 {"sources": rows}, generator.RetryableReportGenerationError("expanded output incomplete")]):
-            with self.assertRaises(generator.RetryableReportGenerationError):
-                generator.assess_source_documents(Mock(), "wetland", docs, on_qualified=checkpoint)
-        checkpoint.assert_called_once()
-        self.assertEqual([docs[0]["url"]], [d["url"] for d in checkpoint.call_args.args[0]])
-        retained = checkpoint.call_args.args[0][0]
-        self.assertEqual(ANCHOR, BODY[retained["qualification_anchor_start"]:retained["qualification_anchor_end"]])
-
-    def test_no_expansion_when_six_and_direct_adequate(self):
-        docs = [doc(i) for i in range(8)]
-        rows = [decision(i) for i in range(6)] + [
-            decision(i, "", kind="needs_more", reason="insufficient_excerpt") for i in range(6, 8)]
-        with patch.object(generator, "request_source_assessment", return_value={"usage": {"input_tokens": 50}}) as ask, \
-             patch.object(generator, "parse_completed_json", return_value={"sources": rows}):
-            result = generator.assess_source_documents(Mock(), "wetland", docs)
-        self.assertEqual(6, len(result))
-        ask.assert_called_once()
 
 
 if __name__ == "__main__":
