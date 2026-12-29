@@ -14,6 +14,8 @@ from report_pipeline.claim_evidence import collect_units, validate_claim_batch
 from report_pipeline.passage_index import (
     PassageIndex, PLAN_FIELDS, ReviewResponseError, UnsupportedEvidenceError,
     resolve_whole_verdict, resolve_claim_verdict, validate_plan, writer_packet,
+    PassageChoices, plan_schema, decode_plan_fields, whole_choice_schema, decode_whole_choices,
+    claim_choice_schema, decode_claim_choices, plan_sources,
 )
 from report_pipeline.source_documents import GAP, validate_review_anchors
 from report_pipeline.publication_gate import verify_index_anchor, verify_indexed_source_coverage
@@ -57,6 +59,28 @@ def claims_for(index, units):
                                     "passage_id": index.by_source[key][0].id}]} for u in units]}
 
 
+def aliases_for(index,keys=None,compact=False):
+    packet,_=index.packet(keys=keys,topic="Movement",compact=compact)
+    choices=PassageChoices(index,packet)
+    return choices,{pid:alias for alias,(_,pid) in choices.lookup.items()}
+
+def model_plan_for(index,fields=PLAN_FIELDS):
+    _,aliases=aliases_for(index,compact=True)
+    raw=plan_for(index)["fields"]
+    return {"fields":{f:{"focus":raw[f]["focus"],"passage_ids":[aliases[x["passage_id"]] for x in raw[f]["anchors"]]} for f in fields}}
+
+def model_whole_for(index,report):
+    _,aliases=aliases_for(index)
+    raw=whole_for(index,report)
+    return {**raw,"anchors":[{"field":x["field"],"passage_id":aliases[x["passage_id"]]} for x in raw["anchors"]]}
+
+def model_claims_for(index,units):
+    _,aliases=aliases_for(index,{key for u in units for key in u["source_keys"]})
+    raw=claims_for(index,units)["claims"]
+    return {"claims":{row["id"]:{"kind":row["kind"],"supported":row["supported"],"issue":row["issue"],
+                    "passage_ids":[aliases[x["passage_id"]] for x in row["anchors"]]} for row in raw}}
+
+
 class PassageIndexTests(unittest.TestCase):
     def test_stable_exact_offsets_and_gap(self):
         docs = copy.deepcopy(DOCS)
@@ -78,7 +102,7 @@ class PassageIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "무결성"):
             index.resolve("source_1", part.id)
 
-    def test_plan_requires_all_fields_six_sources_direct_case_and_shown_ids(self):
+    def test_plan_requires_all_fields_minimum_coverage_direct_case_and_shown_ids(self):
         index = PassageIndex(DOCS)
         _, shown = index.packet()
         plan = plan_for(index)
@@ -97,6 +121,58 @@ class PassageIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ReviewResponseError, "passage_not_in_review_input"):
             validate_plan(plan, index, diminished)
 
+    def test_planning_coverage_can_be_four_but_case_and_original_ids_remain_required(self):
+        index=PassageIndex(DOCS)
+        _,shown=index.packet()
+        plan=plan_for(index)
+        for item in plan["fields"].values():
+            for link in item["anchors"]:
+                if link["source_key"] in {"source_5","source_6"}:
+                    link.update(source_key="source_4",passage_id=index.by_source["source_4"][0].id)
+        self.assertEqual(4,len(plan_sources(plan["fields"])))
+        self.assertEqual(plan,validate_plan(plan,index,shown))
+        for item in plan["fields"].values():
+            for link in item["anchors"]:
+                if link["source_key"]=="source_4":
+                    link.update(source_key="source_3",passage_id=index.by_source["source_3"][0].id)
+        with self.assertRaisesRegex(ReviewResponseError,"plan_source_coverage"):
+            validate_plan(plan,index,shown)
+
+    def test_plan_only_failed_field_replanned_and_duplicate_alias_deduplicated(self):
+        index=PassageIndex(DOCS)
+        initial=model_plan_for(index)
+        initial["fields"]["02"]["passage_ids"]=["unknown"]
+        initial["fields"]["01"]["passage_ids"]*=2
+        repaired=model_plan_for(index,["02"])
+        client=Mock()
+        client.responses.create.return_value=SimpleNamespace(id="mock",status="completed",usage=None,output=[])
+        with patch.object(gen,"parse_completed_json",side_effect=[initial,repaired]):
+            final=gen.create_report_evidence_plan(client,"Movement",DOCS)
+        self.assertEqual(plan_for(index),final)
+        self.assertEqual(2,client.responses.create.call_count)
+        second=client.responses.create.call_args_list[1].kwargs
+        self.assertEqual(["02"],json.loads(second["input"][1]["content"])["requested_fields"])
+        self.assertEqual(["02"],second["text"]["format"]["schema"]["properties"]["fields"]["required"])
+
+    def test_model_review_decoding_uses_real_source_and_unit_text(self):
+        index=PassageIndex(DOCS);report=report_for()
+        choices,_=aliases_for(index)
+        whole=model_whole_for(index,report)
+        self.assertEqual(whole_for(index,report),decode_whole_choices(whole,choices))
+        unit=next(u for u in collect_units(report) if u["id"].startswith("section.04"))
+        allowed,_=aliases_for(index,set(unit["source_keys"]))
+        claim=model_claims_for(index,[unit])
+        resolved=decode_claim_choices(claim,allowed,[unit])
+        self.assertEqual(unit["text"],resolved["claims"][0]["anchors"][0]["assertion"])
+        self.assertEqual(claims_for(index,[unit]),resolved)
+        invalid=copy.deepcopy(claim)
+        invalid["claims"][unit["id"]]["passage_ids"]=["invented"]
+        with self.assertRaisesRegex(ReviewResponseError,"unknown_passage_id"):
+            decode_claim_choices(invalid,allowed,[unit])
+        bad=copy.deepcopy(claim);bad["claims"][unit["id"]].update(supported=False,issue="unsupported")
+        with self.assertRaises(UnsupportedEvidenceError):
+            decode_claim_choices(bad,allowed,[unit])
+
     def test_writer_omits_topic_database_but_preserves_original_text(self):
         with patch.object(gen, "load_text", wraps=gen.load_text) as loader:
             prompt = gen.build_user_prompt("2026-12-29", {"topic": "습지", "main_category": "자연·환경·지리"})
@@ -111,7 +187,7 @@ class PassageIndexTests(unittest.TestCase):
         index = PassageIndex(DOCS)
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", usage=None, output=[])
-        with patch.object(gen, "parse_completed_json", side_effect=[{"fields": {}}, plan_for(index)]):
+        with patch.object(gen, "parse_completed_json", side_effect=[{"fields": {}}, model_plan_for(index)]):
             self.assertEqual(plan_for(index), gen.create_report_evidence_plan(client, "Movement", DOCS))
         self.assertEqual(2, client.responses.create.call_count)
         client.reset_mock()
@@ -146,10 +222,10 @@ class PassageIndexTests(unittest.TestCase):
         evidence = copy.deepcopy(DOCS)
         report = report_for()
         index = PassageIndex(evidence)
-        whole = whole_for(index, report)
+        whole = model_whole_for(index, report)
         bad = copy.deepcopy(whole)
         bad["anchors"][0]["passage_id"] = "wrong"
-        claim = claims_for(index, collect_units(report))
+        claim = model_claims_for(index, collect_units(report))
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", output=[], usage=None)
         with patch.object(gen, "get_openai_client", return_value=client), \
@@ -166,10 +242,10 @@ class PassageIndexTests(unittest.TestCase):
         evidence = copy.deepcopy(DOCS)
         report = report_for()
         index = PassageIndex(evidence)
-        whole = whole_for(index, report)
-        claim = claims_for(index, collect_units(report))
+        whole = model_whole_for(index, report)
+        claim = model_claims_for(index, collect_units(report))
         bad = copy.deepcopy(claim)
-        bad["claims"].pop()
+        bad["claims"].pop(next(iter(bad["claims"])))
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", output=[], usage=None)
         with patch.object(gen, "get_openai_client", return_value=client), \
@@ -198,7 +274,7 @@ class PassageIndexTests(unittest.TestCase):
     def test_exhausted_response_retry_is_bounded_and_disallows_claim_audit(self):
         evidence = copy.deepcopy(DOCS)
         report = report_for()
-        bad = whole_for(PassageIndex(evidence), report)
+        bad = model_whole_for(PassageIndex(evidence), report)
         bad["anchors"][0]["passage_id"] = "unknown"
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", output=[], usage=None)
