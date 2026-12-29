@@ -174,6 +174,33 @@ class CaseReviewTests(unittest.TestCase):
         if "Oak Marsh" not in next(t for k,t in p.packet["source_1"]["passages"] if k==r["case_id"]):
             self.assertFalse(p.evaluate({"sources":{"source_1":r}})[0])
 
+    def test_case_label_tolerance_keeps_only_original_common_named_span(self):
+        p=CaseReviewPacket([original(1)],"wetlands")
+        base=row(p.packet["source_1"])
+        variants=[
+            ("Oak Marsh habitat recovery programme","Oak Marsh wetland"),
+            ("Oak Marsh restoration project","Oak-Marsh habitat"),
+            ("Oak-Marsh recovery","Oak Marsh restoration"),
+        ]
+        for name,target in variants:
+            with self.subTest(name=name,target=target):
+                r={**base,"name":name,"target":target}
+                out,why=p.evaluate({"sources":{"source_1":r}})
+                self.assertEqual(1,len(out),why)
+                self.assertEqual("Oak Marsh",out[0]["case_evidence"]["name"])
+                self.assertEqual(1,why["case_identity_label_normalized"])
+                proof=out[0]["case_review_proof"]
+                self.assertTrue(proof_valid(proof,out[0]["kind"],out[0]["case_evidence"],out[0]["document_text"],require_specific=True))
+                loc=proof["specificity"]["literals"]["target"]
+                self.assertEqual("Oak Marsh",out[0]["document_text"][loc["start"]:loc["end"]])
+        # Generic suffix or contradictory / invented specific name cannot substitute.
+        for name,target in [("Invented Marsh restoration","Oak Marsh restoration"),("Oak Marsh restoration project","Pine Marsh wetland"),("Oak Marsh restoration project","restoration project")]:
+            self.assertFalse(p.evaluate({"sources":{"source_1":{**base,"name":name,"target":target}}})[0])
+        # Normalized name still cannot excuse fabricated action, period or result.
+        for field,value in [("period","1999"),("action","removed dams"),("outcome","recorded 500 animals")]:
+            r={**base,"name":"Oak Marsh recovery","target":"Oak Marsh wetland",field:value}
+            self.assertFalse(p.evaluate({"sources":{"source_1":r}})[0])
+
     def test_verified_official_alias_not_domain_only_and_actor_receipt(self):
         from report_pipeline.source_documents import extract_document
         from report_pipeline.document_identity import publisher_proof

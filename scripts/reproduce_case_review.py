@@ -168,6 +168,22 @@ if __name__=="__main__":
         accepted,why=exact.evaluate_model(chosen)
         assert {d["url"] for d in accepted if d["case_evidence"]["role"]=="firsthand"}==set(urls[:2])
         assert why.get("insufficient_case")==1
+        # Simulated wording mismatches on the actual unchanged originals;
+        # the previous live response did not log its literal labels.
+        variants=copy.deepcopy(chosen)
+        variants["sources"]["source_1"]["evidence"].update(name="Whychus Creek habitat recovery study",target="Whychus Creek restoration area")
+        variants["sources"]["source_2"]["evidence"].update(name="Prime Hook National Wildlife Refuge restoration initiative",target="Prime Hook marsh project")
+        repaired,diagnostics=exact.evaluate_model(variants)
+        assert {d["url"] for d in repaired if d["case_evidence"]["role"]=="firsthand"}==set(urls[:2]), diagnostics
+        assert diagnostics.get("case_identity_label_normalized")==2
+        assert [d["case_evidence"]["name"] for d in repaired]==["Whychus Creek","Prime Hook"]
+        assert diagnostics.get("insufficient_case")==1
+        bad=copy.deepcopy(variants)
+        bad["sources"]["source_1"]["evidence"].update(name="Invented River habitat recovery",target="Invented River restoration")
+        bad["sources"]["source_2"]["evidence"].update(period="1991 never occurred")
+        rejected,rejected_diagnostics=exact.evaluate_model(bad)
+        assert not rejected, rejected_diagnostics
+        print("Controlled label tolerance fixture: "+json.dumps({"accepted":len(repaired),"case_names":[d["case_evidence"]["name"] for d in repaired],"diagnostics":diagnostics,"fabricated_identity_date_blocked":not rejected,"negative_diagnostics":rejected_diagnostics,"note":"Synthetic label variants, not the actual AI response; no API"},ensure_ascii=False))
         for label,edit in [
             ("unknown_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id="p999999")),
             ("cross_source_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id=v["sources"]["source_2"]["evidence"]["case_id"])),

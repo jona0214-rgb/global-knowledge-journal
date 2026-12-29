@@ -49,6 +49,60 @@ def literal_record(p,value):
     return {"start":p.start+m.start(),"end":p.start+m.end(),
             "sha256":hashlib.sha256(m.group().encode()).hexdigest()}
 
+def bind_case_identity(row,passes,doc):
+    """One verifiable case identifier is enough; duplicate AI labels need not
+    mirror a title verbatim. Never retain an ungrounded label as case evidence.
+    A repaired label is an exact original span common to both proposed labels,
+    within the two selected identity anchors, not a fuzzy document-wide match.
+    """
+    from .source_qualification import norm,sane
+    name,target=row["name"],row["target"]
+    if generic_name(name) or generic_name(target):return row,False,"generic_case_or_target"
+    if not sane(name,160) or not sane(target,160):return row,False,"case_name_not_grounded"
+    case_text=norm(passes["case"].text)
+    named,targeted=norm(name),norm(target)
+    if (named in case_text or (named in norm(doc["title"]) and targeted in case_text)) and literal_record(passes["target"],target):
+        return row,False,""
+    # A shorter common name may omit descriptive suffixes (e.g. project,
+    # wetland, restoration). It must be visible in the source title or
+    # in both selected identity anchors, and must not be a generic topic.
+    a,b=named.split(),targeted.split()
+    if not a or not b:return row,False,"case_name_not_grounded"
+    def contains(hay,needle):
+        return (" "+needle+" ") in (" "+hay+" ")
+    common=[]
+    # These words describe a class of sites/projects, not an identifier.
+    descriptor=GENERIC_EN|set("national wildlife refuge natural reserve habitat area site river creek lake basin valley forest park field water control measures local regional pilot ecological environmental restoration region".split())
+    for i in range(len(a)):
+        for j in range(i+1,min(len(a),i+12)+1):
+            phrase=" ".join(a[i:j])
+            if not contains(targeted,phrase) or generic_name(phrase):continue
+            if all(w in descriptor or w.isdecimal() for w in phrase.split()):continue
+            # Single-token names only when at least one proposed label is
+            # exactly that name; require title corroboration below.
+            if j-i==1 and (phrase not in {named,targeted} or len(phrase)<3):continue
+            if all(not c.isalpha() for c in phrase):continue
+            common.append((j-i,len(phrase),phrase))
+    for count,_,phrase in sorted(set(common),reverse=True):
+        in_title=contains(norm(doc["title"]),phrase)
+        in_both=all(contains(norm(passes[k].text),phrase) for k in ("case","target"))
+        if not in_title and (count==1 or not in_both):continue
+        for key in ("case","target"):
+            p=passes[key]
+            # Use the exact original spelling, punctuation and offsets.
+            # Token equivalence permits hyphen/space and case changes only;
+            # there is no approximate matching or translation guessing.
+            tokens=list(re.finditer(r"[^\\W_]+",p.text))
+            words=phrase.split()
+            for i in range(len(tokens)-len(words)+1):
+                span=p.text[tokens[i].start():tokens[i+len(words)-1].end()]
+                if norm(span)!=phrase or not 3<=len(span)<=160 or not literal_record(p,span):continue
+                # Both identity slots are supported by this original passage.
+                # Discard unsupported descriptive suffixes, not the proof.
+                passes["case"]=passes["target"]=p
+                return {**row,"name":span,"target":span},True,""
+    return row,False,"case_name_not_grounded" if named not in norm(doc["title"]+" "+passes["case"].text) else "ungrounded_target"
+
 def valid_specificity(proof,anchors,text=None,publisher_identity=None,metadata=None):
     if not isinstance(proof,dict) or set(proof)!={"scope","time_basis","action_status","literals"}:return False
     if proof["scope"]!="specific_actual" or proof["time_basis"] not in TIME_BASIS or proof["action_status"] not in STATUS:return False

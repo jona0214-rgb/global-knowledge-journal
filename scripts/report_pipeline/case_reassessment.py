@@ -17,7 +17,7 @@ from .source_search_policy import case_lead_title
 from .official_sources import identity_for_url
 from .source_qualification import norm, sane
 from .case_specificity import (SCOPE,TIME_BASIS,STATUS,LITERALS,PERIOD,RECORD,EXECUTED,OBSERVED,
-    generic_name,official_alias_matches,concrete_evidence,valid_specificity)
+    generic_name,official_alias_matches,concrete_evidence,valid_specificity,bind_case_identity)
 
 MAX_REVIEW_REQUESTS=2
 MAX_REVIEW_DOCUMENTS=6
@@ -417,10 +417,12 @@ class CaseReviewPacket:
             except ReviewResponseError as exc:reject(exc.code);continue
             if (case["role"]=="firsthand" or kind!=old) and any(valid_record(x) and x["role"]=="article_origin" and org_key(x["name"])!=org_key(doc["publisher"]) for x in doc.get("source_origins",[])):
                 reject("reposted_original");continue
+            repaired_identity=False
             if case["role"]!="context":
+                row,repaired_identity,why=bind_case_identity(row,passes,doc)
+                if why:reject(why);continue
+                case["name"]=row["name"]
                 texts=" ".join(p.text for p in passes.values())
-                if not sane(case["name"],160) or len(norm(case["name"]))<3 or norm(case["name"]) not in norm(doc["title"]+" "+passes["case"].text):
-                    reject("case_name_not_grounded");continue
                 authors=" ".join(v for vals in self.packet[key]["authors"].values() for v in vals)
                 if not sane(case["origin"],160) or (not official_alias_matches(doc,case["origin"]) and norm(case["origin"]) not in norm(texts+" "+authors)):
                     reject("case_origin_not_grounded");continue
@@ -460,5 +462,8 @@ class CaseReviewPacket:
             changes.append(upgraded)
             reasons["case_upgraded_"+case["role"]]+=1
             self.last_diagnostics.setdefault(key,[]).append("case_upgraded_"+case["role"])
+            if repaired_identity:
+                reasons["case_identity_label_normalized"]+=1
+                self.last_diagnostics[key].append("case_identity_label_normalized")
             if kind!=old:reasons["kind_corrected"]+=1
         return changes,dict(reasons)
