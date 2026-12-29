@@ -34,8 +34,8 @@ def fixture_row(p):
         ca,target=find(r"Whychus Creek")
         pid,period=find(r"August 2018|2018")
         org,_=find(r"(?:we|our study|this study)\s+(?:conducted|collected|observed|established|recorded|measured|used)")
-        action_id,action=find(r"conducted detailed floristic observations|established focal plant community study areas|recorded all plant species observed|collected data")
-        det,outcome=find(r"recorded all plant species observed|were recorded|observed differences|results documented")
+        action_id,action=find(r"conducted detailed floristic observations|established focal plant community study areas|recorded all plant species observed|collected data|applied comparative statistical analyses|carried out|field campaign")
+        det,outcome=find(r"recorded all plant species observed|were recorded|observed differences|results documented|were observed|were detected|were found")
         met,_=find(r"transects|quadrats|sampling|field campaign",det)
         res,_=find(r"were recorded|results|recorded all plant species observed",met)
         if not org:org=action_id
@@ -60,7 +60,10 @@ def fixture_row(p):
         actor_id,_=find(r"South Florida Water Management District");actor_id=actor_id or action_id
         met=res=""
     else:return context_row(p)
-    if not all((ca,org,det,pid,actor_id,action_id,target,period,action,outcome)) or (kind=="primary_research" and not all((met,res))):
+    checks={"case":ca,"origin":org,"detail":det,"time":pid,"actor":actor_id,"action":action_id,"target_literal":target,"period_literal":period,"action_literal":action,"outcome_literal":outcome}
+    if kind=="primary_research":checks.update(method=met,result=res)
+    if not all(checks.values()):
+        print("Human fixture missing fields: "+json.dumps({"title":title,"missing":[k for k,v in checks.items() if not v]},ensure_ascii=False))
         return None
     return dict(kind=kind,role="firsthand",name=name,origin=origin,reason="case_confirmed",scope="specific_actual",
         time_basis="period",action_status="completed",actor=origin,target=target,period=period,action=action,outcome=outcome,

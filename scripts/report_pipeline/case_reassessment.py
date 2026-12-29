@@ -23,7 +23,7 @@ MAX_REVIEW_DOCUMENTS=6
 MAX_PER_REQUEST=3
 MAX_REVIEW_CHARS=12000
 PER_DOCUMENT_CHARS=2000
-RESEARCH_DOCUMENT_CHARS=2800
+RESEARCH_DOCUMENT_CHARS=3200
 HEX=re.compile(r"^[0-9a-f]{64}$")
 CASE=re.compile(r"\b(?:case study|project|restoration|field study|trial|program|experiment|survey|monitoring|investigation|implementation|exhibition|ruling|archive)\b|사업|사례|복원|연구|실증|현장|관측|판결|조사|프로젝트|事例|調査|实验|恢复",re.I)
 ACTION=re.compile(r"\b(?:completed|conducted|implemented|restored|began|established|observed|measured|collected|undertook|evaluated|surveyed|installed|carried out|held|published)\b|완료|실시|진행|수행|복원|관찰|측정|설치|개최|확인|조사|판결|実施|観察|进行|开展",re.I)
@@ -38,6 +38,8 @@ SPEC_FIELDS={"scope","time_basis","action_status",*LITERALS}
 CASE_IDS={"case_id","origin_id","detail_id","actor_id","target_id","period_id","action_id"}
 FIELDS={"kind","role","name","origin","reason",*SPEC_FIELDS,*ANCHORS}
 METHOD_SECTION=re.compile(r"\b(?:materials and methods|sampling methodology|study design|field methods|data collection|methodology|methods)\b|연구\s*방법|재료\s*및\s*방법|조사\s*방법|調査方法",re.I)
+METHOD_EXEC=re.compile(r"\b(?:we (?:conducted|established|collected|observed|recorded|used|applied|measured)|field campaign|study reaches|sampling methodology|surveyors followed|transects|quadrats)\b|본 연구.{0,65}(?:조사|측정|분석)|조사하였다|측정하였다|실험하였다",re.I)
+RESULT_EXEC=re.compile(r"\b(?:results documented|we found|we observed|were recorded|were observed|were detected|results showed|observed differences|study revealed|in total)\b|(?:연구|조사|분석) 결과.{0,80}(?:확인|증가|감소|나타났)|관찰되었다|확인되었다",re.I)
 RESULT_SECTION=re.compile(r"\b(?:results and discussion|study results|findings|results)\b|연구\s*결과|조사\s*결과|分析結果",re.I)
 
 def new_budget():
@@ -144,7 +146,10 @@ class CaseReviewPacket:
             # not model-written evidence or navigation. Priority on original method/results.
             study=doc["kind"] in {"primary_research","scholarly_review"}
             groups=[order(CASE),order(ORIGIN),order(PERIOD),order(EXECUTED),order(OBSERVED)]
-            if study:groups=[order(METHOD_SECTION),order(RESULT_SECTION),order(METHOD),order(RESULT)]+groups
+            if study:
+                def source_action_order(regex):
+                    return sorted((p for p in passages if regex.search(p.text)),key=lambda p:(-int(bool(re.search(r"\b(?:we|our|this study|were recorded|were observed)\b|본 연구|조사하였다|확인되었다",p.text,re.I))),-relevance(p),p.start))
+                groups=[source_action_order(METHOD_EXEC),source_action_order(RESULT_EXEC),order(METHOD_SECTION),order(RESULT_SECTION),order(METHOD),order(RESULT)]+groups
             else:groups += [order(METHOD),order(RESULT)]
             chosen=[];size=0;cap=min(RESEARCH_DOCUMENT_CHARS if study else PER_DOCUMENT_CHARS,max(0,char_limit-self.chars))
             for i in range(max(map(len,groups),default=0)):

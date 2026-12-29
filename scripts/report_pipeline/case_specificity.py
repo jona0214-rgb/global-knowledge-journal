@@ -90,7 +90,12 @@ def concrete_evidence(row,passes,doc):
             # The original issuer brand can be outside the body. Actual responsibility/action
             # must still be documented in the body rather than inferred from the host.
             issuer=doc.get("publisher_identity")
-            if valid_record(issuer) and EXECUTED.search(passes["actor"].text) and (re.search(r"\b(?:agency|service|district|partner|partnership|we|our|authority|institute)\b|기관|공동|주관|수행기관|직접|운영",passes["origin"].text,re.I) or EXECUTED.search(passes["origin"].text)):
+            registry=identity_for_url(doc.get("document_url") or doc.get("url",""))
+            # Allow a verified spelling variant literally visible in the original
+            # actor passage, even when the reviewer returned the canonical name.
+            literal_alias=bool(registry and any(re.search(re.escape(alias),passes["actor"].text,re.I)
+                               for alias in (registry[0],*registry[1]) if len(alias)>=4))
+            if valid_record(issuer) and (literal_alias or EXECUTED.search(passes["actor"].text)) and (re.search(r"\b(?:agency|service|district|partner|partnership|we|our|authority|institute)\b|기관|공동|주관|수행기관|직접|운영",passes["origin"].text,re.I) or EXECUTED.search(passes["origin"].text)):
                 record={"issuer_identity_id":issuer["id"],"issuer_identity_sha256":issuer["sha256"]}
         if record is None and field=="actor" and row["role"]=="firsthand" and row["kind"]=="primary_research" and org_key(row["actor"])==org_key(row["origin"]):
             # Article-supplied research authorship plus an actual first-person
