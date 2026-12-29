@@ -10,7 +10,7 @@ import json
 import re
 from collections import Counter
 from .case_evidence import PRIMARY, SECONDARY, empty_case, has_case, valid_case
-from .document_identity import org_key, valid_record
+from .document_identity import org_key, valid_record, verify_publisher_proof
 from .passage_index import PassageIndex, ReviewResponseError
 from .source_documents import GAP, MAX_TEXT, SOURCE_KINDS
 from .source_search_policy import case_lead_title
@@ -79,6 +79,40 @@ CONTEXT_SCOPES=sorted(SCOPE-{"specific_actual"})
 CONTEXT_REASONS=sorted(REASONS-{"case_confirmed","primary_study_confirmed"})
 MODEL_CASE_FIELDS={"name","origin","time_basis","action_status",*LITERALS,*CASE_IDS}
 
+# Source type is independently qualified before case review. Only narrow,
+# evidence-backed type corrections are offered, not a fresh arbitrary choice.
+STUDY_KINDS={"primary_research","scholarly_review"}
+FIRSTHAND_TRANSITIONS={"editorial_report":"firsthand_reporting","documentary_transcript":"primary_media"}
+AUTHOR_FIELDS=("citation_author","author","dc.creator","pdf_author")
+MAX_AUTHOR_IDENTITIES=6
+
+def verified_identity_options(doc):
+    """Names taken from this fresh original, not search results or AI text.
+    Metadata is a candidate identity only: body proof is still mandatory."""
+    proof=doc.get("publisher_identity")
+    publisher=doc.get("publisher","")
+    publisher_ok=verify_publisher_proof(doc,proof,publisher)
+    old=doc.get("kind")
+    scholarly=publisher_ok and (old in STUDY_KINDS or (old in SECONDARY and proof["role"]=="journal"))
+    direct_kind=(old if old in PRIMARY-{"primary_research"} else FIRSTHAND_TRANSITIONS.get(old,"")) if not scholarly else ""
+    candidates=[];seen=set()
+    # A journal/venue is not its article's investigators.
+    if direct_kind and publisher_ok and proof["role"]!="journal" and sane(publisher,160):
+        candidates.append({"name":publisher,"type":"publisher"})
+        seen.add(org_key(publisher))
+    if scholarly or direct_kind in {"firsthand_reporting","primary_media","primary_document"}:
+        meta=doc.get("document_metadata",{})
+        for k in AUTHOR_FIELDS:
+            vals=meta.get(k,[])
+            if not isinstance(vals,list):continue
+            for v in vals:
+                if len([x for x in candidates if x["type"]=="author"])>=MAX_AUTHOR_IDENTITIES:break
+                if not isinstance(v,str) or not sane(v,160) or generic_name(v) or not org_key(v) or org_key(v) in seen:continue
+                if re.search(r"@|https?://|[\r\n\x00]",v):continue
+                if org_key(v)==org_key(publisher):continue
+                seen.add(org_key(v));candidates.append({"name":v,"type":"author"})
+    return direct_kind,scholarly,candidates
+
 def _enum(values):
     return {"type":"string","enum":list(values)}
 
@@ -113,24 +147,34 @@ def schema(packet):
         method=group_ref("methods",["methods"])
         result=group_ref("results",["results"])
         old=doc["prior_kind"]
+        options=doc["identity_candidates"]
+        direct_kind=doc["firsthand_kind"]
+        scholarly=doc["research_allowed"]
+        authors=[x["id"] for x in options if x["type"]=="author"]
+        direct_ids=[x["id"] for x in options] if direct_kind else []
         context={"scope":_enum(CONTEXT_SCOPES)}
         variants=[_object({"decision":_enum(["context"]),**context,"reason":_enum(CONTEXT_REASONS)})]
         research={"methods_id":method,"results_id":result}
-        if method and result and old!="primary_research":
+        if scholarly and authors and method and result and old!="primary_research":
             variants.append(_object({"decision":_enum(["research_context"]),**context,**research}))
         if action and outcome and origin:
             s={"type":"string"}
-            actual={"name":s,"origin":s,"time_basis":_enum(sorted(TIME_BASIS)),"action_status":_enum(sorted(STATUS)),
-                    **{k:s for k in LITERALS},
+            common={"name":s,"time_basis":_enum(sorted(TIME_BASIS)),"action_status":_enum(sorted(STATUS)),
+                    **{k:s for k in LITERALS if k!="actor"},
                     "case_id":ids,"origin_id":origin,"actor_id":ids,"target_id":ids,"period_id":ids,
                     "action_id":action,"detail_id":outcome}
-            defs[key+"_evidence"]=_object(actual)
-            evidence={"$ref":"#/$defs/"+key+"_evidence"}
-            variants.append(_object({"decision":_enum(["firsthand"]),"kind":_enum(sorted(PRIMARY-{"primary_research"})),"evidence":evidence}))
-            if method and result:
-                variants.append(_object({"decision":_enum(["research_firsthand"]),"evidence":evidence,**research}))
+            actor_ref=group_ref("identity_actor",["identity_actor"])
+            study_origin=group_ref("research_origin",["research_origin"])
+            if direct_ids and actor_ref:
+                direct={**common,"actor_id":actor_ref,"identity_id":_enum(direct_ids)}
+                variants.append(_object({"decision":_enum(["firsthand"]),"evidence":_object(direct)}))
+            if scholarly and authors and actor_ref and study_origin and method and result:
+                study={**common,"actor_id":actor_ref,"origin_id":study_origin,"identity_id":_enum(authors)}
+                variants.append(_object({"decision":_enum(["research_firsthand"]),"evidence":_object(study),**research}))
             if old in SECONDARY:
-                variants.append(_object({"decision":_enum(["secondary"]),"evidence":evidence}))
+                # Secondary accounts need an actual named attribution and a
+                # literal actor. They do not borrow the publisher's identity.
+                variants.append(_object({"decision":_enum(["secondary"]),"evidence":_object({**common,"actor":s,"origin":s})}))
         sources[key]={"anyOf":variants}
     return {**_object({"sources":_object(sources)}),"$defs":defs}
 
@@ -238,16 +282,30 @@ class CaseReviewPacket:
     def model_view(self):
         """A short-ID view, not a new evidence source. Alias IDs are unique
         across the entire request and never accepted by another source."""
-        packet={};lookup={};serial=0
+        packet={};lookup={};serial=0;identity_serial=0
         for key,doc in self.packet.items():
             mapping={}
             for pid,_ in doc["passages"]:
                 serial+=1
                 mapping[pid]=f"p{serial}"
             lookup[key]={short:pid for pid,short in mapping.items()}
-            packet[key]={**doc,
-                "passages":[[mapping[pid],text] for pid,text in doc["passages"]],
-                "passage_groups":{group:[mapping[pid] for pid in ids] for group,ids in doc["passage_groups"].items()}}
+            firsthand_kind,scholarly,options=verified_identity_options(self.index.documents[key])
+            identities=[]
+            for option in options:
+                identity_serial+=1
+                identities.append({"id":f"a{identity_serial}",**option})
+            # Preserve the exact shown passage and select only actor passages
+            # with actual named identity or action cues. Research origin links
+            # additionally need author names or the study's own action voice.
+            named=lambda t:any(norm(x["name"]) in norm(t) for x in identities)
+            first_person=re.compile(r"\b(?:we|our|this study|the authors)\b|본 연구|우리 연구|研究者|本研究",re.I)
+            groups={group:[mapping[pid] for pid in ids] for group,ids in doc["passage_groups"].items()}
+            groups["identity_actor"]=[mapping[pid] for pid,t in doc["passages"] if named(t) or EXECUTED.search(t)]
+            groups["research_origin"]=[mapping[pid] for pid,t in doc["passages"] if (named(t) or first_person.search(t)) and (ORIGIN.search(t) or EXECUTED.search(t))]
+            packet[key]={k:v for k,v in doc.items() if k not in {"authors","passages","passage_groups"}}
+            packet[key].update(passages=[[mapping[pid],text] for pid,text in doc["passages"]],
+                               passage_groups=groups,identity_candidates=identities,
+                               firsthand_kind=firsthand_kind,research_allowed=scholarly)
         return packet,lookup
 
     def evaluate_model(self,verdict):
@@ -274,10 +332,18 @@ class CaseReviewPacket:
                 row["scope"]=raw["scope"]
                 row["reason"]=raw.get("reason","primary_study_confirmed")
             else:
-                row.update(raw["evidence"])
+                evidence=dict(raw["evidence"])
+                if decision!="secondary":
+                    selected=evidence.pop("identity_id")
+                    identity=next(x for x in packet[key]["identity_candidates"] if x["id"]==selected)
+                    # Canonical identity is retrieved from the original, never
+                    # copied from model-written names. Existing actor/role
+                    # proof checks still bind this identity to actual action.
+                    evidence.update(actor=identity["name"],origin=identity["name"])
+                row.update(evidence)
                 row.update(role="secondary" if decision=="secondary" else "firsthand",
                            scope="specific_actual",reason="case_confirmed")
-                if decision=="firsthand":row["kind"]=raw["kind"]
+                if decision=="firsthand":row["kind"]=packet[key]["firsthand_kind"]
             if decision in {"research_context","research_firsthand"}:
                 row["kind"]="primary_research"
                 row.update(methods_id=raw["methods_id"],results_id=raw["results_id"])
@@ -316,8 +382,10 @@ class CaseReviewPacket:
                 reject("case_reason_inconsistent");continue
             if case["role"]=="context" and (kind!="primary_research" or row["reason"]!="primary_study_confirmed"):
                 reject("unsupported_kind_change");continue
-            if kind!=old and kind!="primary_research" and case["role"]!="firsthand":
-                reject("unsupported_kind_change");continue
+            if kind!=old:
+                allowed_kind,scholarly,_=verified_identity_options(doc)
+                if (kind=="primary_research" and not scholarly) or (kind!="primary_research" and (case["role"]!="firsthand" or kind!=allowed_kind)):
+                    reject("unsupported_kind_change");continue
             needed=set(CASE_IDS) if case["role"]!="context" else set()
             if kind=="primary_research" and (old!=kind or case["role"]=="firsthand"):
                 needed|={"methods_id","results_id"}
@@ -334,6 +402,8 @@ class CaseReviewPacket:
                 authors=" ".join(v for vals in self.packet[key]["authors"].values() for v in vals)
                 if not sane(case["origin"],160) or (not official_alias_matches(doc,case["origin"]) and norm(case["origin"]) not in norm(texts+" "+authors)):
                     reject("case_origin_not_grounded");continue
+                if case["role"]=="secondary" and (" "+norm(case["origin"])+" ") not in (" "+norm(passes["origin"].text)+" "):
+                    reject("secondary_origin_not_in_attribution_passage");continue
                 if kind=="primary_research" and official_alias_matches(doc,case["origin"]):
                     # A journal is a venue, not automatically the investigators.
                     reject("research_origin_is_publisher");continue

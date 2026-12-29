@@ -30,7 +30,8 @@ def fixture_row(p):
     title=p["title"]
     if "Whychus Creek" in title:
         name="Whychus Creek";kind="primary_research"
-        origin=next((v for vals in p["authors"].values() for v in vals if "krivtsov" in v.casefold()),"Vladimir Krivtsov")
+        origin=next((x["name"] for x in p.get("identity_candidates",[]) if x["type"]=="author" and "krivtsov" in x["name"].casefold()),
+                    next((v for vals in p.get("authors",{}).values() for v in vals if "krivtsov" in v.casefold()),"Vladimir Krivtsov"))
         ca,target=find(r"Whychus Creek")
         pid,period=find(r"2012 and 2016|August 2018|2018|2016")
         org,_=find(r"(?:we|our study|this study)\s+(?:conducted|collected|observed|established|recorded|measured|used)")
@@ -73,18 +74,24 @@ def context_row(p):
     return {"kind":p["prior_kind"],"role":"context","name":"","origin":"","reason":"insufficient_case",
         "scope":"insufficient_case","time_basis":"","action_status":"",**{k:"" for k in LITERALS},**{k:"" for k in ANCHORS}}
 
-def model_fixture_row(row):
-    """Convert a human-authored fixture, never repair a production AI response."""
+def model_fixture_row(row, packet):
+    """Convert a human-authored fixture, never repair an actual model response."""
     if row["role"]=="context":
         if row["reason"]=="primary_study_confirmed":
             return dict(decision="research_context",scope=row["scope"],methods_id=row["methods_id"],results_id=row["results_id"])
         return dict(decision="context",scope=row["scope"],reason=row["reason"])
     from report_pipeline.case_reassessment import MODEL_CASE_FIELDS
-    result={"evidence":{k:row[k] for k in MODEL_CASE_FIELDS}}
+    from report_pipeline.document_identity import org_key
+    evidence={k:row[k] for k in MODEL_CASE_FIELDS}
+    if row["role"]=="firsthand":
+        candidate=next((x for x in packet["identity_candidates"] if org_key(x["name"])==org_key(row["actor"])==org_key(row["origin"])),None)
+        assert candidate, "Missing verified fixture identity"
+        evidence.pop("actor");evidence.pop("origin");evidence["identity_id"]=candidate["id"]
+    result={"evidence":evidence}
     if row["kind"]=="primary_research":
         result.update(decision="research_firsthand",methods_id=row["methods_id"],results_id=row["results_id"])
     elif row["role"]=="firsthand":
-        result.update(decision="firsthand",kind=row["kind"])
+        result.update(decision="firsthand")
     else:result.update(decision="secondary")
     return result
 
@@ -111,7 +118,7 @@ if __name__=="__main__":
         verdict[k]=result
     raw_changes,raw_reasons=p.evaluate({"sources":verdict})
     model_packet,lookup=p.model_view()
-    live={k:model_fixture_row(fixture_row(item) or context_row(item)) for k,item in model_packet.items()}
+    live={k:model_fixture_row(fixture_row(item) or context_row(item),item) for k,item in model_packet.items()}
     from report_pipeline.case_reassessment import schema, _matches_model_schema
     contract=schema(model_packet)
     assert _matches_model_schema({"sources":live},contract,contract["$defs"]), "Human fixture violates the actual model-facing contract"
@@ -129,7 +136,7 @@ if __name__=="__main__":
         if q.packet:
             neg,why=q.evaluate({"sources":{"source_1":adversarial_overview(q.packet["source_1"])}})
             qmodel,_=q.model_view()
-            rawneg=model_fixture_row(adversarial_overview(qmodel["source_1"]))
+            rawneg=model_fixture_row(adversarial_overview(qmodel["source_1"]),qmodel["source_1"])
             nmodel,mwhy=q.evaluate_model({"sources":{"source_1":rawneg}})
             context,cwhy=q.evaluate_model({"sources":{"source_1":{"decision":"context","scope":"general_program","reason":"insufficient_case"}}})
             neg_rejected=not neg and not nmodel and not context and cwhy=={"insufficient_case":1}
@@ -145,7 +152,7 @@ if __name__=="__main__":
         import copy
         exact=CaseReviewPacket([known[u] for u in urls],TOPIC)
         packet,_=exact.model_view()
-        chosen={"sources":{k:model_fixture_row(fixture_row(x) or context_row(x)) for k,x in packet.items()}}
+        chosen={"sources":{k:model_fixture_row(fixture_row(x) or context_row(x),x) for k,x in packet.items()}}
         chosen["sources"]["source_3"]={"decision":"context","scope":"general_program","reason":"insufficient_case"}
         schema_exact=schema(packet)
         assert _matches_model_schema(chosen,schema_exact,schema_exact["$defs"])
@@ -156,13 +163,20 @@ if __name__=="__main__":
             ("unknown_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id="p999999")),
             ("cross_source_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id=v["sources"]["source_2"]["evidence"]["case_id"])),
             ("missing_id",lambda v:v["sources"]["source_2"]["evidence"].pop("target_id")),
-            ("spurious_context_fields",lambda v:v["sources"]["source_3"].update(name="습지연구"))]:
+            ("spurious_context_fields",lambda v:v["sources"]["source_3"].update(name="습지연구")),
+            ("invented_identity",lambda v:v["sources"]["source_1"]["evidence"].update(identity_id="a999999")),
+            ("cross_source_identity",lambda v:v["sources"]["source_1"]["evidence"].update(identity_id=v["sources"]["source_2"]["evidence"]["identity_id"])),
+            ("free_origin_name",lambda v:v["sources"]["source_2"]["evidence"].update(origin="Unverified actor")),
+            ("arbitrary_source_kind",lambda v:v["sources"]["source_1"].update(decision="firsthand",kind="official_report"))]:
             bad=copy.deepcopy(chosen);edit(bad)
             assert not _matches_model_schema(bad,schema_exact,schema_exact["$defs"])
             rejected,diag=exact.evaluate_model(bad)
             assert diag.get("invalid_case_model_contract")==1
             assert not any(d["url"]==urls[2] for d in rejected)
             print("Controlled AI contract negative fixture: "+json.dumps({"test":label,"blocked":True,"decisions":diag},ensure_ascii=False))
+        assert accepted[0]["kind"]=="primary_research" and accepted[1]["kind"]=="official_report"
+        print("Verified identity routing: "+json.dumps({key:{"prior_kind":x["prior_kind"],"firsthand_kind":x["firsthand_kind"],
+            "research_allowed":x["research_allowed"],"identity_types":[y["type"] for y in x["identity_candidates"]]} for key,x in packet.items()},ensure_ascii=False))
         print("Controlled AI contract exact-source result: "+json.dumps({"sources":3,"firsthand":2,"context":1,"note":"Human-supplied classifications, no model API",
             "raw_packet_chars":len(json.dumps(exact.packet,ensure_ascii=False,separators=(",",":"))),
             "compact_packet_chars":len(json.dumps(packet,ensure_ascii=False,separators=(",",":"))),

@@ -36,8 +36,8 @@ def original(i, research=False, generic=False):
               "Monitoring recorded additional habitat following completion, and the authority published the actual results. ")*5
     d.update(title=title,publisher=publisher,kind="scholarly_review" if research else "official_report",
              document_text=text,document_sha256=hashlib.sha256(text.encode()).hexdigest(),
-             document_metadata={"citation_title":[title],"citation_journal_title":[publisher],"citation_author":["A. Researcher"] if research else []},
-             publisher_identity=make_record(publisher,"journal","citation_journal_title"),source_origins=[],
+             document_metadata={"citation_title":[title],("citation_journal_title" if research else "citation_publisher"):[publisher],"citation_author":["A. Researcher"] if research else []},
+             publisher_identity=make_record(publisher,"journal" if research else "publisher","citation_journal_title" if research else "citation_publisher"),source_origins=[],
              qualification_anchor_start=0,qualification_anchor_end=100,anchor_sha256=hashlib.sha256(text[:100].encode()).hexdigest())
     return d
 
@@ -125,7 +125,7 @@ class CaseReviewTests(unittest.TestCase):
         def reply(*args,**kwargs):
             if kwargs.get("tools"):return candidates_response(range(1,7))
             packet=json.loads(kwargs["input"][1]["content"])["documents"]
-            return SimpleNamespace(id="case-mock",status="completed",output=[],usage=SimpleNamespace(input_tokens=100,output_tokens=20,total_tokens=120),output_text=json.dumps({"sources":{key:model_fixture_row(row(p)) for key,p in packet.items()}}))
+            return SimpleNamespace(id="case-mock",status="completed",output=[],usage=SimpleNamespace(input_tokens=100,output_tokens=20,total_tokens=120),output_text=json.dumps({"sources":{key:model_fixture_row(row(p),p) for key,p in packet.items()}}))
         client.responses.create.side_effect=reply
         with patch.object(gen,"retrieve_candidates",side_effect=lambda cs,**kw:[d for c in cs for d in docs if d["url"]==c["url"]]),patch.object(gen,"assess_source_documents",side_effect=lambda c,t,d,**kw:d),patch.object(gen,"discover_external_candidates",return_value=[]) as ext:
             chosen=gen.research_report_sources(client,"2026-12-29","wetlands")
@@ -229,7 +229,7 @@ class CaseReviewTests(unittest.TestCase):
         self.assertEqual(len(ids),len(set(ids)))
         self.assertTrue(all(pid.startswith("p") and pid[1:].isdigit() for pid in ids))
         legacy={"sources":{key:row(item,key=="source_2") for key,item in p.packet.items()}}
-        live={"sources":{key:model_fixture_row(row(item,key=="source_2")) for key,item in compact.items()}}
+        live={"sources":{key:model_fixture_row(row(item,key=="source_2"),item) for key,item in compact.items()}}
         contract=schema(compact)
         self.assertTrue(_matches_model_schema(live,contract,contract["$defs"]))
         old,why=p.evaluate(legacy);self.assertEqual(2,len(old),why)
@@ -243,7 +243,7 @@ class CaseReviewTests(unittest.TestCase):
     def test_model_contract_rejects_unknown_cross_source_missing_and_empty_ids(self):
         p=CaseReviewPacket([original(1),original(2,research=True)],"wetlands")
         data,_=p.model_view()
-        live={"sources":{key:model_fixture_row(row(item,key=="source_2")) for key,item in data.items()}}
+        live={"sources":{key:model_fixture_row(row(item,key=="source_2"),item) for key,item in data.items()}}
         contract=schema(data)
         for field,value in [("case_id","p99999"),("case_id",live["sources"]["source_2"]["evidence"]["case_id"]),("origin_id","")]:
             bad=copy.deepcopy(live);bad["sources"]["source_1"]["evidence"][field]=value
@@ -276,7 +276,7 @@ class CaseReviewTests(unittest.TestCase):
     def test_model_choices_do_not_replace_grounding_or_original_methods_guard(self):
         p=CaseReviewPacket([original(2,research=True)],"wetlands")
         data,_=p.model_view()
-        valid=model_fixture_row(row(data["source_1"],True))
+        valid=model_fixture_row(row(data["source_1"],True),data["source_1"])
         bad={**valid,"evidence":{**valid["evidence"],"period":"1999"}}
         self.assertEqual({"ungrounded_period":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
         # Schema enforces shown IDs; semantic checks still enforce distinct methods and results.
@@ -291,6 +291,61 @@ class CaseReviewTests(unittest.TestCase):
         out,why=p.evaluate_model({"sources":{"source_1":correction}})
         self.assertEqual(1,len(out),why)
         self.assertEqual("context",out[0]["case_evidence"]["role"])
+
+    def test_document_owned_identity_selection_and_source_type_lock(self):
+        p=CaseReviewPacket([original(1),original(2,research=True)],"wetlands")
+        data,_=p.model_view()
+        authority,study=data["source_1"],data["source_2"]
+        self.assertEqual("official_report",authority["firsthand_kind"])
+        self.assertEqual("",study["firsthand_kind"])
+        self.assertTrue(study["research_allowed"])
+        self.assertEqual(["Marsh Authority"],[x["name"] for x in authority["identity_candidates"]])
+        self.assertEqual(["A. Researcher"],[x["name"] for x in study["identity_candidates"]])
+        self.assertNotIn("Ecology Journal",[x["name"] for x in study["identity_candidates"]])
+        live={"sources":{k:model_fixture_row(row(v,k=="source_2"),v) for k,v in data.items()}}
+        self.assertNotIn("origin",live["sources"]["source_1"]["evidence"])
+        self.assertNotIn("actor",live["sources"]["source_2"]["evidence"])
+        contract=schema(data)
+        self.assertTrue(_matches_model_schema(live,contract,contract["$defs"]))
+        out,why=p.evaluate_model(live)
+        self.assertEqual(["official_report","primary_research"],[x["kind"] for x in out],why)
+        for field,value in [("identity_id","a99999"),("identity_id",study["identity_candidates"][0]["id"]),("origin","Invented organisation")]:
+            bad=copy.deepcopy(live);bad["sources"]["source_1"]["evidence"][field]=value
+            self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+            out,why=p.evaluate_model(bad);self.assertEqual(1,len(out),why)
+            self.assertEqual(1,why["invalid_case_model_contract"])
+        bad=copy.deepcopy(live)
+        bad["sources"]["source_2"].update(decision="firsthand",kind="official_report")
+        self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+        self.assertEqual(1,p.evaluate_model(bad)[1]["invalid_case_model_contract"])
+
+    def test_metadata_identity_does_not_prove_body_action_and_unverified_publisher_not_offered(self):
+        d=original(1)
+        p=CaseReviewPacket([d],"wetlands");data,_=p.model_view()
+        good=model_fixture_row(row(data["source_1"]),data["source_1"])
+        bad=copy.deepcopy(good)
+        bad["evidence"]["action"]="will undertake a future project"
+        self.assertFalse(p.evaluate_model({"sources":{"source_1":bad}})[0])
+        d["publisher_identity"]=make_record("Other Organization","publisher","citation_publisher")
+        q=CaseReviewPacket([d],"wetlands");data,_=q.model_view()
+        self.assertEqual([],data["source_1"]["identity_candidates"])
+        self.assertFalse(_matches_model_schema({"sources":{"source_1":good}},schema(data),schema(data)["$defs"]))
+
+    def test_supported_reporting_transition_and_secondary_attribution_kept(self):
+        d=original(1)
+        d["kind"]="editorial_report"
+        p=CaseReviewPacket([d],"wetlands");data,_=p.model_view()
+        self.assertEqual("firsthand_reporting",data["source_1"]["firsthand_kind"])
+        fixture=row(data["source_1"]);fixture["kind"]="firsthand_reporting"
+        out,why=p.evaluate_model({"sources":{"source_1":model_fixture_row(fixture,data["source_1"])}})
+        self.assertEqual(1,len(out),why);self.assertEqual("firsthand_reporting",out[0]["kind"])
+        # Secondary origin must be explicitly in the selected attribution passage;
+        # it is not auto-populated with the source publisher.
+        secondary=row(data["source_1"]);secondary.update(role="secondary",kind="editorial_report")
+        out,why=p.evaluate_model({"sources":{"source_1":model_fixture_row(secondary,data["source_1"])}})
+        self.assertEqual(1,len(out),why);self.assertEqual("secondary",out[0]["case_evidence"]["role"])
+        bad=copy.deepcopy(secondary);bad["origin"]="Unverified institution"
+        self.assertFalse(p.evaluate_model({"sources":{"source_1":model_fixture_row(bad,data["source_1"])}})[0])
 
     def test_exact_new_cache_routes_and_secrets(self):
         valid=[

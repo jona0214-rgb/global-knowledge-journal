@@ -97,9 +97,9 @@ def concrete_evidence(row,passes,doc):
                                for alias in (registry[0],*registry[1]) if len(alias)>=4))
             if valid_record(issuer) and (literal_alias or EXECUTED.search(passes["actor"].text)) and (re.search(r"\b(?:agency|service|district|partner|partnership|we|our|authority|institute)\b|기관|공동|주관|수행기관|직접|운영",passes["origin"].text,re.I) or EXECUTED.search(passes["origin"].text)):
                 record={"issuer_identity_id":issuer["id"],"issuer_identity_sha256":issuer["sha256"]}
-        if record is None and field=="actor" and row["role"]=="firsthand" and row["kind"]=="primary_research" and org_key(row["actor"])==org_key(row["origin"]):
-            # Article-supplied research authorship plus an actual first-person
-            # research-action passage; do not use the journal as actor.
+        if record is None and field=="actor" and row["role"]=="firsthand" and row["kind"] in {"primary_research","firsthand_reporting","primary_media","primary_document"} and org_key(row["actor"])==org_key(row["origin"]):
+            # Original author/byline metadata plus actual first-person
+            # action/observation. Neither a journal nor a byline alone proves it.
             if EXECUTED.search(passes["actor"].text) and re.search(r"\b(?:we|our|this study|the authors)\b|본 연구|우리 연구|研究者|本研究",passes["origin"].text,re.I):
                 for k in ("citation_author","author","dc.creator","pdf_author"):
                     vals=doc.get("document_metadata",{}).get(k,[])
