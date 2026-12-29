@@ -135,8 +135,8 @@ def qualify_assessment(documents: list[dict], views: list[dict], verdict: dict) 
                 anchor = view["document_text"][accepted["qualification_anchor_start"]:accepted["qualification_anchor_end"]]
                 start = original["document_text"].find(anchor)
                 if start >= 0:
-                    selected.append({**{k: v for k, v in original.items() if k != "summary"},
-                                     **{k: accepted[k] for k in ("kind", "publisher", "scope", "anchor_sha256")},
+                    selected.append({**{k: v for k, v in original.items() if k not in {"summary", "case_hint"}},
+                                     **{k: accepted[k] for k in ("kind", "publisher", "scope", "anchor_sha256", "case_evidence")},
                                      "qualification_anchor_start": start, "qualification_anchor_end": start+len(anchor)})
                     reasons["accepted"] += 1
                     continue

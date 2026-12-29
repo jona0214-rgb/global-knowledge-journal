@@ -35,6 +35,7 @@ def doc(i, direct=False, *, changed=False):
     return {"url": f"https://example.org/{i}", "document_url": f"https://example.org/{i}",
             "title": f"Wetlands Study {i}", "publisher": "Institute",
             "kind": "primary_research" if direct else "editorial_report", "scope": "Qualified scope.",
+            "case_evidence": {"role":"firsthand", "name":"Wetland project 2026", "origin":"Institute"} if direct else {"role":"context", "name":"", "origin":""},
             "document_text": body, "document_sha256": sha(body), "document_metadata": {"citation_title": [f"Wetlands Study {i}"],
                 "citation_journal_title": ["Institute"]}, "doi_check": {"status": "no_doi_found"},
             "qualification_anchor_start": 0, "qualification_anchor_end": len(anchor),
@@ -133,7 +134,7 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertEqual(1,client.responses.create.call_count)
         self.assertEqual([direct["url"]], [d["url"] for d in assess.call_args.args[2]])
         payload=json.loads(client.responses.create.call_args.kwargs["input"][1]["content"])
-        self.assertIn("ONLY missing direct firsthand case evidence",payload["recovery"])
+        self.assertIn("ONLY missing verified actual case evidence",payload["recovery"])
         self.assertEqual(6,len(result))
         self.assertTrue(any(d["kind"]=="primary_research" for d in result))
         self.assertEqual(10,len(cache.entries))
@@ -165,7 +166,7 @@ class SourceRegistryTests(unittest.TestCase):
                  copy.deepcopy(d) for c in batch for d in docs[:-1] if d["url"]==c["url"]]), \
              patch.object(gen,"discover_external_candidates",return_value=[]), \
              patch.object(gen,"assess_source_documents") as assess:
-            with self.assertRaisesRegex(EvidenceError,"사례 직접 출처 0개") as ex:
+            with self.assertRaisesRegex(EvidenceError,"실제 사례 후보 0개") as ex:
                 gen.research_report_sources(client,REPORT_DATE,TOPIC["topic"],recovery=cache)
         self.assertEqual("source_gate_missing_count_and_direct",ex.exception.code)
         self.assertEqual(5,cache.reused_count)

@@ -1,6 +1,7 @@
 """Evidence extracted from hosted web-search citations, not model-written URLs."""
 from __future__ import annotations
 
+import re
 from urllib.parse import urlsplit, urlunsplit
 
 
@@ -40,7 +41,7 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
              "missing_titles": 0}
     results = {}
 
-    def add(url, title, origin, summary=""):
+    def add(url, title, origin, summary="", case_hint=""):
         key = canonical_url(url)
         if not key or urlsplit(key).scheme != "https":
             stats["invalid_urls"] += 1
@@ -50,12 +51,16 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
         title = title.strip()
         if key in results:
             stats["duplicate_urls"] += 1
+            if case_hint and not results[key].get("case_hint"):
+                results[key]["case_hint"] = case_hint
             if title and not results[key]["title"]:
                 results[key]["title"] = title
             return
         results[key] = {"url": url, "title": title, "discovery": origin}
         if summary:
             results[key]["summary"] = summary
+        if case_hint:
+            results[key]["case_hint"] = case_hint
 
     for item in output:
         if get_value(item, "type") != "message":
@@ -77,8 +82,12 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
                     if hi < 0:
                         hi = len(text)
                     summary = text[lo:hi].strip()[:3000]
+                # Optional annotated case label is a routing hint only, never evidence.
+                # No label requirement: even unlabelled/consulted URLs stay eligible.
+                match = re.match(r"^\s*(?:[-*]\s*)?CASE:\s*([^|\r\n]{3,160})\s*\|", summary, re.I)
+                hint = match.group(1).strip() if match else ""
                 add(get_value(annotation, "url", ""), get_value(annotation, "title", ""),
-                    "url_citation", summary)
+                    "url_citation", summary, hint)
     for item in completed:
         action = get_value(item, "action")
         if get_value(action, "type") != "search":
@@ -121,3 +130,20 @@ def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
     source = known.get(canonical_url(quote.get("source_url", "")))
     if not source or quote.get("source_url") != source["url"] or quote.get("source_title") != source["title"]:
         raise EvidenceError("인용·첨언의 출처가 실제 검색 근거와 일치하지 않습니다.")
+
+
+def prioritize_case_candidates(candidates, targets=()):
+    """Prefer actual cited case-labelled URLs, then target name in citation title/summary.
+    Labels are only search hints; no URL is added or excluded by this function.
+    """
+    names = [str(x).casefold() for x in targets if x]
+    def rank(candidate):
+        words = " ".join(str(candidate.get(k, "")) for k in ("case_hint", "title", "summary", "url")).casefold()
+        matched = any(name in words for name in names)
+        return (not matched, not bool(candidate.get("case_hint")))
+    return sorted(candidates, key=rank)
+
+
+def discovery_case_hints(candidates):
+    """Bounded names from real annotated URLs; never a qualification or cache record."""
+    return list(dict.fromkeys(c["case_hint"] for c in candidates if c.get("case_hint")))[:4]

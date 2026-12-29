@@ -21,7 +21,8 @@ DOCS = [
 ]
 ASSESSMENT = {"sources": [
     {"index": i, "kind": "primary_research", "publisher": "Journal", "scope": "Study observations",
-     "anchor": d["document_text"]} for i, d in enumerate(DOCS)
+     "anchor": d["document_text"],
+     "case_evidence": {"role":"firsthand","name":"Elephant family group departures","origin":"Journal"} if i==1 else {"role":"context","name":"","origin":""}} for i, d in enumerate(DOCS)
 ]}
 
 
@@ -83,6 +84,8 @@ class DirectSourceTests(unittest.TestCase):
         for i, source in enumerate(verdict["sources"]):
             source["kind"] = ["professional_explainer", "editorial_report", "reference_work",
                               "documentary_transcript", "authoritative_reference", "firsthand_reporting"][i]
+        verdict["sources"][1]["case_evidence"] = {"role":"context","name":"","origin":""}
+        verdict["sources"][-1]["case_evidence"] = {"role":"firsthand","name":"Elephant family group departures","origin":"Journal"}
         evidence = select_verified_documents(DOCS, verdict)
         self.assertEqual(6, len(evidence))
         self.assertEqual("professional_explainer", evidence[0]["kind"])

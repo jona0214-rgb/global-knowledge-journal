@@ -9,7 +9,8 @@ from dataclasses import dataclass
 import hashlib
 import re
 
-from .source_documents import GAP, DIRECT_SOURCE_KINDS
+from .source_documents import GAP
+from .case_evidence import qualified_case, has_case
 from .source_evidence import EvidenceError
 from .source_assessment import BIBLIOGRAPHY, preview_text
 
@@ -148,7 +149,7 @@ class PassageIndex:
             fragments = text.split(GAP.strip())
             result[key] = {
                 "title": doc["title"], "url": doc["url"], "publisher": doc.get("publisher", ""),
-                "kind": doc.get("kind", ""), "document_metadata": metadata,
+                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "document_metadata": metadata,
                 "partial_view": len(passages) != len(self.by_source[key]),
                 "extract_gap_count": len(fragments)-1,
                 "context_only_short_fragments": [f.strip() for f in fragments if 0 < len(f.strip()) < MIN_PASSAGE]
@@ -194,7 +195,7 @@ def validate_plan(plan, index: PassageIndex, shown: set[str]) -> dict:
                 raise ReviewResponseError("plan_duplicate_anchor", field, key)
             seen.add(p.id)
             field_keys.add(key)
-        if field == "04" and not any(index.documents[k].get("kind") in DIRECT_SOURCE_KINDS for k in field_keys):
+        if field == "04" and not has_case([index.documents[k] for k in field_keys]):
             raise ReviewResponseError("plan_no_direct_case", field)
         if field == "quotation" and len(field_keys) != 1:
             raise ReviewResponseError("plan_quotation_source_count", field)
@@ -208,7 +209,7 @@ def writer_packet(documents: list[dict]) -> dict:
     """Keep exact full extracted originals, trim non-evidence metadata and duplicate summaries."""
     return {f"source_{i}": {
         "url": doc["url"], "title": doc["title"], "publisher": doc.get("publisher", ""),
-        "kind": doc.get("kind", ""), "document_text": doc["document_text"],
+        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "document_text": doc["document_text"],
         "document_metadata": {k: v for k, v in doc.get("document_metadata", {}).items() if k in BIBLIOGRAPHY},
         "doi_check": {k: v for k, v in doc.get("doi_check", {}).items() if k in ("doi", "status")},
     } for i, doc in enumerate(documents, 1)}
@@ -233,9 +234,8 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
     for field, keys in expected.items():
         if not keys:
             raise UnsupportedEvidenceError(f"원고 출처 연결 누락: {field}", code="draft_source_missing", field=field)
-    if "04" in expected and not any(index.documents.get(k, {}).get("kind") in DIRECT_SOURCE_KINDS
-                                    for k in expected["04"]):
-        raise UnsupportedEvidenceError("원고 사례 직접 출처 누락: 04", code="draft_case_direct_source_missing", field="04")
+    if "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
+        raise UnsupportedEvidenceError("원고 검증된 실제 사례 근거 누락: 04", code="draft_case_direct_source_missing", field="04")
     if not isinstance(value.get("anchors"), list):
         raise ReviewResponseError("whole_anchors_missing")
     anchors, covered = [], set()

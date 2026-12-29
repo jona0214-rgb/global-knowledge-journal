@@ -23,6 +23,7 @@ from report_pipeline.source_evidence import EvidenceError
 ORIGINAL = "In the field study researchers observed a 12% increase in movement, but causation was not established."
 DOCS = [{"url": f"https://example.org/{i}", "title": f"Original {i}", "publisher": "Publisher",
          "kind": "primary_research" if i == 1 else "editorial_report",
+         "case_evidence": {"role":"firsthand","name":"Movement field study","origin":"Publisher"} if i==1 else {"role":"context","name":"","origin":""},
          "document_text": f"Original {i}. {ORIGINAL}", "document_metadata": {},
          "scope": "not proof", "summary": "do not send"} for i in range(1, 7)]
 

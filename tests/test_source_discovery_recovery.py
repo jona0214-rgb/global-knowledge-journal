@@ -18,6 +18,7 @@ def candidate_response(start, count):
 def document(candidate, kind="editorial_report"):
     url = candidate["url"]
     return {**candidate, "title": "Verified title", "kind": kind, "publisher": "Verified Publisher",
+            "case_evidence": {"role":"firsthand","name":"Wetland project","origin":"Verified Publisher"} if kind=="primary_document" else {"role":"context","name":"","origin":""},
             "document_url": url, "document_metadata": {}, "document_sha256": url,
             "document_text": "Actual original document passage." * 20}
 
