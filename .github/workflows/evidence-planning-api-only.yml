@@ -1,0 +1,133 @@
+name: Journal evidence plan controlled API validation
+on:
+  push:
+    branches:
+      - codex/evidence-planning-api-only-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      OPENAI_TIMEOUT_SECONDS: "600"
+      REPORT_TIMEZONE: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Deterministic plan and review tests (no API)
+        run: python -m unittest discover -s tests -p 'test_passage_index.py'
+      - name: Exact reread of cached originals then bounded real outline API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python -u - <<'PY'
+          import json,os
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          from run_daily_report import select_topic,load_json,TOPIC_DB_PATH
+          from restore_source_checkpoint import GitHubArtifacts,restore_archive
+          from report_pipeline.source_registry import load_pair,validate_entry,reuse_entry,key_for_topic,utcnow,sha
+          from report_pipeline.source_documents import retrieve_document,unique_documents,EvidenceError
+          from report_pipeline.case_reassessment import proof_valid
+          from report_pipeline.case_evidence import has_case
+          from report_pipeline.passage_index import PassageIndex,plan_sources,validate_plan,PLAN_FIELDS
+          from report_pipeline.api_usage import LEDGER
+          from generate_report import get_openai_client,create_report_evidence_plan
+          assert os.environ["GITHUB_REPOSITORY"]=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/evidence-planning-api-only-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          topic=select_topic(load_json(TOPIC_DB_PATH,default={}))
+          title=topic["topic"]
+          assert title=="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          root=Path(os.environ["RUNNER_TEMP"])
+          gh=GitHubArtifacts(os.environ["GITHUB_REPOSITORY"],os.environ["GH_TOKEN"])
+          def load_artifact(artifact,run,head,name,digest):
+              meta=gh.get(f"/actions/artifacts/{artifact}")
+              assert meta["id"]==artifact and meta["name"]==name and not meta["expired"]
+              assert meta["digest"]=="sha256:"+digest
+              assert meta["workflow_run"]["id"]==run and meta["workflow_run"]["head_sha"]==head
+              target=root/f"controlled-plan-cache-{run}"
+              restore_archive(gh.download(artifact),digest,target,run,1)
+              return target
+          latest=load_artifact(18163742204,52564967842,"5c5fa5967d29ed480009eee9173825a49ea64505",
+              "journal-isolated-full-state-52564967842-1","e38a61009216f848662d13daec6f0c6105fb6dc97898162df607254148821f7c")
+          pair=load_pair(latest,utcnow())
+          assert pair,"Latest checkpoint did not pass integrity/expiry validation"
+          reg,state=pair
+          assert reg["report_date"]=="2026-12-29" and reg["topic_key"]==key_for_topic(topic)
+          assert state["failed_stage"]=="evidence_plan" and state["missing_sources"]==0 and not state["missing_direct"]
+          entries=reg["entries"]
+          assert len(entries)==5 and all(e["selected"] and validate_entry(e,utcnow()) for e in entries)
+
+          def reread(entry):
+              try:
+                  fresh=retrieve_document({"url":entry["url"],"title":""})
+                  match=reuse_entry(entry,fresh)
+                  if match and not proof_valid(match.get("case_review_proof",{}),match["kind"],match["case_evidence"],match["document_text"],
+                           require_specific=True,publisher_identity=match["publisher_identity"],metadata=match.get("document_metadata",{})):
+                      match=None
+                  return entry["url"],match,"exact_revalidated" if match else "original_or_proof_changed"
+              except Exception as exc:
+                  return entry["url"],None,type(exc).__name__
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              results=list(pool.map(reread,entries))
+          for url,doc,status in results:
+              print("Latest plan checkpoint original: "+json.dumps({"url":url,"status":status,"kind":doc.get("kind") if doc else None}))
+          docs=unique_documents([doc for _,doc,_ in results if doc])
+          latest_count=len(docs)
+          # The prior 6th source could not be safely cached. Supplement from
+          # earlier exact-topic context-only qualification, never reconstruct
+          # or relax any missing original. This is an isolated plan comparison,
+          # NOT a production cross-policy cache restore or new source approval.
+          older=load_artifact(18124894378,52476426553,"3bd167e53949273a176868ddbf635c9e866305a9",
+              "journal-isolated-test-state-52476426553-1","ebb3483210114f160bb4caed8b88dea54dff6f4e6c653da6286c187cc5db8f40")
+          raw=(older/"source_registry.json").read_bytes()
+          assert sha(raw)=="047bb8b98a7195e4ac52fd053821decd366f6a333c3a5b7cf93e2b64697c6f7f"
+          old=json.loads(raw)
+          assert old["schema_version"]==6 and old["report_date"]=="2026-12-29" and old["topic_key"]==key_for_topic(topic)
+          old_entries=[{**e,"case_review_proof":{}} for e in old["entries"]]
+          assert len(old_entries)==14 and all(validate_entry(e,utcnow()) and e["case_evidence"]["role"]=="context" and not e["selected"] for e in old_entries)
+          used={d["url"] for d in docs}
+          # Prior confirmed relevant public originals, prioritize official core
+          # background source and case-related records rather than generic portal.
+          preferred=["https://www.epa.gov/wetlands/why-are-wetlands-important",
+              "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge",
+              "https://www.sfwmd.gov/our-work/kissimmee-river",
+              "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248"]
+          old_map={e["url"]:e for e in old_entries}
+          candidates=[old_map[u] for u in preferred if u in old_map and u not in used]+[e for e in old_entries if e["url"] not in used and e["url"] not in preferred]
+          supplement=[]
+          for entry in candidates:
+              if len(docs)>=6:break
+              url,doc,status=reread(entry)
+              print("Supplemented original: "+json.dumps({"url":url,"status":status}))
+              if not doc:continue
+              merged=unique_documents(docs+[doc])
+              if len(merged)>len(docs):
+                  docs=merged;supplement.append(url)
+          assert len(docs)==6 and has_case(docs),"Six exact previously qualified originals and direct proof required; no API"
+          print("Controlled plan input: "+json.dumps({"latest_exact_count":latest_count,"supplement_from_prior_context":supplement,"sources":[{"url":d["url"],"kind":d["kind"],"case":d["case_evidence"]} for d in docs],"new_search":False},ensure_ascii=False))
+          LEDGER.reset()
+          try:
+              plan=create_report_evidence_plan(get_openai_client(),title,docs)
+              index=PassageIndex(docs)
+              validate_plan(plan,index,set(index.by_id))
+              counts={field:len(row["anchors"]) for field,row in plan["fields"].items()}
+              cases=[link["source_key"] for link in plan["fields"]["04"]["anchors"]]
+              assert len(counts)==len(PLAN_FIELDS) and has_case([index.documents[k] for k in cases])
+              print("CONTROLLED PLAN PASSED: "+json.dumps({"fields":counts,"planned_sources":sorted(plan_sources(plan["fields"])),"direct_case_section_sources":cases,"quotation_sources":[x["source_key"] for x in plan["fields"]["quotation"]["anchors"]],"writer_called":False},ensure_ascii=False))
+          finally:
+              print("OpenAI API usage summary: "+json.dumps(LEDGER.summary(),ensure_ascii=False))
+          PY
