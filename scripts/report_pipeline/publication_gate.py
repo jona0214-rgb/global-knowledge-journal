@@ -9,6 +9,7 @@ import subprocess
 
 from .claim_evidence import ALL_KEYS, KINDS, collect_units, needs_anchor, verify_claim_coverage
 from .source_evidence import EvidenceError, validate_source_bindings
+from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS
 
 METHOD = "web_search_direct_document_claim_review_v2"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -33,10 +34,17 @@ def verify_bundle(prefix: Path) -> None:
         sources = manifest["sources"]
         validate_source_bindings(report, sources)
         if any(not DIGEST.fullmatch(source.get("document_sha256", "")) or
-               not source.get("retrieved_at") or not source.get("review_anchors")
+               not source.get("retrieved_at") or not source.get("review_anchors") or source.get("kind") not in SOURCE_KINDS
                or source.get("doi_check", {}).get("status") not in {
                    "no_doi_found", "crossref_no_linked_adverse_update"} for source in sources):
             raise EvidenceError("incomplete original-source evidence")
+        if any(section.get("id") == "04" for section in report.get("sections", [])):
+            case = next(section for section in report["sections"] if section.get("id") == "04")
+            if not any(source["kind"] in DIRECT_SOURCE_KINDS
+                       and f"source_{i}" in case.get("source_keys", [])
+                       and any(anchor.get("field") == "04" for anchor in source["review_anchors"])
+                       for i, source in enumerate(sources, 1)):
+                raise EvidenceError("case study has no direct original-source review anchor")
         audit = manifest["claims"]
         verify_claim_coverage(report, audit)
         units = {unit["id"]: unit for unit in collect_units(report)}

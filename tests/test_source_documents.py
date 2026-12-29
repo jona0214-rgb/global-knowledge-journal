@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from report_pipeline.source_documents import (
     EvidenceError, extract_document, public_evidence, public_https_target,
-    select_verified_documents, validate_review_anchors,
+    select_verified_documents, validate_review_anchors, resolve_document_title, finalize_verified_documents,
 )
 
 MEERKAT = "In meerkats, moving calls increase group travel speed when more individuals call; the study recorded vocalizations of meerkats."
@@ -71,6 +71,33 @@ class DirectSourceTests(unittest.TestCase):
         verdict["anchors"].pop()
         with self.assertRaises(EvidenceError):
             validate_review_anchors(report, evidence, verdict)
+
+    def test_missing_title_from_document_metadata_not_fabricated(self):
+        self.assertEqual("Official transcript", resolve_document_title(
+            {"url": "https://example.org/record", "title": ""}, {"page_title": ["Official transcript"]}, {}))
+        with self.assertRaises(EvidenceError):
+            resolve_document_title({"title": ""}, {"page_title": ["Login"]}, {})
+
+    def test_broad_editorial_sources_with_direct_case_required(self):
+        verdict = copy.deepcopy(ASSESSMENT)
+        for i, source in enumerate(verdict["sources"]):
+            source["kind"] = ["professional_explainer", "editorial_report", "reference_work",
+                              "documentary_transcript", "authoritative_reference", "firsthand_reporting"][i]
+        evidence = select_verified_documents(DOCS, verdict)
+        self.assertEqual(6, len(evidence))
+        self.assertEqual("professional_explainer", evidence[0]["kind"])
+        self.assertEqual("firsthand_reporting", evidence[-1]["kind"])
+        report = {"sections": [{"id": "04", "source_keys": ["source_6"]}],
+                  "quotation": {"source_url": evidence[5]["url"]}}
+        anchors = {"anchors": [{"field": field, "source_key": "source_6", "passage": ELEPHANT}
+                               for field in ["04", "quotation"]]}
+        validate_review_anchors(report, evidence, anchors)
+        verdict["sources"][-1]["kind"] = "editorial_report"
+        with self.assertRaises(EvidenceError):
+            select_verified_documents(DOCS, verdict)
+        evidence[-1]["kind"] = "editorial_report"
+        with self.assertRaises(EvidenceError):
+            validate_review_anchors(report, evidence, anchors)
 
     def test_public_audit_excludes_retrieved_text(self):
         result = public_evidence(select_verified_documents(DOCS, ASSESSMENT))

@@ -22,8 +22,8 @@ The following are derived and must not be edited by hand:
 
 ## Publication boundary
 
-1. Select and generate a report.
-2. Normalize and validate the report body.
+1. Select the daily taxonomy topic, discover candidates from search metadata, retrieve and qualify six distinct originals (including direct case evidence), and generate against the locked source packet.
+2. Normalize and validate the report body, independently review section links and all claim-level anchors.
 3. Render HTML and PDF into a temporary directory.
 4. Validate the PDF page count.
 5. Update operational state and derived public data.
@@ -39,6 +39,9 @@ replacement so interrupted local writes do not leave truncated files.
 
 - `scripts/run_daily_report.py`: compatibility CLI and orchestration
 - `scripts/generate_report.py`: OpenAI transport and wire-format normalization
+- `scripts/report_pipeline/source_evidence.py`: trusted search candidate metadata and locked source bindings
+- `scripts/report_pipeline/source_documents.py`: original-document access, qualification and direct-case evidence
+- `scripts/report_pipeline/claim_evidence.py`: claim-level source matching
 - `scripts/report_pipeline/json_store.py`: atomic JSON persistence
 - `scripts/report_pipeline/taxonomy.py`: taxonomy validation and migration
 - `scripts/report_pipeline/catalog.py`: stable IDs and public catalog transforms

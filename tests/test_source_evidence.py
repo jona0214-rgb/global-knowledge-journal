@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from report_pipeline.source_evidence import EvidenceError, extract_evidence, validate_source_bindings
+from report_pipeline.source_evidence import EvidenceError, discover_candidates, extract_evidence, validate_source_bindings
 import generate_report as generator
 import run_daily_report as runner
 
@@ -68,6 +68,36 @@ class SourceEvidenceTests(unittest.TestCase):
         content["annotations"] = content["annotations"][:5]
         with self.assertRaises(EvidenceError):
             extract_evidence(response)
+
+    def test_short_multi_citation_and_missing_title_discovered(self):
+        response = search_response()
+        part = response["output"][1]["content"][0]
+        part["text"] = "Short line."
+        for i, a in enumerate(part["annotations"]):
+            a.update(start_index=0, end_index=5, title="" if i == 0 else a["title"])
+        candidates, stats = discover_candidates(response)
+        self.assertEqual(8, len(candidates))
+        self.assertEqual(8, stats["raw_annotations"])
+        self.assertEqual(1, stats["missing_titles"])
+        self.assertEqual("", candidates[0]["title"])
+
+    def test_consulted_urls_are_candidates_not_model_prose(self):
+        response = search_response()
+        response["output"][1]["content"][0] = {
+            "type": "output_text", "text": "https://invented.example/report", "annotations": []}
+        response["output"][0]["action"] = {
+            "type": "search", "sources": [{"type": "url", "url": f"https://example.org/{i}"} for i in range(6)]
+            + [{"type": "url", "url": "http://example.org/insecure"}, {"type": "url", "url": "https://example.org/0#dup"}]}
+        docs, stats = discover_candidates(response)
+        self.assertEqual(6, len(docs))
+        self.assertEqual(8, stats["raw_tool_urls"])
+        self.assertEqual(1, stats["invalid_urls"])
+        self.assertEqual(1, stats["duplicate_urls"])
+        self.assertTrue(all(d["discovery"] == "web_search_sources" and not d["title"] for d in docs))
+        self.assertNotIn("invented", json.dumps(docs))
+        response["output"][0]["status"] = "failed"
+        with self.assertRaises(EvidenceError):
+            discover_candidates(response)
 
     def test_source_binding_blocks_invented_url_title_or_direct_quote(self):
         report, evidence = grounded_report()

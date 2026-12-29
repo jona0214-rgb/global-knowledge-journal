@@ -2068,6 +2068,7 @@ def _run_api_impl(report_date: str | None = None):
         raise ValueError("REPORT_PARAGRAPH_REPAIR_BATCH_SIZE는 1~5 사이의 정수여야 합니다.")
 
     validation_feedback = ""
+    source_cache = {}  # retain qualified originals across draft/format retries within this run
     total_attempts = validation_retries + 1
 
     for attempt_index in range(total_attempts):
@@ -2077,6 +2078,7 @@ def _run_api_impl(report_date: str | None = None):
         try:
             report = generate_report(
                 today=today, selected_topic=topic, validation_feedback=validation_feedback,
+                source_cache=source_cache,
             )
         except RetryableReportGenerationError as exc:
             if attempt_index >= validation_retries:
