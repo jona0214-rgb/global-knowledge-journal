@@ -73,19 +73,81 @@ def pick_documents(documents,budget):
                 and source_key(d) not in budget["seen"] and rank_score(d)>0]
     return sorted(candidates,key=rank_score,reverse=True)[:min(MAX_PER_REQUEST,budget["remaining_documents"],budget["remaining_chars"]//PER_DOCUMENT_CHARS or 1)]
 
-def schema(keys):
-    s={"type":"string"}
-    row={"type":"object","additionalProperties":False,"properties":{
-        "kind":{"type":"string","enum":sorted(SOURCE_KINDS)},
-        "role":{"type":"string","enum":["context","firsthand","secondary"]},
-        "name":s,"origin":s,"reason":{"type":"string","enum":sorted(REASONS)},
-        "scope":{"type":"string","enum":sorted(SCOPE)},
-        "time_basis":{"type":"string","enum":["",*sorted(TIME_BASIS)]},
-        "action_status":{"type":"string","enum":["",*sorted(STATUS)]},
-        **{key:s for key in LITERALS},**{key:s for key in ANCHORS}},"required":sorted(FIELDS)}
-    return {"type":"object","additionalProperties":False,"properties":{"sources":{
-        "type":"object","additionalProperties":False,"properties":{k:{"$ref":"#/$defs/row"} for k in keys},"required":list(keys)}},
-        "required":["sources"],"$defs":{"row":row}}
+# The model sees short request-local aliases. The decoder resolves them to the
+# immutable original passage IDs; stored proof still uses offsets and hashes.
+CONTEXT_SCOPES=sorted(SCOPE-{"specific_actual"})
+CONTEXT_REASONS=sorted(REASONS-{"case_confirmed","primary_study_confirmed"})
+MODEL_CASE_FIELDS={"name","origin","time_basis","action_status",*LITERALS,*CASE_IDS}
+
+def _enum(values):
+    return {"type":"string","enum":list(values)}
+
+def _object(properties):
+    return {"type":"object","additionalProperties":False,"properties":properties,"required":list(properties)}
+
+def schema(packet):
+    """Each source has its own closed choices and conditional evidence shape.
+
+    Nested anyOf branches are supported by Structured Outputs. All branch
+    properties are required; context never has a case name or case IDs.
+    A firsthand research branch requires both method and result anchors.
+    """
+    defs={};sources={}
+    for key,doc in packet.items():
+        aliases=[pid for pid,_ in doc["passages"]]
+        if not aliases:raise ValueError("empty case review packet")
+        defs[key+"_ids"]=_enum(aliases)
+        ids={"$ref":"#/$defs/"+key+"_ids"}
+        groups=doc["passage_groups"]
+        # Only restrict groups when the existing underlying verifier already
+        # requires that signal. Actor and target may use any shown passage.
+        def group_ref(name,labels):
+            allowed={pid for label in labels for pid in groups.get(label,[])}
+            values=[pid for pid in aliases if pid in allowed]
+            if not values:return None
+            defs[key+"_"+name]=_enum(values)
+            return {"$ref":"#/$defs/"+key+"_"+name}
+        action=group_ref("action",["executed"])
+        outcome=group_ref("outcome",["observed"])
+        origin=group_ref("origin",["origin","executed"])
+        method=group_ref("methods",["methods"])
+        result=group_ref("results",["results"])
+        old=doc["prior_kind"]
+        context={"scope":_enum(CONTEXT_SCOPES)}
+        variants=[_object({"decision":_enum(["context"]),**context,"reason":_enum(CONTEXT_REASONS)})]
+        research={"methods_id":method,"results_id":result}
+        if method and result and old!="primary_research":
+            variants.append(_object({"decision":_enum(["research_context"]),**context,**research}))
+        if action and outcome and origin:
+            s={"type":"string"}
+            actual={"name":s,"origin":s,"time_basis":_enum(sorted(TIME_BASIS)),"action_status":_enum(sorted(STATUS)),
+                    **{k:s for k in LITERALS},
+                    "case_id":ids,"origin_id":origin,"actor_id":ids,"target_id":ids,"period_id":ids,
+                    "action_id":action,"detail_id":outcome}
+            defs[key+"_evidence"]=_object(actual)
+            evidence={"$ref":"#/$defs/"+key+"_evidence"}
+            variants.append(_object({"decision":_enum(["firsthand"]),"kind":_enum(sorted(PRIMARY-{"primary_research"})),"evidence":evidence}))
+            if method and result:
+                variants.append(_object({"decision":_enum(["research_firsthand"]),"evidence":evidence,**research}))
+            if old in SECONDARY:
+                variants.append(_object({"decision":_enum(["secondary"]),"evidence":evidence}))
+        sources[key]={"anyOf":variants}
+    return {**_object({"sources":_object(sources)}),"$defs":defs}
+
+def _matches_model_schema(value,shape,defs):
+    """Local validation of the deliberately small schema subset, fail closed."""
+    if "$ref" in shape:
+        ref=shape["$ref"]
+        return ref.startswith("#/$defs/") and ref[8:] in defs and _matches_model_schema(value,defs[ref[8:]],defs)
+    if "anyOf" in shape:
+        return any(_matches_model_schema(value,v,defs) for v in shape["anyOf"])
+    if shape.get("type")=="string":
+        return isinstance(value,str) and ("enum" not in shape or value in shape["enum"])
+    if shape.get("type")=="object":
+        props=shape["properties"]
+        return isinstance(value,dict) and set(value)==set(props) and all(_matches_model_schema(value[k],v,defs) for k,v in props.items())
+    return False
+
 
 def anchor_record(p):
     return {"start":p.start,"end":p.end,"sha256":p.sha256}
@@ -173,6 +235,63 @@ class CaseReviewPacket:
               "passage_groups":{label:[p.id for p in chosen if regex.search(p.text)]
                   for label,regex in (("case",CASE),("origin",ORIGIN),("period",PERIOD),("executed",EXECUTED),("observed",OBSERVED),
                                       ("methods",METHOD),("results",RESULT),("method_section",METHOD_SECTION),("result_section",RESULT_SECTION))}}
+    def model_view(self):
+        """A short-ID view, not a new evidence source. Alias IDs are unique
+        across the entire request and never accepted by another source."""
+        packet={};lookup={};serial=0
+        for key,doc in self.packet.items():
+            mapping={}
+            for pid,_ in doc["passages"]:
+                serial+=1
+                mapping[pid]=f"p{serial}"
+            lookup[key]={short:pid for pid,short in mapping.items()}
+            packet[key]={**doc,
+                "passages":[[mapping[pid],text] for pid,text in doc["passages"]],
+                "passage_groups":{group:[mapping[pid] for pid in ids] for group,ids in doc["passage_groups"].items()}}
+        return packet,lookup
+
+    def evaluate_model(self,verdict):
+        """Decode only legal selections. Never repair or guess a missing ID.
+        Invalid rows remain rejected independently; valid siblings still face
+        the full original semantic and cryptographic proof verifier."""
+        packet,lookup=self.model_view()
+        contract=schema(packet)
+        rows=verdict.get("sources",{}) if isinstance(verdict,dict) else {}
+        if not isinstance(rows,dict) or set(rows)!=set(packet):
+            self.last_diagnostics={}
+            return [],{"invalid_case_response_coverage":1}
+        canonical={};bad=[]
+        for key,raw in rows.items():
+            shape=contract["properties"]["sources"]["properties"][key]
+            if not _matches_model_schema(raw,shape,contract["$defs"]):
+                canonical[key]=None;bad.append(key);continue
+            decision=raw["decision"]
+            old=packet[key]["prior_kind"]
+            row={k:"" for k in FIELDS}
+            row["kind"]=old
+            row["role"]="context"
+            if decision in {"context","research_context"}:
+                row["scope"]=raw["scope"]
+                row["reason"]=raw.get("reason","primary_study_confirmed")
+            else:
+                row.update(raw["evidence"])
+                row.update(role="secondary" if decision=="secondary" else "firsthand",
+                           scope="specific_actual",reason="case_confirmed")
+                if decision=="firsthand":row["kind"]=raw["kind"]
+            if decision in {"research_context","research_firsthand"}:
+                row["kind"]="primary_research"
+                row.update(methods_id=raw["methods_id"],results_id=raw["results_id"])
+            for k in ANCHORS:
+                if row[k]:row[k]=lookup[key][row[k]]
+            canonical[key]=row
+        changes,reasons=self.evaluate({"sources":canonical})
+        if bad:
+            reasons["invalid_case_row"]-=len(bad)
+            if not reasons["invalid_case_row"]:del reasons["invalid_case_row"]
+            reasons["invalid_case_model_contract"]=len(bad)
+            for key in bad:self.last_diagnostics[key]=["invalid_case_model_contract"]
+        return changes,reasons
+
     def evaluate(self,verdict):
         rows=verdict.get("sources",{}) if isinstance(verdict,dict) else {}
         if not isinstance(rows,dict) or set(rows)!=set(self.packet):

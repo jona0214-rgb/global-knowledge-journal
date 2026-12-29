@@ -73,6 +73,21 @@ def context_row(p):
     return {"kind":p["prior_kind"],"role":"context","name":"","origin":"","reason":"insufficient_case",
         "scope":"insufficient_case","time_basis":"","action_status":"",**{k:"" for k in LITERALS},**{k:"" for k in ANCHORS}}
 
+def model_fixture_row(row):
+    """Convert a human-authored fixture, never repair a production AI response."""
+    if row["role"]=="context":
+        if row["reason"]=="primary_study_confirmed":
+            return dict(decision="research_context",scope=row["scope"],methods_id=row["methods_id"],results_id=row["results_id"])
+        return dict(decision="context",scope=row["scope"],reason=row["reason"])
+    from report_pipeline.case_reassessment import MODEL_CASE_FIELDS
+    result={"evidence":{k:row[k] for k in MODEL_CASE_FIELDS}}
+    if row["kind"]=="primary_research":
+        result.update(decision="research_firsthand",methods_id=row["methods_id"],results_id=row["results_id"])
+    elif row["role"]=="firsthand":
+        result.update(decision="firsthand",kind=row["kind"])
+    else:result.update(decision="secondary")
+    return result
+
 def adversarial_overview(p):
     # Deliberate false-positive regression: recreate the previous generic name,
     # mark it as specific and populate IDs with actual passages. Must reject.
@@ -94,7 +109,15 @@ if __name__=="__main__":
         result=fixture_row(item)
         if result is None:missing.append(item["title"]);result=context_row(item)
         verdict[k]=result
-    changes,reasons=p.evaluate({"sources":verdict})
+    raw_changes,raw_reasons=p.evaluate({"sources":verdict})
+    model_packet,lookup=p.model_view()
+    live={k:model_fixture_row(fixture_row(item) or context_row(item)) for k,item in model_packet.items()}
+    from report_pipeline.case_reassessment import schema, _matches_model_schema
+    contract=schema(model_packet)
+    assert _matches_model_schema({"sources":live},contract,contract["$defs"]), "Human fixture violates the actual model-facing contract"
+    changes,reasons=p.evaluate_model({"sources":live})
+    assert [d["case_review_proof"] for d in raw_changes]==[d["case_review_proof"] for d in changes], "Alias roundtrip changed original proof"
+    print("Model contract original proof roundtrip: "+json.dumps({"cases":len(changes),"all_proofs_equal":True,"compact_ids":sum(len(m) for m in lookup.values()),"prior_packet_chars":len(json.dumps(p.packet,ensure_ascii=False,separators=(",",":"))),"compact_packet_chars":len(json.dumps(model_packet,ensure_ascii=False,separators=(",",":"))),"contract_chars":len(json.dumps(contract,ensure_ascii=False,separators=(",",":")))},ensure_ascii=False))
     print("Specific case packet reproduction: "+json.dumps({"previous_candidates":len(results),"exact_revalidated":len(docs),
         "review_candidates":len(p.packet),"passage_chars":p.chars,"missing_required_signals":missing,"fixture_decisions":reasons,
         "fixture_upgrades":[{"url":d["url"],"kind":d["kind"],"case":d["case_evidence"]} for d in changes],
@@ -105,8 +128,48 @@ if __name__=="__main__":
         q=CaseReviewPacket([negative],TOPIC)
         if q.packet:
             neg,why=q.evaluate({"sources":{"source_1":adversarial_overview(q.packet["source_1"])}})
-            neg_rejected=not neg
+            qmodel,_=q.model_view()
+            rawneg=model_fixture_row(adversarial_overview(qmodel["source_1"]))
+            nmodel,mwhy=q.evaluate_model({"sources":{"source_1":rawneg}})
+            context,cwhy=q.evaluate_model({"sources":{"source_1":{"decision":"context","scope":"general_program","reason":"insufficient_case"}}})
+            neg_rejected=not neg and not nmodel and not context and cwhy=={"insufficient_case":1}
+            print("Model contract negative case: "+json.dumps({"invalid_case_blocked":not nmodel,"decision":mwhy,"valid_context":cwhy},ensure_ascii=False))
             print("Actual generic programme negative fixture: "+json.dumps({"url":negative["url"],"rejected":neg_rejected,"reasons":why},ensure_ascii=False))
+    # Same 3 original documents from the most recent live AI trial, including
+    # the generic programme deliberately forced into the controlled packet.
+    urls=["https://www.mdpi.com/2073-445X/15/3/500",
+          "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge",
+          "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248"]
+    known={d["url"]:d for d in docs}
+    if all(url in known for url in urls):
+        import copy
+        exact=CaseReviewPacket([known[u] for u in urls],TOPIC)
+        packet,_=exact.model_view()
+        chosen={"sources":{k:model_fixture_row(fixture_row(x) or context_row(x)) for k,x in packet.items()}}
+        chosen["sources"]["source_3"]={"decision":"context","scope":"general_program","reason":"insufficient_case"}
+        schema_exact=schema(packet)
+        assert _matches_model_schema(chosen,schema_exact,schema_exact["$defs"])
+        accepted,why=exact.evaluate_model(chosen)
+        assert {d["url"] for d in accepted if d["case_evidence"]["role"]=="firsthand"}==set(urls[:2])
+        assert why.get("insufficient_case")==1
+        for label,edit in [
+            ("unknown_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id="p999999")),
+            ("cross_source_id",lambda v:v["sources"]["source_1"]["evidence"].update(case_id=v["sources"]["source_2"]["evidence"]["case_id"])),
+            ("missing_id",lambda v:v["sources"]["source_2"]["evidence"].pop("target_id")),
+            ("spurious_context_fields",lambda v:v["sources"]["source_3"].update(name="습지연구"))]:
+            bad=copy.deepcopy(chosen);edit(bad)
+            assert not _matches_model_schema(bad,schema_exact,schema_exact["$defs"])
+            rejected,diag=exact.evaluate_model(bad)
+            assert diag.get("invalid_case_model_contract")==1
+            assert not any(d["url"]==urls[2] for d in rejected)
+            print("Controlled AI contract negative fixture: "+json.dumps({"test":label,"blocked":True,"decisions":diag},ensure_ascii=False))
+        print("Controlled AI contract exact-source result: "+json.dumps({"sources":3,"firsthand":2,"context":1,"note":"Human-supplied classifications, no model API",
+            "raw_packet_chars":len(json.dumps(exact.packet,ensure_ascii=False,separators=(",",":"))),
+            "compact_packet_chars":len(json.dumps(packet,ensure_ascii=False,separators=(",",":"))),
+            "schema_chars":len(json.dumps(schema_exact,ensure_ascii=False,separators=(",",":")))},ensure_ascii=False))
+    else:
+        print("Controlled original set not exactly revalidated; no matched comparison.")
+        raise SystemExit(1)
     if not has_case(changes) or not neg_rejected:
         print("Replay incomplete or failed: no claim of semantic-model success.")
         raise SystemExit(1)

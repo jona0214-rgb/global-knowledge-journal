@@ -8,7 +8,8 @@ import unittest
 from unittest.mock import Mock,patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import generate_report as gen
-from report_pipeline.case_reassessment import CaseReviewPacket,new_budget,pick_documents,proof_valid,MAX_REVIEW_CHARS
+from report_pipeline.case_reassessment import CaseReviewPacket,new_budget,pick_documents,proof_valid,MAX_REVIEW_CHARS,schema,_matches_model_schema
+from reproduce_case_review import model_fixture_row
 from report_pipeline.case_evidence import empty_case,has_case,qualified_case
 from report_pipeline.document_identity import make_record
 from report_pipeline.source_registry import make_entry,reuse_entry
@@ -124,7 +125,7 @@ class CaseReviewTests(unittest.TestCase):
         def reply(*args,**kwargs):
             if kwargs.get("tools"):return candidates_response(range(1,7))
             packet=json.loads(kwargs["input"][1]["content"])["documents"]
-            return SimpleNamespace(id="case-mock",status="completed",output=[],usage=SimpleNamespace(input_tokens=100,output_tokens=20,total_tokens=120),output_text=json.dumps({"sources":{key:row(p) for key,p in packet.items()}}))
+            return SimpleNamespace(id="case-mock",status="completed",output=[],usage=SimpleNamespace(input_tokens=100,output_tokens=20,total_tokens=120),output_text=json.dumps({"sources":{key:model_fixture_row(row(p)) for key,p in packet.items()}}))
         client.responses.create.side_effect=reply
         with patch.object(gen,"retrieve_candidates",side_effect=lambda cs,**kw:[d for c in cs for d in docs if d["url"]==c["url"]]),patch.object(gen,"assess_source_documents",side_effect=lambda c,t,d,**kw:d),patch.object(gen,"discover_external_candidates",return_value=[]) as ext:
             chosen=gen.research_report_sources(client,"2026-12-29","wetlands")
@@ -220,6 +221,76 @@ class CaseReviewTests(unittest.TestCase):
         changed,why=p.evaluate({"sources":{"source_1":base}})
         self.assertEqual(1,len(changed),why)
         self.assertEqual("primary_research",changed[0]["kind"])
+
+    def test_model_contract_roundtrip_preserves_all_original_evidence(self):
+        p=CaseReviewPacket([original(1),original(2,research=True)],"wetlands")
+        compact,lookup=p.model_view()
+        ids=[pid for d in compact.values() for pid,_ in d["passages"]]
+        self.assertEqual(len(ids),len(set(ids)))
+        self.assertTrue(all(pid.startswith("p") and pid[1:].isdigit() for pid in ids))
+        legacy={"sources":{key:row(item,key=="source_2") for key,item in p.packet.items()}}
+        live={"sources":{key:model_fixture_row(row(item,key=="source_2")) for key,item in compact.items()}}
+        contract=schema(compact)
+        self.assertTrue(_matches_model_schema(live,contract,contract["$defs"]))
+        old,why=p.evaluate(legacy);self.assertEqual(2,len(old),why)
+        new,why=p.evaluate_model(live);self.assertEqual(2,len(new),why)
+        self.assertEqual([x["case_review_proof"] for x in old],[x["case_review_proof"] for x in new])
+        for key,item in compact.items():
+            for short,txt in item["passages"]:
+                self.assertEqual(txt,p.index.resolve(key,lookup[key][short],allowed_ids=p.shown).text)
+        self.assertLess(len(json.dumps(compact)),len(json.dumps(p.packet)))
+
+    def test_model_contract_rejects_unknown_cross_source_missing_and_empty_ids(self):
+        p=CaseReviewPacket([original(1),original(2,research=True)],"wetlands")
+        data,_=p.model_view()
+        live={"sources":{key:model_fixture_row(row(item,key=="source_2")) for key,item in data.items()}}
+        contract=schema(data)
+        for field,value in [("case_id","p99999"),("case_id",live["sources"]["source_2"]["evidence"]["case_id"]),("origin_id","")]:
+            bad=copy.deepcopy(live);bad["sources"]["source_1"]["evidence"][field]=value
+            self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+            out,why=p.evaluate_model(bad)
+            self.assertEqual(1,len(out));self.assertEqual("primary_research",out[0]["kind"])
+            self.assertEqual(1,why["invalid_case_model_contract"])
+        for key,field in [("source_1","target_id"),("source_2","methods_id"),("source_2","results_id")]:
+            bad=copy.deepcopy(live)
+            if field=="target_id":del bad["sources"][key]["evidence"][field]
+            else:del bad["sources"][key][field]
+            self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+            out,why=p.evaluate_model(bad)
+            self.assertEqual(1,len(out));self.assertEqual(1,why["invalid_case_model_contract"])
+
+    def test_model_context_cannot_have_spurious_case_fields(self):
+        p=CaseReviewPacket([original(1)],"wetlands")
+        data,_=p.model_view()
+        valid={"sources":{"source_1":{"decision":"context","scope":"general_program","reason":"insufficient_case"}}}
+        contract=schema(data)
+        self.assertTrue(_matches_model_schema(valid,contract,contract["$defs"]))
+        out,why=p.evaluate_model(valid)
+        self.assertFalse(out);self.assertEqual({"insufficient_case":1},why)
+        bad=copy.deepcopy(valid);bad["sources"]["source_1"]["name"]="Programme"
+        self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+        self.assertEqual({"invalid_case_model_contract":1},p.evaluate_model(bad)[1])
+        bad=copy.deepcopy(valid);bad["sources"]["source_1"]["scope"]="specific_actual"
+        self.assertFalse(_matches_model_schema(bad,contract,contract["$defs"]))
+
+    def test_model_choices_do_not_replace_grounding_or_original_methods_guard(self):
+        p=CaseReviewPacket([original(2,research=True)],"wetlands")
+        data,_=p.model_view()
+        valid=model_fixture_row(row(data["source_1"],True))
+        bad={**valid,"evidence":{**valid["evidence"],"period":"1999"}}
+        self.assertEqual({"ungrounded_period":1},p.evaluate_model({"sources":{"source_1":bad}})[1])
+        # Schema enforces shown IDs; semantic checks still enforce distinct methods and results.
+        method_ids=set(data["source_1"]["passage_groups"]["methods"])
+        result_ids=set(data["source_1"]["passage_groups"]["results"])
+        both=method_ids&result_ids
+        if both:
+            shared=next(iter(both))
+            same={**valid,"methods_id":shared,"results_id":shared}
+            self.assertEqual({"methods_results_same_anchor":1},p.evaluate_model({"sources":{"source_1":same}})[1])
+        correction={"decision":"research_context","scope":"insufficient_case","methods_id":valid["methods_id"],"results_id":valid["results_id"]}
+        out,why=p.evaluate_model({"sources":{"source_1":correction}})
+        self.assertEqual(1,len(out),why)
+        self.assertEqual("context",out[0]["case_evidence"]["role"])
 
     def test_exact_new_cache_routes_and_secrets(self):
         valid=[
