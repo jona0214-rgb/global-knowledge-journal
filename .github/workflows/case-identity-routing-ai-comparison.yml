@@ -1,0 +1,165 @@
+name: Journal source identity controlled AI comparison
+on:
+  push:
+    branches:
+      - codex/case-identity-routing-ai-only-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  case-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      OPENAI_TIMEOUT_SECONDS: "600"
+      REPORT_TIMEZONE: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Deterministic case and URL tests (no OpenAI)
+        run: python -m unittest discover -s tests -p 'test_case_reassessment.py'
+      - name: Revalidate the same three originals, then one controlled case-only AI request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          import generate_report as gen
+          from unittest.mock import patch
+          from generate_report import get_openai_client, reassess_qualified_cases
+          from run_daily_report import load_json, TOPIC_DB_PATH, select_topic
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive
+          from report_pipeline.source_registry import (SourceRecovery, validate_entry, reuse_entry,
+              identity_digest, valid_anchor, utcnow, key_for_topic, public_url, sha)
+          from report_pipeline.document_identity import verify_publisher_proof
+          from report_pipeline.source_documents import retrieve_document, EvidenceError, unique_documents
+          from report_pipeline.case_reassessment import new_budget, pick_documents, proof_valid, CaseReviewPacket, core_ready, rank_score, schema, _matches_model_schema
+          from report_pipeline.case_evidence import qualified_case
+          from report_pipeline.api_usage import LEDGER
+
+          assert os.environ["GITHUB_REPOSITORY"] == "jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"] == "codex/case-identity-routing-ai-only-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
+          topic=select_topic(load_json(TOPIC_DB_PATH, default={}))
+          title=topic["topic"]
+          assert title == "습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          gh=GitHubArtifacts(os.environ["GITHUB_REPOSITORY"],os.environ["GH_TOKEN"])
+          artifact_id=18124894378
+          meta=gh.get(f"/actions/artifacts/{artifact_id}")
+          digest="ebb3483210114f160bb4caed8b88dea54dff6f4e6c653da6286c187cc5db8f40"
+          assert meta["id"]==artifact_id and meta["name"]=="journal-isolated-test-state-52476426553-1"
+          assert meta["digest"]=="sha256:"+digest and meta["expired"] is False
+          assert meta["workflow_run"]["id"]==52476426553 and meta["workflow_run"]["head_sha"]=="3bd167e53949273a176868ddbf635c9e866305a9"
+          target=Path(os.environ["RUNNER_TEMP"])/"prior-isolated-source-checkpoint"
+          restore_archive(gh.download(artifact_id),digest,target,52476426553,1)
+          raw=(target/"source_registry.json").read_bytes()
+          assert sha(raw)=="047bb8b98a7195e4ac52fd053821decd366f6a333c3a5b7cf93e2b64697c6f7f"
+          reg=json.loads(raw); state=json.loads((target/"recovery_state.json").read_bytes())
+          assert reg["schema_version"]==state["schema_version"]==6
+          assert reg["report_date"]=="2026-12-29" and reg["topic_key"]==key_for_topic(topic)
+          assert state["error_code"]=="source_gate_missing_direct" and state["missing_sources"]==0
+          entries=[{**r,"case_review_proof":{}} for r in reg["entries"]]
+          assert len(entries)==14 and all(validate_entry(r,utcnow()) and r["case_evidence"]["role"]=="context" and not r["selected"] for r in entries)
+          # Changes between policy versions cannot authorize a production cache restore.
+          # This isolated trial permits only an exact fresh reread of the known safe original,
+          # qualified previously for this same topic. No new discovery or source qualification AI.
+          def revalidate(entry):
+              try:
+                  fresh=retrieve_document({"url":entry["url"],"title":""})
+                  doi=fresh.get("doi_check",{})
+                  checks={
+                      "title":fresh.get("title")==entry["title"],
+                      "url":public_url(fresh.get("url"))==entry["url"] and public_url(fresh.get("document_url"))==entry["document_url"],
+                      "doi":doi.get("status")==entry["doi_status"] and str(doi.get("doi","")).casefold()==entry["doi"].casefold(),
+                      "document":sha(fresh.get("document_text",""))==entry["document_sha256"] and fresh.get("document_sha256")==entry["document_sha256"],
+                      "identity":identity_digest(fresh)==entry["identity_sha256"],
+                      "publisher":verify_publisher_proof(fresh,entry["publisher_identity"],entry["publisher"]),
+                      "anchor":valid_anchor(fresh,entry["anchor_start"],entry["anchor_end"],entry["anchor_sha256"])}
+                  result=reuse_entry(entry,fresh)
+                  return entry["url"],result,"exact_revalidated" if result else "changed_or_mismatched",checks
+              except Exception as exc:
+                  return entry["url"],None,str(exc) if isinstance(exc,EvidenceError) else type(exc).__name__,{}
+
+          # Exact prior trial documents; force only routing in this controlled experiment
+          # (including the negative fixture). Production prompt, schema, extraction,
+          # proof validator, budget, and real model request are unchanged.
+          target_urls=[
+              "https://www.mdpi.com/2073-445X/15/3/500",
+              "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge",
+              "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248",
+          ]
+          entries_by_url={r["url"]:r for r in entries}
+          selected=[entries_by_url[u] for u in target_urls]
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              results=list(pool.map(revalidate,selected))
+          for url,doc,status,checks in results:
+              print("Controlled original revalidation: "+json.dumps({"url":url,"status":status,"checks":checks},ensure_ascii=False))
+          eligible=unique_documents([doc for _,doc,_,_ in results if doc])
+          print("Controlled exact revalidated:",len(eligible))
+          assert len(eligible)==3 and set(d["url"] for d in eligible)==set(target_urls), "Source changed; no AI call"
+          assert all(core_ready(d) for d in eligible)
+          eligible_by_url={d["url"]:d for d in eligible}
+          ordered=[eligible_by_url[u] for u in target_urls]
+          budget=new_budget()
+          budget["remaining_requests"]=1
+          budget["remaining_documents"]=3
+          LEDGER.reset()
+          print("Natural production ranking: "+json.dumps([{"url":d["url"],"score":rank_score(d)} for d in ordered]))
+          print("Natural production selection: "+json.dumps([d["url"] for d in pick_documents(ordered,budget)]))
+          packet=CaseReviewPacket(ordered,title,budget["remaining_chars"])
+          assert len(packet.packet)==3 and packet.chars<=12000
+          print("Controlled exact comparison packet: "+json.dumps({"documents":len(packet.packet),"passage_chars":packet.chars,"urls":target_urls}))
+          model_packet,_=packet.model_view()
+          contract=schema(model_packet)
+          print("Selectable evidence contract: "+json.dumps({"source_count":len(model_packet),"compact_packet_chars":len(json.dumps(model_packet,ensure_ascii=False,separators=(",",":"))),"schema_chars":len(json.dumps(contract,ensure_ascii=False,separators=(",",":"))),"choices":{key:len(p["passages"]) for key,p in model_packet.items()}}))
+          orig_evaluate_model=CaseReviewPacket.evaluate_model
+          raw_summary={}
+          def capture(self, verdict):
+              rows=verdict.get("sources",{}) if isinstance(verdict,dict) else {}
+              supplied,_=self.model_view()
+              sc=schema(supplied)
+              for key,row in rows.items():
+                  if key not in self.index.documents or not isinstance(row,dict): continue
+                  url=self.index.documents[key]["url"]
+                  evidence=row.get("evidence",{})
+                  evidence=evidence if isinstance(evidence,dict) else {}
+                  decision=row.get("decision")
+                  role="firsthand" if decision in {"firsthand","research_firsthand"} else "secondary" if decision=="secondary" else "context" if decision in {"context","research_context"} else "invalid"
+                  kind="primary_research" if decision in {"research_firsthand","research_context"} else supplied[key]["firsthand_kind"] if decision=="firsthand" else supplied[key]["prior_kind"]
+                  identity=next(({"name":x["name"],"type":x["type"]} for x in supplied[key]["identity_candidates"] if x["id"]==evidence.get("identity_id")),None)
+                  shape=sc["properties"]["sources"]["properties"][key]
+                  raw_summary[url]={"decision":decision,"kind":kind,"selected_identity":identity,"role":role,"scope":row.get("scope","specific_actual" if role in {"firsthand","secondary"} else None),"reason":row.get("reason"),"time_basis":evidence.get("time_basis"),"action_status":evidence.get("action_status"),"contract_valid":_matches_model_schema(row,shape,sc["$defs"])}
+              print("Raw AI classification fields: "+json.dumps(raw_summary,ensure_ascii=False))
+              changes,reasons=orig_evaluate_model(self,verdict)
+              print("Controlled per-source proof decisions: "+json.dumps({self.index.documents[k]["url"]:v for k,v in self.last_diagnostics.items()},ensure_ascii=False))
+              return changes,reasons
+          changes=[]
+          try:
+              with patch.object(gen,"pick_case_review_documents",return_value=ordered), patch.object(CaseReviewPacket,"evaluate_model",capture):
+                  changes=reassess_qualified_cases(get_openai_client(),title,ordered,budget)
+              assert budget["remaining_requests"]==0
+              for d in changes:
+                  assert proof_valid(d["case_review_proof"],d["kind"],d["case_evidence"],d["document_text"],require_specific=True,publisher_identity=d["publisher_identity"],metadata=d.get("document_metadata",{}))
+                  print("Controlled verified classification: "+json.dumps({"url":d["url"],"kind":d["kind"],"case":d["case_evidence"],"proof":d["case_review_proof"]},ensure_ascii=False))
+              actual={d["url"]:d for d in changes if d["case_evidence"]["role"]=="firsthand"}
+              positive=[u for u in target_urls[:2] if u in actual]
+              wrong_negative=any(d["url"]==target_urls[2] and d["case_evidence"]["role"]!="context" for d in changes)
+              results={"correct_positive_urls":positive,"positive_count":len(positive),"negative_rejected":not wrong_negative,"negative_raw_scope":raw_summary.get(target_urls[2],{}).get("scope"),"negative_raw_role":raw_summary.get(target_urls[2],{}).get("role"),"remaining_requests":budget["remaining_requests"]}
+              print("Controlled case-only outcome: "+json.dumps(results,ensure_ascii=False))
+              assert len(raw_summary)==3 and all(x["contract_valid"] for x in raw_summary.values()), "Invalid response or closed-choice contract"
+              assert not wrong_negative and len(positive)==2 and results["negative_raw_role"]=="context", "Controlled semantic comparison failed"
+          finally:
+              print("OpenAI API usage summary: "+json.dumps(LEDGER.summary(),ensure_ascii=False))
+          PY
