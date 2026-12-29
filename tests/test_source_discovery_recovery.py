@@ -31,8 +31,9 @@ class DiscoveryRecovery(unittest.TestCase):
             seen_batches.append(candidates)
             return [document(c, "primary_document" if c["url"].endswith("/5") else "editorial_report")
                     for c in candidates]
-        with patch.object(generator, "retrieve_candidates", side_effect=fetch), \
-             patch.object(generator, "assess_source_documents", side_effect=lambda c, t, docs: docs):
+        with patch.object(generator, "discover_external_candidates", return_value=[]), \
+             patch.object(generator, "retrieve_candidates", side_effect=fetch), \
+             patch.object(generator, "assess_source_documents", side_effect=lambda c, t, docs, **kw: docs):
             selected = generator.research_report_sources(client, "2026-12-29", "wetlands")
         self.assertEqual(6, len(selected))
         self.assertEqual(2, client.responses.create.call_count)
@@ -46,7 +47,7 @@ class DiscoveryRecovery(unittest.TestCase):
         client.responses.create.return_value = candidate_response(0, 24)
         with patch.object(generator, "retrieve_candidates",
                           side_effect=lambda candidates, **kw: [document(c, "primary_document") for c in candidates]) as fetch, \
-             patch.object(generator, "assess_source_documents", side_effect=lambda c, t, docs: docs):
+             patch.object(generator, "assess_source_documents", side_effect=lambda c, t, docs, **kw: docs):
             self.assertEqual(6, len(generator.research_report_sources(client, "2026-12-29", "history")))
         self.assertEqual(1, client.responses.create.call_count)
         self.assertEqual(1, fetch.call_count)
@@ -73,10 +74,27 @@ class DiscoveryRecovery(unittest.TestCase):
         research.assert_called_once()
         self.assertEqual(6, len(result["_retrieved_sources"]))
 
+    def test_metadata_fallback_fills_gap_without_second_paid_search(self):
+        client = Mock()
+        client.responses.create.return_value = candidate_response(0, 4)
+        external = [{"url": f"https://example.org/{i}", "title": "Actual title",
+                     "discovery": "europepmc_metadata"} for i in range(4, 7)]
+        with patch.object(generator, "discover_external_candidates", return_value=external) as discover, \
+             patch.object(generator, "retrieve_candidates", side_effect=lambda candidates, **kw: [
+                 document(c, "primary_document" if c["url"].endswith("/5") else "editorial_report")
+                 for c in candidates]), \
+             patch.object(generator, "assess_source_documents", side_effect=lambda c, t, docs, **kw: docs):
+            result = generator.research_report_sources(client, "2026-12-29", "wetlands", category="자연·환경·지리")
+        self.assertEqual(6, len(result))
+        self.assertEqual(1, client.responses.create.call_count)
+        discover.assert_called_once()
+        self.assertTrue(any(d.get("discovery") == "europepmc_metadata" for d in result))
+
     def test_source_failure_stops_after_two_rounds(self):
         client = Mock()
         client.responses.create.return_value = candidate_response(0, 0)
-        with patch.object(generator, "retrieve_candidates") as retrieve, \
+        with patch.object(generator, "discover_external_candidates", return_value=[]), \
+             patch.object(generator, "retrieve_candidates") as retrieve, \
              patch.object(generator, "assess_source_documents") as assess:
             with self.assertRaisesRegex(EvidenceError, "작성·발행을 중단"):
                 generator.research_report_sources(client, "2026-12-29", "history")

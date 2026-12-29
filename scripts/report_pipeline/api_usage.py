@@ -104,12 +104,23 @@ class UsageLedger:
         def compare(actual, reference):
             return {"reference_tokens": reference, "delta_tokens": round(actual-reference, 1),
                     "delta_pct": round(100*(actual/reference-1), 1)} if reference else None
+        assessment = self.aggregate(groups.get("source_assessment", []))
+        reference = baseline.get("source_assessment_reference", {})
+        assessment_kpi = None
+        if assessment["responses"] and assessment["complete_response_usage"] and reference.get("input_tokens"):
+            assessment_kpi = compare(assessment["input_tokens"], reference["input_tokens"])
+            assessment_kpi.update(
+                reference_date=reference["date"], reference_assessed_documents=reference["assessed_documents"],
+                actual_input_tokens=assessment["input_tokens"], target_reduction_pct=reference["target_reduction_pct"],
+                note=reference["note"],
+            )
         return {"version": 1, "totals": total, "stages": {key: self.aggregate(v) for key, v in sorted(groups.items())},
                 "new_verification_stages": extra, "comparable_stages": comparable,
                 "comparison": {
                     "legacy_logged_mean": compare(total["total_tokens"], mean) if self.entries else None,
                     "legacy_20261228_comparable": compare(comparable["total_tokens"], previous["total_tokens"])
                     if comparable["requests"] else None,
+                    "source_assessment_input_reference": assessment_kpi,
                     "legacy_dates": [r["date"] for r in past],
                     "legacy_record_incomplete": True,
                     "note": baseline["description"],
