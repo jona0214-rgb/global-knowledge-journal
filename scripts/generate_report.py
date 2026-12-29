@@ -15,7 +15,7 @@ from openai import (
 )
 
 from report_pipeline.json_store import save_json_atomic
-from report_pipeline.source_evidence import EvidenceError, canonical_url, discover_candidates, get_value, validate_source_bindings, prioritize_case_candidates, discovery_case_hints
+from report_pipeline.source_evidence import EvidenceError, discover_candidates, get_value, validate_source_bindings, prioritize_case_candidates, discovery_case_hints
 from report_pipeline.source_documents import (
     SOURCE_KINDS, finalize_verified_documents, retrieve_candidates,
     unique_documents, validate_review_anchors,
@@ -28,6 +28,7 @@ from report_pipeline.external_discovery import discover_external_candidates
 from report_pipeline.claim_evidence import collect_units, validate_claim_batch, citation_groups
 from report_pipeline.api_usage import LEDGER, elapsed
 from report_pipeline.source_registry import SourceRecovery, policy_fingerprint, public_url
+from report_pipeline.cache_url import attempt_key
 from report_pipeline.passage_index import (
     PassageIndex, ReviewResponseError, UnsupportedEvidenceError, plan_schema,
     validate_plan, writer_packet, resolve_whole_verdict, resolve_claim_verdict,
@@ -765,7 +766,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
 
     def consume_candidates(candidates, max_count, batch_size, route):
         nonlocal observed_documents
-        candidates = [c for c in candidates if canonical_url(c["url"]) not in attempted]
+        candidates = [c for c in candidates if attempt_key(c["url"]) not in attempted]
         for start in range(0, min(len(candidates), max_count), batch_size):
             remaining = max_attempted - len(attempted)
             if remaining <= 0:
@@ -775,10 +776,10 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             batch = [c for c in candidates[start:min(start+batch_size, max_count)]
                      if c.get("expected_doi", "").lower() not in known_dois][:remaining]
             # Deduplicate within the batch as well as across retrieval paths.
-            batch = list({canonical_url(c["url"]): c for c in batch if canonical_url(c["url"]) not in attempted}.values())
+            batch = list({attempt_key(c["url"]): c for c in batch if attempt_key(c["url"]) not in attempted}.values())
             if not batch:
                 continue
-            attempted.update(canonical_url(c["url"]) for c in batch)
+            attempted.update(attempt_key(c["url"]) for c in batch)
             outcomes = []
             if recovery:
                 for c in batch:
@@ -808,7 +809,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             entries = candidates[start:start+6]
             # Use current publisher metadata; do not feed cached title as identity proof.
             batch = [{"url": entry["url"], "title": ""} for entry in entries]
-            attempted.update(canonical_url(c["url"]) for c in batch)
+            attempted.update(attempt_key(c["url"]) for c in batch)
             sources = retrieve_candidates(batch, require_minimum=False)
             by_url = {public_url(d["url"]): d for d in sources}
             observed_documents = unique_documents(observed_documents + sources)
@@ -850,13 +851,13 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         if len(attempted) >= max_attempted:
             break
         request = {"report_date": today, "topic": topic, "recovery": feedback,
-                   "previously_attempted_urls": sorted(attempted),
+                   "previously_attempted_urls": sorted(u for u in attempted if u.startswith("https://")),
                    "case_targets": case_candidates(qualified),
                    "unverified_case_search_hints": search_hints,
                    "verified_case": [d["case_evidence"]["name"] for d in qualified_case(qualified)][:1],
                    "search_phase": "case_first" if direct_missing() else "context_gaps"}
         if recovery and recovery.attempts:
-            request["prior_attempt_history"] = list(recovery.attempts.values())[-24:]
+            request["prior_attempt_history"] = recovery.search_history()
         response = call_openai_with_transient_retries(
             lambda: client.responses.create(
                 model=os.getenv("OPENAI_RESEARCH_MODEL", "gpt-4.1-mini").strip(),

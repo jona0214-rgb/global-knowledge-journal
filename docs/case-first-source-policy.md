@@ -25,7 +25,7 @@ the second search, with unused capacity available in that round. No extra
 hosted searches: at most two, with at most two full-source expansions.
 Reserve A or both B originals in the six selected; the original evidence plan,
 whole-review section anchors, claim review and publication bundle all remain
-mandatory. New manifests carry case_evidence_version=1. Cache version 2 records
+mandatory. New manifests carry case_evidence_version=1. Cache version 3 records
 case role/name/origin, invalidating old qualification policy; full original
 retrieval/hash/identity/anchor revalidation is still required.
 

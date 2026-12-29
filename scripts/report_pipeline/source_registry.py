@@ -1,23 +1,22 @@
 """Short-lived, metadata-only cross-run source checkpoint (never original text)."""
 from __future__ import annotations
 
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import inspect
-import ipaddress
 import json
 import os
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
 
 from .json_store import save_json_atomic
 from .source_documents import SOURCE_KINDS, GAP, MAX_TEXT, normalized_text
 from .source_assessment import BIBLIOGRAPHY
 from .case_evidence import valid_case, empty_case, qualified_case
-from .source_evidence import canonical_url
+from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
 
-VERSION = 2
+VERSION = 3
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -66,7 +65,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -74,33 +73,6 @@ def policy_fingerprint(*callables):
 
 def safe_label(value, default="unknown"):
     return value if isinstance(value, str) and SAFE_LABEL.fullmatch(value) else default
-
-
-def public_url(value):
-    """Do not persist credentialed/signed or unusually long candidate URLs."""
-    if not isinstance(value, str) or len(value) > 1500:
-        return ""
-    url = canonical_url(value)
-    if not url or urlsplit(url).scheme != "https":
-        return ""
-    parts = urlsplit(url)
-    host = parts.hostname or ""
-    try:
-        if parts.port not in (None, 443):
-            return ""
-        try:
-            if not ipaddress.ip_address(host).is_global:
-                return ""
-        except ValueError:
-            if "." not in host or host.endswith((".local", ".localhost", ".internal")):
-                return ""
-    except ValueError:
-        return ""
-    # Queries can contain signed download URLs, personal identifiers or keys.
-    # Only cache clean public URLs; current live research is unchanged.
-    if parts.query:
-        return ""
-    return url
 
 
 def safe_text(value, limit=500):
@@ -129,23 +101,46 @@ def valid_anchor(doc, start, end, digest):
             and sha(text[start:end]) == digest)
 
 
-def make_entry(doc, now, run_id, attempt):
-    url, final = public_url(doc.get("url")), public_url(doc.get("document_url"))
+def cache_entry_result(doc, now, run_id, attempt):
+    """Return a record and an explicit controlled rejection/eligibility reason."""
+    url, url_reason = normalize_cache_url(doc.get("url"))
+    final, final_reason = normalize_cache_url(doc.get("document_url"))
+    if not url:
+        return None, "source_" + url_reason
+    if not final:
+        return None, "final_" + final_reason
     identity = identity_digest(doc)
     text = doc.get("document_text")
     doi = doc.get("doi_check", {})
     start, end, anchor = doc.get("qualification_anchor_start"), doc.get("qualification_anchor_end"), doc.get("anchor_sha256")
-    if (not url or not final or not identity or not isinstance(text, str) or sha(text) != doc.get("document_sha256")
-            or not valid_anchor(doc, start, end, anchor) or doc.get("kind") not in SOURCE_KINDS
-            or not safe_text(doc.get("title")) or not safe_text(doc.get("publisher"))
-            or doi.get("status") not in {"no_doi_found", "crossref_no_linked_adverse_update"}):
-        return None
-    return {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],
+    if not identity:
+        return None, "missing_identity"
+    if not isinstance(text, str) or sha(text) != doc.get("document_sha256"):
+        return None, "document_digest_mismatch"
+    if not valid_anchor(doc, start, end, anchor):
+        return None, "invalid_anchor"
+    if doc.get("kind") not in SOURCE_KINDS or not valid_case(doc.get("case_evidence", empty_case()), doc.get("kind")):
+        return None, "invalid_kind_or_case"
+    if not safe_text(doc.get("title")) or not safe_text(doc.get("publisher")):
+        return None, "invalid_title_or_publisher"
+    if doi.get("status") not in {"no_doi_found", "crossref_no_linked_adverse_update"}:
+        return None, "invalid_doi_status"
+    entry = {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],
             "kind": doc["kind"], "case_evidence": doc.get("case_evidence", empty_case()), "doi": doi.get("doi", ""), "doi_status": doi["status"],
             "document_sha256": doc["document_sha256"], "identity_sha256": identity,
             "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
             "qualified_at": now.isoformat(), "qualified_run_id": run_id, "qualified_attempt": attempt,
             "selected": False}
+    if not validate_entry(entry, now):
+        return None, "invalid_entry_metadata"
+    return entry, "stored_" + ("normalized" if url_reason in {"tracking_removed","selector_and_tracking"}
+                                or final_reason in {"tracking_removed","selector_and_tracking"}
+                                else "public_selector" if "public_selector" in {url_reason,final_reason}
+                                else "clean")
+
+
+def make_entry(doc, now, run_id, attempt):
+    return cache_entry_result(doc, now, run_id, attempt)[0]
 
 
 def validate_entry(row, now, *, allow_expired=False):
@@ -233,6 +228,7 @@ class SourceRecovery:
                         "policy_sha256": policy, "run_id": run_id, "run_attempt": attempt}
         self.entries = {}
         self.attempts = {}
+        self.registration = {}
         self.history = []
         self.sources_valid = set()
         self.direct_valid = set()
@@ -293,12 +289,21 @@ class SourceRecovery:
                     for row in previous_attempts[-MAX_ATTEMPT_HISTORY:]:
                         if isinstance(row, dict):
                             url = public_url(row.get("url"))
-                            if url and row.get("status") in STATUS:
-                                status = row["status"]
-                                self.attempts[url] = {"url": url, "status": status,
-                                    "reason": safe_label(row.get("reason")), "route": safe_label(row.get("route"))}
-                                if status in {"changed", "unavailable", "not_qualified"}:
-                                    self.entries.pop(url, None)
+                            digest = row.get("url_sha256")
+                            policy = row.get("url_policy")
+                            if row.get("status") not in STATUS or policy not in URL_REASONS:
+                                continue
+                            if url and url == row.get("url"):
+                                key, identity = url, {"url": url}
+                            elif isinstance(digest, str) and HEX.fullmatch(digest) and not row.get("url"):
+                                key, identity = "sha256:" + digest, {"url_sha256": digest}
+                            else:
+                                continue
+                            status = row["status"]
+                            self.attempts[key] = {**identity, "url_policy": policy, "status": status,
+                                "reason": safe_label(row.get("reason")), "route": safe_label(row.get("route"))}
+                            if url and status in {"changed", "unavailable", "not_qualified"}:
+                                self.entries.pop(url, None)
                 # An entry explicitly qualified in this snapshot supersedes its earlier invalidation.
                 self.entries.update({row["url"]: row for row in registry["entries"]})
                 prior = state.get("usage_by_attempt", {})
@@ -324,7 +329,11 @@ class SourceRecovery:
                 "secondary_case_current": sum(d.get("case_evidence", {}).get("role") == "secondary" for d in self.case_current.values()),
                 "case_grade": ("A" if len(self.direct_valid)==1 else "B") if self.direct_valid else "",
                 "hosted_search_rounds": sum(row["route"] == "hosted_search" for row in self.history),
-                "stored_qualified": len(self.entries), "case_ready": bool(self.direct_valid)}
+                "stored_qualified": len(self.entries), "case_ready": bool(self.direct_valid),
+                "cache_registration": dict(Counter(self.registration.values())),
+                "url_policy_counts": dict(Counter(row["url_policy"] for row in self.attempts.values())),
+                "attempted_with_public_url": sum("url" in row for row in self.attempts.values()),
+                "attempted_hash_only": sum("url_sha256" in row for row in self.attempts.values())}
 
     def candidates(self):
         # Retain all qualified candidates, but revalidate selected originals and direct candidates first.
@@ -332,11 +341,23 @@ class SourceRecovery:
         return sorted(rows, key=lambda r: (not r["selected"], r["case_evidence"]["role"] == "context", r["url"]))[:12]
 
     def record_attempt(self, url, status, reason="", route=""):
-        url = public_url(url)
-        if url and status in STATUS:
-            self.attempts[url] = {"url": url, "status": status, "reason": safe_label(reason), "route": safe_label(route)}
-            if len(self.attempts) > MAX_ATTEMPT_HISTORY:
-                del self.attempts[next(iter(self.attempts))]
+        if status not in STATUS:
+            return
+        safe, policy = normalize_cache_url(url)
+        key = attempt_key(url)
+        identity = {"url": safe} if safe else {"url_sha256": key.removeprefix("sha256:")}
+        # Keep the fact that a tracking URL was normalized when a later event uses its clean form.
+        previous = self.attempts.get(key, {})
+        if policy in {"clean", "public_selector"} and previous.get("url_policy") in {"tracking_removed","selector_and_tracking"}:
+            policy = previous["url_policy"]
+        self.attempts[key] = {**identity, "url_policy": policy, "status": status,
+                              "reason": safe_label(reason), "route": safe_label(route)}
+        if len(self.attempts) > MAX_ATTEMPT_HISTORY:
+            del self.attempts[next(iter(self.attempts))]
+
+    def search_history(self):
+        # Never send hash-only diagnostics or secret-bearing URLs to the model.
+        return [row for row in self.attempts.values() if "url" in row][-24:]
 
     def record_route(self, route, round_index, candidates):
         self.history.append({"route": safe_label(route), "round": round_index, "candidate_count": candidates})
@@ -344,7 +365,8 @@ class SourceRecovery:
 
     def record_qualified(self, docs):
         for doc in docs:
-            entry = make_entry(doc, self.now(), self.context["run_id"], self.context["run_attempt"])
+            entry, reason = cache_entry_result(doc, self.now(), self.context["run_id"], self.context["run_attempt"])
+            self.registration[attempt_key(doc.get("url"))] = reason
             self.sources_valid.add(doc["url"])
             self.case_current[doc["url"]] = doc
             self.direct_valid = {d["url"] for d in qualified_case(list(self.case_current.values()))}
@@ -352,6 +374,10 @@ class SourceRecovery:
             if entry:
                 self.entries[entry["url"]] = entry
         self.persist()
+        if docs:
+            print("Source cache registration: " + json.dumps({
+                "outcomes": dict(Counter(self.registration.values())), "stored_qualified": len(self.entries),
+                "url_policy_counts": self.metrics()["url_policy_counts"]}, ensure_ascii=False))
 
     def revalidated(self, entry, fresh):
         self.revalidation_count += 1
