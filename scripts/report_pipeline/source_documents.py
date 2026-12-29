@@ -434,7 +434,7 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
 def public_evidence(documents: list[dict]) -> list[dict]:
     """Do not publish copied document text or full metadata descriptions."""
     fields = {"url", "title", "discovery", "document_url", "retrieved_at", "document_sha256",
-              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check", "case_evidence", "publisher_identity", "source_origins"}
+              "kind", "publisher", "scope", "anchor_sha256", "review_anchors", "doi_check", "case_evidence", "publisher_identity", "source_origins", "case_review_proof"}
     result = []
     for doc in documents:
         entry = {k: v for k, v in doc.items() if k in fields}

@@ -11,6 +11,7 @@ from .claim_evidence import ALL_KEYS, KINDS, collect_units, needs_anchor, verify
 from .source_evidence import EvidenceError, validate_source_bindings
 from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS
 from .case_evidence import has_case, valid_case
+from .case_reassessment import proof_valid
 from .document_identity import valid_publisher_proof, valid_record
 
 METHOD = "web_search_direct_document_claim_review_v2"
@@ -69,6 +70,8 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                or source.get("doi_check", {}).get("status") not in {
                    "no_doi_found", "crossref_no_linked_adverse_update"} for source in sources):
             raise EvidenceError("incomplete original-source evidence")
+        if any(not proof_valid(s.get("case_review_proof",{}),s["kind"],s.get("case_evidence",{}),allow_deselected=True) for s in sources):
+            raise EvidenceError("invalid independent case reassessment proof")
         identity_version=manifest.get("identity_evidence_version")
         if identity_version is not None or require_identity_policy:
             if type(identity_version) is not int or identity_version != 1:

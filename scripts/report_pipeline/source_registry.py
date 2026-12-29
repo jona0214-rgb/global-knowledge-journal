@@ -19,7 +19,9 @@ from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
 from .document_identity import metadata_records, publisher_proof, source_origins, make_record, valid_publisher_proof, verify_publisher_proof, body_publisher_is_explicit
 
-VERSION = 6
+from .case_reassessment import proof_valid
+
+VERSION = 7
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -68,7 +70,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py", "case_reassessment.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -124,6 +126,8 @@ def cache_entry_result(doc, now, run_id, attempt):
         return None, "document_digest_mismatch"
     if not valid_anchor(doc, start, end, anchor):
         return None, "invalid_anchor"
+    if not proof_valid(doc.get("case_review_proof",{}),doc.get("kind"),doc.get("case_evidence",empty_case()),text):
+        return None,"invalid_case_review_proof"
     if doc.get("kind") not in SOURCE_KINDS or not valid_case(doc.get("case_evidence", empty_case()), doc.get("kind")):
         return None, "invalid_kind_or_case"
     if not safe_text(doc.get("title")) or not safe_text(doc.get("publisher")):
@@ -144,7 +148,7 @@ def cache_entry_result(doc, now, run_id, attempt):
             "document_sha256": doc["document_sha256"], "identity_sha256": identity,
             "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
             "qualified_at": now.isoformat(), "qualified_run_id": run_id, "qualified_attempt": attempt,
-            "selected": False}
+            "selected": False,"case_review_proof":doc.get("case_review_proof",{})}
     if not validate_entry(entry, now):
         return None, "invalid_entry_metadata"
     return entry, "stored_" + ("normalized" if url_reason in {"tracking_removed","selector_and_tracking"}
@@ -161,7 +165,7 @@ def validate_entry(row, now, *, allow_expired=False):
     """Only allow exact metadata schema, bounded sizes, and recent records."""
     expected = {"url", "document_url", "title", "publisher", "kind", "doi", "doi_status", "document_sha256",
                 "identity_sha256", "anchor_sha256", "anchor_start", "anchor_end", "qualified_at",
-                "qualified_run_id", "qualified_attempt", "selected", "case_evidence", "publisher_identity"}
+                "qualified_run_id", "qualified_attempt", "selected", "case_evidence", "publisher_identity", "case_review_proof"}
     if not isinstance(row, dict) or set(row) != expected:
         return False
     at = timestamp(row["qualified_at"], now)
@@ -170,6 +174,7 @@ def validate_entry(row, now, *, allow_expired=False):
             and public_url(row["document_url"]) == row["document_url"] and bool(row["document_url"])
             and bool(safe_text(row["title"])) and bool(safe_text(row["publisher"])) and row["kind"] in SOURCE_KINDS
             and valid_case(row["case_evidence"], row["kind"])
+            and proof_valid(row["case_review_proof"],row["kind"],row["case_evidence"])
             and valid_publisher_proof(row["publisher_identity"],row["publisher"])
             and isinstance(doi, str) and (doi == "" or re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi) is not None)
             and row["doi_status"] == ("crossref_no_linked_adverse_update" if doi else "no_doi_found")
@@ -190,7 +195,8 @@ def reuse_entry(entry, fresh):
             or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
             or identity_digest(fresh) != entry["identity_sha256"]
             or not verify_publisher_proof(fresh,entry["publisher_identity"],entry["publisher"])
-            or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])):
+            or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])
+            or not proof_valid(entry.get("case_review_proof",{}),entry["kind"],entry["case_evidence"],fresh.get("document_text",""))):
         return None
     # New retrieval timestamp and actual current original remain attached.
     # Never reuse search text or ascribe facts to the cached classification.
@@ -198,7 +204,7 @@ def reuse_entry(entry, fresh):
             "scope": "Previously qualified for this exact topic; original and identity freshly revalidated.",
             "publisher_identity":entry["publisher_identity"],"source_origins":source_origins(fresh),
             "anchor_sha256": entry["anchor_sha256"], "qualification_anchor_start": entry["anchor_start"],
-            "qualification_anchor_end": entry["anchor_end"]}
+            "qualification_anchor_end": entry["anchor_end"],"case_review_proof":entry.get("case_review_proof",{})}
 
 
 def load_pair(directory: Path, now, *, require_receipt=True):
