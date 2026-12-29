@@ -37,6 +37,10 @@ class UsageTests(unittest.TestCase):
         self.assertEqual(810, s["comparable_stages"]["total_tokens"])
         self.assertEqual(87503.2, s["comparison"]["legacy_logged_mean"]["reference_tokens"])
         self.assertEqual(99744, s["comparison"]["legacy_20261228_comparable"]["reference_tokens"])
+        kpi = s["comparison"]["source_assessment_input_reference"]
+        self.assertEqual(39493, kpi["reference_tokens"])
+        self.assertEqual(200, kpi["actual_input_tokens"])
+        self.assertEqual(50, kpi["target_reduction_pct"])
 
     def test_unmetered_response_not_zero_usage_claim(self):
         ledger = UsageLedger()

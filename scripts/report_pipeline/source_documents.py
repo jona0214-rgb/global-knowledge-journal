@@ -271,6 +271,9 @@ def retrieve_document(candidate: dict) -> dict:
                 raise EvidenceError("source exceeds retrieval limit")
             metadata, text = extract_document(data, content_type, response.headers.get_content_charset() or "utf-8")
             doi_check = check_doi_status(metadata, candidate["url"])
+            expected_doi = candidate.get("expected_doi")
+            if expected_doi and doi_check.get("doi", "").lower() != expected_doi.lower():
+                raise EvidenceError("bibliographic DOI does not match retrieved original")
             title = resolve_document_title(candidate, metadata, doi_check)
             return {**candidate, "title": title, "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
                     "document_sha256": hashlib.sha256(text.encode()).hexdigest(),

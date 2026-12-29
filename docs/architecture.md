@@ -41,6 +41,8 @@ replacement so interrupted local writes do not leave truncated files.
 - `scripts/generate_report.py`: OpenAI transport and wire-format normalization
 - `scripts/report_pipeline/source_evidence.py`: trusted search candidate metadata and locked source bindings
 - `scripts/report_pipeline/source_documents.py`: original-document access, qualification and direct-case evidence
+- `scripts/report_pipeline/external_discovery.py`: bounded Crossref/Europe PMC bibliographic candidate discovery only
+- `scripts/report_pipeline/source_assessment.py`: exact compact qualification windows, explicit expansion and full-original restoration
 - `scripts/report_pipeline/claim_evidence.py`: claim-level source matching
 - `scripts/report_pipeline/json_store.py`: atomic JSON persistence
 - `scripts/report_pipeline/taxonomy.py`: taxonomy validation and migration

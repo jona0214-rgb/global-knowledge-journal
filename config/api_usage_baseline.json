@@ -47,5 +47,16 @@
       "generation_duration_seconds": 139
     }
   ],
-  "comparable_date": "2026-12-28"
+  "comparable_date": "2026-12-28",
+  "source_assessment_reference": {
+    "date": "2026-12-29",
+    "run_id": "52428617324",
+    "job_id": "162191190316",
+    "assessed_documents": 10,
+    "input_tokens": 39493,
+    "output_tokens": 396,
+    "total_tokens": 39889,
+    "target_reduction_pct": 50,
+    "note": "Observed pre-optimization qualification input from one actual failed publication attempt; not a matched-document benchmark. Compare stage usage and source counts; no claim of equal quality/cost from token count alone."
+  }
 }

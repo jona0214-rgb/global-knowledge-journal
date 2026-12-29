@@ -18,8 +18,12 @@ from report_pipeline.json_store import save_json_atomic
 from report_pipeline.source_evidence import EvidenceError, canonical_url, discover_candidates, get_value, validate_source_bindings
 from report_pipeline.source_documents import (
     DIRECT_SOURCE_KINDS, SOURCE_KINDS, finalize_verified_documents, retrieve_candidates,
-    select_verified_documents, unique_documents, validate_review_anchors,
+    unique_documents, validate_review_anchors,
 )
+from report_pipeline.source_assessment import (
+    MAX_EXPANDED_DOCUMENTS, REASONS, assessment_views, json_size, qualify_assessment,
+)
+from report_pipeline.external_discovery import discover_external_candidates
 from report_pipeline.claim_evidence import collect_units, validate_claim_batch, citation_groups
 from report_pipeline.api_usage import LEDGER, elapsed
 
@@ -569,21 +573,18 @@ def parse_report_response(response: Any) -> Dict[str, Any]:
         ) from exc
 
 
-def assess_source_documents(client: OpenAI, topic: str, documents: list[dict]) -> list[dict]:
-    """Classify the retrieved originals, not the search summary or format."""
+def request_source_assessment(client: OpenAI, topic: str, payload: list[dict]):
     schema = {"type": "object", "additionalProperties": False, "properties": {
         "sources": {"type": "array", "items": {
             "type": "object", "additionalProperties": False,
             "properties": {
                 "index": {"type": "integer"},
-                "kind": {"type": "string", "enum": sorted(SOURCE_KINDS | {"reject"})},
+                "kind": {"type": "string", "enum": sorted(SOURCE_KINDS | {"reject", "needs_more"})},
                 "publisher": {"type": "string"}, "scope": {"type": "string"},
-                "anchor": {"type": "string"}},
-            "required": ["index", "kind", "publisher", "scope", "anchor"]}}},
+                "anchor": {"type": "string"}, "reason": {"type": "string", "enum": sorted(REASONS)}},
+            "required": ["index", "kind", "publisher", "scope", "anchor", "reason"]}}},
         "required": ["sources"]}
-    payload = [{k: v for k, v in doc.items() if k != "summary"} | {"index": i}
-               for i, doc in enumerate(documents)]
-    response = call_openai_with_transient_retries(
+    return call_openai_with_transient_retries(
         lambda: client.responses.create(
             model=os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip(),
             input=[
@@ -609,25 +610,118 @@ def assess_source_documents(client: OpenAI, topic: str, documents: list[dict]) -
                     "never invent a study design for a historical record, article or documentary. "
                     "Return an exact contiguous 45–240 character passage from document_text as anchor. "
                     "Assess each source on its own merits; prefer a direct source suitable for a representative case."
+                    "Every index must have exactly one decision. If partial_view is true, only visible exact passages "
+                    "justify acceptance; a partial view is not a full-document reading. Use needs_more with "
+                    "reason=insufficient_excerpt when essential source identity, scope, firsthand case status, "
+                    "evidence or limitations cannot be determined without additional context. Do not guess or "
+                    "treat absence in an excerpt as proof that a document lacks relevant information. "
+                    "Do not cite across SOURCE EXTRACT GAP. For accepted kinds use reason=accepted and a valid anchor. "
+                    "Otherwise use reject with the most relevant reason and do not invent a publisher or anchor."
                 )},
                 {"role": "user", "content": json.dumps({"topic": topic, "documents": payload}, ensure_ascii=False)}
             ],
             text={"format": {"type": "json_schema", "name": "document_assessment", "schema": schema, "strict": True}},
             max_output_tokens=5000,
         ), "원문 출처 적합성 검증")
-    result = select_verified_documents(documents, parse_completed_json(response), require_complete=False)
-    print("Source qualification funnel: " + json.dumps({
-        "assessed": len(documents), "qualified": len(result), "rejected": len(documents) - len(result),
-        "direct_case_candidates": sum(d["kind"] in DIRECT_SOURCE_KINDS for d in result),
+
+
+def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *,
+                            needed: int = 6, require_direct: bool = True,
+                            budget: dict | None = None) -> list[dict]:
+    """Qualify compact exact passages first; expand only unresolved originals if necessary."""
+    if not documents:
+        return []
+    views, payload = assessment_views(documents, topic)
+    old_bytes = json_size([{k: v for k, v in doc.items() if k != "summary"} | {"index": i}
+                          for i, doc in enumerate(documents)])
+    sent_bytes = json_size(payload)
+    response = request_source_assessment(client, topic, payload)
+    selected, uncertain, reasons = qualify_assessment(documents, views, parse_completed_json(response))
+    input_tokens = get_value(get_value(response, "usage"), "input_tokens")
+    print("Source assessment compact: " + json.dumps({
+        "assessed": len(documents), "payload_bytes": sent_bytes,
+        "legacy_full_payload_bytes": old_bytes, "input_tokens": input_tokens,
+        "decisions": reasons, "expandable": len(uncertain),
     }, ensure_ascii=False))
-    return result
+    remaining_expansions = MAX_EXPANDED_DOCUMENTS if budget is None else budget["remaining_expansions"]
+    if remaining_expansions and uncertain and (len(selected) < needed or
+                      (require_direct and not any(d["kind"] in DIRECT_SOURCE_KINDS for d in selected))):
+        # At most two unresolved full originals per run, not per search batch.
+        expanded = uncertain[:remaining_expansions]
+        if budget is not None:
+            budget["remaining_expansions"] -= len(expanded)
+        views, payload = assessment_views(expanded, topic, expanded=True)
+        sent_bytes += json_size(payload)
+        response = request_source_assessment(client, topic, payload)
+        recovered, _, expanded_reasons = qualify_assessment(expanded, views, parse_completed_json(response))
+        selected.extend(recovered)
+        expanded_tokens = get_value(get_value(response, "usage"), "input_tokens")
+        if isinstance(input_tokens, int) and isinstance(expanded_tokens, int):
+            input_tokens += expanded_tokens
+        else:
+            input_tokens = None
+        print("Source assessment expanded: " + json.dumps({
+            "assessed": len(expanded), "payload_bytes": json_size(payload),
+            "input_tokens": expanded_tokens, "decisions": expanded_reasons,
+        }, ensure_ascii=False))
+    print("Source qualification funnel: " + json.dumps({
+        "assessed": len(documents), "qualified": len(selected), "rejected": len(documents) - len(selected),
+        "direct_case_candidates": sum(d["kind"] in DIRECT_SOURCE_KINDS for d in selected),
+        "legacy_full_payload_bytes": old_bytes, "actual_payload_bytes": sent_bytes,
+        "payload_reduction_pct": round((1 - sent_bytes / old_bytes) * 100, 1) if old_bytes else None,
+        "actual_assessment_input_tokens": input_tokens,
+    }, ensure_ascii=False))
+    return selected
 
 
-def research_report_sources(client: OpenAI, today: str, topic: str) -> list[dict]:
+def research_report_sources(client: OpenAI, today: str, topic: str, *, category: str = "") -> list[dict]:
     """Two bounded discovery rounds; retain verified sources and never publish an unverified draft."""
     qualified, observed_documents = [], []
     attempted = set()
     feedback = ""
+    assessment_budget = {"remaining_expansions": MAX_EXPANDED_DOCUMENTS}
+    max_attempted = 36  # hard per-run retrieval bound, shared by all providers
+    def consume_candidates(candidates: list[dict], max_count: int, batch_size: int):
+        nonlocal observed_documents, qualified
+        candidates = [c for c in candidates if canonical_url(c["url"]) not in attempted]
+        for start in range(0, min(len(candidates), max_count), batch_size):
+            remaining = max_attempted - len(attempted)
+            if remaining <= 0:
+                break
+            known_dois = {d.get("doi_check", {}).get("doi", "").lower() for d in observed_documents}
+            known_dois.discard("")
+            batch = [c for c in candidates[start:min(start+batch_size, max_count)]
+                     if c.get("expected_doi", "").lower() not in known_dois][:remaining]
+            if not batch:
+                continue
+            attempted.update(canonical_url(c["url"]) for c in batch)
+            docs = retrieve_candidates(batch, require_minimum=False)
+            previous_count = len(observed_documents)
+            observed_documents = unique_documents(observed_documents + docs)
+            fresh = observed_documents[previous_count:]
+            if fresh:
+                try:
+                    qualified.extend(assess_source_documents(
+                        client, topic, fresh, needed=max(0, 6-len(qualified)),
+                        require_direct=not any(d["kind"] in DIRECT_SOURCE_KINDS for d in qualified),
+                        budget=assessment_budget))
+                except RetryableReportGenerationError as exc:
+                    raise EvidenceError("원문 적합성 평가 응답을 검증할 수 없습니다.") from exc
+            qualified = unique_documents(qualified)
+            try:
+                return finalize_verified_documents(qualified)
+            except EvidenceError:
+                continue
+        return None
+
+    def finish(selected, round_index, external_used=False):
+        print("Source research complete: " + json.dumps({
+            "search_rounds": round_index + 1, "external_discovery_used": external_used,
+            "attempted": len(attempted), "readable_distinct": len(observed_documents),
+            "qualified": len(qualified), "selected": len(selected),
+        }, ensure_ascii=False))
+        return selected
+
     for round_index in range(2):
         response = call_openai_with_transient_retries(
             lambda: client.responses.create(
@@ -662,33 +756,20 @@ def research_report_sources(client: OpenAI, today: str, topic: str) -> list[dict
             candidates, stats = [], {"completed_search_calls": 0, "unique_candidates": 0}
         print("Source discovery funnel: " + json.dumps({
             "round": round_index + 1, "response_id": get_value(response, "id", "unknown"), **stats}, ensure_ascii=False))
-        candidates = [c for c in candidates if canonical_url(c["url"]) not in attempted]
-        # Try up to 24 candidates from first search, then at most 12 newly discovered
-        # candidates from a targeted second search. Stop as soon as six qualify.
-        max_batches = 2 if round_index == 0 else 1
-        for start in range(0, min(len(candidates), max_batches * 12), 12):
-            batch = candidates[start:start+12]
-            attempted.update(canonical_url(c["url"]) for c in batch)
-            docs = retrieve_candidates(batch, require_minimum=False)
-            previous_count = len(observed_documents)
-            observed_documents = unique_documents(observed_documents + docs)
-            fresh = observed_documents[previous_count:]
-            if fresh:
-                try:
-                    qualified.extend(assess_source_documents(client, topic, fresh))
-                except RetryableReportGenerationError as exc:
-                    raise EvidenceError("원문 적합성 평가 응답을 검증할 수 없습니다.") from exc
-            qualified = unique_documents(qualified)
-            try:
-                selected = finalize_verified_documents(qualified)
-            except EvidenceError:
-                continue
-            print("Source research complete: " + json.dumps({
-                "search_rounds": round_index + 1, "attempted": len(attempted),
-                "readable_distinct": len(observed_documents),
-                "qualified": len(qualified), "selected": len(selected),
-            }, ensure_ascii=False))
-            return selected
+        # Hosted search remains the broad default; screen candidates with compact
+        # exact passages and stop as soon as all six and direct case evidence qualify.
+        selected = consume_candidates(candidates, 24 if round_index == 0 else 12, 12)
+        if selected:
+            return finish(selected, round_index, external_used=round_index > 0)
+        if round_index == 0:
+            # Metadata API calls do not consume OpenAI tokens and only discover
+            # candidates. The independent original and qualification gates are identical.
+            external = discover_external_candidates(response, topic, category)
+            selected = consume_candidates(external, 12, 6)
+            if selected:
+                return finish(selected, round_index, external_used=True)
+        if len(attempted) >= max_attempted:
+            break
         feedback = (
             f"Attempted {len(attempted)} distinct URLs, read {len(observed_documents)} distinct documents, "
             f"qualified {len(qualified)}. Direct case sources qualified: "
@@ -841,7 +922,7 @@ def generate_report_with_api(
         evidence = copy.deepcopy(source_cache[cache_key])
         print("Source research reused: previously verified original documents (6)")
     else:
-        evidence = research_report_sources(client, today, topic_text)
+        evidence = research_report_sources(client, today, topic_text, category=str(selected_topic.get("main_category") or ""))
         if source_cache is not None:
             source_cache[cache_key] = copy.deepcopy(evidence)
     for key, item in zip(API_SOURCE_KEYS, evidence):
