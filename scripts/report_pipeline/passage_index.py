@@ -161,6 +161,8 @@ class PassageIndex:
 
 
 PLAN_MIN_SOURCE_COVERAGE = 4
+PLAN_MIN_FIELDS = (len(PLAN_FIELDS)*4+4)//5  # ceil(80%): 10 of 12
+PLAN_REQUIRED_FIELDS = {"04", "quotation"}
 
 class PassageChoices:
     """Request-local short IDs closed over exactly the passages shown.
@@ -260,8 +262,10 @@ def decode_plan_fields(value,choices: PassageChoices,fields=PLAN_FIELDS):
 
 def validate_plan(plan,index: PassageIndex,shown: set[str]) -> dict:
     fields=plan.get("fields") if isinstance(plan,dict) else None
-    if not isinstance(fields,dict) or set(fields)!=set(PLAN_FIELDS):
+    if not isinstance(fields,dict) or not set(fields)<=set(PLAN_FIELDS) or len(fields)<PLAN_MIN_FIELDS:
         raise ReviewResponseError("plan_field_coverage")
+    if not PLAN_REQUIRED_FIELDS<=set(fields):
+        raise ReviewResponseError("plan_required_field_missing")
     used=set()
     for field,item in fields.items():
         used.update(validate_plan_field(field,item,index,shown))

@@ -102,15 +102,23 @@ class PassageIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "무결성"):
             index.resolve("source_1", part.id)
 
-    def test_plan_requires_all_fields_minimum_coverage_direct_case_and_shown_ids(self):
+    def test_plan_80_percent_mandatory_case_and_shown_ids(self):
         index = PassageIndex(DOCS)
         _, shown = index.packet()
         plan = plan_for(index)
         validate_plan(plan, index, shown)
         bad = copy.deepcopy(plan)
         bad["fields"].pop("03-4")
-        with self.assertRaisesRegex(ReviewResponseError, "plan_field_coverage"):
-            validate_plan(bad, index, shown)
+        bad["fields"].pop("03-5")
+        self.assertEqual(10,len(validate_plan(bad,index,shown)["fields"]))
+        bad["fields"].pop("01")
+        with self.assertRaisesRegex(ReviewResponseError,"plan_field_coverage"):
+            validate_plan(bad,index,shown)
+        for required in ("04","quotation"):
+            bad=copy.deepcopy(plan)
+            bad["fields"].pop(required)
+            with self.assertRaisesRegex(ReviewResponseError,"plan_required_field_missing"):
+                validate_plan(bad,index,shown)
         bad = copy.deepcopy(plan)
         bad["fields"]["04"]["anchors"] = bad["fields"]["01"]["anchors"]
         # Force a nondirect original, still a real ID.
@@ -141,9 +149,9 @@ class PassageIndexTests(unittest.TestCase):
     def test_plan_only_failed_field_replanned_and_duplicate_alias_deduplicated(self):
         index=PassageIndex(DOCS)
         initial=model_plan_for(index)
-        initial["fields"]["02"]["passage_ids"]=["unknown"]
+        initial["fields"]["04"]["passage_ids"]=["unknown"]
         initial["fields"]["01"]["passage_ids"]*=2
-        repaired=model_plan_for(index,["02"])
+        repaired=model_plan_for(index,["04"])
         client=Mock()
         client.responses.create.return_value=SimpleNamespace(id="mock",status="completed",usage=None,output=[])
         with patch.object(gen,"parse_completed_json",side_effect=[initial,repaired]):
@@ -151,8 +159,31 @@ class PassageIndexTests(unittest.TestCase):
         self.assertEqual(plan_for(index),final)
         self.assertEqual(2,client.responses.create.call_count)
         second=client.responses.create.call_args_list[1].kwargs
-        self.assertEqual(["02"],json.loads(second["input"][1]["content"])["requested_fields"])
-        self.assertEqual(["02"],second["text"]["format"]["schema"]["properties"]["fields"]["required"])
+        self.assertEqual(["04"],json.loads(second["input"][1]["content"])["requested_fields"])
+        self.assertEqual(["04"],second["text"]["format"]["schema"]["properties"]["fields"]["required"])
+
+    def test_optional_outline_gap_passes_without_paid_repair(self):
+        index=PassageIndex(DOCS)
+        for omitted in [("01",),("01","02")]:
+            with self.subTest(omitted=omitted):
+                client=Mock()
+                client.responses.create.return_value=SimpleNamespace(id="mock",status="completed",usage=None,output=[])
+                initial=model_plan_for(index)
+                for field in omitted:initial["fields"][field]["passage_ids"]=[]
+                with patch.object(gen,"parse_completed_json",return_value=initial):
+                    plan=gen.create_report_evidence_plan(client,"Movement",DOCS)
+                self.assertEqual(12-len(omitted),len(plan["fields"]))
+                self.assertNotIn(omitted[0],plan["fields"])
+                self.assertEqual(1,client.responses.create.call_count)
+        # The mandatory case cannot be waived even with 11 good fields.
+        client=Mock()
+        client.responses.create.return_value=SimpleNamespace(id="mock",status="completed",usage=None,output=[])
+        initial=model_plan_for(index)
+        initial["fields"]["04"]["passage_ids"]=[]
+        with patch.object(gen,"parse_completed_json",return_value=initial):
+            with self.assertRaisesRegex(EvidenceError,"확인 불가"):
+                gen.create_report_evidence_plan(client,"Movement",DOCS)
+        self.assertEqual(2,client.responses.create.call_count)
 
     def test_model_review_decoding_uses_real_source_and_unit_text(self):
         index=PassageIndex(DOCS);report=report_for()
@@ -188,7 +219,9 @@ class PassageIndexTests(unittest.TestCase):
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", usage=None, output=[])
         with patch.object(gen, "parse_completed_json", side_effect=[{"fields": {}}, model_plan_for(index)]):
-            self.assertEqual(plan_for(index), gen.create_report_evidence_plan(client, "Movement", DOCS))
+            plan=gen.create_report_evidence_plan(client, "Movement", DOCS)
+            self.assertEqual(10,len(plan["fields"]))
+            self.assertTrue({"04","quotation"}<=set(plan["fields"]))
         self.assertEqual(2, client.responses.create.call_count)
         client.reset_mock()
         with patch.object(gen, "parse_completed_json", return_value={"fields": {}}):
