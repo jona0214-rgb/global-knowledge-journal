@@ -52,7 +52,14 @@ def row(p,research=False):
     ri=choose(p,"results documented|observed differences",mi) if research else ""
     return dict(kind="primary_research" if research else p["prior_kind"],role="firsthand",name="Oak Marsh restoration project",
         origin="A. Researcher" if research else "Marsh Authority",reason="case_confirmed",
-        case_id=case,origin_id=origin,detail_id=detail,methods_id=mi,results_id=ri)
+        scope="specific_actual",time_basis="period",action_status="completed",target="Oak Marsh",
+        actor="A. Researcher" if research else "Marsh Authority",period="2021",
+        action="conducted field measurements" if research else "was completed",
+        outcome="results documented changes" if research else "recorded additional habitat",
+        actor_id=choose(p,r"A\. Researcher" if research else "Marsh Authority"),
+        target_id=choose(p,"Oak Marsh"),period_id=choose(p,"2021"),
+        action_id=choose(p,"conducted field measurements" if research else "was completed"),
+        case_id=case,origin_id=origin,detail_id=choose(p,"results documented changes" if research else "recorded additional habitat"),methods_id=mi,results_id=ri)
 
 class CaseReviewTests(unittest.TestCase):
     def test_official_source_case_and_wrong_review_kind_recovered(self):
@@ -82,7 +89,7 @@ class CaseReviewTests(unittest.TestCase):
         p=CaseReviewPacket([original(2,research=True)],"wetlands")
         r=row(p.packet["source_1"],True);r["results_id"]=r["methods_id"]
         changes,why=p.evaluate({"sources":{"source_1":r}})
-        self.assertFalse(changes);self.assertEqual(1,why["original_methods_results_not_grounded"])
+        self.assertFalse(changes);self.assertEqual(1,why["methods_results_same_anchor"])
         r=row(p.packet["source_1"],True);r["origin"]="Ecology Journal"
         changes,why=p.evaluate({"sources":{"source_1":r}})
         self.assertFalse(changes);self.assertEqual(1,why["research_origin_is_publisher"])
@@ -123,6 +130,74 @@ class CaseReviewTests(unittest.TestCase):
                 self.assertEqual(t,p.index.resolve(key,pid,allowed_ids=p.shown).text)
         b["remaining_requests"]=0
         self.assertFalse(pick_documents(docs,b))
+    def test_generic_program_and_planned_case_fail_even_with_valid_passages(self):
+        specimen=original(1)
+        generic=copy.deepcopy(specimen)
+        generic["title"]="습지연구"
+        generic["document_text"]=specimen["document_text"].replace("Oak Marsh restoration project","습지연구").replace("Oak Marsh","내륙습지")
+        generic["document_sha256"]=hashlib.sha256(generic["document_text"].encode()).hexdigest()
+        p=CaseReviewPacket([generic],"wetlands")
+        actual=p.packet["source_1"]["passages"]
+        def find(q):return next(k for k,t in actual if q in t)
+        r=dict(kind="official_report",role="firsthand",name="습지연구",origin="Marsh Authority",reason="case_confirmed",
+              scope="specific_actual",time_basis="period",action_status="completed",actor="Marsh Authority",target="습지연구",period="2021",action="was completed",outcome="recorded additional habitat",
+              case_id=find("습지연구"),origin_id=find("Marsh Authority"),actor_id=find("Marsh Authority"),target_id=find("습지연구"),period_id=find("2021"),action_id=find("was completed"),detail_id=find("recorded additional habitat"),methods_id="",results_id="")
+        changes,why=p.evaluate({"sources":{"source_1":r}})
+        self.assertFalse(changes);self.assertEqual(1,why["generic_case_or_target"])
+        normal=CaseReviewPacket([specimen],"wetlands");r=row(normal.packet["source_1"]);r["scope"]="planned_only"
+        changes,why=normal.evaluate({"sources":{"source_1":r}})
+        self.assertFalse(changes);self.assertEqual(1,why["not_specific_actual_case"])
+
+    def test_specificity_requires_literal_period_action_target_and_outcome(self):
+        p=CaseReviewPacket([original(1)],"wetlands")
+        r=row(p.packet["source_1"]);r["period"]="1999"
+        changes,why=p.evaluate({"sources":{"source_1":r}})
+        self.assertFalse(changes);self.assertEqual(1,why["ungrounded_period"])
+        r=row(p.packet["source_1"]);r["outcome"]="was completed";r["detail_id"]=r["action_id"];r["outcome"]="will restore habitat"
+        changes,why=p.evaluate({"sources":{"source_1":r}})
+        self.assertFalse(changes);self.assertEqual(1,why["ungrounded_outcome"])
+        r=row(p.packet["source_1"]);r["case_id"]=r["detail_id"]
+        # Literal body link to the target/name, rather than title by itself.
+        if "Oak Marsh" not in next(t for k,t in p.packet["source_1"]["passages"] if k==r["case_id"]):
+            self.assertFalse(p.evaluate({"sources":{"source_1":r}})[0])
+
+    def test_verified_official_alias_not_domain_only_and_actor_receipt(self):
+        from report_pipeline.source_documents import extract_document
+        from report_pipeline.document_identity import publisher_proof
+        from report_pipeline.case_specificity import official_alias_matches
+        url="https://www.fws.gov/project/prime-hook"
+        body=("Prime Hook National Wildlife Refuge restoration project in 2016 was completed. "
+              "The restoration project repaired breached marshes and reconstructed dunes at Prime Hook National Wildlife Refuge. "
+              "The restored marshes created additional habitat and the project completed shoreline repairs. ")*5
+        raw=f'<html><head><title>Prime Hook National Wildlife Refuge | U.S. Fish &amp; Wildlife Service</title></head><body><header><img alt="U.S. Fish &amp; Wildlife Service"></header><main><h1>Prime Hook National Wildlife Refuge</h1><p>{body}</p></main></body></html>'.encode()
+        meta,text=extract_document(raw,"text/html",document_url=url)
+        d=original(1);d.update(url=url,document_url=url,title="Prime Hook National Wildlife Refuge",publisher="U.S. Fish & Wildlife Service",
+            document_text=text,document_sha256=hashlib.sha256(text.encode()).hexdigest(),document_metadata=meta)
+        d["publisher_identity"]=publisher_proof(d)[0]
+        self.assertTrue(official_alias_matches(d,"U.S. Fish and Wildlife Service"))
+        spoof={**d,"document_url":"https://example.org/a"}
+        self.assertFalse(official_alias_matches(spoof,"U.S. Fish and Wildlife Service"))
+        p=CaseReviewPacket([d],"wetlands");pp=p.packet["source_1"]
+        r=dict(kind="official_report",role="firsthand",name="Prime Hook National Wildlife Refuge",origin="U.S. Fish and Wildlife Service",reason="case_confirmed",
+            scope="specific_actual",time_basis="period",action_status="completed",actor="U.S. Fish and Wildlife Service",target="Prime Hook National Wildlife Refuge",period="2016",action="was completed",outcome="created additional habitat",
+            case_id=choose(pp,"Prime Hook"),origin_id=choose(pp,"was completed"),actor_id=choose(pp,"was completed"),target_id=choose(pp,"Prime Hook"),period_id=choose(pp,"2016"),action_id=choose(pp,"was completed"),detail_id=choose(pp,"created additional habitat"),methods_id="",results_id="")
+        changes,why=p.evaluate({"sources":{"source_1":r}})
+        self.assertEqual(1,len(changes),why)
+        proof=changes[0]["case_review_proof"]
+        self.assertIn("issuer_identity_id",proof["specificity"]["literals"]["actor"])
+        self.assertTrue(proof_valid(proof,changes[0]["kind"],changes[0]["case_evidence"],text,require_specific=True,publisher_identity=d["publisher_identity"]))
+        tamper=copy.deepcopy(proof);tamper["specificity"]["literals"]["actor"]["issuer_identity_sha256"]="0"*64
+        self.assertFalse(proof_valid(tamper,changes[0]["kind"],changes[0]["case_evidence"],text,require_specific=True,publisher_identity=d["publisher_identity"]))
+
+    def test_initial_qualification_case_only_a_lead_and_old_proof_not_current(self):
+        from report_pipeline.case_reassessment import defer_initial_case
+        d=original(1)
+        d["case_evidence"]={"role":"firsthand","name":"Oak Marsh restoration project","origin":"Marsh Authority"}
+        d.update(core_anchor_sha256=d["anchor_sha256"],core_anchor_start=0,core_anchor_end=100)
+        self.assertEqual(empty_case(),defer_initial_case(d)["case_evidence"])
+        self.assertFalse(proof_valid({},d["kind"],d["case_evidence"],require_specific=True))
+        self.assertEqual("Oak Marsh restoration project",defer_initial_case(d)["case_hint"])
+
     def test_exact_new_cache_routes_and_secrets(self):
         valid=[
             "https://www.nie.re.kr/nie/bbs/BMSR00029/view.do?boardId=695966857&menuNo=200098",

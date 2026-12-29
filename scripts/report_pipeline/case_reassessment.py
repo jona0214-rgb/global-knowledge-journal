@@ -15,12 +15,15 @@ from .passage_index import PassageIndex, ReviewResponseError
 from .source_documents import GAP, MAX_TEXT, SOURCE_KINDS
 from .source_search_policy import case_lead_title
 from .source_qualification import norm, sane
+from .case_specificity import (SCOPE,TIME_BASIS,STATUS,LITERALS,PERIOD,RECORD,EXECUTED,OBSERVED,
+    generic_name,official_alias_matches,concrete_evidence,valid_specificity)
 
 MAX_REVIEW_REQUESTS=2
 MAX_REVIEW_DOCUMENTS=6
 MAX_PER_REQUEST=3
 MAX_REVIEW_CHARS=12000
 PER_DOCUMENT_CHARS=2000
+RESEARCH_DOCUMENT_CHARS=2800
 HEX=re.compile(r"^[0-9a-f]{64}$")
 CASE=re.compile(r"\b(?:case study|project|restoration|field study|trial|program|experiment|survey|monitoring|investigation|implementation|exhibition|ruling|archive)\b|사업|사례|복원|연구|실증|현장|관측|판결|조사|프로젝트|事例|調査|实验|恢复",re.I)
 ACTION=re.compile(r"\b(?:completed|conducted|implemented|restored|began|established|observed|measured|collected|undertook|evaluated|surveyed|installed|carried out|held|published)\b|완료|실시|진행|수행|복원|관찰|측정|설치|개최|확인|조사|판결|実施|観察|进行|开展",re.I)
@@ -29,8 +32,13 @@ METHOD=re.compile(r"\b(?:methods?|methodology|sampling|sampled|transects?|quadra
 RESULT=re.compile(r"\b(?:results?|findings?|found|observed|recorded|detected|increased|decreased|measured|completed|restored|confirmed|revealed)\b|연구 결과|조사 결과|분석 결과|결과|확인|증가|감소|관찰|발견|복원|完了|結果|发现",re.I)
 YEAR=re.compile(r"\b(?:18|19|20)\d{2}\b|\d{1,2}월|\d{4}년")
 REASONS={"case_confirmed","primary_study_confirmed","no_actual_case","insufficient_case","unrelated_case","not_original"}
-FIELDS={"kind","role","name","origin","reason","case_id","origin_id","detail_id","methods_id","results_id"}
-ANCHORS={"case_id":"case","origin_id":"origin","detail_id":"detail","methods_id":"methods","results_id":"results"}
+ANCHORS={"case_id":"case","origin_id":"origin","detail_id":"detail","methods_id":"methods","results_id":"results",
+         "actor_id":"actor","target_id":"target","period_id":"period","action_id":"action"}
+SPEC_FIELDS={"scope","time_basis","action_status",*LITERALS}
+CASE_IDS={"case_id","origin_id","detail_id","actor_id","target_id","period_id","action_id"}
+FIELDS={"kind","role","name","origin","reason",*SPEC_FIELDS,*ANCHORS}
+METHOD_SECTION=re.compile(r"\b(?:materials and methods|sampling methodology|study design|field methods|data collection|methodology|methods)\b|연구\s*방법|재료\s*및\s*방법|조사\s*방법|調査方法",re.I)
+RESULT_SECTION=re.compile(r"\b(?:results and discussion|study results|findings|results)\b|연구\s*결과|조사\s*결과|分析結果",re.I)
 
 def new_budget():
     return {"remaining_requests":MAX_REVIEW_REQUESTS,"remaining_documents":MAX_REVIEW_DOCUMENTS,
@@ -46,12 +54,15 @@ def core_ready(doc):
 
 def rank_score(doc):
     title=doc.get("title","");body=doc.get("document_text","")
-    t=bool(case_lead_title(title) or CASE.search(title))
-    strong=bool(CASE.search(body) and ACTION.search(body))
+    hint=str(doc.get("case_hint",""))[:150]
+    t=bool((case_lead_title(title) or CASE.search(title)) and not generic_name(title))
+    strong=bool(CASE.search(body) and EXECUTED.search(body))
+    actual_time=bool(PERIOD.search(body) or RECORD.search(body))
     methods=bool(METHOD.search(body) and RESULT.search(body) and ORIGIN.search(body))
-    if not (t and strong or methods and strong):
-        return 0
-    return 4*int(t)+3*int(methods)+2*int(strong)+int(doc.get("kind") in PRIMARY)+int(bool(YEAR.search(body)))
+    named_hint=bool(hint and not generic_name(hint) and norm(hint) in norm(body))
+    if not (strong and actual_time and (t or methods or named_hint)):return 0
+    # Specific case and actuality/time outrank general program vocabulary.
+    return 5*int(t)+4*int(named_hint)+3*int(methods)+2*int(bool(METHOD_SECTION.search(body)))+2*int(bool(RESULT_SECTION.search(body)))+int(doc.get("kind") in PRIMARY)
 
 def pick_documents(documents,budget):
     if budget["remaining_requests"]<1 or budget["remaining_documents"]<1 or budget["remaining_chars"]<240:
@@ -66,7 +77,10 @@ def schema(keys):
         "kind":{"type":"string","enum":sorted(SOURCE_KINDS)},
         "role":{"type":"string","enum":["context","firsthand","secondary"]},
         "name":s,"origin":s,"reason":{"type":"string","enum":sorted(REASONS)},
-        **{key:s for key in ANCHORS}},"required":sorted(FIELDS)}
+        "scope":{"type":"string","enum":sorted(SCOPE)},
+        "time_basis":{"type":"string","enum":["",*sorted(TIME_BASIS)]},
+        "action_status":{"type":"string","enum":["",*sorted(STATUS)]},
+        **{key:s for key in LITERALS},**{key:s for key in ANCHORS}},"required":sorted(FIELDS)}
     return {"type":"object","additionalProperties":False,"properties":{"sources":{
         "type":"object","additionalProperties":False,"properties":{k:{"$ref":"#/$defs/row"} for k in keys},"required":list(keys)}},
         "required":["sources"],"$defs":{"row":row}}
@@ -74,16 +88,18 @@ def schema(keys):
 def anchor_record(p):
     return {"start":p.start,"end":p.end,"sha256":p.sha256}
 
-def proof_valid(proof,kind,case,text=None,*,allow_deselected=False):
-    if proof=={}:return True  # existing initial-case path remains independently validated
-    if not isinstance(proof,dict) or set(proof)!={"version","old_kind","kind","case","anchors"} or type(proof["version"]) is not int or proof["version"]!=1:
-        return False
+def proof_valid(proof,kind,case,text=None,*,allow_deselected=False,require_specific=False,publisher_identity=None,metadata=None):
+    if proof=={}:return not (require_specific and case.get("role","context")!="context")
+    if not isinstance(proof,dict) or type(proof.get("version")) is not int or proof["version"] not in {1,2}:return False
+    version=proof["version"]
+    if set(proof)!={"version","old_kind","kind","case","anchors"}|({"specificity"} if version==2 else set()):return False
+    if require_specific and version!=2:return False
     if (proof["kind"]!=kind or proof["old_kind"] not in SOURCE_KINDS or not valid_case(proof["case"],kind)
             or (proof["case"]!=case and not (allow_deselected and case==empty_case()))):
         return False
     role=proof["case"]["role"];anchors=proof["anchors"]
-    if not isinstance(anchors,dict) or not set(anchors)<={"case","origin","detail","methods","results"}:return False
-    required={"case","origin","detail"} if role!="context" else set()
+    if not isinstance(anchors,dict) or not set(anchors)<=set(ANCHORS.values()):return False
+    required=({ANCHORS[k] for k in CASE_IDS} if version==2 else {"case","origin","detail"}) if role!="context" else set()
     if kind=="primary_research" and (proof["old_kind"]!=kind or role=="firsthand"):
         required|={"methods","results"}
     if kind!=proof["old_kind"] and kind!="primary_research" and role!="firsthand":return False
@@ -97,7 +113,20 @@ def proof_valid(proof,kind,case,text=None,*,allow_deselected=False):
         if (type(lo) is not int or type(hi) is not int or not 0<=lo<hi<=MAX_TEXT or not 45<=hi-lo<=240
                 or not isinstance(digest,str) or not HEX.fullmatch(digest)):return False
         if text is not None and (hi>len(text) or GAP.strip() in text[lo:hi] or hashlib.sha256(text[lo:hi].encode()).hexdigest()!=digest):return False
+    if version==2:
+        if role!="context" and not valid_specificity(proof["specificity"],anchors,text,publisher_identity,metadata):return False
+        if role=="context" and proof["specificity"]!={}:return False
     return True
+
+def defer_initial_case(doc):
+    """Initial suitability analysis may suggest a case, never certify its specificity."""
+    if doc.get("case_evidence",{}).get("role","context")=="context":return doc
+    name=doc["case_evidence"].get("name","")
+    out={**doc,"case_evidence":empty_case()}
+    if sane(name,150) and not generic_name(name):out["case_hint"]=name
+    if all(k in doc for k in ("core_anchor_sha256","core_anchor_start","core_anchor_end")):
+        out.update(anchor_sha256=doc["core_anchor_sha256"],qualification_anchor_start=doc["core_anchor_start"],qualification_anchor_end=doc["core_anchor_end"])
+    return out
 
 class CaseReviewPacket:
     def __init__(self,documents,topic,char_limit=MAX_REVIEW_CHARS):
@@ -111,9 +140,13 @@ class CaseReviewPacket:
                 t=norm(p.text);return min(4,sum(w in t for w in words))
             def order(regex):
                 return sorted((p for p in passages if regex.search(p.text)),key=lambda p:(-relevance(p),-int(bool(CASE.search(p.text))),-int(bool(ACTION.search(p.text))),p.start))
-            groups=[order(CASE),order(ORIGIN),order(METHOD),order(RESULT),order(YEAR)]
-            # Round-robin the top exact case, responsibility, method, outcome and dates.
-            chosen=[];size=0;cap=min(PER_DOCUMENT_CHARS,max(0,char_limit-self.chars))
+            # Build separate evidence buckets from actual extracted original headings/cues,
+            # not model-written evidence or navigation. Priority on original method/results.
+            study=doc["kind"] in {"primary_research","scholarly_review"}
+            groups=[order(CASE),order(ORIGIN),order(PERIOD),order(EXECUTED),order(OBSERVED)]
+            if study:groups=[order(METHOD_SECTION),order(RESULT_SECTION),order(METHOD),order(RESULT)]+groups
+            else:groups += [order(METHOD),order(RESULT)]
+            chosen=[];size=0;cap=min(RESEARCH_DOCUMENT_CHARS if study else PER_DOCUMENT_CHARS,max(0,char_limit-self.chars))
             for i in range(max(map(len,groups),default=0)):
                 for group in groups:
                     if i>=len(group):continue
@@ -129,7 +162,10 @@ class CaseReviewPacket:
             self.packet[key]={"title":title,"publisher":doc["publisher"],"prior_kind":doc["kind"],
               "prior_case":doc.get("case_evidence",empty_case()),"source_origins":doc.get("source_origins",[]),
               "authors":{k:[str(v)[:120] for v in meta[k][:6]] for k in ("citation_author","author","dc.creator","pdf_author") if isinstance(meta.get(k),list)},
-              "passages":[[p.id,p.text] for p in sorted(chosen,key=lambda x:x.start)]}
+              "passages":[[p.id,p.text] for p in sorted(chosen,key=lambda x:x.start)],
+              "passage_groups":{label:[p.id for p in chosen if regex.search(p.text)]
+                  for label,regex in (("case",CASE),("origin",ORIGIN),("period",PERIOD),("executed",EXECUTED),("observed",OBSERVED),
+                                      ("methods",METHOD),("results",RESULT),("method_section",METHOD_SECTION),("result_section",RESULT_SECTION))}}
     def evaluate(self,verdict):
         rows=verdict.get("sources",{}) if isinstance(verdict,dict) else {}
         if not isinstance(rows,dict) or set(rows)!=set(self.packet):
@@ -147,7 +183,7 @@ class CaseReviewPacket:
             if not valid_case(case,kind) or (kind!=old and kind not in PRIMARY):
                 reject("invalid_case_role_or_kind");continue
             if case["role"]=="context" and kind==old:
-                if any(row[k] for k in ANCHORS) or row["reason"] in {"case_confirmed","primary_study_confirmed"}:reject("inconsistent_context")
+                if any(row[k] for k in ANCHORS) or any(row[k] for k in SPEC_FIELDS-{"scope"}) or row["scope"]=="specific_actual" or row["reason"] in {"case_confirmed","primary_study_confirmed"}:reject("inconsistent_context")
                 else:reject(row["reason"])
                 continue
             if case["role"]!="context" and row["reason"]!="case_confirmed":
@@ -156,7 +192,7 @@ class CaseReviewPacket:
                 reject("unsupported_kind_change");continue
             if kind!=old and kind!="primary_research" and case["role"]!="firsthand":
                 reject("unsupported_kind_change");continue
-            needed={"case_id","origin_id","detail_id"} if case["role"]!="context" else set()
+            needed=set(CASE_IDS) if case["role"]!="context" else set()
             if kind=="primary_research" and (old!=kind or case["role"]=="firsthand"):
                 needed|={"methods_id","results_id"}
             if {k for k in ANCHORS if row[k]}!=needed:
@@ -170,19 +206,30 @@ class CaseReviewPacket:
                 if not sane(case["name"],160) or len(norm(case["name"]))<3 or norm(case["name"]) not in norm(doc["title"]+" "+passes["case"].text):
                     reject("case_name_not_grounded");continue
                 authors=" ".join(v for vals in self.packet[key]["authors"].values() for v in vals)
-                if not sane(case["origin"],160) or (org_key(case["origin"])!=org_key(doc["publisher"]) and norm(case["origin"]) not in norm(texts+" "+authors)):
+                if not sane(case["origin"],160) or (not official_alias_matches(doc,case["origin"]) and norm(case["origin"]) not in norm(texts+" "+authors)):
                     reject("case_origin_not_grounded");continue
-                if kind=="primary_research" and org_key(case["origin"])==org_key(doc["publisher"]):
+                if kind=="primary_research" and official_alias_matches(doc,case["origin"]):
                     # A journal is a venue, not automatically the investigators.
                     reject("research_origin_is_publisher");continue
                 if not ACTION.search(passes["detail"].text) or not (ORIGIN.search(passes["origin"].text) or ACTION.search(passes["origin"].text)):
                     reject("case_action_or_origin_not_grounded");continue
                 if not CASE.search(passes["case"].text+" "+doc["title"]):
                     reject("case_specificity_not_grounded");continue
-            if "methods" in passes and (passes["methods"].id==passes["results"].id or not METHOD.search(passes["methods"].text) or not RESULT.search(passes["results"].text)):
-                reject("original_methods_results_not_grounded");continue
-            proof={"version":1,"old_kind":old,"kind":kind,"case":case,"anchors":{k:anchor_record(p) for k,p in passes.items()}}
-            if not proof_valid(proof,kind,case,doc["document_text"]):
+            specificity={}
+            if case["role"]!="context":
+                specificity,why=concrete_evidence(row,passes,doc)
+                if why:reject(why);continue
+            elif row["scope"]=="specific_actual" or any(row[k] for k in SPEC_FIELDS-{"scope"}):
+                reject("inconsistent_context");continue
+            if "methods" in passes:
+                if passes["methods"].id==passes["results"].id:
+                    reject("methods_results_same_anchor");continue
+                if not METHOD.search(passes["methods"].text):
+                    reject("methods_evidence_cue_missing");continue
+                if not RESULT.search(passes["results"].text):
+                    reject("results_evidence_cue_missing");continue
+            proof={"version":2,"old_kind":old,"kind":kind,"case":case,"anchors":{k:anchor_record(p) for k,p in passes.items()},"specificity":specificity}
+            if not proof_valid(proof,kind,case,doc["document_text"],require_specific=True,publisher_identity=doc.get("publisher_identity"),metadata=doc.get("document_metadata",{})):
                 reject("invalid_case_proof");continue
             upgraded={**doc,"kind":kind,"case_evidence":case,"case_review_proof":proof}
             # Preserve the general source eligibility anchor, identity, title and scope.

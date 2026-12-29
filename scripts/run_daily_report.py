@@ -1181,6 +1181,10 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
         if not source_evidence or not claim_audit:
             raise ValueError("API report requires validated source documents and claim audit.")
         verify_claim_coverage(report, claim_audit)
+        from report_pipeline.case_reassessment import proof_valid
+        from report_pipeline.case_evidence import has_case
+        if not has_case(source_evidence) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
+            raise ValueError("API report requires concrete specific original case proof before rendering.")
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
     report["status"] = f"published_{mode}"
@@ -1218,7 +1222,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             save_json(staged_evidence_path, {
                 "method": "web_search_direct_document_claim_review_v2",
                 "passage_index_version": 1,
-                "case_evidence_version": 1,
+                "case_evidence_version": 2,
                 "identity_evidence_version": 1,
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),

@@ -1,16 +1,12 @@
-"""Re-read four prior public originals and exercise human-specified case fixtures.
-
-No OpenAI, no search, no production cache or publication. The human-checked semantic
-labels are regression inputs, not predictions by the revised automated reviewer.
-Only byte/identity/anchor matched originals may reuse the previous qualification.
+"""No-model replay of previous public originals using specific-case proof fixtures.
+Human-specified regression verdicts are inputs (not real LLM classification).
 """
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import json
-import re
+import json,re
 from report_pipeline.source_documents import retrieve_document, EvidenceError
 from report_pipeline.source_registry import reuse_entry
-from report_pipeline.case_reassessment import CaseReviewPacket, new_budget, pick_documents
+from report_pipeline.case_reassessment import CaseReviewPacket, new_budget, pick_documents, ANCHORS, LITERALS
 from report_pipeline.case_evidence import has_case
 from report_pipeline.cache_url import normalize_cache_url
 
@@ -19,41 +15,68 @@ FIXTURE=ROOT/"tests/fixtures/qualified_case_candidates_20261229.json"
 TOPIC="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
 def reread(r):
     try:
-        current=retrieve_document({"url":r["url"],"title":""})
-        matched=reuse_entry(r,current)
+        fresh=retrieve_document({"url":r["url"],"title":""})
+        matched=reuse_entry(r,fresh)
         return r,matched,"exact_revalidated" if matched else "identity_or_original_changed"
     except Exception as exc:
         return r,None,str(exc) if isinstance(exc,EvidenceError) else type(exc).__name__
 
 def fixture_row(p):
-    def anchor(pattern,exclude=None):
-        return next((pid for pid,t in p["passages"] if pid!=exclude and re.search(pattern,t,re.I)),"")
+    def find(pattern,exclude=""):
+        for pid,t in p["passages"]:
+            m=re.search(pattern,t,re.I)
+            if m and pid!=exclude:return pid,m.group()
+        return "",""
     title=p["title"]
     if "Whychus Creek" in title:
-        name,origin,kind="Whychus Creek","Vladimir Krivtsov","primary_research"
-        ca=anchor(r"Whychus Creek.*(?:restoration|study)|(?:restoration|study).*Whychus Creek")
-        org=anchor(r"\b(?:we|our|study|researchers)\b.*(?:conducted|collected|observed|measured|sampling|transects|quadrats)")
-        det=anchor(r"\b(?:results|recorded|observed|found|revealed|collected|conducted)\b")
-        met=anchor(r"\b(?:sampling|transects|quadrats|field campaign|measured|methods)\b")
-        res=anchor(r"\b(?:results|recorded|observed|found|revealed)\b",met)
+        name="Whychus Creek";kind="primary_research"
+        origin=next((v for vals in p["authors"].values() for v in vals if "krivtsov" in v.casefold()),"Vladimir Krivtsov")
+        ca,target=find(r"Whychus Creek")
+        pid,period=find(r"August 2018|2018")
+        org,_=find(r"(?:we|our study|this study)\s+(?:conducted|collected|observed|established|recorded|measured|used)")
+        action_id,action=find(r"conducted detailed floristic observations|established focal plant community study areas|recorded all plant species observed|collected data")
+        det,outcome=find(r"recorded all plant species observed|were recorded|observed differences|results documented")
+        met,_=find(r"transects|quadrats|sampling|field campaign",det)
+        res,_=find(r"were recorded|results|recorded all plant species observed",met)
+        if not org:org=action_id
+        actor_id,_=find(re.escape(origin))
+        actor_id=actor_id or action_id
     elif "Prime Hook" in title:
-        name,origin,kind="Prime Hook National Wildlife Refuge",p["publisher"],p["prior_kind"]
-        ca=anchor(r"Prime Hook.*(?:restoration|marsh)|(?:restoration|marsh).*Prime Hook")
-        org=anchor(r"completed in 2016|restoration repaired|project was|restoration effort")
-        det=anchor(r"restor(?:ed|ation).*marsh|marsh.*restor(?:ed|ation)|completed in 2016")
+        name="Prime Hook National Wildlife Refuge";kind=p["prior_kind"];origin=p["publisher"]
+        ca,target=find(r"Prime Hook National Wildlife Refuge")
+        pid,period=find(r"2016")
+        action_id,action=find(r"completed in 2016|restoration repaired breached marshes")
+        org,_=find(r"completed in 2016|restoration repaired|restoration effort")
+        det,outcome=find(r"created additional habitat|tidal marsh were restored|completed in 2016")
+        actor_id,_=find(r"U\.S\. Fish (?:&|and) Wildlife Service");actor_id=actor_id or action_id
         met=res=""
     elif "Kissimmee" in title:
-        name,origin,kind="Kissimmee River",p["publisher"],p["prior_kind"]
-        ca=anchor(r"Kissimmee River.*(?:restoration|project)|(?:restoration|project).*Kissimmee River")
-        org=anchor(r"partnership|worked together|hosted|South Florida Water Management District")
-        det=anchor(r"construction.*(?:began|complete)|backfill|restores|restored|re-established")
+        name="Kissimmee River";kind=p["prior_kind"];origin=p["publisher"]
+        ca,target=find(r"Kissimmee River")
+        pid,period=find(r"July 2021|2021|1999")
+        action_id,action=find(r"construction for the Kissimmee River Restoration Project began|continuous water flow has been re-established|re-established to 24 miles")
+        org,_=find(r"partnership|worked together|South Florida Water Management District")
+        det,outcome=find(r"continuous water flow has been re-established|seasonal rains and flows now inundate")
+        actor_id,_=find(r"South Florida Water Management District");actor_id=actor_id or action_id
         met=res=""
-    else:
-        return {"kind":p["prior_kind"],"role":"context","name":"","origin":"","reason":"no_actual_case",
-                "case_id":"","origin_id":"","detail_id":"","methods_id":"","results_id":""}
-    if not all((ca,org,det)) or (kind=="primary_research" and not all((met,res))):return None
-    return {"kind":kind,"role":"firsthand","name":name,"origin":origin,"reason":"case_confirmed",
-            "case_id":ca,"origin_id":org,"detail_id":det,"methods_id":met,"results_id":res}
+    else:return context_row(p)
+    if not all((ca,org,det,pid,actor_id,action_id,target,period,action,outcome)) or (kind=="primary_research" and not all((met,res))):
+        return None
+    return dict(kind=kind,role="firsthand",name=name,origin=origin,reason="case_confirmed",scope="specific_actual",
+        time_basis="period",action_status="completed",actor=origin,target=target,period=period,action=action,outcome=outcome,
+        case_id=ca,origin_id=org,detail_id=det,actor_id=actor_id,target_id=ca,period_id=pid,action_id=action_id,methods_id=met,results_id=res)
+
+def context_row(p):
+    return {"kind":p["prior_kind"],"role":"context","name":"","origin":"","reason":"insufficient_case",
+        "scope":"insufficient_case","time_basis":"","action_status":"",**{k:"" for k in LITERALS},**{k:"" for k in ANCHORS}}
+
+def adversarial_overview(p):
+    # Deliberate false-positive regression: recreate the previous generic name,
+    # mark it as specific and populate IDs with actual passages. Must reject.
+    pid=p["passages"][0][0]
+    return dict(kind=p["prior_kind"],role="firsthand",name="습지연구",origin="국립생태원",reason="case_confirmed",
+        scope="specific_actual",time_basis="period",action_status="completed",actor="국립생태원",target="내륙습지",
+        period="2026",action="조사",outcome="관리",**{k:pid if k not in {"methods_id","results_id"} else "" for k in ANCHORS})
 
 if __name__=="__main__":
     rows=json.loads(FIXTURE.read_text())["entries"]
@@ -62,31 +85,25 @@ if __name__=="__main__":
     for r,d,why in results:
         print("Prior cache original re-read: "+json.dumps({"url":r["url"],"status":why},ensure_ascii=False))
         if d:docs.append(d)
-    selected=pick_documents(docs,new_budget())
-    p=CaseReviewPacket(selected,TOPIC)
-    rows={};missing=[]
+    p=CaseReviewPacket(pick_documents(docs,new_budget()),TOPIC)
+    verdict={};missing=[]
     for k,item in p.packet.items():
         result=fixture_row(item)
-        if result is None:
-            missing.append(item["title"])
-            rows[k]={"kind":item["prior_kind"],"role":"context","name":"","origin":"","reason":"insufficient_case",
-                     "case_id":"","origin_id":"","detail_id":"","methods_id":"","results_id":""}
-        else:rows[k]=result
-    changes=[];reasons={}
-    if set(rows)==set(p.packet):
-        changes,reasons=p.evaluate({"sources":rows})
-    print("Case packet reproduction: "+json.dumps({"previous_candidates":len(results),"exact_revalidated":len(docs),"review_candidates":len(p.packet),
-        "passage_chars":p.chars,"missing_required_signals":missing,"fixture_decisions":reasons,
+        if result is None:missing.append(item["title"]);result=context_row(item)
+        verdict[k]=result
+    changes,reasons=p.evaluate({"sources":verdict})
+    print("Specific case packet reproduction: "+json.dumps({"previous_candidates":len(results),"exact_revalidated":len(docs),
+        "review_candidates":len(p.packet),"passage_chars":p.chars,"missing_required_signals":missing,"fixture_decisions":reasons,
         "fixture_upgrades":[{"url":d["url"],"kind":d["kind"],"case":d["case_evidence"]} for d in changes],
-        "note":"Human-specified regression verdicts on actual reread source passages; no model call."},ensure_ascii=False))
-    route_urls=[
-      "https://www.nie.re.kr/nie/bbs/BMSR00029/view.do?boardId=695966857&menuNo=200098",
-      "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003143704",
-      "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003143704",
-      "https://www.thebk.co.kr/news/articleView.html?idxno=307105"]
-    for url in route_urls:
-        safe,reason=normalize_cache_url(url)
-        print("Cache route fixture: "+json.dumps({"url":url,"accepted":safe==url,"reason":reason}))
-    if not has_case(changes):
-        print("Case replay did not establish a valid human fixture. Model trial must not be inferred.")
+        "note":"Human-specified regression verdicts on actual reread originals; no model call."},ensure_ascii=False))
+    negative=next((d for d in docs if d["url"].endswith("menuNo=200248")),None)
+    neg_rejected=False
+    if negative:
+        q=CaseReviewPacket([negative],TOPIC)
+        if q.packet:
+            neg,why=q.evaluate({"sources":{"source_1":adversarial_overview(q.packet["source_1"])}})
+            neg_rejected=not neg
+            print("Actual generic programme negative fixture: "+json.dumps({"url":negative["url"],"rejected":neg_rejected,"reasons":why},ensure_ascii=False))
+    if not has_case(changes) or not neg_rejected:
+        print("Replay incomplete or failed: no claim of semantic-model success.")
         raise SystemExit(1)

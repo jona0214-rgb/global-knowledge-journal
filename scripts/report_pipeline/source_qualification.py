@@ -312,6 +312,7 @@ class QualificationIndex:
             accepted[key]={**{k:v for k,v in doc.items() if k not in {"summary","case_hint","discovery_title"}},
                 "title":title,"kind":kind,"publisher":publisher,"publisher_identity":proof,"source_origins":origins,
                 "scope":row["scope"],"case_evidence":case,
+                "core_anchor_sha256":core.sha256,"core_anchor_start":core.start,"core_anchor_end":core.end,
                 "anchor_sha256":case_anchor.sha256, "qualification_anchor_start":case_anchor.start,
                 "qualification_anchor_end":case_anchor.end}
             reasons["accepted_context_pending_case" if case_problem else "accepted"]+=1

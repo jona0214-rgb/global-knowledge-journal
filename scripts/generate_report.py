@@ -28,7 +28,8 @@ from report_pipeline.source_qualification import QualificationIndex, qualificati
 from report_pipeline.external_discovery import discover_external_candidates
 from report_pipeline.official_sources import official_candidates, facet_queries
 from report_pipeline.case_reassessment import (CaseReviewPacket, new_budget as case_review_budget,
-    pick_documents as pick_case_review_documents, source_key as case_review_source_key, schema as case_review_schema)
+    pick_documents as pick_case_review_documents, source_key as case_review_source_key, schema as case_review_schema,
+    defer_initial_case, proof_valid as case_proof_valid)
 from report_pipeline.document_identity import publisher_proof, body_publisher_label_present
 from report_pipeline.source_search_policy import (search_phase, case_type, case_lead_title, language_counts,
     prioritize_languages, MAX_HOSTED_RESPONSES, MAX_TOOL_CALLS_PER_RESPONSE, FIRST_CASE_URLS, MAX_RETRIEVALS)
@@ -647,7 +648,7 @@ def request_source_assessment(client: OpenAI, topic: str, payload: dict, case_ta
 
 def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *,
                             needed: int = 6, require_direct: bool = True,
-                            budget: dict | None = None, on_qualified=None, case_targets=(), prior_qualified=()) -> list[dict]:
+                            budget: dict | None = None, on_qualified=None, case_targets=(), prior_qualified=(), defer_case_proof=False) -> list[dict]:
     """Code-owned original IDs plus a single bounded run-wide targeted recovery."""
     if not documents:
         return []
@@ -690,6 +691,8 @@ def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *
             verdict={}
             print("Source assessment response: " + json.dumps({"error":"invalid_or_incomplete_response"}))
         accepted,pending,reasons=index.evaluate(packet,ids,verdict)
+        if defer_case_proof:
+            accepted={key:defer_initial_case(d) for key,d in accepted.items()}
         # Only code-owned reason codes and hashed URL identities; no raw response,
         # source bodies, signed URLs or search queries in logs.
         from urllib.parse import urlsplit
@@ -709,7 +712,7 @@ def assess_source_documents(client: OpenAI, topic: str, documents: list[dict], *
         "input_tokens":input_tokens,"decisions":reasons,"recoverable":len(pending),
         "expandable":sum(mode.endswith("expand") for _,mode in pending.values())},ensure_ascii=False))
     need_source=len(accepted)<needed
-    need_case=require_direct and not has_case(list(prior_qualified)+list(accepted.values()))
+    need_case=not defer_case_proof and require_direct and not has_case(list(prior_qualified)+list(accepted.values()))
     if budget["remaining_repairs"] and pending and (need_source or need_case):
         recovery,ids,expanded,cost=index.recovery_packet(pending,need_source=need_source,need_case=need_case,
             remaining_expansions=budget["remaining_expansions"],remaining_chars=budget["remaining_recovery_chars"])
@@ -774,11 +777,18 @@ def reassess_qualified_cases(client, topic, qualified, budget):
                 "Firsthand means the authors conducted the research or observed the case themselves, or the responsible institution records its own actual implementation. "
                 "Official domain alone does not prove responsibility; cite the actual source passage linking the author/issuer to the real action. "
                 "Secondary is a credible distinct attributable account; name its actual original evidence origin. Never treat a republished press release as firsthand or independent corroboration. "
-                "For each firsthand or secondary case return its literal original-language identifiable case name, actual author/institution or evidence origin, and separate passage IDs for case, origin/responsibility and actual action/outcome. "
+                "FIRST classify scope as specific_actual, general_program, planned_only, hypothetical, insufficient_case or unrelated_case. "
+                "Never equate a broad program/menu title such as 습지연구, research, wetlands or program overview with an identifiable case. "
+                "Only specific_actual can have firsthand or secondary role: a specific real project/event/study/record, with actual executed or observed activity. "
+                "Provide literal original-language specificity fields actor, target (concrete location, object, person or named study subject), period (event date/period or unique original record identifier), action (past or ongoing actually executed action phrase), outcome (observed result/status, not goals or projected benefits). "
+                "Each must be an exact contiguous fragment from its own source passage, with actor_id, target_id, period_id, action_id and detail_id; case_id binds the named case to its body; origin_id proves original responsibility/attribution. "
+                "time_basis=period or record_identifier; action_status=completed, observed or ongoing_executed. Quantitative outcomes are not mandatory. "
+                "Do not use footer, copyright, publication date or cited references as the event period. All fields must refer to the SAME case. "
+                "Use literal actual case name, actual author/institution or evidence origin; verified issuer aliases may correspond to the same publisher but the body must still document its responsibility. "
                 "A participant government project report such as an implementing agency describing its completed restoration is an official_report, not merely background. "
                 "If the paper reports its own original methods and its own results, correct scholarly_review to primary_research; give distinct methods_id and results_id from actual study passages. A journal name is not the research author. No method/result inventions. "
                 "Correct another secondary kind to a primary kind only when the original clearly supports the revised kind and firsthand relationship. "
-                "If no case, use context, empty name/origin and empty case/origin/detail IDs. Keep prior kind unless genuine original methods and results substantiate primary_research. "
+                "If no concrete case, use context with appropriate non-specific scope, empty name/origin, time_basis/action_status, actor/target/period/action/outcome and all case-specific IDs. Keep prior kind unless genuine original methods and results substantiate primary_research. "
                 "Use case_confirmed for documented role, primary_study_confirmed for context-only original-study correction, otherwise exact no/insufficient/unrelated/not_original reason. "
                 "Do not lower evidence standards; select only passage IDs actually provided for that original. Never guess missing facts, do not infer an outcome from a goal. "
                 "Use original-language names, and consistent case names for truly same case targets. Keep unrelated candidates separate. "
@@ -872,7 +882,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                 callback = {"on_qualified": recovery.record_qualified} if recovery else {}
                 accepted = assess_source_documents(
                     client, topic, fresh, needed=max(0,6-len(qualified)), require_direct=direct_missing(),
-                    budget=assessment_budget, case_targets=case_candidates(qualified), prior_qualified=qualified, **callback)
+                    budget=assessment_budget, case_targets=case_candidates(qualified), prior_qualified=qualified, defer_case_proof=True, **callback)
             except RetryableReportGenerationError as exc:
                 raise EvidenceError("원문 적합성 평가 응답을 검증할 수 없습니다.") from exc
             qualified = unique_documents(qualified + accepted)

@@ -121,6 +121,36 @@
       "qualified_run_id": 52476426553,
       "qualified_attempt": 1,
       "selected": false
+    },
+    {
+      "url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248",
+      "document_url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248",
+      "title": "습지연구",
+      "publisher": "국립생태원",
+      "publisher_identity": {
+        "name": "국립생태원",
+        "role": "site_label",
+        "method": "official_site_brand",
+        "sha256": "3e5e4ca6273fd0bbc00f5c13437a26e27dea2ea5539abfd728532850889f27eb",
+        "id": "i3e5e4ca6273fd0bb"
+      },
+      "kind": "official_report",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "",
+      "doi_status": "no_doi_found",
+      "document_sha256": "2b3049d1847a2dbc61b9bdd7232f32e21df3a637175af5f79dcef8d6ad257893",
+      "identity_sha256": "872b05fa756cebe697fa6a0defd64397a7f3ade8b219c9bc171639394c067f55",
+      "anchor_sha256": "b2da0b6dacff6f867710774ebd455756ab6dc22561b34a9240eba423cff2e00a",
+      "anchor_start": 0,
+      "anchor_end": 238,
+      "qualified_at": "2026-12-29T07:54:11.774993+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
     }
   ]
 }

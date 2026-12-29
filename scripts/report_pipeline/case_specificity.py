@@ -1,0 +1,126 @@
+"""Code-side guard for concrete actual cases; keywords route but never establish a case.
+
+The semantic assessor chooses exact original-language fragments and code-owned passages.
+Only hashes/offsets, scope and status are cached, not the quoted original fragments.
+"""
+import hashlib
+import re
+from .document_identity import org_key, valid_record, verify_publisher_proof
+from .official_sources import identity_for_url
+
+SCOPE={"specific_actual","general_program","planned_only","hypothetical","insufficient_case","unrelated_case"}
+TIME_BASIS={"period","record_identifier"}
+STATUS={"completed","observed","ongoing_executed"}
+LITERALS={"actor":"actor","target":"target","period":"period","action":"action","outcome":"detail"}
+HEX=re.compile(r"^[0-9a-f]{64}$")
+GENERIC_KO=re.compile(r"^(?:(?:습지|생태계|환경|생물다양성|자연|사회|경제|문화|역사|과학|기술|예술|정책|학술|현장|전국|내륙|일반|기초|정밀|생태|하구|국내|해외|보전|복원|관리|보호|교육|연구|조사|사업|프로젝트|사례|프로그램|활동|지원|소개|실증|모니터링|실험|평가|현황|계획|개요|방법|결과|발전|기능|가치|의|및|과|와|에|대한)\s*)+$")
+GENERIC_EN={"wetland","wetlands","marsh","ecosystem","ecosystems","ecology","environment","restoration","conservation","research","study","studies","project","projects","program","programme","survey","monitoring","case","cases","field","investigation","activities","activity","overview","introduction","general","plan","planning","management","policy","the","of","and","in","a","an","science","art","history","culture","technology","economic","social","study","research","implementation","information","basic","development","function","functions","importance","value","values"}
+PERIOD=re.compile(r"\b(?:1[0-9]{3}|20[0-9]{2})\b|\b(?:[1-9]|1[0-9]|2[0-1])(?:st|nd|rd|th) century\b|(?:기원전\s*)?\d{1,4}\s*(?:년|세기)|(?:明治|大正|昭和|平成|令和)\s*\d+年|\d{3,4}年",re.I)
+RECORD=re.compile(r"(?:(?:\b(?:case|record|archive|accession|catalogue|catalog|docket|no\.?|id)\s*[:#-]?\s*[A-Z]*[- ]?\d[\w./-]{2,}|\b(?:ART\d{9}|10\.\d{4,9}/[\w./-]+)\b)|(?:사건번호|기록번호|소장번호|등록번호|판결번호)\s*[:：]?\s*[\w.-]*\d[\w.-]{2,})",re.I)
+EXECUTED=re.compile(r"\b(?:completed|conducted|implemented|restored|began|established|observed|measured|collected|undertook|evaluated|surveyed|installed|carried out|held|published|recorded|found|repaired|reconstructed|acquired|removed|returned|created|documented|enacted|issued|built|opened|exhibited|decided|detected|increased|decreased)\b|(?:완료했|완료됐|실시했|수행했|복원했|복원됐|설치했|개최했|발행했|관찰했|측정했|기록했|확인했|확인됐|조사했|조사됐|발견했|발견됐|증가했|감소했|지정됐|정했|건립했|개관했|진행 중|수행 중|진행되었|실시하였다|조사하였다|확인되었다|복원되었다|완료된|실시한|수행한|조사한|관찰한|측정한|확인된|발견된|결과 나타났|결과 나타났다|되었다|하였다|した|完了|実施した|確認された|已完成|开展了|发现了)",re.I)
+OBSERVED=re.compile(r"\b(?:results?|findings?|found|observed|recorded|detected|increased|decreased|completed|restored|confirmed|revealed|created|showed|reported|returned|opened|repaired|identified|documented|published|established|preserved|enacted|decided|issued|ongoing)\b|(?:결과|확인했|확인됐|확인된|증가했|감소했|관찰했|관찰된|발견했|발견된|복원했|복원된|복원됐|완료했|완료된|완료됐|구축했|구축된|기록했|기록된|진행 중|수행 중|나타났|발행했|발행된|지정됐|결정했|確認|結果|完了|已完成|发现了)",re.I)
+FUTURE=re.compile(r"\b(?:will|would|expected to|aims? to|plans? to|proposed|planned|hypothetical|intends? to|expected outcome|potentially|could|may)\b|(?:예정|기대|목표로|계획|추진할|지원할|전망|가상|가정|가능성|수립 지원|정책 지원|하고자|目指す|予定|计划|预计|拟)",re.I)
+# Bibliographic dates, copyright or references alone cannot establish an event time.
+META_DATE=re.compile(r"\b(?:copyright|published online|publication date|received|accepted|accessed on|all rights reserved)\b|발행일|게시일|저작권|접수일|게재일|수정일",re.I)
+
+def generic_name(value):
+    v=" ".join(str(value or "").split())
+    if not v or len(v)<3:return True
+    if GENERIC_KO.fullmatch(v.replace(" ","")):return True
+    tokens=re.findall(r"[A-Za-z]+",v.casefold())
+    return bool(tokens and not re.search(r"[^\x00-\x7f]",v) and all(t in GENERIC_EN for t in tokens))
+
+def official_alias_matches(doc,name):
+    """Only aliases attached to current original verified publisher; not domain alone."""
+    publisher=doc.get("publisher","")
+    if org_key(name)==org_key(publisher) and bool(org_key(name)):
+        return True
+    reg=identity_for_url(doc.get("document_url") or doc.get("url",""))
+    proof=doc.get("publisher_identity")
+    return bool(reg and proof and org_key(publisher) in {org_key(x) for x in (reg[0],*reg[1])}
+                and org_key(name) in {org_key(x) for x in (reg[0],*reg[1])}
+                and verify_publisher_proof(doc,proof,publisher))
+
+def literal_record(p,value):
+    if not isinstance(value,str) or not 3<=len(value.strip())<=160 or any(c in value for c in "\r\n\x00"):
+        return None
+    m=re.search(re.escape(value.strip()),p.text,re.I)
+    if not m:return None
+    return {"start":p.start+m.start(),"end":p.start+m.end(),
+            "sha256":hashlib.sha256(m.group().encode()).hexdigest()}
+
+def valid_specificity(proof,anchors,text=None,publisher_identity=None,metadata=None):
+    if not isinstance(proof,dict) or set(proof)!={"scope","time_basis","action_status","literals"}:return False
+    if proof["scope"]!="specific_actual" or proof["time_basis"] not in TIME_BASIS or proof["action_status"] not in STATUS:return False
+    values=proof["literals"]
+    if not isinstance(values,dict) or set(values)!=set(LITERALS):return False
+    for field,anchor_key in LITERALS.items():
+        row=values[field];a=anchors.get(anchor_key)
+        if field=="actor" and isinstance(row,dict) and set(row)=={"issuer_identity_id","issuer_identity_sha256"}:
+            if not isinstance(a,dict) or not re.fullmatch(r"i[0-9a-f]{16}",str(row["issuer_identity_id"])) or not HEX.fullmatch(str(row["issuer_identity_sha256"])):return False
+            if publisher_identity is not None and (not valid_record(publisher_identity) or publisher_identity["id"]!=row["issuer_identity_id"] or publisher_identity["sha256"]!=row["issuer_identity_sha256"]):return False
+            continue
+        if field=="actor" and isinstance(row,dict) and set(row)=={"author_metadata_field","author_sha256"}:
+            k=row["author_metadata_field"]
+            if not isinstance(a,dict) or k not in {"citation_author","author","dc.creator","pdf_author"} or not HEX.fullmatch(str(row["author_sha256"])):return False
+            if metadata is not None and not any(hashlib.sha256(v.encode()).hexdigest()==row["author_sha256"] for v in metadata.get(k,[]) if isinstance(v,str)):return False
+            continue
+        if not isinstance(row,dict) or set(row)!={"start","end","sha256"} or not isinstance(a,dict):return False
+        lo,hi,h=row["start"],row["end"],row["sha256"]
+        if (type(lo) is not int or type(hi) is not int or not a["start"]<=lo<hi<=a["end"]
+                or not 3<=hi-lo<=160 or not isinstance(h,str) or not HEX.fullmatch(h)):return False
+        if text is not None and (hi>len(text) or hashlib.sha256(text[lo:hi].encode()).hexdigest()!=h):return False
+    return True
+
+def concrete_evidence(row,passes,doc):
+    """Return code-owned proof or neutral failure reason; no promotion by keywords."""
+    if row["scope"]!="specific_actual":return {},"not_specific_actual_case"
+    if row["time_basis"] not in TIME_BASIS or row["action_status"] not in STATUS:return {},"invalid_case_time_or_status"
+    if generic_name(row["name"]) or generic_name(row["target"]):return {},"generic_case_or_target"
+    if generic_name(row["actor"]):return {},"generic_actor"
+    # A specific case identity must be tied to the body, not just a page title/menu.
+    from .source_qualification import norm
+    named=norm(row["name"]);target=norm(row["target"])
+    if not named or (named not in norm(passes["case"].text) and not (named in norm(doc["title"]) and target in norm(passes["case"].text))):
+        return {},"case_not_bound_to_body"
+    literals={}
+    for field,anchor in LITERALS.items():
+        record=literal_record(passes[anchor],row[field])
+        if record is None and field=="actor" and row["role"]=="firsthand" and official_alias_matches(doc,row["actor"]) and official_alias_matches(doc,row["origin"]):
+            # The original issuer brand can be outside the body. Actual responsibility/action
+            # must still be documented in the body rather than inferred from the host.
+            issuer=doc.get("publisher_identity")
+            if valid_record(issuer) and EXECUTED.search(passes["actor"].text) and (re.search(r"\b(?:agency|service|district|partner|partnership|we|our|authority|institute)\b|기관|공동|주관|수행기관|직접|운영",passes["origin"].text,re.I) or EXECUTED.search(passes["origin"].text)):
+                record={"issuer_identity_id":issuer["id"],"issuer_identity_sha256":issuer["sha256"]}
+        if record is None and field=="actor" and row["role"]=="firsthand" and row["kind"]=="primary_research" and org_key(row["actor"])==org_key(row["origin"]):
+            # Article-supplied research authorship plus an actual first-person
+            # research-action passage; do not use the journal as actor.
+            if EXECUTED.search(passes["actor"].text) and re.search(r"\b(?:we|our|this study|the authors)\b|본 연구|우리 연구|研究者|本研究",passes["origin"].text,re.I):
+                for k in ("citation_author","author","dc.creator","pdf_author"):
+                    vals=doc.get("document_metadata",{}).get(k,[])
+                    matched=next((v for v in vals if isinstance(v,str) and org_key(v)==org_key(row["actor"])),None)
+                    if matched:
+                        record={"author_metadata_field":k,"author_sha256":hashlib.sha256(matched.encode()).hexdigest()}
+                        break
+        if record is None:return {},"ungrounded_"+field
+        literals[field]=record
+    period_text=row["period"]
+    if row["time_basis"]=="period" and (not PERIOD.search(period_text) or
+            (META_DATE.search(passes["period"].text) and not EXECUTED.search(passes["period"].text))):
+        return {},"case_period_not_event_specific"
+    if row["time_basis"]=="record_identifier" and not RECORD.search(period_text):
+        return {},"case_record_identifier_not_specific"
+    if not EXECUTED.search(row["action"]) or (FUTURE.search(row["action"]) and not EXECUTED.search(row["action"])):
+        return {},"action_not_executed"
+    if not OBSERVED.search(row["outcome"]) or (FUTURE.search(row["outcome"]) and not OBSERVED.search(row["outcome"])):
+        return {},"outcome_not_observed"
+    # Avoid future-only prediction being promoted by a surrounding passage that
+    # happens to contain an unrelated completed verb. Conservative if mixed.
+    if FUTURE.search(row["action"]) or FUTURE.search(row["outcome"]):
+        return {},"prospective_or_mixed_claim"
+    if row["role"]=="firsthand" and not (official_alias_matches(doc,row["actor"]) or
+            bool(norm(row["actor"]) in norm(passes["origin"].text)) or
+            any(norm(row["actor"]) in norm(str(v)) for k,vals in doc.get("document_metadata",{}).items()
+                if k in {"citation_author","author","dc.creator","pdf_author"} and isinstance(vals,list) for v in vals)):
+        return {},"actor_origin_relationship_unverified"
+    return {"scope":row["scope"],"time_basis":row["time_basis"],"action_status":row["action_status"],"literals":literals},""
