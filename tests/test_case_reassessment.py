@@ -196,6 +196,19 @@ class CaseReviewTests(unittest.TestCase):
             case_id=choose(pp,"Prime Hook"),origin_id=choose(pp,"was completed"),actor_id=choose(pp,"was completed"),target_id=choose(pp,"Prime Hook"),period_id=choose(pp,"2016"),action_id=choose(pp,"was completed"),detail_id=choose(pp,"created additional habitat"),methods_id="",results_id="")
         changes,why=p.evaluate({"sources":{"source_1":r}})
         self.assertEqual(1,len(changes),why)
+        compact,_=p.model_view()
+        from report_pipeline.document_identity import org_key
+        live_row=copy.deepcopy(r)
+        live_row["actor"]=live_row["origin"]=d["publisher"]
+        _,lookup=p.model_view()
+        reverse={pid:short for short,pid in lookup["source_1"].items()}
+        from report_pipeline.case_reassessment import ANCHORS
+        for field in ANCHORS:
+            if live_row[field]:live_row[field]=reverse[live_row[field]]
+        valid=model_fixture_row(live_row,compact["source_1"])
+        self.assertTrue(_matches_model_schema({"sources":{"source_1":valid}},schema(compact),schema(compact)["$defs"]))
+        out,why=p.evaluate_model({"sources":{"source_1":valid}})
+        self.assertEqual(1,len(out),why)
         proof=changes[0]["case_review_proof"]
         self.assertIn("issuer_identity_id",proof["specificity"]["literals"]["actor"])
         self.assertTrue(proof_valid(proof,changes[0]["kind"],changes[0]["case_evidence"],text,require_specific=True,publisher_identity=d["publisher_identity"]))

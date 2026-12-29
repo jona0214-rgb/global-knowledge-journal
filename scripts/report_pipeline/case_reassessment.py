@@ -14,6 +14,7 @@ from .document_identity import org_key, valid_record, verify_publisher_proof
 from .passage_index import PassageIndex, ReviewResponseError
 from .source_documents import GAP, MAX_TEXT, SOURCE_KINDS
 from .source_search_policy import case_lead_title
+from .official_sources import identity_for_url
 from .source_qualification import norm, sane
 from .case_specificity import (SCOPE,TIME_BASIS,STATUS,LITERALS,PERIOD,RECORD,EXECUTED,OBSERVED,
     generic_name,official_alias_matches,concrete_evidence,valid_specificity)
@@ -297,7 +298,18 @@ class CaseReviewPacket:
             # Preserve the exact shown passage and select only actor passages
             # with actual named identity or action cues. Research origin links
             # additionally need author names or the study's own action voice.
-            named=lambda t:any(norm(x["name"]) in norm(t) for x in identities)
+            original=self.index.documents[key]
+            registration=identity_for_url(original.get("document_url") or original.get("url",""))
+            aliases=[]
+            publisher=next((x for x in identities if x["type"]=="publisher"),None)
+            if publisher and registration and org_key(publisher["name"]) in {org_key(a) for a in (registration[0],*registration[1])}:
+                aliases=[a for a in (registration[0],*registration[1]) if len(a)>=3]
+                # Show only source-visible aliases; canonical name remains the code-owned choice.
+                visible=list(dict.fromkeys(a for a in aliases if any(re.search(r"(?<!\w)"+re.escape(a)+r"(?!\w)",t,re.I) for _,t in doc["passages"])))
+                if visible:publisher["aliases"]=visible[:3]
+            names=[x["name"] for x in identities]+aliases
+            names=[" "+norm(name)+" " for name in names if norm(name)]
+            named=lambda t:any(n in (" "+norm(t)+" ") for n in names)
             first_person=re.compile(r"\b(?:we|our|this study|the authors)\b|본 연구|우리 연구|研究者|本研究",re.I)
             groups={group:[mapping[pid] for pid in ids] for group,ids in doc["passage_groups"].items()}
             groups["identity_actor"]=[mapping[pid] for pid,t in doc["passages"] if named(t) or EXECUTED.search(t)]

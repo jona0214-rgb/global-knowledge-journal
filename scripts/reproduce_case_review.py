@@ -121,6 +121,15 @@ if __name__=="__main__":
     live={k:model_fixture_row(fixture_row(item) or context_row(item),item) for k,item in model_packet.items()}
     from report_pipeline.case_reassessment import schema, _matches_model_schema
     contract=schema(model_packet)
+    for key,fixture in live.items():
+        shape=contract["properties"]["sources"]["properties"][key]
+        if not _matches_model_schema(fixture,shape,contract["$defs"]):
+            # Only IDs, type/candidate counts and field names in public CI logs.
+            item=model_packet[key]
+            ids={k:v for k,v in fixture.get("evidence",{}).items() if k.endswith("_id")}
+            print("Model fixture contract invalid: "+json.dumps({"title":item["title"],"decision":fixture.get("decision"),
+                "selected_ids":ids,"identity_ids":[x["id"] for x in item["identity_candidates"]],
+                "field_groups":{k:v for k,v in item["passage_groups"].items() if k in {"identity_actor","research_origin","executed","observed","origin"}}},ensure_ascii=False))
     assert _matches_model_schema({"sources":live},contract,contract["$defs"]), "Human fixture violates the actual model-facing contract"
     changes,reasons=p.evaluate_model({"sources":live})
     assert [d["case_review_proof"] for d in raw_changes]==[d["case_review_proof"] for d in changes], "Alias roundtrip changed original proof"
