@@ -92,7 +92,7 @@ def bind_case_identity(row,passes,doc):
             # Use the exact original spelling, punctuation and offsets.
             # Token equivalence permits hyphen/space and case changes only;
             # there is no approximate matching or translation guessing.
-            tokens=list(re.finditer(r"[^\\W_]+",p.text))
+            tokens=list(re.finditer(r"[^\W_]+",p.text))
             words=phrase.split()
             for i in range(len(tokens)-len(words)+1):
                 span=p.text[tokens[i].start():tokens[i+len(words)-1].end()]
