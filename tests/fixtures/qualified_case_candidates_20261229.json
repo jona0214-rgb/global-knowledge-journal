@@ -1,0 +1,156 @@
+{
+  "origin_run_id": 52476426553,
+  "origin_registry_sha256": "047bb8b98a7195e4ac52fd053821decd366f6a333c3a5b7cf93e2b64697c6f7f",
+  "entries": [
+    {
+      "url": "https://www.epa.gov/wetlands/why-are-wetlands-important",
+      "document_url": "https://www.epa.gov/wetlands/why-are-wetlands-important",
+      "title": "Why are Wetlands Important?",
+      "publisher": "U.S. Environmental Protection Agency",
+      "publisher_identity": {
+        "name": "U.S. Environmental Protection Agency",
+        "role": "site_label",
+        "method": "official_site_brand",
+        "sha256": "811949987d24ced81a3dc8a8efc8f7ef75fa787fd1c6b90bbd76793c30abbad5",
+        "id": "i811949987d24ced8"
+      },
+      "kind": "official_report",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "",
+      "doi_status": "no_doi_found",
+      "document_sha256": "c29ef28d826eb5dc8568514916d355aa2774cc3ec9fc4ea2d44e2d3f7deb2a43",
+      "identity_sha256": "854c8fab2d79fc69ed68abcbe851d71b8c228de8c46b523efe70acc299fe7691",
+      "anchor_sha256": "35cb5c78c0aae19121d52eaf4df5d679d4bd2ec9127597180ee18ba48ddcfb12",
+      "anchor_start": 0,
+      "anchor_end": 239,
+      "qualified_at": "2026-12-29T07:54:03.690416+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
+    },
+    {
+      "url": "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge",
+      "document_url": "https://www.fws.gov/project/marsh-restoration-prime-hook-national-wildlife-refuge",
+      "title": "Marsh Restoration at Prime Hook National Wildlife Refuge | U.S. Fish & Wildlife Service",
+      "publisher": "U.S. Fish & Wildlife Service",
+      "publisher_identity": {
+        "name": "U.S. Fish & Wildlife Service",
+        "role": "site_label",
+        "method": "official_site_brand",
+        "sha256": "84f4d317e0c44aea922857f1f2c7bad0f6b5fc081d1459218a496904a7b840ec",
+        "id": "i84f4d317e0c44aea"
+      },
+      "kind": "official_report",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "",
+      "doi_status": "no_doi_found",
+      "document_sha256": "958ba414f2a5bf9f577f512bf0fedd95926d0010d4dd78a192466d4cb68d3dcb",
+      "identity_sha256": "7764aaf1e8ef6483083b0a8a25264658a4d1dd2a9f9c284f25b3f93cbe1b71db",
+      "anchor_sha256": "981c086214d3fde32f5cf4bcc2083864c7b2d72902163b4fbcced0abb1b02790",
+      "anchor_start": 0,
+      "anchor_end": 230,
+      "qualified_at": "2026-12-29T07:54:03.689266+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
+    },
+    {
+      "url": "https://www.mdpi.com/2073-445X/15/3/500",
+      "document_url": "https://www.mdpi.com/2073-445X/15/3/500",
+      "title": "Initial Responses of Riparian Vegetation and Wetland Functions to Stage 0 Restoration of Whychus Creek, Oregon",
+      "publisher": "Land",
+      "publisher_identity": {
+        "name": "Land",
+        "role": "journal",
+        "method": "citation_journal_title",
+        "sha256": "4c68a18228b7ef0df0090d6d4fdb54c9579e136e94034449b57064b1fbfcdef8",
+        "id": "i4c68a18228b7ef0d"
+      },
+      "kind": "scholarly_review",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "10.3390/land15030500",
+      "doi_status": "crossref_no_linked_adverse_update",
+      "document_sha256": "712f13d5e01296141cf9ee80d8d2944d3d0877387de7ceb7e8ae92656e5c719f",
+      "identity_sha256": "daa5de5a67f006d54a309504280ef938ad4240644d2051617e5d2958cf74b8af",
+      "anchor_sha256": "9cb7d7775af17e283d11ff192b42a8928f8f546900336f95e5d9e0bf2e264a82",
+      "anchor_start": 863,
+      "anchor_end": 1099,
+      "qualified_at": "2026-12-29T07:53:23.950207+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
+    },
+    {
+      "url": "https://www.sfwmd.gov/our-work/kissimmee-river",
+      "document_url": "https://www.sfwmd.gov/our-work/kissimmee-river",
+      "title": "Kissimmee River",
+      "publisher": "South Florida Water Management District",
+      "publisher_identity": {
+        "name": "South Florida Water Management District",
+        "role": "site_label",
+        "method": "official_site_brand",
+        "sha256": "f4702af9234d331aede35f386026bf50343d113960c11fc0b54e0cca6c2c977e",
+        "id": "if4702af9234d331a"
+      },
+      "kind": "official_report",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "",
+      "doi_status": "no_doi_found",
+      "document_sha256": "537bdca6ef67efeb11e7dcd6563d05ade1d84593ac5f1b2d55d9403c043d095e",
+      "identity_sha256": "181cb42b79212ee7043507b44351bb4d492f8c895feb847bbd8c76c0420250d7",
+      "anchor_sha256": "7b04a5b6e9830e1e410026150e8259b9794cabb57c8953c28edaf73855636676",
+      "anchor_start": 0,
+      "anchor_end": 238,
+      "qualified_at": "2026-12-29T07:54:03.688761+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
+    },
+    {
+      "url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248",
+      "document_url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200248",
+      "title": "습지연구",
+      "publisher": "국립생태원",
+      "publisher_identity": {
+        "name": "국립생태원",
+        "role": "site_label",
+        "method": "official_site_brand",
+        "sha256": "3e5e4ca6273fd0bbc00f5c13437a26e27dea2ea5539abfd728532850889f27eb",
+        "id": "i3e5e4ca6273fd0bb"
+      },
+      "kind": "official_report",
+      "case_evidence": {
+        "role": "context",
+        "name": "",
+        "origin": ""
+      },
+      "doi": "",
+      "doi_status": "no_doi_found",
+      "document_sha256": "2b3049d1847a2dbc61b9bdd7232f32e21df3a637175af5f79dcef8d6ad257893",
+      "identity_sha256": "872b05fa756cebe697fa6a0defd64397a7f3ade8b219c9bc171639394c067f55",
+      "anchor_sha256": "b2da0b6dacff6f867710774ebd455756ab6dc22561b34a9240eba423cff2e00a",
+      "anchor_start": 0,
+      "anchor_end": 238,
+      "qualified_at": "2026-12-29T07:54:11.774993+00:00",
+      "qualified_run_id": 52476426553,
+      "qualified_attempt": 1,
+      "selected": false
+    }
+  ]
+}

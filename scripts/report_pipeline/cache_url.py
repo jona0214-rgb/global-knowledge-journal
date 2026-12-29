@@ -25,7 +25,24 @@ PUBLIC_SELECTORS = {
     ("bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("www.bok.or.kr", "/contents/contents.do"): {"menuNo": r"[0-9]{1,12}"},
     ("nepis.epa.gov", "/Exe/ZyPDF.cgi"): {"Dockey": r"[A-Za-z0-9]{6,24}(?:\.PDF|\.pdf)?"},
+    # Public articles observed on the National Institute of Ecology site.
+    ("www.nie.re.kr", "/nie/main/contents.do"): {"menuNo": r"[0-9]{1,12}"},
+    # Exact independently opened public routes, not inferred previous hash-only URLs.
+    ("www.nie.re.kr", "/nie/bbs/BMSR00029/view.do"): {"boardId": r"[0-9]{1,12}", "menuNo": r"[0-9]{1,12}"},
+    ("www.kci.go.kr", "/kciportal/landing/article.kci"): {"arti_id": r"ART[0-9]{9}"},
+    ("kci.go.kr", "/kciportal/landing/article.kci"): {"arti_id": r"ART[0-9]{9}"},
+    ("www.kci.go.kr", "/kciportal/ci/sereArticleSearch/ciSereArtiView.kci"): {"sereArticleSearchBean.artiId": r"ART[0-9]{9}"},
+    ("www.thebk.co.kr", "/news/articleView.html"): {"idxno": r"[0-9]{1,12}"},
+    # Public original read from the actual Suncheon City press-release route.
+    ("www.suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
+    ("suncheon.go.kr", "/kr/news/0006/0001"): {"mode": r"view", "seq": r"[0-9]{1,12}"},
 }
+# Single-key detail routes also require their one exact key, not a listing URL.
+REQUIRED_DETAIL_ROUTES=frozenset({
+    ("www.kci.go.kr","/kciportal/landing/article.kci"),("kci.go.kr","/kciportal/landing/article.kci"),
+    ("www.kci.go.kr","/kciportal/ci/sereArticleSearch/ciSereArtiView.kci"),("www.thebk.co.kr","/news/articleView.html"),
+    ("www.nie.re.kr","/nie/bbs/BMSR00029/view.do"),
+})
 SENSITIVE = re.compile(r"(?:^|[-_])(?:token|session|secret|signature|auth|password|credential|key|code|nonce|jwt|ticket|expires|access|api)(?:$|[-_])", re.I)
 HOST = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 BAD_ENCODING = re.compile(r"%(?![A-Fa-f0-9]{2})")
@@ -63,10 +80,14 @@ def normalize_cache_url(value):
     except UnicodeError:
         return "", "unsafe_path"
     if (BAD_ENCODING.search(parts.path) or any(ord(ch)<32 or ord(ch)==127 or ch=="\\" for ch in path)
+            or re.search(r";\s*(?:jsessionid|phpsessid|sessionid)\s*=",path,re.I)
+            or re.search(r"%3b(?:jsessionid|phpsessid|sessionid)%3d",path,re.I)
             or any(segment.casefold() in {"session", "oauth", "oauth2", "access_token", "signed"}
                    for segment in path.split("/"))):
         return "", "unsafe_path"
     if not parts.query:
+        if len(PUBLIC_SELECTORS.get((host,parts.path),{}))>1 or (host,parts.path) in REQUIRED_DETAIL_ROUTES:
+            return "", "invalid_selector"
         return url, "clean"
     if ";" in parts.query or BAD_ENCODING.search(parts.query):
         return "", "malformed_query"
@@ -97,6 +118,14 @@ def normalize_cache_url(value):
             return "", "sensitive_query"
         else:
             return "", "unapproved_query"
+    # All selectors of a known route must be present if any functional
+    # selector is present; a partial multi-key selector may select another page.
+    if seen and seen != set(selectors):
+        return "", "invalid_selector"
+    # A known multi-key document detail route must not turn tracking-only
+    # URLs into a purported document URL.
+    if (len(selectors)>1 or (host,parts.path) in REQUIRED_DETAIL_ROUTES) and not seen:
+        return "", "invalid_selector"
     safe = urlunsplit((parts.scheme, parts.netloc, parts.path, "&".join(kept), ""))
     return safe, ("selector_and_tracking" if kept and dropped else
                   "public_selector" if kept else "tracking_removed")

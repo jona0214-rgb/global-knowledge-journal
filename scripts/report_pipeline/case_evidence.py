@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from .document_identity import org_key, valid_record
 from urllib.parse import urlsplit
 
 PRIMARY = frozenset({"primary_research", "official_report", "primary_document",
@@ -50,8 +51,23 @@ def case_groups(docs):
     for d in docs:
         c = d.get("case_evidence")
         if valid_case(c, d.get("kind")) and c["role"] != "context":
+            if c["role"]=="firsthand" and any(valid_record(r) and r["role"]=="article_origin" and
+                    org_key(r["name"])!=org_key(d.get("publisher","")) for r in d.get("source_origins",[])):
+                continue
             grouped.setdefault(norm(c["name"]), []).append(d)
     return grouped
+
+def independent_origin(a,b):
+    """Explicit whole-article attribution prevents mirror/repost corroboration."""
+    def origins(d):
+        return {org_key(r["name"]) for r in d.get("source_origins",[]) if valid_record(r) and r["role"]=="article_origin"}
+    ao,bo=origins(a),origins(b)
+    # If either account republishes the other's origin/publisher, or they share
+    # an explicit article source, they are not independent evidence.
+    ap={org_key(a.get("publisher","")),org_key(a["case_evidence"]["origin"])}-{""}
+    bp={org_key(b.get("publisher","")),org_key(b["case_evidence"]["origin"])}-{""}
+    return not (ao&bo or ao&bp or bo&ap)
+
 
 def qualified_case(docs):
     """Return the required supporting originals; prefer A across every group."""
@@ -64,9 +80,10 @@ def qualified_case(docs):
         for i, d in enumerate(group):
             for e in group[i+1:]:
                 if (norm(d["case_evidence"]["origin"]) != norm(e["case_evidence"]["origin"])
-                        and norm(d.get("publisher","")) != norm(e.get("publisher",""))
+                        and org_key(d.get("publisher","")) != org_key(e.get("publisher",""))
                         and domain(d) != domain(e)
-                        and d.get("document_sha256") != e.get("document_sha256")):
+                        and d.get("document_sha256") != e.get("document_sha256")
+                        and independent_origin(d,e)):
                     return [d, e]
     return []
 

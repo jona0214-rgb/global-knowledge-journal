@@ -10,6 +10,7 @@ BASELINE_PATH = Path(__file__).resolve().parents[2] / "config" / "api_usage_base
 STAGES = {
     "리포트 웹 검색 근거 수집": "research",
     "원문 출처 적합성 검증": "source_assessment",
+    "적격 원문 사례 독립 재판정": "case_reassessment",
     "OpenAI 리포트 생성": "writing",
     "리포트 작성 근거 계획": "evidence_plan",
     "Deep Dive 문단 보강": "repair",
@@ -18,7 +19,7 @@ STAGES = {
     "OpenAI 주제 후보 생성": "topic_selection",
 }
 COMPARABLE = {"writing", "repair", "whole_review"}
-EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review"}
+EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review", "case_reassessment"}
 FIELDS = ("requests", "responses", "failed_requests", "unmetered_responses", "incomplete_responses",
           "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
           "reasoning_output_tokens", "web_search_calls", "duration_seconds")

@@ -42,8 +42,8 @@ class ExternalDiscoveryTests(unittest.TestCase):
              patch.object(d, "crossref_candidates", return_value=[{"url": "https://doi.org/10.1234/x"}]) as crossref:
             rows = d.discover_external_candidates(response, "습지", "자연·환경·지리")
         self.assertEqual(1, len(rows))
-        pmc.assert_called_once_with("wetland ecology")
-        crossref.assert_called_once_with("wetland ecology")
+        pmc.assert_called_once_with("wetland ecosystem function restoration field study")
+        crossref.assert_called_once_with("습지 생태계 기능 복원 사례")
 
 
 if __name__ == "__main__":

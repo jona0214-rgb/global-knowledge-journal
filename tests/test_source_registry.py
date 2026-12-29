@@ -242,8 +242,11 @@ class SourceRegistryTests(unittest.TestCase):
              patch.object(gen,"discover_external_candidates",return_value=[]):
             with self.assertRaises(EvidenceError):
                 gen.research_report_sources(client,REPORT_DATE,TOPIC["topic"],recovery=cache)
-        self.assertEqual(36,len(attempts))
-        self.assertEqual(36,len(set(attempts)))
+        # The last six retrieval slots are reserved for the fallback when
+        # no external candidate exists; do not fill them with generic URLs.
+        self.assertEqual(30,len(attempts))
+        self.assertEqual(len(attempts),len(set(attempts)))
+        self.assertLessEqual(len(attempts),36)
         self.assertEqual(12,cache.revalidation_count)
 
     def test_metadata_only_record_and_unsafe_query_or_bad_anchor_rejected(self):

@@ -7,6 +7,7 @@ from urllib.parse import quote, urlencode
 
 from .source_documents import PinnedHTTPSConnection, public_https_target
 from .source_evidence import EvidenceError, canonical_url, get_value
+from .official_sources import facet_queries
 
 MAX_JSON_BYTES = 2 * 1024 * 1024
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/\S{1,200}", re.I)
@@ -121,9 +122,17 @@ def europepmc_candidates(query: str, *, limit: int = 10) -> list[dict]:
     return candidates
 
 
-def discover_external_candidates(response, topic: str, category: str = "") -> list[dict]:
+def discover_external_candidates(response, topic: str, category: str = "", *,
+                                 case_targets=(), case_missing=False) -> list[dict]:
     """At most one call/provider. Prefer accessible OA repositories for life/environment."""
-    terms = search_query_terms(response, topic)
+    terms = list(dict.fromkeys(facet_queries(topic,category)+search_query_terms(response, topic)))[:4]
+    if case_missing:
+        # Candidate names are hints only, obtained from actual source metadata.
+        # Prefer a known name to the broad report title; use original search
+        # terms when no such name exists. No raw source URLs are replayed.
+        leads=[" ".join(t.split())[:150] for t in case_targets
+               if isinstance(t,str) and t.strip() and not re.search(r"https?://|@|[<>\x00]",t)]
+        terms=list(dict.fromkeys(leads[:2]+terms))[:4]
     if not terms:
         return []
     # A real search query is generally more useful than a long Korean article title.
@@ -139,6 +148,7 @@ def discover_external_candidates(response, topic: str, category: str = "") -> li
             lists.append(candidates)
             print("External source discovery: " + json.dumps({
                 "provider": name, "candidates": len(candidates), "status": "completed",
+                "case_missing": bool(case_missing),
             }, ensure_ascii=False))
         except (EvidenceError, OSError, ValueError, TypeError, AttributeError) as exc:
             # The provider is optional; never replace the original retrieval gate.

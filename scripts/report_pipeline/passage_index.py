@@ -149,7 +149,7 @@ class PassageIndex:
             fragments = text.split(GAP.strip())
             result[key] = {
                 "title": doc["title"], "url": doc["url"], "publisher": doc.get("publisher", ""),
-                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "document_metadata": metadata,
+                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_metadata": metadata,
                 "partial_view": len(passages) != len(self.by_source[key]),
                 "extract_gap_count": len(fragments)-1,
                 "context_only_short_fragments": [f.strip() for f in fragments if 0 < len(f.strip()) < MIN_PASSAGE]
@@ -160,56 +160,194 @@ class PassageIndex:
         return result, shown
 
 
-def plan_schema() -> dict:
-    link = {"type": "object", "additionalProperties": False,
-            "properties": {"source_key": {"type": "string"}, "passage_id": {"type": "string"}},
-            "required": ["source_key", "passage_id"]}
-    field = {"type": "object", "additionalProperties": False,
-             "properties": {"focus": {"type": "string"},
-                            "anchors": {"type": "array", "items": link}},
-             "required": ["focus", "anchors"]}
-    return {"type": "object", "additionalProperties": False,
-            "properties": {"fields": {"type": "object", "additionalProperties": False,
-                                      "properties": {k: field for k in PLAN_FIELDS}, "required": list(PLAN_FIELDS)}},
-            "required": ["fields"]}
+PLAN_MIN_SOURCE_COVERAGE = 4
+PLAN_MIN_FIELDS = (len(PLAN_FIELDS)*4+4)//5  # ceil(80%): 10 of 12
+PLAN_REQUIRED_FIELDS = {"04", "quotation"}
 
+class PassageChoices:
+    """Request-local short IDs closed over exactly the passages shown.
+    Decode to the immutable original source key and passage ID solely in code.
+    """
+    def __init__(self, index: PassageIndex, packet: dict):
+        self.index=index
+        self.packet={}
+        self.lookup={}
+        self.defs={}
+        serial=0
+        for key,doc in packet.items():
+            aliases=[]
+            for pid,t in doc["passages"]:
+                p=index.resolve(key,pid)
+                if p.text!=t:raise ReviewResponseError("choice_original_mismatch",source_key=key)
+                serial+=1
+                alias=f"p{serial}"
+                self.lookup[alias]=(key,pid)
+                aliases.append([alias,t])
+            if not aliases:raise ReviewResponseError("choice_empty_source",source_key=key)
+            self.packet[key]={**doc,"passages":aliases}
+            self.defs[key+"_passages"]={"type":"string","enum":[a for a,_ in aliases]}
+        self.shown={pid for _,pid in self.lookup.values()}
 
-def validate_plan(plan, index: PassageIndex, shown: set[str]) -> dict:
-    fields = plan.get("fields") if isinstance(plan, dict) else None
-    if not isinstance(fields, dict) or set(fields) != set(PLAN_FIELDS):
-        raise ReviewResponseError("plan_field_coverage")
-    used = set()
-    for field, item in fields.items():
-        if (not isinstance(item, dict) or not isinstance(item.get("focus"), str)
-                or not item["focus"].strip() or len(item["focus"]) > 1200
-                or not isinstance(item.get("anchors"), list) or not 1 <= len(item["anchors"]) <= 8):
-            raise ReviewResponseError("plan_missing_focus_or_anchors", field)
-        field_keys = set()
-        seen = set()
-        for link in item["anchors"]:
-            if not isinstance(link, dict) or not isinstance(link.get("source_key"), str):
-                raise ReviewResponseError("plan_anchor_shape", field)
-            key = link["source_key"]
-            p = index.resolve(key, link.get("passage_id"), field=field, allowed_ids=shown)
-            if p.id in seen:
-                raise ReviewResponseError("plan_duplicate_anchor", field, key)
+    def options(self,keys=None):
+        refs=[{"$ref":"#/$defs/"+key+"_passages"} for key in self.packet
+              if keys is None or key in keys]
+        if not refs:raise ReviewResponseError("choice_no_allowed_source")
+        return refs[0] if len(refs)==1 else {"anyOf":refs}
+
+    def resolve(self,alias,field=""):
+        if not isinstance(alias,str) or alias not in self.lookup:
+            raise ReviewResponseError("unknown_passage_id",field)
+        key,pid=self.lookup[alias]
+        return self.index.resolve(key,pid,field=field,allowed_ids=self.shown)
+
+    def links(self,aliases,field=""):
+        if not isinstance(aliases,list) or not 1<=len(aliases)<=8:
+            raise ReviewResponseError("plan_missing_focus_or_anchors",field)
+        result=[];seen=set()
+        for alias in aliases:
+            p=self.resolve(alias,field)
+            if p.id in seen:continue
             seen.add(p.id)
-            field_keys.add(key)
-        if field == "04" and not has_case([index.documents[k] for k in field_keys]):
-            raise ReviewResponseError("plan_no_direct_case", field)
-        if field == "quotation" and len(field_keys) != 1:
-            raise ReviewResponseError("plan_quotation_source_count", field)
-        used.update(field_keys)
-    if used != set(index.documents):
+            result.append({"source_key":p.source_key,"passage_id":p.id})
+        return result
+
+def strict_object(properties):
+    return {"type":"object","additionalProperties":False,"properties":properties,"required":list(properties)}
+
+def plan_schema(choices: PassageChoices, fields=PLAN_FIELDS):
+    field={"focus":{"type":"string"},"passage_ids":{"type":"array","items":choices.options()}}
+    return {**strict_object({"fields":strict_object({k:strict_object(field) for k in fields})}),
+            "$defs":choices.defs}
+
+def validate_plan_field(field,item,index: PassageIndex,shown: set[str]):
+    if (not isinstance(item,dict) or not isinstance(item.get("focus"),str)
+            or not item["focus"].strip() or len(item["focus"])>1200
+            or not isinstance(item.get("anchors"),list) or not 1<=len(item["anchors"])<=8):
+        raise ReviewResponseError("plan_missing_focus_or_anchors",field)
+    field_keys=set();seen=set()
+    for link in item["anchors"]:
+        if not isinstance(link,dict):
+            raise ReviewResponseError("plan_anchor_shape",field)
+        key=link.get("source_key")
+        p=index.resolve(key,link.get("passage_id"),field=field,allowed_ids=shown)
+        if p.id in seen:raise ReviewResponseError("plan_duplicate_anchor",field)
+        seen.add(p.id);field_keys.add(key)
+    if field=="04" and not has_case([index.documents[k] for k in field_keys]):
+        raise ReviewResponseError("plan_no_direct_case",field)
+    if field=="quotation" and len(field_keys)!=1:
+        raise ReviewResponseError("plan_quotation_source_count",field)
+    return field_keys
+
+def plan_sources(fields):
+    return {link["source_key"] for item in fields.values() for link in item["anchors"]}
+
+def decode_plan_fields(value,choices: PassageChoices,fields=PLAN_FIELDS):
+    """Keep independently valid fields; return only invalid/missing field codes.
+    No default passage may be fabricated to fill a missing source/field.
+    """
+    rows=value.get("fields",{}) if isinstance(value,dict) else {}
+    if not isinstance(rows,dict):rows={}
+    good={};bad={}
+    for field in fields:
+        row=rows.get(field)
+        try:
+            if not isinstance(row,dict) or set(row)!={"focus","passage_ids"}:
+                raise ReviewResponseError("plan_field_shape",field)
+            item={"focus":row["focus"],"anchors":choices.links(row["passage_ids"],field)}
+            validate_plan_field(field,item,choices.index,choices.shown)
+            good[field]=item
+        except ReviewResponseError as exc:
+            bad[field]=exc.code
+    return good,bad
+
+def validate_plan(plan,index: PassageIndex,shown: set[str]) -> dict:
+    fields=plan.get("fields") if isinstance(plan,dict) else None
+    if not isinstance(fields,dict) or not set(fields)<=set(PLAN_FIELDS) or len(fields)<PLAN_MIN_FIELDS:
+        raise ReviewResponseError("plan_field_coverage")
+    if not PLAN_REQUIRED_FIELDS<=set(fields):
+        raise ReviewResponseError("plan_required_field_missing")
+    used=set()
+    for field,item in fields.items():
+        used.update(validate_plan_field(field,item,index,shown))
+    # Planning is not publication: the writer still receives all six verified
+    # originals and final claim/section verification still covers all six.
+    # Do not force a weak citation into an outline merely to fill a quota.
+    if len(used)<min(PLAN_MIN_SOURCE_COVERAGE,len(index.documents)):
         raise ReviewResponseError("plan_source_coverage")
     return plan
 
+def whole_choice_schema(choices: PassageChoices,report: dict):
+    fields=[s["id"] for s in report["sections"]]+["quotation"]
+    issue=strict_object({"field":{"type":"string"},"source_key":{"type":"string","enum":["",*choices.packet]},
+        "code":{"type":"string","enum":["unsupported_claim","wrong_number","wrong_source","overstated_causality",
+                  "translation_mismatch","missing_evidence","other"]},"detail":{"type":"string"}})
+    anchor=strict_object({"field":{"type":"string","enum":fields},"passage_id":choices.options()})
+    return {**strict_object({"passed":{"type":"boolean"},"issues":{"type":"array","items":issue},
+                            "anchors":{"type":"array","items":anchor}}),"$defs":choices.defs}
+
+def decode_whole_choices(value,choices: PassageChoices):
+    if not isinstance(value,dict) or type(value.get("passed")) is not bool or not isinstance(value.get("issues"),list):
+        raise ReviewResponseError("whole_result_shape")
+    # Preserve substantive rejections; never repair them into a pass.
+    if not value["passed"] or value["issues"]:return value
+    if not isinstance(value.get("anchors"),list):raise ReviewResponseError("whole_anchors_missing")
+    anchors=[];seen=set()
+    for row in value["anchors"]:
+        if not isinstance(row,dict) or set(row)!={"field","passage_id"} or not isinstance(row["field"],str):
+            raise ReviewResponseError("whole_anchor_shape")
+        p=choices.resolve(row["passage_id"],row["field"])
+        key=(row["field"],p.id)
+        if key in seen:continue
+        seen.add(key)
+        anchors.append({"field":row["field"],"source_key":p.source_key,"passage_id":p.id})
+    return {**value,"anchors":anchors}
+
+def claim_choice_schema(choices: PassageChoices,units):
+    # Keyed by exact code-owned claim IDs: no duplicate or omitted list rows;
+    # each claim is limited to the original sources already assigned to it.
+    fields={}
+    for unit in units:
+        options=choices.options(set(unit["source_keys"]))
+        fields[unit["id"]]=strict_object({
+            "kind":{"type":"string","enum":["fact","interpretation","hypothesis","nonclaim"]},
+            "supported":{"type":"boolean"},"issue":{"type":"string"},
+            "passage_ids":{"type":"array","items":options}})
+    return {**strict_object({"claims":strict_object(fields)}),"$defs":choices.defs}
+
+def decode_claim_choices(value,choices: PassageChoices,units):
+    rows=value.get("claims") if isinstance(value,dict) else None
+    if not isinstance(rows,dict) or set(rows)!={u["id"] for u in units}:
+        raise ReviewResponseError("claim_id_missing_or_extra")
+    resolved=[]
+    for u in units:
+        uid=u["id"];row=rows[uid]
+        if not isinstance(row,dict) or set(row)!={"kind","supported","issue","passage_ids"}:
+            raise ReviewResponseError("claim_result_shape",uid)
+        if not isinstance(row["passage_ids"],list):raise ReviewResponseError("claim_anchors_shape",uid)
+        if type(row["supported"]) is not bool or not isinstance(row["issue"],str):
+            raise ReviewResponseError("claim_result_shape",uid)
+        # Substantive unsupported claims must remain substantive failures.
+        if not row["supported"] or row["issue"]:
+            raise UnsupportedEvidenceError(f"주장 {uid} 미검증: {row['issue'][:300]}",code="claim_unsupported",field=uid)
+        links=[];seen=set()
+        for alias in row["passage_ids"]:
+            p=choices.resolve(alias,uid)
+            if p.source_key not in u["source_keys"]:
+                raise ReviewResponseError("claim_source_not_allowed",uid,p.source_key)
+            if p.id in seen:continue
+            seen.add(p.id)
+            # The verifier confirms the entire unit against the selected
+            # passages collectively. The code binds the actual unit text,
+            # not a substring copied back by the model.
+            links.append({"source_key":p.source_key,"assertion":u["text"],"passage_id":p.id})
+        resolved.append({"id":uid,"kind":row["kind"],"supported":row["supported"],"issue":row["issue"],"anchors":links})
+    return {"claims":resolved}
 
 def writer_packet(documents: list[dict]) -> dict:
     """Keep exact full extracted originals, trim non-evidence metadata and duplicate summaries."""
     return {f"source_{i}": {
         "url": doc["url"], "title": doc["title"], "publisher": doc.get("publisher", ""),
-        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "document_text": doc["document_text"],
+        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_text": doc["document_text"],
         "document_metadata": {k: v for k, v in doc.get("document_metadata", {}).items() if k in BIBLIOGRAPHY},
         "doi_check": {k: v for k, v in doc.get("doi_check", {}).items() if k in ("doi", "status")},
     } for i, doc in enumerate(documents, 1)}

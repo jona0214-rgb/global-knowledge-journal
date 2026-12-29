@@ -5,6 +5,8 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import inspect
+from .text_integrity import usable_text
+from .source_search_policy import language_counts
 import json
 import os
 from pathlib import Path
@@ -15,8 +17,11 @@ from .source_documents import SOURCE_KINDS, GAP, MAX_TEXT, normalized_text
 from .source_assessment import BIBLIOGRAPHY
 from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
+from .document_identity import metadata_records, publisher_proof, source_origins, make_record, valid_publisher_proof, verify_publisher_proof, body_publisher_is_explicit
 
-VERSION = 3
+from .case_reassessment import proof_valid
+
+VERSION = 8
 MAX_AGE = timedelta(days=3)
 MAX_ENTRIES = 72
 MAX_ATTEMPT_HISTORY = 144
@@ -65,7 +70,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py", "case_reassessment.py", "case_specificity.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -76,7 +81,7 @@ def safe_label(value, default="unknown"):
 
 
 def safe_text(value, limit=500):
-    return value if isinstance(value, str) and 0 < len(value) <= limit and not any(c in value for c in "\r\n\x00") else ""
+    return value if usable_text(value) and 0 < len(value) <= limit else ""
 
 
 def identity_digest(doc):
@@ -84,12 +89,14 @@ def identity_digest(doc):
     meta = doc.get("document_metadata", {})
     doi = doc.get("doi_check", {})
     actual = (meta.get("citation_title", []) + doi.get("title", []) + meta.get("dc.title", [])
-              + meta.get("og:title", []) + meta.get("pdf_title", []) + meta.get("page_title", []))
+              + meta.get("og:title", []) + meta.get("pdf_title", []) + meta.get("page_title", []) + meta.get("identity_heading", []))
     # Without an identifiable source title, requalification is required.
     if not any(safe_text(x) for x in actual):
         return ""
-    identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY}
+    identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY or k in {"application-name","html_language","original_encoding"}}
     return sha(json_bytes({"metadata": identity, "doi": {k: doi.get(k) for k in ("doi", "status", "title", "journal", "publisher")},
+                           "identity_records":metadata_records(doc),"identity_heading":meta.get("identity_heading",[]),
+                           "official_identity_evidence":meta.get("official_identity_evidence",{}),
                            "document_url": public_url(doc.get("document_url"))}))
 
 
@@ -119,18 +126,29 @@ def cache_entry_result(doc, now, run_id, attempt):
         return None, "document_digest_mismatch"
     if not valid_anchor(doc, start, end, anchor):
         return None, "invalid_anchor"
+    if not proof_valid(doc.get("case_review_proof",{}),doc.get("kind"),doc.get("case_evidence",empty_case()),text,publisher_identity=doc.get("publisher_identity"),metadata=doc.get("document_metadata",{})):
+        return None,"invalid_case_review_proof"
     if doc.get("kind") not in SOURCE_KINDS or not valid_case(doc.get("case_evidence", empty_case()), doc.get("kind")):
         return None, "invalid_kind_or_case"
     if not safe_text(doc.get("title")) or not safe_text(doc.get("publisher")):
         return None, "invalid_title_or_publisher"
     if doi.get("status") not in {"no_doi_found", "crossref_no_linked_adverse_update"}:
         return None, "invalid_doi_status"
-    entry = {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],
+    proof=doc.get("publisher_identity")
+    if proof is None:
+        # Compatibility for pre-qualified in-memory test/data adapters. Never
+        # accept a publisher without independently verifiable metadata/body.
+        proof,error=publisher_proof(doc)
+        if not proof and not error and body_publisher_is_explicit(doc["publisher"],text):
+            proof=make_record(doc["publisher"],"publisher","body_publisher_passage")
+    if not verify_publisher_proof(doc,proof,doc["publisher"]):
+        return None,"invalid_publisher_identity"
+    entry = {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],"publisher_identity":proof,
             "kind": doc["kind"], "case_evidence": doc.get("case_evidence", empty_case()), "doi": doi.get("doi", ""), "doi_status": doi["status"],
             "document_sha256": doc["document_sha256"], "identity_sha256": identity,
             "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
             "qualified_at": now.isoformat(), "qualified_run_id": run_id, "qualified_attempt": attempt,
-            "selected": False}
+            "selected": False,"case_review_proof":doc.get("case_review_proof",{})}
     if not validate_entry(entry, now):
         return None, "invalid_entry_metadata"
     return entry, "stored_" + ("normalized" if url_reason in {"tracking_removed","selector_and_tracking"}
@@ -147,7 +165,7 @@ def validate_entry(row, now, *, allow_expired=False):
     """Only allow exact metadata schema, bounded sizes, and recent records."""
     expected = {"url", "document_url", "title", "publisher", "kind", "doi", "doi_status", "document_sha256",
                 "identity_sha256", "anchor_sha256", "anchor_start", "anchor_end", "qualified_at",
-                "qualified_run_id", "qualified_attempt", "selected", "case_evidence"}
+                "qualified_run_id", "qualified_attempt", "selected", "case_evidence", "publisher_identity", "case_review_proof"}
     if not isinstance(row, dict) or set(row) != expected:
         return False
     at = timestamp(row["qualified_at"], now)
@@ -156,6 +174,8 @@ def validate_entry(row, now, *, allow_expired=False):
             and public_url(row["document_url"]) == row["document_url"] and bool(row["document_url"])
             and bool(safe_text(row["title"])) and bool(safe_text(row["publisher"])) and row["kind"] in SOURCE_KINDS
             and valid_case(row["case_evidence"], row["kind"])
+            and proof_valid(row["case_review_proof"],row["kind"],row["case_evidence"],publisher_identity=row["publisher_identity"])
+            and valid_publisher_proof(row["publisher_identity"],row["publisher"])
             and isinstance(doi, str) and (doi == "" or re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi) is not None)
             and row["doi_status"] == ("crossref_no_linked_adverse_update" if doi else "no_doi_found")
             and all(isinstance(row[k], str) and HEX.fullmatch(row[k]) for k in ("document_sha256", "identity_sha256", "anchor_sha256"))
@@ -169,18 +189,22 @@ def validate_entry(row, now, *, allow_expired=False):
 def reuse_entry(entry, fresh):
     """Restore prior classification only after an independent fresh retrieval."""
     doi = fresh.get("doi_check", {})
-    if (public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
+    if (fresh.get("title") != entry["title"]
+            or public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
             or doi.get("status") != entry["doi_status"] or str(doi.get("doi", "")).casefold() != entry["doi"].casefold()
             or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
             or identity_digest(fresh) != entry["identity_sha256"]
-            or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])):
+            or not verify_publisher_proof(fresh,entry["publisher_identity"],entry["publisher"])
+            or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])
+            or not proof_valid(entry.get("case_review_proof",{}),entry["kind"],entry["case_evidence"],fresh.get("document_text",""),publisher_identity=entry["publisher_identity"],metadata=fresh.get("document_metadata",{}))):
         return None
     # New retrieval timestamp and actual current original remain attached.
     # Never reuse search text or ascribe facts to the cached classification.
     return {**fresh, "title": entry["title"], "publisher": entry["publisher"], "kind": entry["kind"], "case_evidence": entry["case_evidence"],
             "scope": "Previously qualified for this exact topic; original and identity freshly revalidated.",
+            "publisher_identity":entry["publisher_identity"],"source_origins":source_origins(fresh),
             "anchor_sha256": entry["anchor_sha256"], "qualification_anchor_start": entry["anchor_start"],
-            "qualification_anchor_end": entry["anchor_end"]}
+            "qualification_anchor_end": entry["anchor_end"],"case_review_proof":entry.get("case_review_proof",{})}
 
 
 def load_pair(directory: Path, now, *, require_receipt=True):
@@ -222,8 +246,9 @@ def load_pair(directory: Path, now, *, require_receipt=True):
 
 
 class SourceRecovery:
-    def __init__(self, root: Path, report_date: str, topic: dict, policy: str, run_id: int, attempt: int, now=None):
+    def __init__(self, root: Path, report_date: str, topic: dict, policy: str, run_id: int, attempt: int, now=None, *, strict_cases=False):
         self.root, self.now = root, now or utcnow
+        self.strict_cases=strict_cases
         self.context = {"schema_version": VERSION, "report_date": report_date, "topic_key": key_for_topic(topic),
                         "policy_sha256": policy, "run_id": run_id, "run_attempt": attempt}
         self.entries = {}
@@ -233,6 +258,7 @@ class SourceRecovery:
         self.sources_valid = set()
         self.direct_valid = set()
         self.case_current = {}
+        self.selected_language_groups = {}
         self.phase = "source_pending"
         self.attempt_number = 0
         self.revalidation_count = 0
@@ -257,7 +283,7 @@ class SourceRecovery:
                 raise ValueError("checkpoint outside runner temp")
             if os.getenv("GITHUB_REF") != "refs/heads/main" or os.getenv("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}:
                 raise ValueError("checkpoint disabled for non-main or untrusted event")
-            return cls(root, today, topic, policy, int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
+            return cls(root, today, topic, policy, int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]),strict_cases=True)
         except (OSError, ValueError, KeyError) as exc:
             print("Source cache initialization skipped: " + type(exc).__name__)
             return None
@@ -325,6 +351,8 @@ class SourceRecovery:
         return {"restored_candidates": self.restored_count, "revalidated": self.revalidation_count,
                 "reused": self.reused_count, "changed": self.changed_count, "unavailable": self.unavailable_count,
                 "qualified_current": len(self.sources_valid),
+                "qualified_original_language_groups": language_counts(self.case_current.values()),
+                "selected_original_language_groups": self.selected_language_groups,
                 "direct_case_current": sum(d.get("case_evidence", {}).get("role") == "firsthand" for d in self.case_current.values()),
                 "secondary_case_current": sum(d.get("case_evidence", {}).get("role") == "secondary" for d in self.case_current.values()),
                 "case_grade": ("A" if len(self.direct_valid)==1 else "B") if self.direct_valid else "",
@@ -335,9 +363,14 @@ class SourceRecovery:
                 "attempted_with_public_url": sum("url" in row for row in self.attempts.values()),
                 "attempted_hash_only": sum("url_sha256" in row for row in self.attempts.values())}
 
+    def concrete_case_record(self,doc):
+        return proof_valid(doc.get("case_review_proof",{}),doc.get("kind"),doc.get("case_evidence",{}),
+                           doc.get("document_text"),require_specific=self.strict_cases,publisher_identity=doc.get("publisher_identity"),
+                           metadata=doc.get("document_metadata") if doc.get("document_text") is not None else None)
+
     def candidates(self):
         # Retain all qualified candidates, but revalidate selected originals and direct candidates first.
-        rows = [row for row in self.entries.values() if validate_entry(row, self.now())]
+        rows = [row for row in self.entries.values() if validate_entry(row, self.now()) and self.concrete_case_record(row)]
         return sorted(rows, key=lambda r: (not r["selected"], r["case_evidence"]["role"] == "context", r["url"]))[:12]
 
     def record_attempt(self, url, status, reason="", route=""):
@@ -365,6 +398,9 @@ class SourceRecovery:
 
     def record_qualified(self, docs):
         for doc in docs:
+            if not self.concrete_case_record(doc):
+                self.registration[attempt_key(doc.get("url"))]="case_specificity_unverified"
+                continue
             entry, reason = cache_entry_result(doc, self.now(), self.context["run_id"], self.context["run_attempt"])
             self.registration[attempt_key(doc.get("url"))] = reason
             self.sources_valid.add(doc["url"])
@@ -383,6 +419,7 @@ class SourceRecovery:
         self.revalidation_count += 1
         url = entry["url"]
         restored = reuse_entry(entry, fresh) if fresh else None
+        if restored and not self.concrete_case_record(restored):restored=None
         if restored:
             self.reused_count += 1
             self.sources_valid.add(url)
@@ -411,6 +448,7 @@ class SourceRecovery:
         urls = {public_url(d["url"]) for d in selected}
         for entry in self.entries.values():
             entry["selected"] = entry["url"] in urls
+        self.selected_language_groups = language_counts(selected)
         self.phase = "source_ready"
         self.persist()
 

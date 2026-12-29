@@ -64,3 +64,15 @@ savings. Real retry diagnostics should report qualified vs cache-eligible vs
 registered, and actual savings only after a subsequent run successfully reuses
 matched originals. Target: 100% cache-eligible qualified originals registered;
 zero unsafe URL values persisted; no unverified reuse.
+
+## Follow-up schema v4
+
+The URL policy is unchanged. The source cache now retains the minimal verified publisher identity record and includes source-owned identity/attribution records and title-heading evidence in its revalidation digest. v3 artifacts are rejected as incompatible. No raw site chrome or contact details are persisted.
+
+## Follow-up schema v5
+
+Strict original encoding/title verification rejects replacement characters, even
+if prior qualification accepted them. The verified public Suncheon government
+press-release path requires the complete `mode=view` plus numeric `seq` selector
+pair. Other unknown/sensitive query keys remain hash-only. Schema v4 checkpoints
+must be acquired/requalified under v5; no historical output is changed.
