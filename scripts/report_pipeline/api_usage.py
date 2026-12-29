@@ -43,6 +43,7 @@ class UsageLedger:
     def reset(self):
         self.entries = []
         self.ids = set()
+        self.source_recovery = None
 
     def response(self, operation_name, response, seconds):
         response_id = get_value(response, "id")
@@ -132,6 +133,7 @@ class UsageLedger:
                     "responses": measured["responses"], "target_input_per_response": target}
         return {"version": 1, "totals": total, "stages": {key: self.aggregate(v) for key, v in sorted(groups.items())},
                 "new_verification_stages": extra, "comparable_stages": comparable,
+                "source_recovery": self.source_recovery,
                 "comparison": {
                     "legacy_logged_mean": compare(total["total_tokens"], mean) if self.entries else None,
                     "legacy_20261228_comparable": compare(comparable["total_tokens"], previous["total_tokens"])

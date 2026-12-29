@@ -299,7 +299,8 @@ def unique_documents(documents: list[dict]) -> list[dict]:
     return selected
 
 
-def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True) -> list[dict]:
+def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
+                        outcomes: list[dict] | None = None) -> list[dict]:
     def safely_fetch(candidate):
         try:
             return retrieve_document(candidate), None
@@ -311,7 +312,10 @@ def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True)
     failures = Counter()
     fetched = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for doc, failure in pool.map(safely_fetch, candidates[:12]):
+        for candidate, (doc, failure) in zip(candidates[:12], pool.map(safely_fetch, candidates[:12]), strict=True):
+            if outcomes is not None:
+                outcomes.append({"url": candidate["url"], "status": "unavailable" if failure else "read",
+                                 "reason": failure or ""})
             if failure:
                 failures[failure] += 1
             elif doc:
@@ -369,8 +373,10 @@ def select_verified_documents(documents: list[dict], assessment: dict, *, requir
         if (kind not in SOURCE_KINDS or not publisher or not scope or len(anchor) < 45
                 or GAP.strip() in anchor or anchor not in doc["document_text"]):
             continue
+        anchor_start = doc["document_text"].find(anchor)
         selected.append({**{k: v for k, v in doc.items() if k != "summary"}, "kind": kind, "publisher": publisher, "scope": scope,
-                         "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest()})
+                         "anchor_sha256": hashlib.sha256(anchor.encode()).hexdigest(),
+                         "qualification_anchor_start": anchor_start, "qualification_anchor_end": anchor_start + len(anchor)})
         seen.add(index)
     return finalize_verified_documents(selected) if require_complete else selected
 

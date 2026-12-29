@@ -1,0 +1,437 @@
+"""Short-lived, metadata-only cross-run source checkpoint (never original text)."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+import hashlib
+import inspect
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+from .json_store import save_json_atomic
+from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS, GAP, MAX_TEXT, normalized_text
+from .source_assessment import BIBLIOGRAPHY
+from .source_evidence import canonical_url
+
+VERSION = 1
+MAX_AGE = timedelta(days=3)
+MAX_ENTRIES = 72
+MAX_ATTEMPT_HISTORY = 144
+MAX_FILE_BYTES = 256*1024
+REGISTRY = "source_registry.json"
+STATE = "recovery_state.json"
+FILES = {REGISTRY, STATE}
+HEX = re.compile(r"^[0-9a-f]{64}$")
+SAFE_LABEL = re.compile(r"^[A-Za-z0-9_. :/-]{1,100}$")
+STATUS = {"attempted", "read", "unavailable", "not_qualified", "qualified", "reused", "changed"}
+PHASES = {"source_pending", "source_ready", "evidence_plan", "writing", "structure", "repair", "review", "render", "rendered", "failed"}
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+def timestamp(value, now):
+    try:
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None or parsed > now + timedelta(minutes=5):
+            return None
+        return parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def sha(data):
+    if isinstance(data, str):
+        data = data.encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def key_for_topic(topic: dict):
+    fields = {k: str(topic.get(k, "")).strip() for k in ("topic", "main_category", "mid_category", "sub_category")}
+    if not fields["topic"]:
+        fields["topic"] = str(topic.get("title", "")).strip()
+    return sha(json_bytes(fields))
+
+
+def policy_fingerprint(*callables):
+    """Track the qualification policy, not unrelated writer changes."""
+    here = Path(__file__).parent
+    pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py"):
+        pieces.append(sha((here / filename).read_bytes()))
+    pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
+    return sha(json_bytes(pieces))
+
+
+def safe_label(value, default="unknown"):
+    return value if isinstance(value, str) and SAFE_LABEL.fullmatch(value) else default
+
+
+def public_url(value):
+    """Do not persist credentialed/signed or unusually long candidate URLs."""
+    if not isinstance(value, str) or len(value) > 1500:
+        return ""
+    url = canonical_url(value)
+    if not url or urlsplit(url).scheme != "https":
+        return ""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    try:
+        if parts.port not in (None, 443):
+            return ""
+        try:
+            if not ipaddress.ip_address(host).is_global:
+                return ""
+        except ValueError:
+            if "." not in host or host.endswith((".local", ".localhost", ".internal")):
+                return ""
+    except ValueError:
+        return ""
+    # Queries can contain signed download URLs, personal identifiers or keys.
+    # Only cache clean public URLs; current live research is unchanged.
+    if parts.query:
+        return ""
+    return url
+
+
+def safe_text(value, limit=500):
+    return value if isinstance(value, str) and 0 < len(value) <= limit and not any(c in value for c in "\r\n\x00") else ""
+
+
+def identity_digest(doc):
+    """Current publisher-supplied bibliographic identity, no raw metadata in cache."""
+    meta = doc.get("document_metadata", {})
+    doi = doc.get("doi_check", {})
+    actual = (meta.get("citation_title", []) + doi.get("title", []) + meta.get("dc.title", [])
+              + meta.get("og:title", []) + meta.get("pdf_title", []) + meta.get("page_title", []))
+    # Without an identifiable source title, requalification is required.
+    if not any(safe_text(x) for x in actual):
+        return ""
+    identity = {k: v for k, v in meta.items() if k in BIBLIOGRAPHY}
+    return sha(json_bytes({"metadata": identity, "doi": {k: doi.get(k) for k in ("doi", "status", "title", "journal", "publisher")},
+                           "document_url": public_url(doc.get("document_url"))}))
+
+
+def valid_anchor(doc, start, end, digest):
+    text = doc.get("document_text", "")
+    return (isinstance(text, str) and type(start) is int and type(end) is int
+            and 0 <= start < end <= len(text) and 45 <= end-start <= 240 and isinstance(digest, str)
+            and HEX.fullmatch(digest) is not None and GAP.strip() not in text[start:end]
+            and sha(text[start:end]) == digest)
+
+
+def make_entry(doc, now, run_id, attempt):
+    url, final = public_url(doc.get("url")), public_url(doc.get("document_url"))
+    identity = identity_digest(doc)
+    text = doc.get("document_text")
+    doi = doc.get("doi_check", {})
+    start, end, anchor = doc.get("qualification_anchor_start"), doc.get("qualification_anchor_end"), doc.get("anchor_sha256")
+    if (not url or not final or not identity or not isinstance(text, str) or sha(text) != doc.get("document_sha256")
+            or not valid_anchor(doc, start, end, anchor) or doc.get("kind") not in SOURCE_KINDS
+            or not safe_text(doc.get("title")) or not safe_text(doc.get("publisher"))
+            or doi.get("status") not in {"no_doi_found", "crossref_no_linked_adverse_update"}):
+        return None
+    return {"url": url, "document_url": final, "title": doc["title"], "publisher": doc["publisher"],
+            "kind": doc["kind"], "doi": doi.get("doi", ""), "doi_status": doi["status"],
+            "document_sha256": doc["document_sha256"], "identity_sha256": identity,
+            "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
+            "qualified_at": now.isoformat(), "qualified_run_id": run_id, "qualified_attempt": attempt,
+            "selected": False}
+
+
+def validate_entry(row, now, *, allow_expired=False):
+    """Only allow exact metadata schema, bounded sizes, and recent records."""
+    expected = {"url", "document_url", "title", "publisher", "kind", "doi", "doi_status", "document_sha256",
+                "identity_sha256", "anchor_sha256", "anchor_start", "anchor_end", "qualified_at",
+                "qualified_run_id", "qualified_attempt", "selected"}
+    if not isinstance(row, dict) or set(row) != expected:
+        return False
+    at = timestamp(row["qualified_at"], now)
+    doi = row["doi"]
+    return (bool(at) and (allow_expired or now-at <= MAX_AGE) and public_url(row["url"]) == row["url"] and bool(row["url"])
+            and public_url(row["document_url"]) == row["document_url"] and bool(row["document_url"])
+            and bool(safe_text(row["title"])) and bool(safe_text(row["publisher"])) and row["kind"] in SOURCE_KINDS
+            and isinstance(doi, str) and (doi == "" or re.fullmatch(r"10\.\d{4,9}/\S{1,200}", doi) is not None)
+            and row["doi_status"] == ("crossref_no_linked_adverse_update" if doi else "no_doi_found")
+            and all(isinstance(row[k], str) and HEX.fullmatch(row[k]) for k in ("document_sha256", "identity_sha256", "anchor_sha256"))
+            and type(row["anchor_start"]) is int and type(row["anchor_end"]) is int
+            and 0 <= row["anchor_start"] < row["anchor_end"] <= MAX_TEXT and 45 <= row["anchor_end"]-row["anchor_start"] <= 240
+            and type(row["qualified_run_id"]) is int and row["qualified_run_id"] > 0
+            and type(row["qualified_attempt"]) is int and row["qualified_attempt"] > 0
+            and type(row["selected"]) is bool)
+
+
+def reuse_entry(entry, fresh):
+    """Restore prior classification only after an independent fresh retrieval."""
+    doi = fresh.get("doi_check", {})
+    if (public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
+            or doi.get("status") != entry["doi_status"] or str(doi.get("doi", "")).casefold() != entry["doi"].casefold()
+            or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
+            or identity_digest(fresh) != entry["identity_sha256"]
+            or not valid_anchor(fresh, entry["anchor_start"], entry["anchor_end"], entry["anchor_sha256"])):
+        return None
+    # New retrieval timestamp and actual current original remain attached.
+    # Never reuse search text or ascribe facts to the cached classification.
+    return {**fresh, "title": entry["title"], "publisher": entry["publisher"], "kind": entry["kind"],
+            "scope": "Previously qualified for this exact topic; original and identity freshly revalidated.",
+            "anchor_sha256": entry["anchor_sha256"], "qualification_anchor_start": entry["anchor_start"],
+            "qualification_anchor_end": entry["anchor_end"]}
+
+
+def load_pair(directory: Path, now, *, require_receipt=True):
+    """Restore only an exact bounded two-file pair and trusted downloader receipt."""
+    try:
+        paths = [directory / REGISTRY, directory / STATE]
+        if any(p.is_symlink() or not p.is_file() or p.stat().st_size > MAX_FILE_BYTES for p in paths):
+            return None
+        raw, raw_state = (p.read_bytes() for p in paths)
+        registry, state = json.loads(raw), json.loads(raw_state)
+        if not isinstance(registry, dict) or not isinstance(state, dict):
+            return None
+        keys = ("schema_version", "report_date", "topic_key", "policy_sha256", "run_id", "run_attempt")
+        if any(registry.get(k) != state.get(k) or registry.get(k) is None for k in keys):
+            return None
+        if registry["schema_version"] != VERSION or state.get("registry_sha256") != sha(raw):
+            return None
+        if require_receipt:
+            receipt_path = directory / "trusted_artifact.json"
+            if receipt_path.is_symlink() or receipt_path.stat().st_size > 4096:
+                return None
+            receipt = json.loads(receipt_path.read_bytes())
+            if (receipt.get("run_id") != registry["run_id"] or receipt.get("run_attempt") != registry["run_attempt"]
+                    or not HEX.fullmatch(receipt.get("archive_sha256", ""))
+                    or receipt.get("registry_sha256") != sha(raw) or receipt.get("state_sha256") != sha(raw_state)):
+                return None
+        created = timestamp(state.get("updated_at"), now)
+        if not created or now-created > MAX_AGE:
+            return None
+        entries = registry.get("entries")
+        if not isinstance(entries, list) or len(entries) > MAX_ENTRIES:
+            return None
+        if not all(validate_entry(row, now, allow_expired=True) for row in entries):
+            return None
+        registry["entries"] = [row for row in entries if validate_entry(row, now)]
+        return registry, state
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+class SourceRecovery:
+    def __init__(self, root: Path, report_date: str, topic: dict, policy: str, run_id: int, attempt: int, now=None):
+        self.root, self.now = root, now or utcnow
+        self.context = {"schema_version": VERSION, "report_date": report_date, "topic_key": key_for_topic(topic),
+                        "policy_sha256": policy, "run_id": run_id, "run_attempt": attempt}
+        self.entries = {}
+        self.attempts = {}
+        self.history = []
+        self.sources_valid = set()
+        self.direct_valid = set()
+        self.phase = "source_pending"
+        self.attempt_number = 0
+        self.revalidation_count = 0
+        self.reused_count = 0
+        self.changed_count = 0
+        self.unavailable_count = 0
+        self.usage_by_attempt = {}
+        self.previous_run_ids = []
+        self.restore()
+        self.restored_count = len(self.entries)
+        self.persist()
+
+    @classmethod
+    def from_env(cls, today, topic, policy):
+        raw = os.getenv("REPORT_SOURCE_RECOVERY_DIR")
+        if not raw:
+            return None
+        try:
+            root = Path(raw).resolve()
+            temp = Path(os.environ["RUNNER_TEMP"]).resolve()
+            if not root.is_relative_to(temp) or root == temp:
+                raise ValueError("checkpoint outside runner temp")
+            if os.getenv("GITHUB_REF") != "refs/heads/main" or os.getenv("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}:
+                raise ValueError("checkpoint disabled for non-main or untrusted event")
+            return cls(root, today, topic, policy, int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
+        except (OSError, ValueError, KeyError) as exc:
+            print("Source cache initialization skipped: " + type(exc).__name__)
+            return None
+
+    def restore(self):
+        inbox = self.root / "restore"
+        pairs = []
+        for folder in sorted(inbox.glob("run-*"))[:20]:
+            if folder.is_symlink() or not folder.is_dir():
+                continue
+            pair = load_pair(folder, self.now())
+            if not pair:
+                continue
+            registry, state = pair
+            if any(registry.get(k) != self.context[k] for k in ("report_date", "topic_key", "policy_sha256")):
+                continue
+            # Newer complete snapshot wins, not a union which could resurrect removed entries.
+            pairs.append((timestamp(state["updated_at"], self.now()), registry, state))
+        if pairs:
+            # Merge chronologically: explicit newer invalidations win, and a new
+            # independent run that never saw an older registry cannot erase it.
+            # All merged entries still require fresh original/identity/anchor validation.
+            for _, registry, state in sorted(pairs, key=lambda p: (p[0], p[1]["run_id"], p[1]["run_attempt"])):
+                previous = state.get("previous_run_ids", [])
+                previous = [x for x in previous if type(x) is int and x > 0] if isinstance(previous, list) else []
+                self.previous_run_ids = list(dict.fromkeys(self.previous_run_ids+previous+[registry["run_id"]]))[-20:]
+                previous_attempts = state.get("attempted", [])
+                if isinstance(previous_attempts, list):
+                    for row in previous_attempts[-MAX_ATTEMPT_HISTORY:]:
+                        if isinstance(row, dict):
+                            url = public_url(row.get("url"))
+                            if url and row.get("status") in STATUS:
+                                status = row["status"]
+                                self.attempts[url] = {"url": url, "status": status,
+                                    "reason": safe_label(row.get("reason")), "route": safe_label(row.get("route"))}
+                                if status in {"changed", "unavailable", "not_qualified"}:
+                                    self.entries.pop(url, None)
+                # An entry explicitly qualified in this snapshot supersedes its earlier invalidation.
+                self.entries.update({row["url"]: row for row in registry["entries"]})
+                prior = state.get("usage_by_attempt", {})
+                if isinstance(prior, dict):
+                    for attempt_key, counters in list(prior.items())[-30:]:
+                        if (isinstance(attempt_key, str) and re.fullmatch(r"\d+:\d+", attempt_key)
+                                and isinstance(counters, dict)):
+                            cleaned = {k: counters[k] for k in ("input_tokens", "output_tokens", "total_tokens", "requests")
+                                       if type(counters.get(k)) is int and 0 <= counters[k] <= 100_000_000}
+                            if len(cleaned) == 4:
+                                cleaned["complete_response_usage"] = counters.get("complete_response_usage") is True
+                                self.usage_by_attempt[attempt_key] = cleaned
+            self.attempts = dict(list(self.attempts.items())[-MAX_ATTEMPT_HISTORY:])
+            self.usage_by_attempt = dict(list(self.usage_by_attempt.items())[-30:])
+        print("Source cache restore: " + json.dumps({"matched": bool(pairs), "stored_qualified": len(self.entries),
+                                                     "prior_runs": len(self.previous_run_ids)}))
+
+    def metrics(self):
+        return {"restored_candidates": self.restored_count, "revalidated": self.revalidation_count,
+                "reused": self.reused_count, "changed": self.changed_count, "unavailable": self.unavailable_count,
+                "qualified_current": len(self.sources_valid), "direct_case_current": len(self.direct_valid),
+                "hosted_search_rounds": sum(row["route"] == "hosted_search" for row in self.history),
+                "stored_qualified": len(self.entries)}
+
+    def candidates(self):
+        # Retain all qualified candidates, but revalidate selected originals and direct candidates first.
+        rows = [row for row in self.entries.values() if validate_entry(row, self.now())]
+        return sorted(rows, key=lambda r: (not r["selected"], r["kind"] not in DIRECT_SOURCE_KINDS, r["url"]))[:12]
+
+    def record_attempt(self, url, status, reason="", route=""):
+        url = public_url(url)
+        if url and status in STATUS:
+            self.attempts[url] = {"url": url, "status": status, "reason": safe_label(reason), "route": safe_label(route)}
+            if len(self.attempts) > MAX_ATTEMPT_HISTORY:
+                del self.attempts[next(iter(self.attempts))]
+
+    def record_route(self, route, round_index, candidates):
+        self.history.append({"route": safe_label(route), "round": round_index, "candidate_count": candidates})
+        self.persist()
+
+    def record_qualified(self, docs):
+        for doc in docs:
+            entry = make_entry(doc, self.now(), self.context["run_id"], self.context["run_attempt"])
+            self.sources_valid.add(doc["url"])
+            if doc["kind"] in DIRECT_SOURCE_KINDS:
+                self.direct_valid.add(doc["url"])
+            self.record_attempt(doc["url"], "qualified", route="source_assessment")
+            if entry:
+                self.entries[entry["url"]] = entry
+        self.persist()
+
+    def revalidated(self, entry, fresh):
+        self.revalidation_count += 1
+        url = entry["url"]
+        restored = reuse_entry(entry, fresh) if fresh else None
+        if restored:
+            self.reused_count += 1
+            self.sources_valid.add(url)
+            if entry["kind"] in DIRECT_SOURCE_KINDS:
+                self.direct_valid.add(url)
+            self.record_attempt(url, "reused", route="cache")
+            return restored
+        # Invalidate the old classification; if content changed, send fresh document
+        # to the normal qualification gate, not straight to writing.
+        self.entries.pop(url, None)
+        self.sources_valid.discard(url)
+        self.direct_valid.discard(url)
+        self.changed_count += int(fresh is not None)
+        self.unavailable_count += int(fresh is None)
+        self.record_attempt(url, "changed" if fresh else "unavailable", route="cache")
+        return None
+
+    def sync_qualified(self, qualified):
+        self.sources_valid = {d["url"] for d in qualified}
+        self.direct_valid = {d["url"] for d in qualified if d["kind"] in DIRECT_SOURCE_KINDS}
+
+    def select(self, selected):
+        # selected is the actual final set, not merely the previously stored set.
+        urls = {public_url(d["url"]) for d in selected}
+        for entry in self.entries.values():
+            entry["selected"] = entry["url"] in urls
+        self.phase = "source_ready"
+        self.persist()
+
+    def set_phase(self, phase, attempt_number=None):
+        if phase not in PHASES:
+            raise ValueError("bad recovery phase")
+        self.phase = phase
+        if attempt_number is not None:
+            self.attempt_number = attempt_number
+        self.persist()
+
+    def finish(self, *, error=None, usage=None):
+        failed_stage = self.phase if error else ""
+        if error:
+            self.phase = "failed"
+        self.persist(failed_stage=failed_stage, error_type=type(error).__name__ if error else "",
+                     error_code=safe_label(getattr(error, "code", "")) if error else "", usage=usage)
+
+    def persist(self, *, failed_stage="", error_type="", error_code="", usage=None):
+        """Atomic individual files + linked digest; mismatched pair rejected next run."""
+        now = self.now()
+        entries = [e for e in self.entries.values() if validate_entry(e, now)]
+        entries.sort(key=lambda e: (not e["selected"], e["kind"] not in DIRECT_SOURCE_KINDS, e["url"]))
+        entries = entries[:MAX_ENTRIES]
+        self.entries = {e["url"]: e for e in entries}
+        registry = {**self.context, "entries": entries}
+        output = self.root / "upload"
+        try:
+            save_json_atomic(output / REGISTRY, registry)
+            registry_bytes = (output / REGISTRY).read_bytes()
+            current = {k: usage.get(k, 0) for k in ("input_tokens","output_tokens","total_tokens","requests")} if usage is not None else {}
+            if usage is not None:
+                current["complete_response_usage"] = usage.get("complete_response_usage") is True
+                attempt_key = f"{self.context['run_id']}:{self.context['run_attempt']}"
+                self.usage_by_attempt[attempt_key] = current
+            usage_by_attempt = dict(list(self.usage_by_attempt.items())[-30:])
+            cumulative = {k: sum(v.get(k, 0) for v in usage_by_attempt.values())
+                          for k in ("input_tokens","output_tokens","total_tokens","requests")}
+            state = {**self.context, "updated_at": now.isoformat(), "registry_sha256": sha(registry_bytes),
+                     "phase": self.phase, "failed_stage": failed_stage, "error_type": safe_label(error_type),
+                     "error_code": safe_label(error_code), "attempt_number": self.attempt_number,
+                     "missing_sources": max(0, 6-len(self.sources_valid)), "missing_direct": not bool(self.direct_valid),
+                     "attempted": list(self.attempts.values())[-MAX_ATTEMPT_HISTORY:], "search_routes": self.history[-8:],
+                     "previous_run_ids": self.previous_run_ids, "current_usage": current, "cumulative_usage": cumulative,
+                     "usage_by_attempt": usage_by_attempt,
+                     "usage_note": "Recorded API responses from restored checkpoints only; older or unavailable attempts may be missing.",
+                     "cache": self.metrics()}
+            save_json_atomic(output / STATE, state)
+            if (output/REGISTRY).stat().st_size > MAX_FILE_BYTES or (output/STATE).stat().st_size > MAX_FILE_BYTES:
+                raise OSError("checkpoint too large")
+        except (OSError, ValueError) as exc:
+            # Checkpoint failure must not accept unverified evidence or block valid fresh generation.
+            print("Source cache checkpoint failed: " + type(exc).__name__)
+            for name in FILES:
+                try:
+                    (output/name).unlink(missing_ok=True)
+                except OSError:
+                    pass

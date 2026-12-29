@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 75
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: daily-global-knowledge-report-generation
       cancel-in-progress: false
@@ -151,6 +152,17 @@ jobs:
       - name: Install Playwright browser
         run: python -m playwright install chromium
 
+      - name: Restore trusted source recovery checkpoint
+        if: env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          export REPORT_SOURCE_RECOVERY_DIR="$RUNNER_TEMP/journal-source-recovery"
+          echo "REPORT_SOURCE_RECOVERY_DIR=$REPORT_SOURCE_RECOVERY_DIR" >> "$GITHUB_ENV"
+          python scripts/restore_source_checkpoint.py
+
       - name: Generate API report
         if: env.REPORT_MODE == 'api'
         env:
@@ -224,6 +236,18 @@ jobs:
           name: mock-report-preview-${{ github.run_id }}
           path: outputs/
           retention-days: 3
+
+      - name: Save metadata-only source recovery checkpoint
+        if: always() && env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-source-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journal-source-recovery/upload/source_registry.json
+            ${{ runner.temp }}/journal-source-recovery/upload/recovery_state.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload API failure diagnostics
         if: failure() && env.REPORT_MODE == 'api'

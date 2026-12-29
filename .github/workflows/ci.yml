@@ -12,6 +12,9 @@ permissions:
 
 jobs:
   python-tests:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,6 +42,54 @@ jobs:
         run: python scripts/audit_project.py
       - name: Validate knowledge graph build
         run: python scripts/build_knowledge_graph.py --check
+
+      - name: Prepare synthetic source checkpoint transport fixture
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/')
+        shell: bash
+        run: |
+          PYTHONPATH=scripts python - <<'PYTEST'
+          import os
+          from datetime import date
+          from pathlib import Path
+          from report_pipeline.source_registry import SourceRecovery
+          root = Path(os.environ["RUNNER_TEMP"]) / "checkpoint-transport-test"
+          SourceRecovery(root, date.today().isoformat(), {"topic": "Synthetic CI fixture"},
+                         "a"*64, int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
+          PYTEST
+
+      - name: Upload synthetic checkpoint transport fixture
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/')
+        id: checkpoint-fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-transport-test-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/checkpoint-transport-test/upload/source_registry.json
+            ${{ runner.temp }}/checkpoint-transport-test/upload/recovery_state.json
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Verify real artifact archive digest and safe restoration (no OpenAI)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXTURE_ID: ${{ steps.checkpoint-fixture.outputs.artifact-id }}
+          FIXTURE_DIGEST: ${{ steps.checkpoint-fixture.outputs.artifact-digest }}
+        shell: bash
+        run: |
+          PYTHONPATH=scripts python - <<'PYTEST'
+          import os
+          from pathlib import Path
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive
+          from report_pipeline.source_registry import load_pair, utcnow
+          client = GitHubArtifacts(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
+          data = client.download(int(os.environ["FIXTURE_ID"]))
+          root = Path(os.environ["RUNNER_TEMP"]) / "checkpoint-transport-verified"
+          digest = os.environ["FIXTURE_DIGEST"].removeprefix("sha256:")
+          restore_archive(data, digest, root, int(os.environ["GITHUB_RUN_ID"]), int(os.environ["GITHUB_RUN_ATTEMPT"]))
+          assert load_pair(root, utcnow()) is not None
+          print("checkpoint_transport_test=ok")
+          PYTEST
 
   frontend-tests:
     runs-on: ubuntu-latest
