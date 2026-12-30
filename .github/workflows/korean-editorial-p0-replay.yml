@@ -1,0 +1,101 @@
+name: Journal Korean editorial P0 original replay (no API)
+on:
+  push:
+    branches:
+      - codex/korean-editorial-p0-replay-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/korean-editorial-p0-replay-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(5):
+                  if retry: time.sleep(4*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Reproduce named-subject fallback and semantic binding gate with exact revalidated originals (mock only)
+        run: python scripts/reproduce_final_quality.py "$RUNNER_TEMP/journal-controlled-replay/selected_verified_originals.json"
+
+      - name: Replay Korean display and reading bibliography with actual originals (no API)
+        run: python scripts/reproduce_korean_editorial.py "$RUNNER_TEMP/journal-controlled-replay/selected_verified_originals.json"
