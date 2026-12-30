@@ -1,0 +1,233 @@
+name: Journal source measurement and final adjudication API probe
+on:
+  push:
+    branches:
+      - codex/quantity-occurrence-live-probe-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/quantity-occurrence-live-probe-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(3):
+                  if retry: time.sleep(4*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Actual source-only measurement and final adjudication, at most four requests
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MAX_RETRIES: "0"
+          OPENAI_CONNECTION_RETRIES: "0"
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PYTEST'
+          import os,json,copy,re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from report_pipeline.source_registry import load_pair,utcnow,identity_digest,public_url,sha
+          from report_pipeline.source_documents import retrieve_document
+          from report_pipeline.passage_index import PassageIndex,PassageChoices,strict_object
+          from report_pipeline.source_fact_cards import bind_subject_identities,revalidate_cards
+          from report_pipeline.measurement_cards import (candidates,decode_measurements,bind_inventory,approved_rows,report_occurrences,wire_rows,measurement_schema,INSTRUCTIONS,inventory)
+          from report_pipeline.final_quality import decode_quality,quality_schema,audit_packet,QUALITY_INSTRUCTIONS,report_spans,risk_priority
+          from report_pipeline.api_usage import LEDGER
+          import generate_report as gen
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          docs=json.loads((root/"selected_verified_originals.json").read_text())
+          if "www.mdpi.com" not in {urlsplit(d["url"]).hostname for d in docs}:
+              registry,_=load_pair(root,utcnow())
+              entry=next(x for x in registry["entries"] if "www.mdpi.com" in x["url"])
+              fresh=retrieve_document({"url":entry["url"],"title":""})
+              assert fresh["title"]==entry["title"] and public_url(fresh["url"])==entry["url"] and identity_digest(fresh)==entry["identity_sha256"] and fresh.get("doi_check",{}).get("status")==entry["doi_status"]
+              print("FRESH DIAGNOSTIC ONLY: "+json.dumps({"same_hash":sha(fresh["document_text"])==entry["document_sha256"],"production_qualified":False}))
+              docs.append(fresh)
+          
+          def run(docs):
+              by_host={urlsplit(d["url"]).hostname:d for d in docs}
+              selected=[by_host[x] for x in ("www.mdpi.com","www.nie.re.kr","www.fws.gov","www.sfwmd.gov")]
+              idx=PassageIndex(selected);bind_subject_identities(idx,revalidate_cards(idx,{}))
+              packet,_=idx.packet();ch=PassageChoices(idx,packet)
+              def pick(key,*cues):
+                  return max(idx.by_source[key],key=lambda p:sum(c.casefold() in p.text.casefold() for c in cues))
+              def alias(p):return next(a for a,(_,pid) in ch.lookup.items() if pid==p.id)
+              metric=pick("source_1","active riparian area","2.5-fold")
+              stage=pick("source_1","restoration target","not a method")
+              culture=pick("source_2","종교적","고고학적","문화적")
+              prime=pick("source_3","completed in 2016","Hurricane Sandy")
+              kiss=pick("source_4","completion of the construction","July 2021")
+              monitoring=pick("source_4","comprehensive monitoring","assessment program","project completion")
+              tests=[]
+              def add(label,text,group,key,anchors,expect,context=""):
+                  tests.append(({"id":label,"group":group,"text":text,"context":context,"source_keys":[key]},expect,anchors))
+              add("culture_supported","일부 습지는 종교적·역사적·고고학적·문화적 의미를 지닌다.","section.03-3.2","source_2",[culture],"pass","사회·문화적 가치")
+              add("metric_area_supported","활성 하천변 구역 면적 | 복원 2년 후 2.5배 증가","table.table_1.0","source_1",[metric],"pass","관측 지표 | 복원 후 변화")
+              add("metric_flood_wrong","홍수 조절 능력 | 복원 2년 후 2.5배 증가","table.table_1.1","source_1",[metric],"revise","관측 지표 | 복원 후 변화")
+              add("metric_diversity_wrong","식생 다양성 | 복원 2년 후 2.5배 증가","table.table_1.2","source_1",[metric],"revise","관측 지표 | 복원 후 변화")
+              add("stage_target_supported","스테이지 0(Stage 0)는 하나의 특정 시공 기법이 아니라 복원 목표 상태다.","section.04.0","source_1",[stage],"pass","복원 접근법")
+              add("stage_method_wrong","스테이지 0(Stage 0)는 하나의 특정 시공 기법이다.","section.04.1","source_1",[stage],"revise","복원 접근법")
+              add("prime_complete_supported","프라임 훅 복원 사업은 2016년에 완료됐다.","section.05.0","source_3",[prime],"pass","실제 사업 상태")
+              add("prime_ongoing_wrong","프라임 훅 복원 공사는 2016년에 시작되어 현재도 진행 중이다.","section.05.1","source_3",[prime],"revise","실제 사업 상태")
+              add("kiss_complete_supported","키시미 강 복원 공사는 2021년에 완료됐고, 이후 생태계 반응을 평가한다.","section.05.2","source_4",[kiss,monitoring],"pass","공사 상태와 평가")
+              add("kiss_ongoing_wrong","키시미 강 복원 공사는 현재 진행 중이다.","section.05.3","source_4",[kiss,monitoring],"revise","공사 상태와 평가")
+              add("wrong_source","키시미 강 복원 공사는 2016년에 완료됐다.","section.05.4","source_3",[prime],"revise","실제 사업 상태")
+              units=[u for u,_,_ in tests]
+          
+              by_id={u["id"]:(u,expected,ps) for u,expected,ps in tests}
+              prior={u["id"]:{"kind":"fact","anchors":[{"source_key":p.source_key,"passage_id":p.id} for p in ps]} for u,_,ps in tests}
+              LEDGER.reset()
+              client=gen.get_openai_client()
+              calls=0;results={};first_invalid={}
+              assert os.environ["OPENAI_MAX_RETRIES"]=="0" and os.environ["OPENAI_CONNECTION_RETRIES"]=="0"
+              def request(name,system,payload,schema,max_tokens,operation):
+                  nonlocal calls
+                  assert calls<4,"four-request cap"
+                  calls+=1
+                  resp=gen.call_openai_with_transient_retries(lambda:client.responses.create(model=os.environ["OPENAI_MODEL"],input=[
+                      {"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False)}],
+                      text={"format":{"type":"json_schema","name":name,"schema":schema,"strict":True}},max_output_tokens=max_tokens),operation)
+                  try: return gen.parse_completed_json(resp,object_pairs_hook=gen.unique_object,metadata_only=True)
+                  except gen.RetryableReportGenerationError: return {}
+              def source_only():
+                  numeric_units=[u for u in units if report_occurrences(u)]
+                  choices=PassageChoices(idx,audit_packet(idx,numeric_units,prior,True))
+                  preferred={a["passage_id"] for u in numeric_units for a in prior[u["id"]]["anchors"]}
+                  needed=dict(list(candidates(choices,numeric_units,limit_per_source=36,preferred_ids=preferred).items())[:48])
+                  aliases={r["passage_alias"] for r in needed.values()}
+                  originals={k:{"title":v["title"],"passages":[[a,t] for a,t in v["passages"] if a in aliases]} for k,v in choices.packet.items()}
+                  # No report claim, expected verdict, or human-approved measurement supplied.
+                  payload={"originals":originals,"measurement_candidates":wire_rows(needed)}
+                  assert needed
+                  value=request("source_only_measurements",INSTRUCTIONS,payload,strict_object({"source_measurements":measurement_schema(needed)}),6000,"원문 수치 보충 판정")
+                  accepted,errors=decode_measurements(value.get("source_measurements") if isinstance(value,dict) else None,choices,needed)
+                  bind_inventory(idx,accepted)
+                  cards=inventory(idx)
+                  # Ex-post diagnostic, not fed to the source-only model or used to substitute its results.
+                  checks={
+                    "riparian_area_2_5":any(c["source_key"]=="source_1" and c["quantity_type"]=="fold" and c["value"]=="2.5" and "riparian area" in c["metric_original"].casefold() for c in cards.values()),
+                    "restoration_2_years":any(c["source_key"]=="source_1" and c["quantity_type"]=="year" and c["value"]=="2" and "restoration" in (c["metric_original"]+" "+str(c["time_original"])).casefold() for c in cards.values()),
+                    "prime_hook_2016":any(c["source_key"]=="source_3" and c["quantity_type"]=="calendar_year" and c["value"]=="2016" and any(p in c["metric_original"].casefold() for p in ("restoration","project","complet")) for c in cards.values()),
+                    "kissimmee_2021":any(c["source_key"]=="source_4" and c["quantity_type"]=="calendar_year" and c["value"]=="2021" and any(p in c["metric_original"].casefold() for p in ("construction","completion","restoration","project")) for c in cards.values())
+                  }
+                  safe=[{k:c[k] for k in ("source_key","quantity_type","value","metric_original","metric_ko","result_status","occurrence_id")} for c in cards.values()]
+                  print("SOURCE MEASUREMENT LIVE: "+json.dumps({"candidate_count":len(needed),"returned":len(value.get("source_measurements",[])) if isinstance(value,dict) and isinstance(value.get("source_measurements"),list) else 0,"accepted":len(cards),"invalid":errors,"target_checks":checks,"approved_cards":safe},ensure_ascii=False))
+                  return checks
+              def ask(batch,expanded,retry_reasons=None):
+                  choices=PassageChoices(idx,audit_packet(idx,batch,prior,expanded))
+                  payload={"units":[{**u,"report_spans":{k:v["text"] for k,v in report_spans(u).items()},"prior_reference_ids":[next((a for a,(k,pid) in choices.lookup.items() if pid==x["passage_id"]),None) for x in prior[u["id"]]["anchors"]]} for u in batch],
+                           "originals":choices.packet,"source_measurements":wire_rows(approved_rows(choices,batch)),
+                           "report_quantity_occurrences":{u["id"]:report_occurrences(u) for u in batch},"format_retry_reasons":retry_reasons or {}}
+                  schema=quality_schema(choices,batch)
+                  can_pass={u["id"]:"anyOf" in schema["properties"]["units"]["properties"][u["id"]] for u in batch}
+                  value=request("final_high_risk_quality",QUALITY_INSTRUCTIONS,payload,schema,min(8000,max(1500,300*len(batch)+600+60*sum(len(report_occurrences(u)) for u in batch))),"최종 고위험 근거 검증")
+                  good,bad,invalid=decode_quality(value,choices,batch,selected,prior)
+                  rows=value.get("units",{}) if isinstance(value,dict) else {}
+                  for u in batch:
+                      label=u["id"];raw=rows.get(label,{}) if isinstance(rows,dict) else {}
+                      final="pass" if label in good else "revise" if label in bad else "format_invalid"
+                      results[label]={"expected":by_id[label][1],"model":raw.get("decision","missing") if isinstance(raw,dict) else "missing",
+                          "gate":final,"code":bad[label]["code"] if label in bad else invalid.get(label,"none"),
+                          "can_pass":can_pass[label],"proof":label in good,"quantity_proofs":len(good[label]["quantity_proofs"]) if label in good else 0,"attempt":calls}
+                  print("LIVE MEASUREMENT FINAL BATCH: "+json.dumps({"call":calls,"expanded":expanded,"rows":{u["id"]:results[u["id"]] for u in batch}},ensure_ascii=False))
+                  return invalid
+              try:
+                  targets=source_only()
+                  # Two fixed initial batches, retry only actual wire-format failures, once.
+                  batches=[[u for u,_,_ in tests[:6]],[u for u,_,_ in tests[6:]]]
+                  for batch in batches:
+                      batch.sort(key=risk_priority)
+                      invalid=ask(batch,False);first_invalid.update(invalid)
+                  pending=[u for u,_,_ in tests if u["id"] in first_invalid]
+                  if pending:ask(pending,True,{u["id"]:first_invalid[u["id"]] for u in pending})
+                  summary={"cases":len(tests),"gate_correct":sum(x["expected"]==x["gate"] for x in results.values()),"model_correct":sum(x["expected"]==x["model"] for x in results.values()),
+                           "positive_correct":sum(x["expected"]=="pass" and x["gate"]=="pass" for x in results.values()),
+                           "negative_correct":sum(x["expected"]=="revise" and x["gate"]=="revise" for x in results.values()),
+                           "source_target_correct":sum(targets.values()),"source_targets":targets,"semantic_opportunity":sum(x["can_pass"] for x in results.values()),
+                           "format_unresolved":sum(x["gate"]=="format_invalid" for x in results.values()),"initial_format_invalid":len(first_invalid),"paid_calls":calls,"rows":results,"publication":False,"full_report_generated":False}
+                  print("LIVE QUANTITY OCCURRENCE PROBE: "+json.dumps(summary,ensure_ascii=False))
+                  assert summary["gate_correct"]==len(tests) and summary["model_correct"]==len(tests) and summary["semantic_opportunity"]==len(tests) and all(targets.values()) and not summary["format_unresolved"]
+              finally:
+                  print("LIVE PROBE API USAGE: "+json.dumps(LEDGER.summary(),ensure_ascii=False))
+                  print("API PHYSICAL REQUEST CAP: "+json.dumps({"calls":calls,"maximum":4,"connection_retries":0,"sdk_retries":0}))
+          run(docs)
+          PYTEST
