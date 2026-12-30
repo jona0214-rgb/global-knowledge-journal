@@ -14,9 +14,10 @@ from report_pipeline.claim_evidence import collect_units, validate_claim_batch
 from report_pipeline.passage_index import (
     PassageIndex, PLAN_FIELDS, ReviewResponseError, UnsupportedEvidenceError,
     resolve_whole_verdict, resolve_claim_verdict, validate_plan, writer_packet,
-    PassageChoices, plan_schema, decode_plan_fields, whole_choice_schema, decode_whole_choices,
+    PassageChoices, plan_schema, decode_plan_fields,
     claim_choice_schema, decode_claim_choices, plan_sources,
 )
+from report_pipeline.review_contract import whole_choice_schema, decode_whole_choices
 from report_pipeline.source_documents import GAP, validate_review_anchors
 from report_pipeline.publication_gate import verify_index_anchor, verify_indexed_source_coverage
 from report_pipeline.source_evidence import EvidenceError
@@ -72,7 +73,10 @@ def model_plan_for(index,fields=PLAN_FIELDS):
 def model_whole_for(index,report):
     _,aliases=aliases_for(index)
     raw=whole_for(index,report)
-    return {**raw,"anchors":[{"field":x["field"],"passage_id":aliases[x["passage_id"]]} for x in raw["anchors"]]}
+    anchors={}
+    for x in raw["anchors"]:
+        anchors.setdefault(x["field"],{}).setdefault(x["source_key"],[]).append(aliases[x["passage_id"]])
+    return {**raw,"anchors":anchors}
 
 def model_claims_for(index,units):
     _,aliases=aliases_for(index,{key for u in units for key in u["source_keys"]})
@@ -189,7 +193,7 @@ class PassageIndexTests(unittest.TestCase):
         index=PassageIndex(DOCS);report=report_for()
         choices,_=aliases_for(index)
         whole=model_whole_for(index,report)
-        self.assertEqual(whole_for(index,report),decode_whole_choices(whole,choices))
+        self.assertEqual(whole_for(index,report),decode_whole_choices(whole,choices,report))
         unit=next(u for u in collect_units(report) if u["id"].startswith("section.04"))
         allowed,_=aliases_for(index,set(unit["source_keys"]))
         claim=model_claims_for(index,[unit])
@@ -257,7 +261,7 @@ class PassageIndexTests(unittest.TestCase):
         index = PassageIndex(evidence)
         whole = model_whole_for(index, report)
         bad = copy.deepcopy(whole)
-        bad["anchors"][0]["passage_id"] = "wrong"
+        bad["anchors"]["04"]["source_1"] = ["wrong"]
         claim = model_claims_for(index, collect_units(report))
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", output=[], usage=None)
@@ -308,7 +312,7 @@ class PassageIndexTests(unittest.TestCase):
         evidence = copy.deepcopy(DOCS)
         report = report_for()
         bad = model_whole_for(PassageIndex(evidence), report)
-        bad["anchors"][0]["passage_id"] = "unknown"
+        bad["anchors"]["04"]["source_1"] = ["unknown"]
         client = Mock()
         client.responses.create.return_value = SimpleNamespace(id="mock", status="completed", output=[], usage=None)
         with patch.object(gen, "get_openai_client", return_value=client), \

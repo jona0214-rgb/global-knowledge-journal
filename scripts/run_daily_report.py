@@ -1304,6 +1304,8 @@ DEEP_DIVE_SECTION_RANGE = re.compile(
 )
 DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
 MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
+DEEP_DIVE_SOFT_MIN = 144
+DEEP_DIVE_SOFT_MAX_SLOTS = 3
 DEEP_DIVE_PARAGRAPH_ROLES = ("원인과 과정", "근거와 비교", "적용 범위와 한계")
 FORBIDDEN_INSTRUCTION_FRAGMENTS = (
     "the final complete json response output",
@@ -1410,12 +1412,12 @@ def repeats_deep_dive_content(text: str, existing_sentences: list[str]) -> bool:
 
 
 def check_deep_dive_paragraph(
-    section_id: str, index: int, text: str, existing_sentences: list[str],
+    section_id: str, index: int, text: str, existing_sentences: list[str], *, minimum=MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS,
 ) -> DeepDiveParagraphIssue | None:
     length = len(text)
     reasons = []
-    if length < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS:
-        reasons.append(f"정리 후 {length}자, 최소 {MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}자 필요")
+    if length < minimum:
+        reasons.append(f"정리 후 {length}자, 최소 {minimum}자 필요")
     if leaks := instruction_leak_reasons(text):
         reasons.append(f"시스템 지시문·JSON 생성 메모 ({', '.join(leaks)})")
     if not reasons and repeats_deep_dive_content(text, existing_sentences):
@@ -1711,6 +1713,7 @@ def validate_report_structure(report: dict) -> None:
     too_short = []
     short_paragraphs = []
     deep_dive_issues = []
+    soft_length_issues = []
     deep_dive_sentences = []
     total_paragraphs = 0
     total_body_characters = 0
@@ -1755,6 +1758,11 @@ def validate_report_structure(report: dict) -> None:
                 issue = check_deep_dive_paragraph(section_id, index, paragraph, deep_dive_sentences)
                 if issue is None:
                     deep_dive_sentences.extend(paragraph_sentences(paragraph))
+                elif (DEEP_DIVE_SOFT_MIN <= len(paragraph) < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS
+                      and check_deep_dive_paragraph(section_id, index, paragraph, deep_dive_sentences,
+                                                   minimum=DEEP_DIVE_SOFT_MIN) is None):
+                    soft_length_issues.append(issue)
+                    deep_dive_sentences.extend(paragraph_sentences(paragraph))
                 else:
                     deep_dive_issues.append(issue)
             continue
@@ -1794,6 +1802,14 @@ def validate_report_structure(report: dict) -> None:
     if total_paragraphs < 36:
         raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
 
+    # Only length-only exceptions; repeated text, leaks and short paragraphs
+    # below 144 characters never consume the three allowed slots.
+    soft_length_issues.sort(key=lambda issue: (-issue.length, issue.section_id, issue.index))
+    waived = soft_length_issues[:DEEP_DIVE_SOFT_MAX_SLOTS]
+    deep_dive_issues.extend(soft_length_issues[DEEP_DIVE_SOFT_MAX_SLOTS:])
+    if waived:
+        print("Deep Dive length tolerance: " + json.dumps({"waived": [issue.key for issue in waived],
+              "minimum": DEEP_DIVE_SOFT_MIN, "target": MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}))
     if not deep_dive_issues and total_body_characters < min_total_body_characters:
         raise ValueError(
             f"본문 총 글자 수가 부족합니다: "
@@ -1828,6 +1844,20 @@ def validate_report_structure(report: dict) -> None:
 
     validate_editorial_format(report)
 
+    try:
+        validate_quotation_structure(report)
+    except ValueError as exc:
+        raise QuotationStructureError(str(exc)) from exc
+    if deep_dive_issues:
+        raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
+
+
+class QuotationStructureError(ValueError):
+    """Only the quotation is malformed; preserve the report body."""
+
+
+def validate_quotation_structure(report):
+    sources = report.get("sources", [])
     quotation = report.get("quotation", {})
     if not isinstance(quotation, dict):
         raise ValueError("quotation은 출처가 있는 인용·전문가 첨언 객체여야 합니다.")
@@ -1879,8 +1909,6 @@ def validate_report_structure(report: dict) -> None:
         )
     # 렌더링·저장 데이터에는 Sources에 적힌 정확한 문자열을 재사용한다.
     quotation["source_url"] = matching_source_url
-    if deep_dive_issues:
-        raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
 
 
 def validate_quotation_language(quotation: dict) -> None:
@@ -1984,15 +2012,49 @@ def run_api(report_date: str | None = None):
             print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
 
 
+def validate_or_repair_structure(report, source_evidence, *, retries, batch_size, recovery=None):
+    from generate_report import repair_report_quotation
+    requests = 0
+    try:
+        validate_report_structure(report)
+    except QuotationStructureError:
+        if not source_evidence:
+            raise
+        if recovery:
+            recovery.set_phase("repair")
+        try:
+            report = repair_report_quotation(report, source_evidence)
+        except ValueError as exc:
+            raise QuotationStructureError(str(exc)) from exc
+        requests += 1
+        print("Quotation recovery: corrected quotation only; original draft body retained")
+        # If the quote is still invalid, fail closed rather than regenerate.
+        try:
+            validate_report_structure(report)
+        except DeepDiveParagraphsNeedRepair as exc:
+            report, count = repair_deep_dive_paragraphs(report, exc, retries=retries,
+                batch_size=batch_size, source_evidence=source_evidence)
+            requests += count
+    except DeepDiveParagraphsNeedRepair as exc:
+        if recovery:
+            recovery.set_phase("repair")
+        print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
+        report, requests = repair_deep_dive_paragraphs(report, exc, retries=retries,
+            batch_size=batch_size, source_evidence=source_evidence)
+    return report, requests
+
+
 def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | None = None):
     from generate_report import (
         RetryableReportGenerationError,
         generate_report,
         generate_topic_candidates_with_api,
         review_report_evidence,
+        repair_report_claims,
         source_recovery_policy,
     )
     from report_pipeline.source_registry import SourceRecovery
+    from report_pipeline.passage_index import UnsupportedEvidenceError
 
     requested_date = str(
         report_date if report_date is not None else os.getenv("REPORT_DATE", "")
@@ -2128,41 +2190,49 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery:
             recovery.set_phase("structure")
         try:
-            validate_report_structure(report)
-        except DeepDiveParagraphsNeedRepair as exc:
-            print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
-            if recovery:
-                recovery.set_phase("repair")
-            report, repair_requests = repair_deep_dive_paragraphs(
-                report, exc, retries=repair_retries, batch_size=batch_size, source_evidence=source_evidence,
-            )
+            report, repair_requests = validate_or_repair_structure(report, source_evidence,
+                retries=repair_retries, batch_size=batch_size, recovery=recovery)
+        except (QuotationStructureError, DeepDiveParagraphsNeedRepair, UnsupportedEvidenceError):
+            # Local repair exhaustion never causes an unrelated full rewrite.
+            raise
         except ValueError as exc:
             if attempt_index >= validation_retries:
                 raise
-
             validation_feedback = str(exc)
-            print(
-                "리포트 구조 검증 실패: "
-                f"{validation_feedback} / 오류 내용을 반영해 전체 JSON을 다시 생성합니다. "
-                f"남은 재생성 횟수: {validation_retries - attempt_index}"
-            )
+            print("리포트 구조 검증 실패: " + validation_feedback + " / 전체 JSON 재생성")
             continue
 
         report = normalize_table_rows(report)
         if recovery:
             recovery.set_phase("review")
-        try:
-            review_report_evidence(report, source_evidence)
-        except (ValueError, RetryableReportGenerationError) as exc:
-            # P0: reviewer output errors already have one isolated retry. A substantive
-            # evidence failure must not trigger a costly unrelated full draft rewrite.
-            # Localized claim/section repair is the next development phase.
-            print("Evidence validation blocked: " + json.dumps({
-                "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
-                "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
-                "next": "block_publication_no_full_rewrite",
-            }, ensure_ascii=False))
-            raise
+        review_cache = {}
+        for semantic_attempt in range(3):
+            try:
+                review_report_evidence(report, source_evidence, review_cache=review_cache)
+                break
+            except UnsupportedEvidenceError as exc:
+                # Only substantive issues with exact draft unit IDs may be repaired.
+                if semantic_attempt == 2 or not source_evidence:
+                    raise
+                print("Evidence local repair: " + json.dumps({"attempt": semantic_attempt+1,
+                    "code": exc.code, "field": exc.field, "next": "repair_exact_slots_and_reverify"}))
+                if recovery:
+                    recovery.set_phase("repair")
+                report = repair_report_claims(report, source_evidence, exc)
+                repair_requests += 1
+                # Validate the modified draft before a fresh full evidence audit.
+                # No stale approval survives a change; unchanged text is not rewritten.
+                validate_report_structure(report)
+                report = normalize_table_rows(report)
+                if recovery:
+                    recovery.set_phase("review")
+            except (ValueError, RetryableReportGenerationError) as exc:
+                print("Evidence validation blocked: " + json.dumps({
+                    "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
+                    "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
+                    "next": "block_publication_no_full_rewrite",
+                }, ensure_ascii=False))
+                raise
         generation_completed_at = utc_now_iso()
         if recovery:
             recovery.set_phase("render")
