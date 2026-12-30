@@ -51,6 +51,19 @@ def bind_writer_glossary(rows,evidence,cards=None):
     print('Writer Korean terminology: '+json.dumps({'original_bound_candidates':len(valid),'rejected':bad,'independent_review_required':True}))
     return valid
 
+def bind_repair_glossary(rows,evidence):
+    """Merge repair-specific term proposals, retaining the existing writer
+    glossary. bind_writer_glossary verifies exact original in its source.
+    These are spelling hints, never approval of the term's meaning."""
+    if not evidence:return []
+    prior=list(evidence[0].get("draft_presentation_glossary",[]))
+    accepted=bind_writer_glossary(rows,evidence)
+    seen={(norm(x["original"]),norm(x["ko"]),x["source_key"]) for x in prior}
+    combined=prior+[x for x in accepted if (norm(x["original"]),norm(x["ko"]),x["source_key"]) not in seen]
+    evidence[0]["draft_presentation_glossary"]=combined[:40]
+    return accepted
+
+
 def build_glossary(report,evidence):
     rows={};orig_by_ko={};ambiguous=set()
     def add(original,ko,aliases=(),method=''):
@@ -149,7 +162,7 @@ def normalize_korean_terms(report,evidence):
         for t in report.get('tables',[]):
             if t.get('placement_hint')!=sid or t.get('id')=='table_4':continue
             prefix=f"table.{t['id']}";edit(t,'title',prefix+'.title')
-            for i in range(len(t.get('headers',[]))):edit(t['headers'],i,prefix+'.header')
+            for i in range(len(t.get('headers',[]))):edit(t['headers'],i,prefix+'.header',reference=True)
             for i,row in enumerate(t.get('rows',[])):
                 for j in range(len(row)):edit(row,j,prefix+f'.{i}')
             edit(t,'caption',prefix+'.caption')

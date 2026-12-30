@@ -1572,7 +1572,7 @@ def review_final_quality(report, evidence, *, quality_cache=None):
 
     records={};failed=[];format_failed={};pending=[]
     def key(u):
-        return digest(json.dumps(["occurrence-relation-context-proof-v5",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
+        return digest(json.dumps(["occurrence-relation-context-link-v5",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
     for u in units:
         if key(u) in cache:records[u["id"]]=copy.deepcopy(cache[key(u)])
         else:pending.append(u)
@@ -1595,6 +1595,7 @@ def review_final_quality(report, evidence, *, quality_cache=None):
                 records[u["id"]]=good[u["id"]]
                 cache[key(u)]=copy.deepcopy(good[u["id"]])
         print("Final high-risk quality batch: "+json.dumps({"count":len(batch),"expanded":expanded,"passed":len(good),
+            "derived_quantity_refs":sum(r.get("derived_quantity_refs",0) for r in good.values()),
             "relation_explicit_bound":sum(p["mode"]=="explicit_bound" for r in good.values() for p in r["relation_proofs"]),
             "relation_semantic_only":sum(p["mode"]=="semantic_only" for r in good.values() for p in r["relation_proofs"]),
             "rejected":{k:v["code"] for k,v in bad.items()},"invalid":invalid}))
@@ -1758,10 +1759,18 @@ def improve_reader_context(report,evidence):
         if not any(x["field"]==row["field"] for x in issues):
             issues.append({"field":row["field"],"code":"reader_context_overlap",
                 "detail":"앞 문단과 중복 후보. 문단 역할을 나누고 확인된 정보를 자연스럽게 연결. 이미 설명한 내용을 반복하거나 새 사실을 꾸미지 말 것."})
+    for row in diag["candidate_sentence_pairs"]:
+        if not any(x["field"]==row["field"] for x in issues):
+            issues.append({"field":row["field"],"code":"reader_sentence_overlap",
+                "detail":"문단 전체가 달라도 앞 문단의 문장/핵심 주장을 반복할 수 있음. 짧게 연결하고 다른 원리·근거·해석을 설명하되 정보를 꾸미지 말 것."})
     for row in diag["concept_intro_candidates"]:
         if not any(x["field"]==row["field"] for x in issues):
             issues.append({"field":row["field"],"code":"reader_concept_intro",
                 "detail":"필요한 전문 개념의 첫 본문 등장에 의미·역할·사례 연결을 짧게 설명. 실제 원문에서 확인되는 의미만 사용."})
+    for row in diag["language_candidates"]:
+        if not any(x["field"]==row["field"] for x in issues):
+            issues.append({"field":row["field"],"code":"reader_language_advisory",
+                "detail":"어색한 번역 연결·불필요한 음역·중복 표현 또는 오탈자 후보. 실제 원문의 뜻과 조건을 유지하며 자연스러운 국문으로 편집."})
     if not issues:return report,0
     # Limit request size; editing is subordinate to factual review.
     issues=issues[:6]
@@ -1780,8 +1789,9 @@ def improve_reader_context(report,evidence):
         print("Reader context optional wording repair retained original: invalid candidate")
         return report,1
     post=reader_diagnostics(candidate)
-    before=len(diag["candidate_duplicate_pairs"])+len(diag["concept_intro_candidates"])
-    after=len(post["candidate_duplicate_pairs"])+len(post["concept_intro_candidates"])
+    def score(d):
+        return sum(len(d[k]) for k in ("candidate_duplicate_pairs","candidate_sentence_pairs","concept_intro_candidates","language_candidates"))
+    before=score(diag);after=score(post)
     if after>=before:
         print("Reader context optional wording repair retained original: no diagnostic improvement")
         return report,1
@@ -1816,14 +1826,21 @@ def repair_claim_batch_once(report, evidence, slots):
                       "source_keys":list(index.documents) if routed else slot["source_keys"]})
     from report_pipeline.claim_review_contract import high_risk
     risky = any(high_risk(u) for u in units)
-    if all(all(i["code"] in {"reader_context_overlap","reader_concept_intro"} for i in slot["issues"]) for slot in slots.values()):risky=False
+    advisory_codes={"reader_context_overlap","reader_concept_intro","reader_sentence_overlap","reader_language_advisory"}
+    if all(all(i["code"] in advisory_codes for i in slot["issues"]) for slot in slots.values()):risky=False
     packet = claim_packet(index,units,expanded=risky and not routed)
     if risky and routed:
         primary,_=index.packet(keys=allowed)
         packet.update(primary)
     choices=PassageChoices(index,packet)
     props={key:repair_wire_property(slot,choices,routed=routed) for key,slot in slots.items()}
-    schema={**strict_object(props),"$defs":choices.defs}
+    # Only editorial or terminology repair requests use the bounded extra
+    # glossary field. Ordinary semantic-repair wire contracts are unchanged.
+    wants_glossary=any(i["code"] in advisory_codes|{"report_language_mismatch","comparison_header_context"} for slot in slots.values() for i in slot["issues"])
+    wire_props=dict(props)
+    if wants_glossary:
+        wire_props["presentation_glossary"]={"type":"array","maxItems":12,"items":strict_object({"original":{"type":"string"},"ko":{"type":"string"},"source_key":{"type":"string","enum":sorted(choices.packet)}})}
+    schema={**strict_object(wire_props),"$defs":choices.defs}
     payload = {"targets":{key:{**{k:v for k,v in slot.items() if k!="path"},"reader_context":paragraph_context(report,key)} for key,slot in slots.items()},
                "originals":choices.packet}
     print("Claim repair input: "+json.dumps({"slots":list(slots),"routing":routed,
@@ -1844,14 +1861,18 @@ def repair_claim_batch_once(report, evidence, slots):
             "Only slots offering additional_ref_1 and additional_ref_2 may add existing qualified sources. "
             "Each is exactly one offered alias or null. Prefer null if current sources support the revised paragraph. "
             "Never change the case, citation identity, quotation, or another paragraph. "
-            "A partial original view does not license speculation. All new facts and source assignments will be independently rechecked.")},
+            "A partial original view does not license speculation. All new facts and source assignments will be independently rechecked. "
+            + ("For presentation_glossary return up to twelve newly used necessary terms or names: exact source original, Korean standard term or phonetic name, and selected source key. Do not change the source title or guess an original. Put the Korean name (original) in first-use prose and independently readable table headings. " if wants_glossary else ""))},
             {"role":"user","content":json.dumps(payload,ensure_ascii=False)}],
         text={"format":{"type":"json_schema","name":"claim_local_repair","schema":schema,"strict":True}},
         max_output_tokens=3500), "주장 부분 복구")
     try:value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
     except RetryableReportGenerationError:
         value={}
-    value=value if isinstance(value,dict) else {}
+    value=dict(value) if isinstance(value,dict) else {}
+    if wants_glossary:
+        from report_pipeline.korean_terms import bind_repair_glossary
+        bind_repair_glossary(value.pop("presentation_glossary",[]),evidence)
     repaired=copy.deepcopy(report)
     pending={};group_refs={};outcomes={}
     for key,slot in slots.items():

@@ -1,0 +1,187 @@
+name: Journal quantity citation and language replay (no API)
+on:
+  push:
+    branches:
+      - codex/reader-link-editorial-20261231
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/reader-link-editorial-20261231"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(3):
+                  if retry: time.sleep(4*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Replay previous eleven adjudication cases with exact original measurements (no API)
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PYTEST'
+          import json,os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from report_pipeline.source_registry import load_pair,utcnow,identity_digest,public_url,sha
+          from report_pipeline.source_documents import retrieve_document
+          from reproduce_quantity_occurrences import run
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          docs=json.loads((root/"selected_verified_originals.json").read_text())
+          if "www.mdpi.com" not in {urlsplit(d["url"]).hostname for d in docs}:
+              registry,_=load_pair(root,utcnow())
+              entry=next(x for x in registry["entries"] if "www.mdpi.com" in x["url"])
+              fresh=retrieve_document({"url":entry["url"],"title":""})
+              assert fresh["title"]==entry["title"] and public_url(fresh["url"])==entry["url"] and identity_digest(fresh)==entry["identity_sha256"] and fresh.get("doi_check",{}).get("status")==entry["doi_status"]
+              print("FRESH DIAGNOSTIC ONLY: "+json.dumps({"same_hash":sha(fresh["document_text"])==entry["document_sha256"],"production_qualified":False}))
+              docs.append(fresh)
+          run(docs)
+          # Diagnostic: use the actual retained original, not the report or
+          # a manually supplied positive claim. No AI verdict is forged.
+          from report_pipeline.passage_index import PassageIndex,PassageChoices
+          from report_pipeline.reader_context import comparison_payload,comparison_passage_ids
+          from report_pipeline.final_quality import audit_packet
+          source=next(d for d in docs if urlsplit(d["url"]).hostname=="www.mdpi.com")
+          idx=PassageIndex([source])
+          units=[
+              {"id":"case_dates","group":"section.04.0","text":"2012년과 2016년 복원 구간","context":"복원 사례의 기간과 대상","source_keys":["source_1"]},
+              {"id":"case_groups","group":"table.table_2.0","text":"하천변 면적 | 변화 | 비교","context":"복원 후 2년 | 복원 후 6년","source_keys":["source_1"]},
+          ]
+          prior={u["id"]:{"anchors":[{"source_key":"source_1","passage_id":idx.by_source["source_1"][0].id}]} for u in units}
+          choices=PassageChoices(idx,audit_packet(idx,units,prior,False))
+          routed=comparison_payload(choices,units)
+          date_text=" ".join(choices.resolve(a).text for a in routed["case_dates"]["source_1"])
+          group_text=" ".join(choices.resolve(a).text for a in routed["case_groups"]["source_1"])
+          whole=source["document_text"].casefold()
+          checks={"original_has_2012":"2012" in whole,"original_has_2016":"2016" in whole,
+                  "date_route_has_2012":"2012" in date_text,"date_route_has_2016":"2016" in date_text,
+                  "comparison_route_has_group_cue":any(x in group_text.casefold() for x in ("reach","meadow","control")),
+                  "selected_all_exact":all(choices.resolve(a).source_key=="source_1" for by in routed.values() for refs in by.values() for a in refs),
+                  "semantic_approval":False,"paid_calls":0}
+          print("READER COMPARISON SOURCE ROUTE: "+json.dumps(checks))
+          assert all(v for k,v in checks.items() if k not in {"semantic_approval","paid_calls"})
+          # Actual source-derived mock proof with the same 2015/2018 survey
+          # dates as the failed live test. No AI claim is fabricated as live.
+          from report_pipeline.measurement_cards import candidates,decode_measurements,bind_inventory,approved_rows,report_occurrences
+          from report_pipeline.final_quality import decode_quality,required_checks,required_bindings,CHECKS,BINDINGS,REFS
+          from report_pipeline.korean_terms import normalize_korean_terms
+          full=PassageChoices(idx,idx.packet()[0])
+          rows=candidates(full,limit_per_source=1000)
+          selected_cards={}
+          for year in ("2015","2018"):
+              options=[r for r in rows.values() if r["quantity_type"]=="calendar_year" and r["value"]==year]
+              options.sort(key=lambda r:("survey" not in r["clause"].casefold(), "vegetation" not in r["clause"].casefold(),r["start"]))
+              for c in options:
+                  done=False
+                  for mid in c["metric_clause_ids"]:
+                      metric=c["clause_choices"][mid]["text"].casefold()
+                      if "survey" not in metric and "transect" not in metric:continue
+                      if "vegetation" not in metric and "transect" not in metric:continue
+                      v={"occurrence_id":c["occurrence_id"],"metric_clause_id":mid,"metric_ko":None,
+                         "context_clause_id":None,"time_clause_id":c["numeric_clause_id"],"comparator_clause_id":None,"result_status":"observed"}
+                      good,bad=decode_measurements([v],full,rows)
+                      if good:
+                          selected_cards.update(good);done=True;break
+                  if done:break
+              assert any(c["value"]==year for c in selected_cards.values()),("survey date occurrence missing",year)
+          bind_inventory(idx,selected_cards)
+          cards=approved_rows(full)
+          probe={"id":"survey_ref_link","group":"section.04.0","text":"식생 조사는 2015년과 2018년에 수행됐다.","context":"조사 시점 비교","source_keys":["source_1"]}
+          qbinding={qid:next(c["occurrence_id"] for c in cards.values() if c["value"]==q["value"] and c["quantity_type"]==q["kind"]) for qid,q in report_occurrences(probe).items()}
+          need_aliases={cards[oid]["passage_alias"] for oid in qbinding.values()}
+          # One explicitly selected context anchor; both date anchors are
+          # explicit in the measurement choices but omitted in the refs.
+          context_ref=next(a for a in full.lookup if a not in need_aliases and "restoration target" in full.resolve(a).text.casefold())
+          time_ref=next(iter(need_aliases))
+          row={"decision":"pass","checks":{k:"match" if k in required_checks(probe) else "not_applicable" for k in CHECKS},
+               "bindings":{k:("r0" if k.startswith("report_") else time_ref) if k in required_bindings(probe) else None for k in BINDINGS},
+               **dict(zip(REFS,[context_ref,None,None,None])),"quantity_bindings":qbinding}
+          good,bad,invalid=decode_quality({"units":{probe["id"]:row}},full,[probe],[source],{probe["id"]:{"kind":"fact"}})
+          assert good and not bad and not invalid,(bad,invalid)
+          g=good[probe["id"]]
+          assert len(g["quantity_proofs"])==2 and g["derived_quantity_refs"]==len(need_aliases)
+          assert {p["passage_id"] for p in g["quantity_proofs"]}<={p["passage_id"] for p in g["audit"]["anchors"]}
+          spelling={"sections":[{"id":"04","title":"비교","body":["밸리 플로어의 복원"]}],"tables":[{"id":"table_2","placement_hint":"04","headers":["Canyon Reach 4","Camp Polk Meadow"],"rows":[]}],"sources":[{"title":source["title"]}]}
+          normalize_korean_terms(spelling,[source])
+          assert spelling["tables"][0]["headers"]==["캐니언 리치 4(Canyon Reach 4)","캠프 폴크 메도(Camp Polk Meadow)"]
+          print("QUANTITY LINK SOURCE REPLAY: "+json.dumps({"actual_source_dates":2,"derived_exact_passages":g["derived_quantity_refs"],"date_occurrence_proofs":len(g["quantity_proofs"]),"known_site_headers":2,"mock_semantic_decision":True,"paid_calls":0}))
+          PYTEST

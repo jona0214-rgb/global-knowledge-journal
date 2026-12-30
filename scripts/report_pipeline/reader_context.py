@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from functools import lru_cache
+from difflib import SequenceMatcher
 import re
 import unicodedata
 
@@ -16,10 +17,10 @@ READER_POLICY = (
     "Write for an interested non-specialist adult, not for the source evaluator. "
     "Understand the original, select its useful facts, reconstruct them in your own coherent Korean prose, and verify the reconstructed meaning. "
     "Do not copy a source outline, inventory, audit note, or a detached translation. Explain unfamiliar essential concepts at FIRST meaningful use: what it is, why it matters in this topic, and how it connects to the following explanation or case. Korean term (exact original) alone is not an explanation. "
-    "Prefer standard Korean terms and verified native names; explain a necessary method or index in plain language before mentioning its formal name. "
+    "Prefer clear Korean clauses and accepted Korean terms and verified native names; avoid mechanical translation connectors, unnecessary English, literal loanwords where an accepted Korean equivalent exists, and accidental duplicated words. A table title/column must be independently understandable. Explain a necessary method or index in plain language before mentioning its formal name. "
     "Build 01 background/question, 02 concepts, 03 mechanism and evidence, 04 actual case with setting/problem/approach/observed results/limits, 05 present state with dates, 06 implications and unresolved questions. "
-    "Each paragraph adds a distinct idea and has a reason to follow the preceding one. Explain a cause or mechanism before its consequences. Summarize or compare complicated findings instead of copying lists. A table, diagram or takeaway answers a distinct reader question, not a repetition of prose or a table of contents. "
-    "Do not fill length with generic statements or repeated metrics. A concise supported explanation is better than padding. Keep essential scientific conditions, distinctions, units and uncertainty. "
+    "Each paragraph adds a distinct idea and has a reason to follow the preceding one. Check individual topic sentences against the previous paragraph; adding many words does not make a repeated opening useful. Use a short transition only when it advances the argument. Explain a cause or mechanism before its consequences. Summarize or compare complicated findings instead of copying lists. A table, diagram or takeaway answers a distinct reader question, not a repetition of prose or a table of contents. "
+    "Do not fill length with generic statements or repeated metrics. Explain the aim and affected setting before the case chronology. The glossary gives a brief one- or two-sentence definition; put detailed mechanisms in the body rather than repeating them. A concise supported explanation is better than padding. Keep essential scientific conditions, distinctions, units and uncertainty. "
     "Document gaps are private audit diagnostics. In prose state only a meaningful, evidence-supported limitation (e.g. an outcome was not measured), not which packet or passages the AI could not verify. Never display internal IDs."
 )
 CASE_CONTEXT_POLICY = (
@@ -67,6 +68,63 @@ def duplicate_pairs(report, threshold=.40):
                     rows.append({"field":f"section.{s['id']}.{i}","previous":f"section.{s['id']}.{j}","overlap":round(score,3)})
     return rows
 
+def _sentences(text):
+    return [x.strip() for x in re.split(r"(?<=[.!?。！？])\s+",text) if len(re.sub(r"[^\w]","",x))>=24]
+
+def _clean(text):
+    return re.sub(r"[^\w]","",unicodedata.normalize("NFKC",text).casefold())
+
+def sentence_overlap_candidates(report):
+    """Advisory opening/sentence-level comparison. Paragraph padding cannot
+    mask a substantially repeated opening. Lexical similarity is not a
+    semantic verdict; preserve meaningful recaps, names, and necessary terms.
+    """
+    out=[]
+    for s in report.get("sections",[]):
+        if not isinstance(s,dict) or not str(s.get("id","")).startswith("03-"):continue
+        body=s.get("body",[])
+        for i in range(1,len(body)):
+            if not isinstance(body[i],str) or not isinstance(body[i-1],str):continue
+            previous=_sentences(body[i-1]);following=_sentences(body[i])
+            if not previous or not following:continue
+            best=None
+            for ai,a in enumerate(previous):
+                for bi,b in enumerate(following):
+                    g,h=_grams(a),_grams(b)
+                    if min(len(g),len(h))<18:continue
+                    coverage=len(g&h)/min(len(g),len(h))
+                    ratio=SequenceMatcher(None,_clean(a),_clean(b),autojunk=False).ratio()
+                    # A joint threshold for the opening catches close
+                    # paraphrases in the actual trial; stronger thresholds
+                    # elsewhere avoid penalizing common technical vocabulary.
+                    hit=(bi==0 and coverage>=.33 and ratio>=.55) or (coverage>=.68 and ratio>=.63)
+                    if hit and (best is None or coverage+ratio>best[0]):
+                        best=(coverage+ratio,ai,bi,coverage,ratio)
+            if best:
+                _,a,b,coverage,ratio=best
+                out.append({"field":f"section.{s['id']}.{i}","previous":f"section.{s['id']}.{i-1}","previous_sentence":a,"sentence":b,"coverage":round(coverage,3),"sequence":round(ratio,3)})
+    return out
+
+# Do not mechanically replace ambiguous technical wording. Flag a small
+# high-signal pattern set for an already budget-bounded advisory edit.
+TRANSLATION_CUE=re.compile(r"왜냐하면,|밸리\s*플로어|자연(?:적)?\s*공정\s*회복|습지고\s*기능")
+DOUBLED_WORD=re.compile(r"(?<![가-힣])([가-힣]{2,12})\s+\1(?![가-힣])")
+def language_candidates(report):
+    out=[]
+    def check(field,text):
+        if not isinstance(text,str):return
+        if TRANSLATION_CUE.search(text) or DOUBLED_WORD.search(text):
+            out.append({"field":field,"code":"reader_language_advisory"})
+    for s in report.get("sections",[]):
+        for i,body in enumerate(s.get("body",[])):check(f"section.{s.get('id')}.{i}",body)
+    for i,item in enumerate(report.get("term_box",{}).get("items",[])):
+        check(f"term.{i}",item.get("description"))
+    for t in report.get("tables",[]):
+        for i,h in enumerate(t.get("headers",[])):check(f"table.{t.get('id')}.header.{i}",h)
+    for i,item in enumerate(report.get("takeaways",[])):
+        check(f"takeaway.{i}",item.get("body") if isinstance(item,dict) else item)
+    return out
+
 DEFINITION_CUE=re.compile(r"뜻(?:한다|이다)|의미(?:한다|이다)|이라(?:는|고)|란\s|정의|목표\s*상태|가리킨다|지칭한다|말한다|이를\s*통해|작동하는\s*원리")
 
 def concept_intro_candidates(report):
@@ -93,14 +151,25 @@ def concept_intro_candidates(report):
     return out
 
 def reader_diagnostics(report):
-    return {"candidate_duplicate_pairs":duplicate_pairs(report),"concept_intro_candidates":concept_intro_candidates(report),
+    return {"candidate_duplicate_pairs":duplicate_pairs(report),"candidate_sentence_pairs":sentence_overlap_candidates(report),"concept_intro_candidates":concept_intro_candidates(report),"language_candidates":language_candidates(report),
             "paragraphs":sum(len(s.get("body",[])) for s in report.get("sections",[]) if isinstance(s,dict)),
             "advisory_not_fact_verdict":True}
 
 def paragraph_context(report, group):
     """Read-only neighboring prose is context, never factual evidence."""
     m=re.fullmatch(r"section\.(0[1-6](?:-\d)?)\.(\d+)",group)
-    if not m:return None
+    if not m:
+        term=re.fullmatch(r"term\.(\d+)(?:\.label)?",group)
+        if term:
+            items=report.get("term_box",{}).get("items",[])
+            if int(term[1])<len(items):
+                return {"paragraph_role":"1~2문장의 정의와 역할; 상세 방법은 본문에서 설명","term_label":items[int(term[1])].get("term"),"neighboring_draft_is_not_evidence":True}
+        table=re.fullmatch(r"table\.(table_[1-4])\.(?:title|caption|header\.\d+|\d+)",group)
+        if table:
+            t=next((x for x in report.get("tables",[]) if x.get("id")==table[1]),None)
+            if t:
+                return {"paragraph_role":"독자용 비교표; 각 구간·기간·기준을 실제 원문과 연결하고 독립적으로 이해되게 표시","table_title":t.get("title"),"table_headers":t.get("headers"),"neighboring_draft_is_not_evidence":True}
+        return None
     sections=report.get("sections",[]); sid=m[1]; i=int(m[2])
     section=next((x for x in sections if x.get("id")==sid),None)
     if not section or i>=len(section.get("body",[])):return None

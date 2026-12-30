@@ -179,12 +179,48 @@ def remove_wire_range_citations(report):
         print("Removed visible citation-only range aliases: "+json.dumps(changed))
     return changed
 
+def correct_known_reader_typos(report):
+    """Narrow presentation-only corrections of observed unambiguous typos.
+    Original source titles, URLs, quotes, evidence IDs and factual wording are
+    excluded. A changed text still invalidates previous proof."""
+    changed=[]
+    def edit(obj,key,field):
+        old=obj[key] if isinstance(obj,list) else obj.get(key)
+        if not isinstance(old,str):return
+        new=re.sub(r"(?<![가-힣])습지고\s+기능", "습지 기능",old)
+        if new!=old:obj[key]=new;changed.append(field)
+    for sec in report.get("sections",[]):
+        for i in range(len(sec.get("body",[]))):edit(sec["body"],i,f"section.{sec['id']}.{i}")
+    for i,item in enumerate(report.get("term_box",{}).get("items",[])):edit(item,"description",f"term.{i}")
+    for i,item in enumerate(report.get("section_notes",[])):
+        edit(item,"body",f"note.{i}");edit(item,"caption",f"note.{i}")
+    edit(report,"subtitle","subtitle")
+    if isinstance(report.get("abstract"),list):
+        for i in range(len(report["abstract"])):edit(report["abstract"],i,f"abstract.{i}")
+    else:edit(report,"abstract","abstract")
+    edit(report.get("summary_note",{}),"body","summary_note")
+    for t in report.get("tables",[]):
+        if t.get("id")=="table_4":continue # exact bibliographic cells untouched
+        tid=t.get("id")
+        edit(t,"title",f"table.{tid}.title");edit(t,"caption",f"table.{tid}.caption")
+        for i in range(len(t.get("headers",[]))):edit(t["headers"],i,f"table.{tid}.header.{i}")
+        for i,row in enumerate(t.get("rows",[])):
+            for j in range(len(row)):edit(row,j,f"table.{tid}.{i}.{j}")
+    for i,item in enumerate(report.get("takeaways",[])):
+        if isinstance(item,dict):edit(item,"body",f"takeaway.{i}")
+    if changed:
+        for k in ("_claim_audit","_quality_audit","claim_citations"):report.pop(k,None)
+        print("Reader typo correction: "+json.dumps(changed))
+    return changed
+
+
 def prepare_reader_editorial(report,evidence):
     """Run deterministic non-factual transformations before independent audit.
     Never call after a successful audit; any changed text invalidates old proofs."""
     from .reading_table import canonicalize_reading_table
     from .korean_terms import normalize_korean_terms
     normalize_korean_terms(report,evidence)
+    correct_known_reader_typos(report)
     remove_wire_range_citations(report)
     # Binding/qualification is independently enforced by validate_source_bindings
     # at the writer/reviewer entry point. Do not manufacture bibliography from

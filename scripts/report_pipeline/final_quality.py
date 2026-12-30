@@ -42,7 +42,7 @@ QUALITY_INSTRUCTIONS=(
     "For each required binding pair select an exact CODE-ISSUED span ID from the unit report_spans and a source passage alias from selected references: "
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
-    "The IDs designate exact snippets; do NOT copy or paraphrase them. If c0 is offered as a report_time_or_comparison binding, it is the complete actual table header context and must be checked against original comparison groups and dates. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
+    "The IDs designate exact snippets; do NOT copy or paraphrase them. If c0 is offered as a report_time_or_comparison binding, it is the complete actual table header context and must be checked against original comparison groups and dates. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The code links that explicitly chosen exact occurrence to its verified original passage. You do not need to repeat that passage in required_ref/optional_ref if another explicit reference already anchors the SAME source. Never substitute a matching value from another event or a different source. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. For the original metric and time/comparison binding select the corresponding exact original passage from the offered choices. The code only adds an already-selected occurrence's original anchor, never an unrelated semantic reference. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
     + RELATION_INSTRUCTIONS+" "+CASE_CONTEXT_POLICY+" "
     "comparison_context_refs lists exact original passage aliases likely relevant to dates, sites and comparisons. Inspect the indicated originals, including method and study-group context; these hints are not verdicts. Reject unsupported associations rather than a verified date in isolation. "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
@@ -136,6 +136,46 @@ def quantity_options(choices,unit,rows=None):
             for qid,q in report_occurrences(unit).items()}
 
 
+MAX_FINAL_ANCHORS=8
+
+def derive_quantity_refs(unit,choices,explicit_aliases,bindings,rows):
+    """Single authoritative wire choice: an approved occurrence already owns
+    its exact passage. Derive only a missing reference in an explicitly
+    selected source. Never guess a card or introduce another source.
+    All semantic checks and original-metric/period bindings still apply.
+    """
+    occurrences=report_occurrences(unit)
+    if not isinstance(bindings,dict) or set(bindings)!=set(occurrences):
+        raise ReviewResponseError("quality_quantity_binding_shape",unit["id"])
+    opts=quantity_options(choices,unit,rows)
+    selected=set(explicit_aliases)
+    explicit_keys={choices.resolve(a,unit["id"]).source_key for a in selected}
+    derived=[]
+    for qid,q in occurrences.items():
+        oid=bindings[qid]
+        if not isinstance(oid,str) or oid not in opts[qid]:
+            raise ReviewResponseError("quality_unknown_quantity_occurrence",unit["id"])
+        card=rows[oid]
+        # approved_rows returned only the exact, previously revalidated
+        # passage that owns this occurrence and all selected qualifiers.
+        aliases=card.get("passage_aliases",[])
+        if len(aliases)!=1 or card.get("source_key") not in unit["source_keys"]:
+            raise ReviewResponseError("quality_quantity_route_invalid",unit["id"])
+        alias=aliases[0];p=choices.resolve(alias,unit["id"])
+        if p.id!=card["passage_id"] or p.source_key!=card["source_key"]:
+            raise ReviewResponseError("quality_quantity_route_invalid",unit["id"])
+        if alias in selected:continue
+        # A card in a second source is not permission to repair an incorrect
+        # source scope. A new source needs explicit semantic selection.
+        if p.source_key not in explicit_keys:
+            print("Quantity reference route blocked: "+json.dumps({"unit":unit["id"],"qid":qid,"occurrence_id":oid,"passage_id":p.id,"reason":"source_not_explicitly_selected"}))
+            raise ReviewResponseError("quality_quantity_source_not_selected",unit["id"])
+        if len(selected)>=MAX_FINAL_ANCHORS:
+            raise ReviewResponseError("quality_quantity_anchor_limit",unit["id"])
+        selected.add(alias)
+        derived.append({"qid":qid,"occurrence_id":oid,"source_key":p.source_key,"passage_id":p.id,"alias":alias})
+    return selected,derived
+
 def quantity_proofs(unit,choices,selected_aliases,bindings,rows):
     """Resolve the model's exact occurrence choice, not an arbitrary passage
     that happens to have the same value. Validate all offsets and source-only
@@ -188,6 +228,18 @@ def quality_schema(choices,units):
     return {**strict_object({"units":strict_object(rows)}),"$defs":choices.defs}
 
 
+def log_quantity_selection_failure(unit,row,approved,code):
+    if not isinstance(row,dict) or not isinstance(row.get("quantity_bindings"),dict):return
+    rows=[]
+    for qid in report_occurrences(unit):
+        oid=row["quantity_bindings"].get(qid)
+        if not isinstance(oid,str):continue
+        c=approved.get(oid)
+        if c:
+            rows.append({"qid":qid,"occurrence_id":c["occurrence_id"],"source_key":c["source_key"],"passage_id":c["passage_id"]})
+        else:rows.append({"qid":qid,"selection_sha256":digest(oid),"valid":False})
+    if rows:print("Quantity selection failure: "+json.dumps({"unit":unit["id"],"code":code,"choices":rows}))
+
 def decode_quality(value,choices,units,documents,prior):
     rows=value.get("units",{}) if isinstance(value,dict) else {}
     rows=rows if isinstance(rows,dict) else {}
@@ -225,7 +277,16 @@ def decode_quality(value,choices,units,documents,prior):
             if not isinstance(bindings,dict) or set(bindings)!=set(BINDINGS):
                 raise ReviewResponseError("quality_binding_shape",uid)
             required=required_bindings(u);binding_hashes={};binding_proofs={}
-            spans=report_spans(u);selected_aliases={row[k] for k in REFS if row[k] is not None}
+            spans=report_spans(u);explicit_aliases={row[k] for k in REFS if row[k] is not None}
+            selected_aliases,derived=derive_quantity_refs(u,choices,explicit_aliases,row.get("quantity_bindings",{}),approved)
+            # The added evidence comes only from the selected code-owned
+            # occurrence in an already authorized explicit source.
+            for route in derived:
+                p=choices.resolve(route["alias"],uid)
+                if p.id not in seen:
+                    links.append({"source_key":p.source_key,"assertion":u["text"],"passage":p.text,
+                                  "passage_id":p.id,"start":p.start,"end":p.end})
+                    seen.add(p.id)
             for k,value in bindings.items():
                 if k not in required:
                     if value is not None:raise ReviewResponseError("quality_unneeded_binding_not_null",uid)
@@ -253,11 +314,15 @@ def decode_quality(value,choices,units,documents,prior):
             relations=check_relations(u,choices,selected_aliases)
             audit=validate_claim_batch([u],documents,{"claims":[{"id":uid,"kind":prior[uid]["kind"],"supported":True,"issue":"","anchors":links}]})[0]
             audit["verdict"]="supported"
-            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric,"relation_proofs":relations}
+            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric,"relation_proofs":relations,"derived_quantity_refs":len(derived)}
+            if derived:
+                print("Quantity reference derived: "+json.dumps({"unit":uid,"count":len(derived),"routes":[{k:v for k,v in route.items() if k!="alias"} for route in derived]}))
         except UnsupportedEvidenceError as e:
             rejected[uid]={"field":uid,"code":e.code,"detail":str(e)[:500],"classification":"semantic"}
+            log_quantity_selection_failure(u,row,approved,e.code)
         except (ReviewResponseError,EvidenceError,KeyError,TypeError,ValueError) as e:
             invalid[uid]=getattr(e,"code","quality_invalid")
+            log_quantity_selection_failure(u,row,approved,invalid[uid])
     extra=set(rows)-{u["id"] for u in units}
     if extra and units and not invalid:
         first=units[0]["id"];passed.pop(first,None);rejected.pop(first,None);invalid[first]="quality_extra_id"
