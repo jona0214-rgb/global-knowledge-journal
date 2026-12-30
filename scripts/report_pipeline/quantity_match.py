@@ -74,14 +74,46 @@ def supported_quantities(text):
     """Originals often state calendar dates as bare 2012, 2016, etc.
     Don't let a differently typed explicit quantity masquerade as a date.
     """
-    out=quantities(text)
-    explicit_nondate={n for u,n in out if u!="calendar_year"}
-    for m in DATE.finditer(_normalized(text)):
-        if m.group() not in explicit_nondate:
-            out.add(("calendar_year",m.group()))
-    return out
+    return {(o["kind"],o["value"]) for o in quantity_occurrences(text,include_bare_dates=True)}
+
 
 def missing_quantities(assertion,passages):
     observed=set()
     for passage in passages:observed.update(supported_quantities(passage))
     return quantities(assertion)-observed
+
+
+def quantity_occurrences(text, *, include_bare_dates=False):
+    """Return every distinct typed numeric occurrence, with raw-text offsets.
+    Normalization can expand a single character (㎡, ㎥, fullwidth digits);
+    indexes therefore refer to the unnormalized original, not NFKC text.
+    """
+    raw=str(text)
+    chunks=[];positions=[]
+    # Keep combining marks with their base. Normalizing the group preserves
+    # accents while retaining the exact raw character range.
+    i=0
+    while i<len(raw):
+        j=i+1
+        while j<len(raw) and unicodedata.combining(raw[j]):j+=1
+        chunk=_normalized(raw[i:j]);chunks.append(chunk)
+        positions.extend([(i,j)]*len(chunk));i=j
+    norm="".join(chunks);matches=[]
+    def add(m,kind,value):
+        start=positions[m.start()][0];end=positions[m.end()-1][1]
+        matches.append({"kind":kind,"value":value,"start":start,"end":end})
+    for m in QUANTITY.finditer(norm):
+        word=m["num"].casefold();n=canon(WORDS.get(word,word));u=UNITS[m["unit"].casefold()]
+        if u=="year" and n.isdigit() and 1000<=int(n)<=2100 and not re.match(r"\s*(?:전|ago|before)",norm[m.end():],re.I):
+            u="calendar_year"
+        if u=="ka":u="year";n=canon(Decimal(n)*1000)
+        add(m,u,n)
+    for m in KOREAN_SCALE.finditer(norm):
+        if m["man"] or m["cheon"]:
+            add(m,"year",str(int(m["man"] or 0)*10000+int(m["cheon"] or 0)*1000))
+    if include_bare_dates:
+        for m in DATE.finditer(norm):
+            start=positions[m.start()][0];end=positions[m.end()-1][1]
+            if not any(a["start"]<end and a["end"]>start for a in matches):
+                add(m,"calendar_year",m.group())
+    return sorted(matches,key=lambda a:(a["start"],a["end"],a["kind"],a["value"]))

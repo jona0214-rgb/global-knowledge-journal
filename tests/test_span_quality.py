@@ -9,7 +9,7 @@ from report_pipeline.passage_index import PassageIndex,PassageChoices,ReviewResp
 from report_pipeline.reading_table import apply_reading_plan,verify_reading_table,bound_reading_number
 from report_pipeline.korean_terms import normalize_korean_terms,bind_writer_glossary
 from test_korean_editorial import fixture
-from test_final_quality import scope_fixture,model_response,fake_quality_row
+from test_final_quality import scope_fixture,model_response,fake_quality_row,approve_fixture_measurements
 
 class SpanQualityTests(unittest.TestCase):
     def test_nonquantitative_cultural_claim_must_use_null_bindings(self):
@@ -27,11 +27,12 @@ class SpanQualityTests(unittest.TestCase):
         u={'id':'table.table_1.0.0','group':'table.table_1.0','text':'활성 하천변 구역 면적 | 2.5배 증가','context':'전후 비교','source_keys':['source_1']}
         self.assertEqual(0,risk_priority(u));self.assertEqual('r0',next(iter(report_spans(u))))
         self.assertTrue(any(c['passage_alias']==alias and c['quantity_type']=='fold' and c['value']=='2.5' for c in quantity_cards(choices,[u])))
-        row=fake_quality_row(u,alias);prior={u['id']:{'kind':'fact'}}
+        rows=approve_fixture_measurements(choices,"active riparian area","활성 하천변 구역 면적")
+        row=fake_quality_row(u,alias,measurement_rows=rows);prior={u['id']:{'kind':'fact'}}
         good,bad,invalid=decode_quality({'units':{u['id']:row}},choices,[u],docs,prior);self.assertFalse(bad);self.assertFalse(invalid);self.assertEqual('2.5',good[u['id']]['quantity_proofs'][0]['value'])
         self.assertEqual(choices.resolve(alias).id,good[u['id']]['binding_proofs']['original_metric']['passage_id'])
         row['bindings']['original_metric']='p9999';_,_,invalid=decode_quality({'units':{u['id']:row}},choices,[u],docs,prior);self.assertEqual('quality_binding_not_selected',invalid[u['id']])
-        row=fake_quality_row(u,alias);row['bindings']['report_metric']='r999';_,_,invalid=decode_quality({'units':{u['id']:row}},choices,[u],docs,prior);self.assertEqual('quality_unknown_report_span',invalid[u['id']])
+        row=fake_quality_row(u,alias,measurement_rows=rows);row['bindings']['report_metric']='r999';_,_,invalid=decode_quality({'units':{u['id']:row}},choices,[u],docs,prior);self.assertEqual('quality_unknown_report_span',invalid[u['id']])
         wrong={**u,'text':'홍수 조절 능력 | 2.5배 증가'}
         good,bad,invalid=decode_quality({'units':{wrong['id']:{'decision':'revise','reason':'metric_meaning_mismatch','detail':'면적과 조절 능력은 다른 지표'}}},choices,[wrong],docs,prior);self.assertFalse(good);self.assertFalse(invalid);self.assertIn(wrong['id'],bad)
 
@@ -41,7 +42,7 @@ class SpanQualityTests(unittest.TestCase):
             def inner(**kw):
                 data=json.loads(kw['input'][1]['content']);rows={}
                 for u in data['units']:
-                    seen.append(u['id']);refs=[v for v in u['prior_reference_ids'] if v];rows[u['id']]=fake_quality_row(u,refs[0])
+                    seen.append(u['id']);refs=[v for v in u['prior_reference_ids'] if v];rows[u['id']]=fake_quality_row(u,refs[0],measurement_rows=data.get('source_measurements',[]))
                     if fail and u['id']==target:rows[u['id']]['bindings'][next(iter(required_bindings(u)))]='not_an_id'
                 return model_response({'units':rows})
             return inner
@@ -51,7 +52,7 @@ class SpanQualityTests(unittest.TestCase):
         self.assertEqual(set(u['id'] for u in units),set(seen));self.assertEqual(len(units)-1,len(cache));self.assertNotIn('_quality_audit',report)
         seen.clear();client.responses.create.side_effect=reply(False)
         with patch.object(gen,'get_openai_client',return_value=client):gen.review_final_quality(report,docs,quality_cache=cache)
-        self.assertEqual([target],seen);self.assertEqual(2,report['_quality_audit']['version'])
+        self.assertEqual([target],seen);self.assertEqual(3,report['_quality_audit']['version'])
 
     def test_nested_name_and_aliases_normalize_once(self):
         report,docs=fixture();report['abstract']='와이커스 크릭(와이추즈 크리크(Whychus Creek))을 연구한다.'

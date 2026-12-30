@@ -10,6 +10,7 @@ from .claim_evidence import (collect_units,measurements,digest,validate_claim_ba
 from .source_usage import require_draft_coverage
 from .editorial_quality import require_editorial_quality
 from .quantity_match import quantities,supported_quantities
+from .measurement_cards import report_occurrences, approved_rows, candidates as occurrence_candidates, inventory, TEMPORAL
 from .source_evidence import EvidenceError
 from .source_documents import normalized_text
 
@@ -38,7 +39,7 @@ QUALITY_INSTRUCTIONS=(
     "For each required binding pair select an exact CODE-ISSUED span ID from the unit report_spans and a source passage alias from selected references: "
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
-    "The IDs designate exact snippets; do NOT copy or paraphrase them. Quantity proof candidates bind a typed value to an exact source passage, NOT automatic semantic approval. A matching value from a different measured object is a rejection. For example a 2.5-fold area increase does not prove 2.5-fold flood-control improvement. Use explicit source quantity cards and check which object was measured. "
+    "The IDs designate exact snippets; do NOT copy or paraphrase them. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator already fixed the literal measured object, Korean label, local numeric clause, time, comparator, conditions and result status without seeing the report. Independently compare the actual report wording and table headers to THAT measured object and clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
 )
 
@@ -99,51 +100,66 @@ def report_spans(unit):
 
 
 def quantity_cards(choices,units=None,limit_per_source=12,preferred_ids=None):
-    """Each exact typed numeric value stays bound to its original bounded
-    passage, including measured object/conditions in the displayed context.
-    This is a candidate ledger, not a semantic verdict. No copied source text
-    is stored beyond the already supplied packet.
-    """
-    targets={q for u in units for q in quantities(u["text"])} if units is not None else None
-    cards=[];counts=defaultdict(int)
-    preferred_ids=set(preferred_ids or ())
-    ordered=sorted(choices.lookup.items(),key=lambda x:x[1][1] not in preferred_ids)
-    for alias,(key,_) in ordered:
-        p=choices.resolve(alias)
-        values=sorted(supported_quantities(p.text))
-        for kind,value in values:
-            if targets is not None and (kind,value) not in targets:continue
-            if counts[key]>=limit_per_source:continue
-            counts[key]+=1
-            cards.append({"quantity_id":f"{alias}:{kind}:{value}","source_key":key,"passage_alias":alias,"quantity_type":kind,"value":value})
-    return cards
+    """Candidate diagnostics, not semantic approval. Each row is an exact
+    individual occurrence rather than a deduplicated typed value."""
+    return list(occurrence_candidates(choices,units,limit_per_source,preferred_ids).values())
 
 
-def quantity_proofs(unit,links,preferred_id=None):
-    """Code checks every report quantity against an exact selected original
-    anchor. All semantic dimensions remain independently judged by AI.
-    """
-    out=[]
-    for kind,value in sorted(quantities(unit["text"])):
-        candidates=[p for p in links if (kind,value) in supported_quantities(p["passage"])]
-        if not candidates:raise UnsupportedEvidenceError("선택 근거에 해당 단위·수치 없음",code="claim_numeric_mismatch",field=unit["id"])
-        p=next((x for x in candidates if x["passage_id"]==preferred_id),candidates[0])
-        out.append({"quantity_type":kind,"value":value,"source_key":p["source_key"],"passage_id":p["passage_id"],"passage_sha256":digest(normalized_text(p["passage"]))})
+def quantity_options(choices,unit,rows=None):
+    rows=rows if rows is not None else approved_rows(choices,[unit])
+    return {qid:[oid for oid,r in rows.items() if r["source_key"] in unit["source_keys"] and
+                 (r["quantity_type"],r["value"])==(q["kind"],q["value"])]
+            for qid,q in report_occurrences(unit).items()}
+
+
+def quantity_proofs(unit,choices,selected_aliases,bindings,rows):
+    """Resolve the model's exact occurrence choice, not an arbitrary passage
+    that happens to have the same value. Validate all offsets and source-only
+    inventory ownership against the original still in memory."""
+    occurrences=report_occurrences(unit)
+    if not isinstance(bindings,dict) or set(bindings)!=set(occurrences):
+        raise ReviewResponseError("quality_quantity_binding_shape",unit["id"])
+    options=quantity_options(choices,unit,rows);out=[]
+    for qid,q in occurrences.items():
+        oid=bindings[qid]
+        if not isinstance(oid,str) or oid not in options[qid]:
+            raise ReviewResponseError("quality_unknown_quantity_occurrence",unit["id"])
+        c=rows[oid]
+        alias=next((a for a in c["passage_aliases"] if a in selected_aliases),None)
+        if alias is None:raise ReviewResponseError("quality_quantity_ref_not_selected",unit["id"])
+        p=choices.resolve(alias,unit["id"]);fixed=inventory(choices.index)[oid]
+        doc=choices.index.documents[p.source_key]["document_text"]
+        if doc[c["start"]:c["end"]]!=c["literal"] or doc[c["clause_start"]:c["clause_end"]]!=c["clause"] or doc[fixed["metric_start"]:fixed["metric_end"]]!=fixed["metric_original"]:
+            raise ReviewResponseError("quality_stale_measurement",unit["id"])
+        for k in ("context","time","comparator"):
+            if fixed[k+"_original"] and doc[fixed[k+"_start"]:fixed[k+"_end"]]!=fixed[k+"_original"]:
+                raise ReviewResponseError("quality_stale_measurement_qualifier",unit["id"])
+        out.append({"report_quantity_id":qid,"report_start":q["start"],"report_end":q["end"],
+                    "quantity_type":q["kind"],"value":q["value"],"source_key":p.source_key,
+                    "passage_id":p.id,"passage_sha256":digest(normalized_text(p.text)),
+                    "occurrence_id":oid,"start":c["start"],"end":c["end"],"clause_start":c["clause_start"],"clause_end":c["clause_end"],
+                    "clause_sha256":c["clause_sha256"],"metric_start":fixed["metric_start"],"metric_end":fixed["metric_end"],
+                    "metric_sha256":digest(fixed["metric_original"]),"metric_label_sha256":digest(fixed["metric_ko"]),
+                    "literal_sha256":digest(c["literal"]),"result_status":fixed["result_status"],
+                    "qualifier_proofs":{k:({"start":fixed[k+"_start"],"end":fixed[k+"_end"],"sha256":digest(fixed[k+"_original"])} if fixed[k+"_original"] else None)
+                                        for k in ("context","time","comparator")}})
     return out
 
 
 def quality_schema(choices,units):
     rows={}
+    approved=approved_rows(choices,units)
     for u in units:
         selected=choices.options(set(u["source_keys"]))
         fields={k:{"type":"string","enum":["match"] if k in required_checks(u) else ["match","not_applicable"]} for k in CHECKS}
         refs={REFS[0]:selected,**{k:{"anyOf":[copy.deepcopy(selected),{"type":"null"}]} for k in REFS[1:]}}
         required=required_bindings(u)
         bindings={k:({"type":"string","enum":list(report_spans(u))} if k.startswith("report_") else copy.deepcopy(selected)) if k in required else {"type":"null"} for k in BINDINGS}
-        rows[u["id"]]={"anyOf":[strict_object({"decision":{"type":"string","enum":["pass"]},
-                  "checks":strict_object(fields),"bindings":strict_object(bindings),**refs}),
-                  strict_object({"decision":{"type":"string","enum":["revise"]},
-                                 "reason":{"type":"string","enum":list(REASONS)},"detail":{"type":"string"}})]}
+        opts=quantity_options(choices,u,approved)
+        positive={"decision":{"type":"string","enum":["pass"]},"checks":strict_object(fields),"bindings":strict_object(bindings),**refs}
+        if opts:positive["quantity_bindings"]=strict_object({qid:{"type":"string","enum":ids} for qid,ids in opts.items()})
+        negative=strict_object({"decision":{"type":"string","enum":["revise"]},"reason":{"type":"string","enum":list(REASONS)},"detail":{"type":"string"}})
+        rows[u["id"]]={"anyOf":[strict_object(positive),negative]} if all(opts.values()) else negative
     return {**strict_object({"units":strict_object(rows)}),"$defs":choices.defs}
 
 
@@ -151,6 +167,7 @@ def decode_quality(value,choices,units,documents,prior):
     rows=value.get("units",{}) if isinstance(value,dict) else {}
     rows=rows if isinstance(rows,dict) else {}
     passed={};invalid={};rejected={}
+    approved=approved_rows(choices,units)
     for u in units:
         uid=u["id"];row=rows.get(uid)
         try:
@@ -160,7 +177,11 @@ def decode_quality(value,choices,units,documents,prior):
                     raise ReviewResponseError("quality_reject_shape",uid)
                 rejected[uid]={"field":uid,"code":row["reason"],"detail":row["detail"][:500],"classification":"semantic"}
                 continue
-            if row.get("decision")!="pass" or set(row)!={"decision","checks","bindings",*REFS}:raise ReviewResponseError("quality_pass_shape",uid)
+            quantity_opts=quantity_options(choices,u,approved)
+            if not all(quantity_opts.values()):
+                raise UnsupportedEvidenceError("원문에서 측정 대상까지 확정된 수치 근거가 없음",code="measurement_evidence_missing",field=uid)
+            expected={"decision","checks","bindings",*REFS}|({"quantity_bindings"} if quantity_opts else set())
+            if row.get("decision")!="pass" or set(row)!=expected:raise ReviewResponseError("quality_pass_shape",uid)
             checks=row["checks"]
             if not isinstance(checks,dict) or set(checks)!=set(CHECKS) or any(v not in {"match","not_applicable"} or (k in required_checks(u) and v!="match") for k,v in checks.items()):
                 raise ReviewResponseError("quality_required_check",uid)
@@ -195,14 +216,14 @@ def decode_quality(value,choices,units,documents,prior):
                     p=choices.resolve(value,uid)
                     binding_hashes[k]=digest(normalized_text(p.text))
                     binding_proofs[k]={"source_key":p.source_key,"passage_id":p.id,"start":p.start,"end":p.end,"sha256":binding_hashes[k]}
-            numeric=quantity_proofs(u,links,binding_proofs.get("original_metric",{}).get("passage_id") if binding_proofs.get("original_metric") else None)
+            numeric=quantity_proofs(u,choices,selected_aliases,row.get("quantity_bindings",{}),approved)
             # Quantities must be supported by the selected source anchors. The
             # metric-specific source binding must include a relevant quantity
             # when the report claims one; scope and meaning remain AI checks.
             metric_values={q for q in quantities(u["text"]) if q[0] not in {"calendar_year","year","month","day"}}
             if metric_values and "original_metric" in required:
                 p=choices.resolve(bindings["original_metric"],uid)
-                if not metric_values & supported_quantities(p.text):
+                if not any(n["passage_id"]==p.id and (n["quantity_type"],n["value"]) in metric_values for n in numeric):
                     raise UnsupportedEvidenceError("측정 대상에 연결된 수치·단위 근거가 없음",code="claim_numeric_mismatch",field=uid)
             audit=validate_claim_batch([u],documents,{"claims":[{"id":uid,"kind":prior[uid]["kind"],"supported":True,"issue":"","anchors":links}]})[0]
             audit["verdict"]="supported"
@@ -231,6 +252,9 @@ def audit_packet(index,units,prior,expanded=False):
             p=index.resolve(k,a["passage_id"])
             ps=index.by_source[k];i=ps.index(p)
             wanted[k].update(x.id for x in ps[max(0,i-1):i+2])
+    for c in inventory(index).values():
+        if c["source_key"] in keys:
+            wanted[c["source_key"]].add(c["passage_id"])
     compact,_=index.packet(keys=keys,topic=" ".join(u["text"] for u in units)[:1500],compact=True)
     return {k:{**row,"passages":[[p.id,p.text] for p in index.by_source[k] if p.id in wanted[k]|{i for i,_ in compact[k]["passages"]}],
                "partial_view":True} for k,row in packet.items()}
@@ -298,7 +322,7 @@ def reconcile_audited_source_scope(report,evidence):
 
 def quality_manifest(report,audit,records):
     eligible=risk_units(report,audit)
-    return {"version":2,"passed":True,"risk_units":len(eligible),"records":[
+    return {"version":3,"passed":True,"risk_units":len(eligible),"records":[
         {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
         for u in eligible]}
 
@@ -309,7 +333,7 @@ def verify_quality_manifest(report,audit,quality):
     # A structured production report always has table4; minimal legacy test
     # fixtures and older manifests do not. Validate actual bibliographic cells.
     verify_reading_table(report)
-    if not isinstance(quality,dict) or quality.get("version")!=2 or quality.get("passed") is not True:
+    if not isinstance(quality,dict) or quality.get("version")!=3 or quality.get("passed") is not True:
         raise EvidenceError("missing final quality audit")
     actual_groups=report.get("claim_citations",{})
     for section in report.get("sections",[]):
@@ -342,10 +366,36 @@ def verify_quality_manifest(report,audit,quality):
                 ref=anchors.get(v.get("passage_id"))
                 if not ref or any(v.get(x)!=ref[x] for x in ("source_key","start","end")) or v["sha256"]!=ref["passage_sha256"]:raise EvidenceError("stale original span proof")
         numeric=row.get("quantity_proofs")
-        if not isinstance(numeric,list) or len(numeric)!=len(quantities(u["text"])) or {(n.get("quantity_type"),n.get("value")) for n in numeric}!=quantities(u["text"]):raise EvidenceError("incomplete quantity proof")
+        expected=report_occurrences(u)
+        if not isinstance(numeric,list) or len(numeric)!=len(expected) or {n.get("report_quantity_id") for n in numeric}!=set(expected):raise EvidenceError("incomplete quantity occurrence proof")
         for n in numeric:
-            ref=anchors.get(n.get("passage_id"))
-            if not ref or n.get("source_key")!=ref["source_key"] or n.get("passage_sha256")!=ref["passage_sha256"]:raise EvidenceError("stale quantity proof")
+            q=expected[n["report_quantity_id"]];ref=anchors.get(n.get("passage_id"))
+            if (not ref or n.get("source_key")!=ref["source_key"] or n.get("passage_sha256")!=ref["passage_sha256"] or
+                (n.get("quantity_type"),n.get("value"),n.get("report_start"),n.get("report_end"))!=(q["kind"],q["value"],q["start"],q["end"])):
+                raise EvidenceError("stale quantity proof")
+            coords=[n.get(k) for k in ("clause_start","clause_end","start","end","metric_start","metric_end")]
+            if any(type(x) is not int for x in coords):raise EvidenceError("invalid measurement coordinates")
+            cl,ch,lo,hi,ml,mh=coords
+            temporal=n["quantity_type"] in TEMPORAL
+            if not (ref["start"]<=cl<=lo<hi<=ch<=ref["end"] and (ref["start"]<=ml<mh<=ref["end"] if temporal else cl<=ml<mh<=ch)):
+                raise EvidenceError("measurement outside original clause")
+            for key in ("clause_sha256","literal_sha256","metric_sha256","metric_label_sha256"):
+                if not isinstance(n.get(key),str) or not re.fullmatch(r"[a-f0-9]{64}",n[key]):raise EvidenceError("missing measurement digest")
+            if n.get("occurrence_id")!=f"{n['source_key']}.{lo}.{hi}.{n['clause_sha256'][:12]}":
+                raise EvidenceError("invalid quantity occurrence ID")
+            from .measurement_cards import STATUSES
+            if n.get("result_status") not in set(STATUSES)-{"unclear"}:raise EvidenceError("missing measurement status")
+            qualifiers=n.get("qualifier_proofs")
+            if not isinstance(qualifiers,dict) or set(qualifiers)!={"context","time","comparator"}:raise EvidenceError("missing measurement qualifiers")
+            for proof in qualifiers.values():
+                if proof is None:continue
+                if (not isinstance(proof,dict) or type(proof.get("start")) is not int or type(proof.get("end")) is not int or
+                    not ref["start"]<=proof["start"]<proof["end"]<=ref["end"] or
+                    not isinstance(proof.get("sha256"),str) or not re.fullmatch(r"[a-f0-9]{64}",proof["sha256"])):
+                    raise EvidenceError("invalid measurement qualifier proof")
+            if temporal and not cl<=ml<mh<=ch:
+                when=qualifiers["time"]
+                if when is None or not when["start"]<=lo<hi<=when["end"]:raise EvidenceError("unbound temporal event")
         if (row.get("text_sha256")!=digest(u["text"]) or row.get("context_sha256")!=digest(u.get("context","")) or set(checks)!=set(CHECKS)
             or any(v not in {"match","not_applicable"} or (k in required_checks(u) and v!="match") for k,v in checks.items())
             or row.get("anchor_ids")!=[a["passage_id"] for a in prior[u["id"]]["anchors"]]):

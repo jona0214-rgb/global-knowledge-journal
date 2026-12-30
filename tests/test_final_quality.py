@@ -22,12 +22,26 @@ KO="습지 복원은 사업 전후의 관측 자료를 비교하여 수문 조�
 def model_response(obj):
     return SimpleNamespace(id="mock",status="completed",output=[],output_text=json.dumps(obj),usage=None)
 
-def fake_quality_row(u,alias,original=""):
+def fake_quality_row(u,alias,original="",measurement_rows=()):
     # Synthetic reviewer; exact snippets must be present even in mocked proof.
     needed=required_bindings(u)
     bindings={k:(("r0" if k.startswith("report_") else alias) if k in needed else None) for k in BINDINGS}
-    return {"decision":"pass","checks":{k:"match" if k in required_checks(u) else "not_applicable" for k in CHECKS},
+    row={"decision":"pass","checks":{k:"match" if k in required_checks(u) else "not_applicable" for k in CHECKS},
             "bindings":bindings,**dict(zip(REFS,[alias,None,None,None]))}
+    from report_pipeline.measurement_cards import report_occurrences
+    qs=report_occurrences(u)
+    if qs:
+        row["quantity_bindings"]={qid:next(c["occurrence_id"] for c in measurement_rows if alias in c["passage_aliases"] and (c["quantity_type"],c["value"])==(q["kind"],q["value"])) for qid,q in qs.items()}
+    return row
+
+def approve_fixture_measurements(choices,phrase,ko):
+    from report_pipeline.measurement_cards import candidates,decode_measurements,bind_inventory,approved_rows
+    rows=candidates(choices,limit_per_source=100)
+    values=[{"occurrence_id":oid,"metric_original":phrase,"metric_ko":ko,"context_original":None,"time_original":None,"comparator_original":None,"result_status":"observed"} for oid,c in rows.items() if phrase in c["clause"]]
+    cards,invalid=decode_measurements(values,choices,rows)
+    assert cards and not invalid
+    bind_inventory(choices.index,cards)
+    return list(approved_rows(choices).values())
 
 def row_for(unit,idx,key):
     if unit.get("source_usage_reference"):
@@ -58,6 +72,8 @@ def scope_fixture():
         if key=="source_1":fields.append("quotation")
         p=idx.by_source[key][0]
         d["review_anchors"]=[{"field":field,"passage_id":p.id,"passage_sha256":p.sha256,"start":p.start,"end":p.end} for field in fields]
+    packet,_=idx.packet()
+    approve_fixture_measurements(PassageChoices(idx,packet),"movement","이동량")
     return report,docs
 
 class FinalQualityTests(unittest.TestCase):
@@ -111,13 +127,14 @@ class FinalQualityTests(unittest.TestCase):
     def test_high_risk_metric_check_required_even_with_valid_number(self):
         docs=q.source_docs();idx=PassageIndex(docs);packet,_=idx.packet(keys={"source_1"});choices=PassageChoices(idx,packet)
         p=next(a for a,(k,pid) in choices.lookup.items() if "2.5-fold" in idx.by_id[pid].text)
+        rows=approve_fixture_measurements(choices,"active riverbank area","활성 하천변 구역 면적")
         u={"id":"section.04.1.0","group":"section.04.1","text":"활성 조림 면적이 2.5배로 확대됐다.","source_keys":["source_1"],"context":""}
         prior={u["id"]:{"kind":"fact","anchors":[]}}
         assert "metric_and_value" in required_checks(u)
         sch=quality_schema(choices,[u])
         checks=sch["properties"]["units"]["properties"][u["id"]]["anyOf"][0]["properties"]["checks"]["properties"]
         self.assertEqual(["match"],checks["metric_and_value"]["enum"])
-        invalid=fake_quality_row(u,p,choices.resolve(p).text);invalid["checks"]["metric_and_value"]="not_applicable"
+        invalid=fake_quality_row(u,p,choices.resolve(p).text,rows);invalid["checks"]["metric_and_value"]="not_applicable"
         good,bad,errors=decode_quality({"units":{u["id"]:invalid}},choices,[u],docs,prior)
         self.assertEqual("quality_required_check",errors[u["id"]]);self.assertFalse(good)
         # Independent semantic model may reject a correct number for the wrong object.
@@ -125,7 +142,7 @@ class FinalQualityTests(unittest.TestCase):
         self.assertEqual("metric_meaning_mismatch",bad[u["id"]]["code"])
         self.assertFalse(good)
         correct={**u,"text":"활성 하천변 구역 면적은 2.5배로 확대됐다."}
-        good,bad,errors=decode_quality({"units":{u["id"]:fake_quality_row(correct,p,choices.resolve(p).text)}},choices,[correct],docs,prior)
+        good,bad,errors=decode_quality({"units":{u["id"]:fake_quality_row(correct,p,choices.resolve(p).text,rows)}},choices,[correct],docs,prior)
         self.assertEqual({},errors);self.assertEqual({},bad);self.assertEqual("supported",good[u["id"]]["audit"]["verdict"])
 
     def test_final_scope_remove_only_unused_section_source_and_rehash_notes(self):
@@ -144,7 +161,7 @@ class FinalQualityTests(unittest.TestCase):
                 refs=[a for a in u["prior_reference_ids"] if a]
                 self.assertTrue(refs)
                 original=next(text for doc in payload["originals"].values() for a,text in doc["passages"] if a==refs[0])
-                rows[u["id"]]=fake_quality_row(u,refs[0],original)
+                rows[u["id"]]=fake_quality_row(u,refs[0],original,payload.get("source_measurements",[]))
             return model_response({"units":rows})
         client.responses.create.side_effect=reply
         with patch.object(gen,"get_openai_client",return_value=client):

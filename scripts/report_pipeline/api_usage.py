@@ -21,10 +21,11 @@ STAGES = {
     "출처 근거 독립 검토": "whole_review",
     "개별 주장 원문 근거 검증": "claim_review",
     "최종 고위험 근거 검증": "final_quality_review",
+    "원문 수치 보충 판정": "source_measurement_review",
     "OpenAI 주제 후보 생성": "topic_selection",
 }
 COMPARABLE = {"writing", "repair", "whole_review", "quotation_repair", "claim_repair", "source_usage_repair"}
-EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review", "case_reassessment", "source_usage_plan", "final_quality_review"}
+EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review", "case_reassessment", "source_usage_plan", "final_quality_review", "source_measurement_review"}
 FIELDS = ("requests", "responses", "failed_requests", "unmetered_responses", "incomplete_responses",
           "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
           "reasoning_output_tokens", "web_search_calls", "duration_seconds")

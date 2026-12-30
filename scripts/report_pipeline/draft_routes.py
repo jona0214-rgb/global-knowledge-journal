@@ -26,6 +26,8 @@ def wire_schema(choices):
 def alias_plan(plan,choices):
     lookup={pid:alias for alias,(_,pid) in choices.lookup.items()}
     out=copy.deepcopy(plan)
+    # Measurement inventory is separately rendered with request-local IDs.
+    out.pop("source_measurements",None)
     for field,row in out.get("fields",{}).items():
         for link in row.get("anchors",[]):
             link["passage_id"]=lookup[link["passage_id"]]

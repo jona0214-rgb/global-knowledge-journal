@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from report_pipeline.passage_index import PassageIndex,PassageChoices
 from report_pipeline.final_quality import quality_schema,decode_quality,required_bindings,required_checks,risk_priority,quantity_cards,CHECKS,BINDINGS,REFS
+from report_pipeline.measurement_cards import candidates,decode_measurements,bind_inventory,approved_rows
 from report_pipeline.reading_table import apply_reading_plan,verify_reading_table
 from report_pipeline.korean_terms import normalize_korean_terms
 
@@ -29,13 +30,19 @@ def run(docs):
         m={'id':'table.table_1.0.0','group':'table.table_1.0','text':'홍수 조절 능력 | 2.5배 증가','context':'복원 전후','source_keys':['source_1']}
         assert risk_priority(m)<risk_priority(u)
         cards=quantity_cards(choices,[m],limit_per_source=100)
-        assert any(x['passage_alias']==ref and x['quantity_type']=='fold' and x['value']=='2.5' for x in cards)
+        candidate=next(x for x in cards if x['quantity_type']=='fold' and x['value']=='2.5' and 'active riparian area' in x['clause'])
+        ref=candidate['passage_alias']
+        raw={'occurrence_id':candidate['occurrence_id'],'metric_original':'active riparian area','metric_ko':'활성 하천변 구역 면적','context_original':None,'time_original':None,'comparator_original':None,'result_status':'observed'}
+        accepted,invalid=decode_measurements([raw],choices,candidates(choices,[m],limit_per_source=100))
+        assert accepted and not invalid
+        bind_inventory(idx,accepted)
         prior={m['id']:{'kind':'fact'}}
         good,bad,invalid=decode_quality({'units':{m['id']:{'decision':'revise','reason':'metric_meaning_mismatch','detail':'활성 하천변 면적과 홍수 조절 능력은 다른 지표'}}},choices,[m],[d],prior)
         assert not good and len(bad)==1 and not invalid
         correct={**m,'text':'활성 하천변 구역 면적 | 2.5배 증가'}
         binding={k:('r0' if k.startswith('report_') else ref) if k in required_bindings(correct) else None for k in BINDINGS}
         row={'decision':'pass','checks':{k:'match' if k in required_checks(correct) else 'not_applicable' for k in CHECKS},'bindings':binding,**dict(zip(REFS,[ref,None,None,None]))}
+        row['quantity_bindings']={'q1':candidate['occurrence_id']}
         good,bad,invalid=decode_quality({'units':{m['id']:row}},choices,[correct],[d],prior)
         assert len(good)==1 and not bad and not invalid
         assert good[m['id']]['quantity_proofs'][0]['value']=='2.5'
