@@ -6,7 +6,7 @@ import re
 from collections import OrderedDict
 from dataclasses import dataclass
 
-from .claim_evidence import KINDS, measurements, validate_claim_batch
+from .claim_evidence import KINDS, measurements, validate_claim_batch, number_literals, percentage_literals
 from .passage_index import PassageChoices, ReviewResponseError, UnsupportedEvidenceError, strict_object, resolve_claim_verdict
 from .source_evidence import EvidenceError
 
@@ -26,11 +26,18 @@ EMPIRICAL = re.compile(
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9-]{2,}|\d+(?:\.\d+)?|[가-힣]{2,}")
 
 def empirical_signal(unit):
-    return bool(EMPIRICAL.search(ENUM_PREFIX.sub("",unit["text"])))
+    text=unit["text"]
+    # Strip only a display ordinal tied to this exact table ID. A year,
+    # percentage, numeric outcome or mismatched ordinal is still empirical.
+    match=re.fullmatch(r"table\.table_(\d+)\.title",unit["group"])
+    if match:
+        num=re.escape(match.group(1))
+        text=re.sub(r"^\s*(?:<\s*표\s*"+num+r"\s*>|\[\s*표\s*"+num+r"\s*\]|(?:표|Table)\s*"+num+r"\s*[.:])\s*","",text,flags=re.I)
+    return bool(EMPIRICAL.search(ENUM_PREFIX.sub("",text)))
 
 def structural_candidate(unit):
     """Only a candidate. The independent AI must still affirm no factual premise."""
-    if unit.get("source_usage_reference") is True:
+    if unit.get("source_usage_reference") is True or unit.get("editorial_label") is True:
         return True
     group,text=unit["group"],unit["text"].strip()
     structural=(group in {"title","subtitle"} or group.startswith(("heading.","keyword."))
@@ -47,14 +54,22 @@ def high_risk(unit):
 
 def route_batches(units):
     """Keep equal allowed-source sets and risk classes together for larger drafts."""
-    if len(units)<=BATCH_SIZE:
+    if len(units)<=BATCH_SIZE and not any(u.get("route_passage_ids") for u in units):
         return [(units,any(high_risk(u) for u in units))] if units else []
     grouped=OrderedDict()
     for u in units:
         signature=(tuple(sorted(u["source_keys"])),high_risk(u))
         grouped.setdefault(signature,[]).append(u)
-    return [(group[n:n+BATCH_SIZE],risk) for (_,risk),group in grouped.items()
-            for n in range(0,len(group),BATCH_SIZE)]
+    bins=[]
+    for (keys,risk),group in grouped.items():
+        for n in range(0,len(group),BATCH_SIZE):
+            part=group[n:n+BATCH_SIZE]
+            compatible=next((b for b in bins if b[1]==risk and len(b[0])+len(part)<=BATCH_SIZE
+                and len(b[2]|set(keys))<=3 and (b[2]&set(keys))),None)
+            if compatible:
+                compatible[0].extend(part);compatible[2].update(keys)
+            else:bins.append((list(part),risk,set(keys)))
+    return [(rows,risk) for rows,risk,_ in bins]
 
 def field_for(unit):
     group=unit["group"]
@@ -62,6 +77,22 @@ def field_for(unit):
     if group.startswith("heading."):return group.split(".")[1]
     if group=="quotation":return group
     return ""
+
+def numeric_candidate_ids(index,unit):
+    """Literal candidate retrieval only; matching digits never proves a fact."""
+    nums=measurements(unit["text"])
+    percents=percentage_literals(unit["text"])
+    if not nums and not percents:return []
+    found=set();found_percent=set();ids=[]
+    for key in unit["source_keys"]:
+        for passage in index.by_source[key]:
+            present=number_literals(passage.text) & nums
+            pcts=percentage_literals(passage.text) & percents
+            if present or pcts:
+                ids.append(passage.id)
+                found.update(present);found_percent.update(pcts)
+    return ids if nums<=found and percents<=found_percent else []
+
 
 def claim_packet(index,units,*,expanded=False):
     """Exact bounded original passages, scoped to allowed sources. Full
@@ -84,6 +115,9 @@ def claim_packet(index,units,*,expanded=False):
         # for the same field, then cross-section anchors and lexical cues;
         # neither selects facts nor substitutes for semantic review.
         exact=[];general=[]
+        requested={pid for u in local for pid in u.get("route_passage_ids",[])}
+        numerical={pid for u in local for pid in (u.get("numeric_passage_ids") or numeric_candidate_ids(index,u))}
+        preferred=[by_id[pid] for pid in sorted(requested|numerical) if pid in by_id]
         for anchor in (index.documents[key].get("review_anchors") or index.documents[key].get("draft_plan_anchors", [])):
             pid=anchor.get("passage_id")
             if pid not in by_id:continue
@@ -91,7 +125,7 @@ def claim_packet(index,units,*,expanded=False):
             except ReviewResponseError:continue
             (exact if anchor.get("field") in fields else general).append(by_id[pid])
         rank=sorted(range(len(passages)),key=lambda i:(-score(i),i))
-        seeds=list(dict.fromkeys(sorted(exact,key=lambda i:(-score(i),i))+
+        seeds=list(dict.fromkeys(preferred[:8]+sorted(exact,key=lambda i:(-score(i),i))+
                  sorted(general,key=lambda i:(-score(i),i))[:5]+rank[:5]+[0,len(passages)-1]))
         picked=set()
         # Retain adjacent original windows with each selected anchor, so

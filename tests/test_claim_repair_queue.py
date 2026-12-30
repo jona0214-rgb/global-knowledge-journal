@@ -70,18 +70,19 @@ class QueueTests(unittest.TestCase):
         with patch.object(gen,"get_openai_client",return_value=client):
             fixed=gen.repair_report_claims(report,fixtures.DOCS,error)
         self.assertEqual(before,report)
-        self.assertEqual(3,client.responses.create.call_count)
+        self.assertEqual(4,client.responses.create.call_count)
         self.assertEqual(report["sections"][1],fixed["sections"][1])
         self.assertEqual(report["sections"][0]["body"][0],fixed["sections"][0]["body"][0])
         self.assertEqual("이동량은 12% 늘었다.",fixed["sections"][0]["body"][1])
-        print("LOG REPLAY: 15 issue IDs / 9 slots / 3 mocked repair calls / 0 paid calls")
+        print("LOG REPLAY: 15 issue IDs / 9 slots / 4 mocked repair calls / 0 paid calls")
 
-    def test_round_cap_still_blocks_thirteen_distinct_locations(self):
+    def test_thirteen_distinct_locations_are_queued(self):
         report=synthetic_report()
         report["sections"][1]["body"]=["관찰 결과"]*5
         ids=ISSUE_IDS+[(f"section.01.{i}.0","missing_evidence") for i in range(1,5)]
-        with self.assertRaises(UnsupportedEvidenceError):
-            repair_slots(report,make_error(ids))
+        slots=repair_slots(report,make_error(ids))
+        self.assertEqual(13,len(slots))
+        self.assertTrue(all(len(b)<=6 for b in repair_batches(slots)))
         self.assertTrue(all(not gen.can_route(slot) for key,slot in
             repair_slots(report,make_error([("section.04.1.0","missing_evidence")])).items()))
 

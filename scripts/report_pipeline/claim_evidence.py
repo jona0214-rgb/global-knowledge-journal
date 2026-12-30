@@ -50,6 +50,21 @@ def refresh_source_usage_notes(report):
     return report
 
 
+def editorial_label(report,group):
+    """Exact code-owned neutral fallback names, never user/model factual text."""
+    if group=="heading.05":
+        return "최근 연구 및 동향"
+    match=re.fullmatch(r"table\.table_([1-4])\.title",group)
+    if not match:return ""
+    num=match.group(1)
+    table=next((t for t in report.get("tables",[]) if t.get("id")==f"table_{num}"),None)
+    if table is None:return ""
+    if num=="4":return "<표4> 더 읽을 거리"
+    label={"01":"배경 정리","02":"개념 정리","03":"주요 내용 비교","04":"사례 정리",
+           "05":"연구 동향 정리","06":"적용 관점 정리"}.get(str(table.get("placement_hint")),"주요 내용 정리")
+    return f"<표{num}> {label}"
+
+
 def collect_units(report: dict) -> list[dict]:
     """Enumerate actual text to prevent the reviewer silently skipping report passages."""
     units = []
@@ -79,6 +94,8 @@ def collect_units(report: dict) -> list[dict]:
     for section in report.get("sections", []):
         sid, keys = section["id"], section.get("source_keys", [])
         add(f"heading.{sid}", section.get("title"), keys, split=False)
+        if sid=="05" and section.get("title")==editorial_label(report,"heading.05"):
+            units[-1]["editorial_label"]=True
         for i, paragraph in enumerate(section.get("body", [])):
             add(f"section.{sid}.{i}", paragraph, keys, context=section.get("title", ""))
     for i, item in enumerate(report.get("term_box", {}).get("items", [])):
@@ -90,6 +107,9 @@ def collect_units(report: dict) -> list[dict]:
     for table in report.get("tables", []):
         tid = table["id"]
         add(f"table.{tid}.title", table.get("title"), split=False)
+        label=editorial_label(report,f"table.{tid}.title")
+        if label and table.get("title")==label:
+            units[-1]["editorial_label"]=True
         for i, row in enumerate(table.get("rows", [])):
             add(f"table.{tid}.{i}", " | ".join(str(x) for x in row), split=False,
                 context=table.get("title", "") + " | " + " | ".join(table.get("headers", [])))
@@ -111,8 +131,26 @@ def collect_units(report: dict) -> list[dict]:
     return units
 
 
+def canonical_number(value):
+    # Only unambiguous decimal spelling equivalence: 12.0 == 12.
+    # No unit conversion, rounding, or inferred percentage.
+    value=value.replace(",","")
+    integer,dot,fraction=value.partition(".")
+    integer=integer.lstrip("0") or "0"
+    fraction=fraction.rstrip("0")
+    return integer+("."+fraction if fraction else "")
+
+
+def number_literals(text):
+    return {canonical_number(m.group()) for m in re.finditer(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d.])",text)}
+
+
+def percentage_literals(text):
+    return {canonical_number(x) for x in PERCENT.findall(text)}
+
+
 def measurements(text: str) -> set[str]:
-    return {NUMBER.search(m.group().replace(",", "")).group() for m in MEASURE.finditer(text)}
+    return {canonical_number(NUMBER.search(m.group().replace(",", "")).group()) for m in MEASURE.finditer(text)}
 
 
 def needs_anchor(unit: dict, kind: str) -> bool:
@@ -163,13 +201,13 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
                     or assertion not in unit["text"] or len(passage) < 35 or len(passage) > 500
                     or GAP.strip() in passage or passage not in by_key[key]["document_text"]):
                 raise EvidenceError(f"주장 {uid} 원문 또는 출처 연결 오류")
-            found_nums.update(NUMBER.findall(passage.replace(",", "")))
-            found_percents.update(x.replace(",", "") for x in PERCENT.findall(passage))
+            found_nums.update(number_literals(passage))
+            found_percents.update(percentage_literals(passage))
             ref = {"source_key": key, "passage_sha256": digest(passage), "assertion_sha256": digest(assertion)}
             if "passage_id" in link:
                 ref.update({k: link[k] for k in ("passage_id", "start", "end")})
             refs.append(ref)
-        if nums - found_nums or {x.replace(",", "") for x in PERCENT.findall(unit["text"])} - found_percents:
+        if nums - found_nums or percentage_literals(unit["text"]) - found_percents:
             raise UnsupportedEvidenceError(f"주장 {uid} 수치 또는 비율이 연결된 원문에 없음", code="claim_numeric_mismatch", field=uid)
         seen.add(uid)
         audit.append({"id": uid, "text_sha256": digest(unit["text"]), "kind": kind, "anchors": refs})

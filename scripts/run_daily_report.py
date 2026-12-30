@@ -2044,7 +2044,9 @@ def validate_editorial_format(report: dict) -> None:
 def run_api(report_date: str | None = None):
     from report_pipeline.api_usage import LEDGER
     from report_pipeline.operation_log import OperationLog
+    from report_pipeline.review_budget import ACTIVE, RunBudget
     LEDGER.reset()
+    budget_token=ACTIVE.set(RunBudget.from_env())
     operation = OperationLog.from_env()
     holder = {"operation":operation, "phase":"date_selection"}
     error = None
@@ -2065,6 +2067,7 @@ def run_api(report_date: str | None = None):
         # Include consumption from rejected attempts and failed runs in Actions logs.
         if LEDGER.entries:
             print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
+        ACTIVE.reset(budget_token)
 
 
 def validate_or_repair_structure(report, source_evidence, *, retries, batch_size, recovery=None, mark_phase=None):
@@ -2301,6 +2304,9 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 if recovery:
                     recovery.set_phase("repair")
                 from report_pipeline.api_usage import LEDGER
+                from report_pipeline.review_budget import ACTIVE as repair_budget
+                if repair_budget.get():repair_budget.get().repair_started=True
+                exc.repair_round=semantic_attempt+1
                 count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 report = repair_report_claims(report, source_evidence, exc)
                 count_after=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})

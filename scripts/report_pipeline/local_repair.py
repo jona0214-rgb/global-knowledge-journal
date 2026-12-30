@@ -3,11 +3,10 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from .claim_evidence import collect_units
+from .claim_evidence import collect_units, editorial_label, SENTENCE, normalized_text
 from .passage_index import UnsupportedEvidenceError
 
 
-MAX_REPAIR_SLOTS_PER_ROUND = 12
 MAX_REPAIR_SLOTS_PER_CALL = 6
 ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source"}
 
@@ -39,6 +38,8 @@ def repair_slots(report, error):
             path=("subtitle",)
         elif root == "abstract" and len(parts) == 2:
             path = ("abstract", int(parts[1])) if isinstance(report["abstract"], list) else ("abstract",)
+        elif root == "flow":
+            path=("flow_diagram",)
         elif root == "summary_note":
             path = ("summary_note", "body")
         elif root == "term" and len(parts) == 2:
@@ -60,6 +61,8 @@ def repair_slots(report, error):
         if path is None:
             raise error
         value = at(report, path)
+        if path==("flow_diagram",):
+            value=list(value.get("steps",[]))+[value.get("caption","")]
         if not isinstance(value, str) and not (isinstance(value, list) and all(isinstance(x, str) for x in value)):
             raise error
         slot = slots.setdefault(group, {"path": path, "value": value,
@@ -69,7 +72,7 @@ def repair_slots(report, error):
     for group, slot in slots.items():
         slot["allow_route"] = group.startswith(("section.05.", "section.06.")) and any(
             issue["code"] in ROUTING_REASONS for issue in slot["issues"])
-    if not slots or len(slots) > MAX_REPAIR_SLOTS_PER_ROUND:
+    if not slots:
         raise error
     return slots
 
@@ -79,15 +82,71 @@ def can_route(slot):
     return slot.get("allow_route", False) and path[0] == "sections"
 
 
+def repair_priority(group, slot):
+    codes={i["code"] for i in slot["issues"]}
+    if group.startswith("section.04.") or codes & {"claim_numeric_mismatch","wrong_number","overstated_causality","translation_mismatch"}:
+        return 0
+    if not group.startswith(("heading.","source.")) and not group.endswith(".title"):
+        return 1 if codes & {"unsupported_claim","missing_evidence","insufficient_context"} else 2
+    return 3
+
+
 def repair_batches(slots):
-    """Group compatible targets within a bounded round. Neither a 7th slot
-    nor a source-scope change forces a full rewrite."""
-    normal = {key: value for key, value in slots.items() if not can_route(value)}
-    routed = {key: value for key, value in slots.items() if can_route(value)}
-    for group in (normal, routed):
-        keys = sorted(group, key=lambda key: (tuple(sorted(group[key]["source_keys"])), key))
-        for start in range(0, len(keys), MAX_REPAIR_SLOTS_PER_CALL):
-            yield {key: group[key] for key in keys[start:start + MAX_REPAIR_SLOTS_PER_CALL]}
+    """Prioritize risky factual repairs, then evidence, then editing. A
+    per-call slot cap limits context size; the per-run budget controls total."""
+    keys=sorted(slots,key=lambda key:(repair_priority(key,slots[key]),can_route(slots[key]),tuple(sorted(slots[key]["source_keys"])), key))
+    batch={}
+    for key in keys:
+        if batch and (len(batch)>=MAX_REPAIR_SLOTS_PER_CALL or can_route(slots[key])!=can_route(next(iter(batch.values())))):
+            yield batch
+            batch={}
+        batch[key]=slots[key]
+    if batch:yield batch
+
+
+def neutralize_labels(report,slots):
+    """A failed title can be replaced with a neutral code-owned label;
+    no empirical claim survives under the new label. Rows/body are untouched."""
+    result=deepcopy(report)
+    remaining={}
+    changed=[]
+    for group,slot in slots.items():
+        label=editorial_label(result,group)
+        if label and label!=slot["value"]:
+            at(result,slot["path"][:-1])[slot["path"][-1]]=label
+            changed.append(group)
+        else:
+            remaining[group]=slot
+    if changed:
+        result.pop("_claim_audit",None);result.pop("claim_citations",None)
+        print("Editorial labels normalized: "+str(changed))
+    return result,remaining
+
+
+def prune_optional_sentences(report,slots):
+    """Final-round fallback: remove only exact failing optional sentences
+    when useful text survives. The full structure and independent audit
+    still run afterward; do not truncate the required case or tables."""
+    result=deepcopy(report)
+    remaining={}
+    for group,slot in slots.items():
+        if not group.startswith(("section.05.","section.06.")) or not isinstance(slot["value"],str):
+            remaining[group]=slot;continue
+        parts=SENTENCE.split(normalized_text(slot["value"]))
+        remove=set()
+        for issue in slot["issues"]:
+            uid=issue["unit_id"]
+            if uid.startswith(group+".") and uid.rsplit(".",1)[1].isdigit():
+                n=int(uid.rsplit(".",1)[1])
+                if n<len(parts) and parts[n]==issue["text"]:
+                    remove.add(n)
+        text=" ".join(p for i,p in enumerate(parts) if i not in remove)
+        if len(remove)!=len({i["unit_id"] for i in slot["issues"]}) or len(text)<150 or not remove:
+            remaining[group]=slot;continue
+        at(result,slot["path"][:-1])[slot["path"][-1]]=text
+        print("Optional unsupported statements removed: "+group)
+        result.pop("_claim_audit",None);result.pop("claim_citations",None)
+    return result,remaining
 
 
 def at(report, path):
@@ -111,10 +170,14 @@ def apply_slots(report, slots, replacements):
             raise UnsupportedEvidenceError("부분 근거 수정 형식 불일치", field=group)
         if new != old:
             path = slot["path"]
-            at(result, path[:-1])[path[-1]] = new
+            if path==("flow_diagram",):
+                result["flow_diagram"]["steps"]=new[:-1]
+                result["flow_diagram"]["caption"]=new[-1]
+            else:
+                at(result, path[:-1])[path[-1]] = new
             changed = True
     if not changed:
-        raise UnsupportedEvidenceError("부분 근거 수정에서 변경된 내용 없음")
+        raise UnsupportedEvidenceError("부분 근거 수정에서 변경된 내용 없음",code="claim_repair_no_change")
     result.pop("_claim_audit", None)
     result.pop("claim_citations", None)
     return result
