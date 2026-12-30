@@ -10,13 +10,15 @@ from .passage_index import UnsupportedEvidenceError,ReviewResponseError
 KOREAN_PROSE_POLICY=(
     "All reader-facing prose, including corrections, paragraphs, analysis, descriptions, captions, and explanatory table cells "
     "MUST be fluent Korean. Original language quotation and exact bibliographic title, author, scientific name and necessary "
-    "technical term may retain the original spelling. Never return an entire English paragraph or explanatory sentence. "
+    "technical term may retain the original spelling in parentheses. For first reader-facing mention use Korean name or standard Korean term (exact original spelling), subsequently use Korean consistently. "
+    "Prefer accepted Korean technical translations and verified native pronunciation for proper names, not literal machine transliteration. "
+    "Do not introduce unverified names. Preserve exact bibliographic titles and original quotations. Never return foreign explanatory sentences or mixed-script fragments. "
     "Internal aliases p1, p2, source_1, passage_ids and group IDs are wire-only; never include them in visible strings or table cells. "
     "The code renders verified numeric citations. Do not create a separate evidence-ID column."
 )
 
 ALIAS_LIST=re.compile(r"^\s*p\d{1,4}(?:\s*[,，;/]\s*p\d{1,4})*\s*$")
-INTERNAL_MARK=re.compile(r"(?<![\w])(?:source_\d+|passage_ids?|additional_ref_[123]|source_fact_cards|section\.0\d(?:-\d)?\.\d+)(?![\w])",re.I)
+INTERNAL_MARK=re.compile(r"(?<![A-Za-z0-9_])(?:source_\d+|passage_ids?|additional_ref_[123]|source_fact_cards|section\.0\d(?:-\d)?\.\d+)(?![A-Za-z0-9_])",re.I)
 CONTEXT_ALIAS=re.compile(r"(?:근거\s*(?:ID|아이디)?|passage\s*ID|evidence\s*ID)\s*[:：]?\s*p\d{1,4}(?:\s*[,，]\s*p\d{1,4})*",re.I)
 EVIDENCE_HEADERS={"근거","근거id","근거번호","원문근거","출처","출처id","출처번호","evidence","evidenceid","passageid","passageids","sourcekeys","references"}
 MULTI_ALIAS=re.compile(r"(?<![\w])p\d{1,4}(?:\s*[,，;/]\s*p\d{1,4})+(?![\w])")
@@ -35,6 +37,23 @@ def english_prose(text):
     words=re.findall(r"\b[A-Za-z]{2,}\b",t)
     kana=len(re.findall(r"[ぁ-ゟ゠-ヿ]",t));cjk=len(re.findall(r"[一-龯]",t))
     return (latin>=38 and len(words)>=8 and han/(han+latin or 1)<0.16) or (kana>=20 and han/(han+kana or 1)<0.16) or (cjk>=32 and han/(han+cjk or 1)<0.12)
+
+# Short original name/term in parentheses following Korean is allowed. Never
+# treat an entire foreign sentence or long quotation as a vocabulary gloss.
+PAREN_GLOSS=re.compile(r"(?<=[가-힣0-9])\s*\(([^()]{1,120})\)")
+
+def unpaired_foreign_script(text):
+    if not isinstance(text,str) or not ko_enabled():return False
+    def remove_gloss(m):
+        val=m[1]
+        if len(val.split())<=8 and len(val)<=90 and not re.search(r"[.!?。！？;]",val):return " "
+        return m[0]
+    text=PAREN_GLOSS.sub(remove_gloss,re.sub(r"https?://\S+"," ",text))
+    # Cyrillic, Arabic, Hebrew etc. in mixed Korean prose are strong signals.
+    # One Greek letter or scientific symbol can be legitimate; isolated Hanja
+    # (one/two characters) remain allowed. Parenthetical native spellings stay.
+    if re.search(r"[\u0400-\u052f]{2,}|[\u0590-\u08ff]{2,}|[\u0900-\u0eff]{2,}|[\u3040-\u30ff]+|[\u3400-\u9fff]{3,}|[\u0370-\u03ff]{3,}",text):return True
+    return False
 
 def alias_only(text):
     return isinstance(text,str) and bool(ALIAS_LIST.fullmatch(text))
@@ -77,7 +96,7 @@ def slot_text_issues(group,text,context=""):
         if visible_internal(value,alias_cell=evidence_header or (alias_only(value) and bool(re.search(r"[,，;/]",value)))):
             result.add("visible_internal_evidence_id")
         if reading and isinstance(text,list) and i==1:continue
-        if english_prose(value) or (isinstance(value,str) and any(english_prose(s) for s in re.split(r"(?<=[.!?。！？])\s+",value))):
+        if unpaired_foreign_script(value) or english_prose(value) or (isinstance(value,str) and any(english_prose(s) for s in re.split(r"(?<=[.!?。！？])\s+",value))):
             result.add("report_language_mismatch")
     return sorted(result)
 
@@ -112,6 +131,9 @@ def editorial_issues(report):
             group=f"table.{table.get('id')}.header.{i}"
             for code in slot_text_issues(group,header,"근거" if alias_only(header) else ""):
                 out[group]={"field":group,"code":code,"detail":"표의 독자용 열 제목을 한국어로 표시하고 내부 ID를 제거","classification":"editorial"}
+    for i,item in enumerate(report.get("term_box",{}).get("items",[])):
+        for code in slot_text_issues(f"term.{i}.label",item.get("term","")):
+            out[f"term.{i}.label"]={"field":f"term.{i}.label","code":code,"detail":"한국어 용어(원문) 형식으로 표시하되 원래 개념을 바꾸지 않음","classification":"editorial"}
     # Exact paper titles/author names are exempt, but reading descriptions are prose.
     for i,item in enumerate(report.get("further_reading",[])):
         if isinstance(item,dict):
@@ -119,7 +141,7 @@ def editorial_issues(report):
                 out[f"reading.{i}"]={"field":f"reading.{i}","code":code,"detail":"한국어 설명 및 내부 ID 제거","classification":"editorial"}
     # Translation in quotation must be Korean; original-language quote remains exempt.
     q=report.get("quotation",{})
-    if q.get("source_language") not in ("ko","kor") and english_prose(q.get("korean_translation")):
+    if q.get("source_language") not in ("ko","kor") and (english_prose(q.get("korean_translation")) or unpaired_foreign_script(q.get("korean_translation"))):
         out["quotation"]={"field":"quotation","code":"report_language_mismatch","detail":"원문은 보존하고 한국어 번역만 수정","classification":"editorial"}
     return list(out.values())
 
@@ -131,3 +153,18 @@ def require_editorial_quality(report):
         problem=UnsupportedEvidenceError("독자용 문장·내부 ID 편집 검증 실패",code=issues[0]["code"],field=issues[0]["field"])
         problem.issues=issues
         raise problem
+
+
+def prepare_reader_editorial(report,evidence):
+    """Run deterministic non-factual transformations before independent audit.
+    Never call after a successful audit; any changed text invalidates old proofs."""
+    from .reading_table import canonicalize_reading_table
+    from .korean_terms import normalize_korean_terms
+    normalize_korean_terms(report,evidence)
+    # Binding/qualification is independently enforced by validate_source_bindings
+    # at the writer/reviewer entry point. Do not manufacture bibliography from
+    # an incomplete or mismatched packet; the ordinary source gate will reject it.
+    sources=report.get("sources",[])
+    if len(sources)==len(evidence)==6 and all(s.get("url")==d.get("url") and s.get("title")==d.get("title") and s.get("publisher")==d.get("publisher") for s,d in zip(sources,evidence)):
+        canonicalize_reading_table(report,evidence)
+    strip_redundant_alias_columns(report)

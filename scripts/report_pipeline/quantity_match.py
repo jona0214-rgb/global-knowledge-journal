@@ -31,6 +31,7 @@ UNITS={
  "ha":"ha","hectares":"ha","헥타르":"ha","acre":"acre","acres":"acre","에이커":"acre",
  "m2":"m2","m²":"m2","㎡":"m2","제곱미터":"m2","square meters":"m2","square metres":"m2",
  "km2":"km2","km²":"km2","제곱킬로미터":"km2","square kilometers":"km2","square kilometres":"km2",
+ "m3":"m3","m³":"m3","㎥":"m3","세제곱미터":"m3","cubic meters":"m3","cubic metres":"m3",
  "ka":"ka","kya":"ka","thousand years":"ka"
 }
 # Korean unit endings may attach directly to grammar, e.g. '2년간'/'2.5배로'.

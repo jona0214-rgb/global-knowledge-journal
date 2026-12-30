@@ -940,15 +940,18 @@ th {
     <tbody>
       {% for row in table.rows %}{% set row_index = loop.index0 %}
       {% set column_count = table.headers|length %}
+      {% set reading_number = bound_reading_number(row[1], report.sources) if table.id == "table_4" and row|length == 3 else none %}
       <tr>
         {% for column_index in range(column_count) %}
         <td>
-          {% if column_index == column_count - 1 and row|length > column_count %}
+          {% if reading_number and column_index == 1 %}
+            {{ report.sources[reading_number-1].title }} <a href="#source-{{ reading_number }}" aria-label="출처 {{ reading_number }}">[{{ reading_number }}]</a>
+          {% elif column_index == column_count - 1 and row|length > column_count %}
             {{ row[column_index:]|select|join(' · ')|replace('**', '')|replace('__', '') }}
           {% elif column_index < row|length %}
             {{ row[column_index]|string|replace('**', '')|replace('__', '') }}
           {% endif %}
-          {% if column_index == column_count - 1 %}{{ claim_refs("table." ~ table.id ~ "." ~ row_index) }}{% endif %}
+          {% if column_index == column_count - 1 and not reading_number %}{{ claim_refs("table." ~ table.id ~ "." ~ row_index) }}{% endif %}
         </td>
         {% endfor %}
       </tr>

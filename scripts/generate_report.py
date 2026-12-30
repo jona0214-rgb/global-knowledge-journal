@@ -57,7 +57,7 @@ from report_pipeline.draft_routes import (embed_writer_schema, extract_embedded_
 from report_pipeline.review_budget import ACTIVE as ACTIVE_BUDGET, OPERATION as BUDGET_OPERATION, BudgetedClient, BudgetExceeded
 from report_pipeline.api_usage import stage_for
 
-from report_pipeline.editorial_quality import KOREAN_PROSE_POLICY, strip_redundant_alias_columns, require_editorial_quality
+from report_pipeline.editorial_quality import KOREAN_PROSE_POLICY, strip_redundant_alias_columns, require_editorial_quality, prepare_reader_editorial
 from report_pipeline.source_fact_cards import (
     card_schema, decode_cards, revalidate_cards, card_diagnostics, reconcile_named_source_candidates, bind_subject_identities, expand_card_packet,
     CARD_INSTRUCTIONS, WRITER_SCOPE_POLICY, REVIEW_SCOPE_POLICY,
@@ -216,6 +216,12 @@ def build_api_response_schema(canonical_schema: Dict[str, Any]) -> Dict[str, Any
         if field not in {"source_title", "source_url"}
     ] + ["source_key", "source_language", "korean_translation"]
 
+    # Wire-only terminology proposals; not part of public JSON.
+    properties["presentation_glossary"]={"type":"array","maxItems":20,"items":{
+        "type":"object","additionalProperties":False,"required":["original","ko","source_key"],
+        "properties":{"original":{"type":"string"},"ko":{"type":"string"},
+                      "source_key":{"type":"string","enum":list(API_SOURCE_KEYS)}}}}
+    schema["required"].append("presentation_glossary")
     return schema
 
 
@@ -1282,8 +1288,10 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
 
 def review_report_evidence(report: dict, evidence: list[dict], *, review_cache=None) -> None:
     """Check final draft independently, using code-owned IDs instead of copied passages."""
-    require_editorial_quality(report)
     validate_source_bindings(report, evidence)
+    from report_pipeline.reading_table import verify_reading_table
+    verify_reading_table(report)
+    require_editorial_quality(report)
     if any(not item.get("document_text") or not item.get("kind") for item in evidence):
         raise EvidenceError("독립적으로 읽은 원문 근거가 누락되었습니다.")
     # Never carry an old successful audit across a changed draft/review.
@@ -1985,7 +1993,12 @@ def generate_report_with_api(
         "For section paragraphs, aliases must belong to that section's declared source_keys. If no useful hint exists, use [] "
         "and avoid unsupported optional details. Do not add facts merely to fill evidence fields. "
         "Whole and individual independent reviewers still verify all facts and every source assignment. "
-        "Table titles are neutral labels; table_4 title must be <표4> 더 읽을 거리."
+        "Table titles are neutral labels; table_4 title must be <표4> 더 읽을 거리. Table4 cells are exactly [Korean interest, source_1..source_6 selector, Korean open question]. "
+        "The selector is a wire-only exception to visible ID policy: return the exact source key alone in the second cell. Do not write a title or an author there; code inserts the verified original title and number. Select 3–5 distinct already-selected originals. "
+        "Other tables must not include source keys in cells. Further_reading metadata is generated from table4 by code. "
+        "Prefer Korean standard names and Korean phonetic names, with exact original in parentheses on first appearance, particularly the supplied grounded named subjects. "
+        "Return presentation_glossary with up to 20 important foreign terms or named entities actually used in the prose: exact original from the selected source, Korean standard term or phonetic name, and matching source_key. "
+        "Do not make up missing original spellings; code checks them and all translations still require independent semantic review."
     )
     user_prompt += "\n\n# Evidence-first outline (proposed focus, not itself factual evidence)\n" + json.dumps(
         {"plan": alias_plan(plan,writer_choices), "unplanned_fields": [field for field in PLAN_FIELDS if field not in plan["fields"]]}, ensure_ascii=False)
@@ -2049,7 +2062,10 @@ def generate_report_with_api(
     # All route fields are removed before rendering/public JSON.
     raw_routes=extract_embedded_routes(report)
     report.pop("draft_evidence_routes",None)
-    strip_redundant_alias_columns(report)
+    from report_pipeline.korean_terms import bind_writer_glossary
+    bind_writer_glossary(report.pop("presentation_glossary",[]),evidence,plan.get("source_fact_cards",{}))
+    reconcile_named_source_candidates(report,plan_index,plan.get("source_fact_cards",{}))
+    prepare_reader_editorial(report,evidence)
     reconcile_named_source_candidates(report,plan_index,plan.get("source_fact_cards",{}))
     draft_routes=decode_routes(report,raw_routes,writer_choices)
     try:
@@ -2065,6 +2081,7 @@ def generate_report_with_api(
         else:
             raise RetryableReportGenerationError(str(exc)) from exc
     report=repair_missing_source_usage(client,report,evidence,plan,recovery=recovery)
+    prepare_reader_editorial(report,evidence)
     refresh_source_usage_notes(report)
     validate_source_bindings(report,evidence)
     # Runner-local routing hints for initial length repair, not approval or

@@ -33,6 +33,8 @@ WRITER_SCOPE_POLICY=(
     "For current state distinguish dates of publication, construction, measurement and monitoring; include verified as-of dates when relevant. "
     "Do not imply an ongoing construction project from ongoing monitoring. For real cases separate actions, observed results and expected outcomes. "
     "Cite the source that actually supports the named entity, not another source about a similar subject. "
+    "When a numerical example is a secondary quotation, preserve attribution, time, population, conditions and what the number actually measures. "
+    "Never put a site-specific general capacity or baseline into a before/after restoration table as a measured change. Define target states separately from methods to achieve them. "
     "Do not attach a source merely because it is selected. Keep each source's exact identifier in the section's source_keys and paragraph aliases. "
     "If evidence is missing, omit the optional claim or explicitly state the limitation; never add filler or invented quantitative details."
 )
@@ -42,6 +44,8 @@ REVIEW_SCOPE_POLICY=(
     "Distinguish a project objective or estimated benefit from a measured outcome, construction completion from subsequent monitoring, "
     "and a publication date from an observation date. For named cases, require an allowed source directly about that case. "
     "If another selected original is the real source, reject wrong_source rather than accepting the wrong citation. "
+    "Check every table cell against its row and column headers: a numeric example can be valid by itself yet misleading under a different metric or before/after heading. "
+    "Reject generalized capacities presented as measured changes, unmeasured functions presented as results, a target presented as a technique, and contemporary trends inferred solely from old local research. "
     "Do not require invented detail or treat a conference abstract's unstated information as proven."
 )
 
@@ -78,7 +82,8 @@ def title_name_candidates(doc):
 
 
 def name_variants(original,ko=""):
-    result={norm_name(original)}
+    from .korean_terms import known_name_aliases
+    result={norm_name(original),*(norm_name(x) for x in known_name_aliases(original))}
     if isinstance(ko,str) and ko.strip():result.add(norm_name(ko))
     for suffix,translations in GEO_SUFFIXES.items():
         if original.casefold().endswith(" "+suffix.casefold()):

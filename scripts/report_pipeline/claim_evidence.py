@@ -113,7 +113,9 @@ def collect_units(report: dict) -> list[dict]:
         if label and table.get("title")==label:
             units[-1]["editorial_label"]=True
         for i, row in enumerate(table.get("rows", [])):
-            add(f"table.{tid}.{i}", " | ".join(str(x) for x in row), split=False,
+            from .reading_table import bound_reading_number
+            n=bound_reading_number(row[1],report.get("sources",[])) if tid=="table_4" and len(row)==3 else None
+            add(f"table.{tid}.{i}", " | ".join(str(x) for x in row), [f"source_{n}"] if n else None, split=False,
                 context=table.get("title", "") + " | " + " | ".join(table.get("headers", [])))
         add(f"table.{tid}.caption", table.get("caption"), context=table.get("title", ""))
     for i, item in enumerate(report.get("section_notes", [])):
@@ -122,7 +124,8 @@ def collect_units(report: dict) -> list[dict]:
         add(f"takeaway.{i}", item.get("body") if isinstance(item, dict) else item,
             context=item.get("title", "") if isinstance(item, dict) else "")
     for i, item in enumerate(report.get("further_reading", [])):
-        add(f"reading.{i}", " | ".join(str(item.get(k, "")) for k in ("title", "author", "reason")), split=False)
+        matches=[n for n,s in enumerate(report.get("sources",[]),1) if item.get("title")==s.get("title") and item.get("author")==s.get("publisher")]
+        add(f"reading.{i}", " | ".join(str(item.get(k, "")) for k in ("title", "author", "reason")), [f"source_{matches[0]}"] if len(matches)==1 else None,split=False)
     for i, source in enumerate(report.get("sources", []), 1):
         note = source_usage_note(report, i)
         exact_note = bool(note and source.get("used_for") == note)

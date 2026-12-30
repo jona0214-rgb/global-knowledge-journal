@@ -866,6 +866,8 @@ def is_source_http_url(value: str) -> bool:
 def render_html(report: dict, output_path: Path):
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     env.tests["source_http_url"] = is_source_http_url
+    from report_pipeline.reading_table import bound_reading_number
+    env.globals["bound_reading_number"]=bound_reading_number
     template = env.get_template("report.html.j2")
     palette = get_report_palette(report.get("category", {}).get("main", ""))
     html = template.render(
@@ -2348,8 +2350,8 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             continue
 
         report = normalize_table_rows(report)
-        from report_pipeline.editorial_quality import strip_redundant_alias_columns
-        strip_redundant_alias_columns(report)
+        from report_pipeline.editorial_quality import prepare_reader_editorial
+        prepare_reader_editorial(report,source_evidence)
         mark("review")
         if recovery:
             recovery.set_phase("review")
@@ -2385,7 +2387,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 # No stale approval survives a change; unchanged text is not rewritten.
                 validate_report_structure(report,semantic_repair_baseline=structure_baseline)
                 report = normalize_table_rows(report)
-                strip_redundant_alias_columns(report)
+                prepare_reader_editorial(report,source_evidence)
                 mark("review")
                 if recovery:
                     recovery.set_phase("review")

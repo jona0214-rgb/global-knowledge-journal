@@ -28,6 +28,10 @@ def repair_slots(report, error):
             pos=int(m.group(2))
             if table is not None and pos<len(table.get("headers",[])):
                 unit={"id":field,"group":field,"text":table["headers"][pos],"source_keys":[f"source_{i}" for i in range(1,len(report["sources"])+1)],"context":table.get("title","")}
+        if not unit and isinstance(field,str) and (m:=re.fullmatch(r"term\.(\d+)\.label",field)):
+            pos=int(m.group(1));items=report.get("term_box",{}).get("items",[])
+            if pos<len(items):
+                unit={"id":field,"group":field,"text":items[pos]["term"],"source_keys":[f"source_{i}" for i in range(1,len(report["sources"])+1)],"context":"핵심 용어"}
         if not unit:
             raise error
         group = unit["group"]
@@ -48,6 +52,8 @@ def repair_slots(report, error):
             path=("flow_diagram",)
         elif root == "summary_note":
             path = ("summary_note", "body")
+        elif root == "term" and len(parts) == 3 and parts[2]=="label":
+            path = ("term_box", "items", int(parts[1]), "term")
         elif root == "term" and len(parts) == 2:
             path = ("term_box", "items", int(parts[1]), "description")
         elif root=="table" and len(parts)==4 and parts[2]=="header" and parts[3].isdigit():
@@ -204,7 +210,7 @@ def repair_wire_property(slot,choices,*,routed=False):
     """Same schema used by production and the limited structure test."""
     from .draft_routes import embedded_text_schema
     from .passage_index import strict_object
-    value={"type":"array","items":{"type":"string"}} if isinstance(slot["value"],list) else {"type":"string"}
+    value={"type":"array","items":{"type":"string"},"minItems":len(slot["value"]),"maxItems":len(slot["value"])} if isinstance(slot["value"],list) else {"type":"string"}
     allowed=set(slot["source_keys"])
     prop=embedded_text_schema(value,choices,allowed)
     extras=set(choices.packet)-allowed
