@@ -94,11 +94,10 @@ jobs:
           for entry,(doc,status) in zip(registry["entries"],results):
               print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
               if doc: docs.append(doc)
-          chosen=finalize_verified_documents(docs)
-          assert len(chosen)==6 and has_case(chosen)
-          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"selected":len(chosen),"case_ready":True,"qualified_languages":language_counts(docs),"selected_languages":language_counts(chosen),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
           # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
-          (root/"selected_verified_originals.json").write_text(json.dumps(chosen,ensure_ascii=False),encoding="utf-8")
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
           PY
       - name: Prepare pinned Korean font
         run: |
@@ -129,12 +128,29 @@ jobs:
           assert topic["topic"]=="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
           path=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay/selected_verified_originals.json"
           docs=json.loads(path.read_text(encoding="utf-8"))
-          assert len(docs)==6 and has_case(docs)
+          assert len(docs)>=6
           def fixed_sources(client,today,selected_topic,**kwargs):
+              from urllib.parse import urlsplit
+              from report_pipeline.source_documents import finalize_verified_documents
+              from report_pipeline.case_reassessment import new_budget,source_key
               assert today==date and selected_topic==topic["topic"]
-              print("Actual verified originals reused (6); hosted search and source assessment disabled for controlled test")
-              LEDGER.source_recovery={"revalidated":6,"reused":6,"qualified_current":6,"case_ready":True,"hosted_search_rounds":0,"selected_original_language_groups":language_counts(docs)}
-              return docs
+              qualified=list(docs)
+              if not has_case(qualified):
+                  # The changing MDPI original was excluded at the strict cache gate.
+                  # Reassess only unchanged official case originals already in the cache,
+                  # using the production evidence-role gate, not a manually assigned case.
+                  candidates=[d for d in qualified if urlsplit(d["url"]).hostname in {"www.fws.gov","www.sfwmd.gov","www.coast.noaa.gov"}]
+                  budget=new_budget()
+                  budget["remaining_requests"]=1
+                  print("No-model cache has no direct case; single bounded case reassessment on unchanged official originals")
+                  changes=gen.reassess_qualified_cases(client,selected_topic,candidates,budget)
+                  updated={source_key(d):d for d in changes}
+                  qualified=[updated.get(source_key(d),d) for d in qualified]
+              LEDGER.source_recovery={"revalidated":len(docs),"reused":len(docs),"qualified_current":len(qualified),"case_ready":has_case(qualified),"hosted_search_rounds":0}
+              chosen=finalize_verified_documents(qualified)
+              LEDGER.source_recovery["selected_original_language_groups"]=language_counts(chosen)
+              print("ISOLATED SELECTED ORIGINALS: "+json.dumps({"selected":len(chosen),"direct_cases":sum(d.get("case_evidence",{}).get("role")=="firsthand" for d in chosen),"source_search_calls":0,"source_assessment_calls":0,"languages":language_counts(chosen)}))
+              return chosen
           # Only source acquisition is replaced. Production planner/writer/repair/review/render gates remain intact.
           with patch.object(gen,"research_report_sources",side_effect=fixed_sources):
               run_api(report_date=date)
