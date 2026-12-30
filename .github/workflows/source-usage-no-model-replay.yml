@@ -1,0 +1,118 @@
+name: Source usage replay (no model)
+on:
+  push:
+    branches:
+      - codex/source-usage-real-replay-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Re-read actual #320 originals and replay source usage with mock verdicts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,os,time
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from types import SimpleNamespace
+          from unittest.mock import Mock
+          from restore_source_checkpoint import GitHubArtifacts,restore_archive,trusted_run,artifact_candidate
+          from report_pipeline.source_registry import load_pair,reuse_entry,utcnow
+          from report_pipeline.source_documents import retrieve_document,finalize_verified_documents
+          from report_pipeline.case_evidence import has_case,qualified_case
+          from report_pipeline.passage_index import PassageIndex,PLAN_FIELDS,SECTION_IDS,PassageChoices
+          from report_pipeline.source_usage import draft_coverage,require_draft_coverage,replacement_candidates
+          import generate_report as gen
+          repo=os.environ["GITHUB_REPOSITORY"]
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          artifact=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(artifact,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"source-usage-replay"
+          restore_archive(client.download(artifact["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["policy_sha256"]==gen.source_recovery_policy()
+          def read(entry):
+              status="changed"
+              for n in range(3):
+                  if n:time.sleep(2*n)
+                  try:
+                      doc=reuse_entry(entry,retrieve_document({"url":entry["url"],"title":""}))
+                      if doc:return doc,"exact_revalidated"
+                  except Exception as e:status=type(e).__name__
+              return None,status
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Cached original:",urlsplit(entry["url"]).hostname,status)
+              if doc:docs.append(doc)
+          chosen=finalize_verified_documents(docs)
+          index=PassageIndex(chosen)
+          case_keys=[k for k,d in index.documents.items() if d in qualified_case(chosen)]
+          context_keys=[k for k in index.documents if k not in case_keys]
+          missing="source_5" if "source_5" in context_keys else context_keys[0]
+          present=[k for k in index.documents if k!=missing]
+          topic="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          # Synthetic but exact fixture: deliberately leave one selected source
+          # unassigned; all IDs refer to actual re-read originals.
+          def anchor(k):
+              d=index.documents[k];start=d.get("qualification_anchor_start",0)
+              return min(index.by_source[k],key=lambda p:abs(p.start-start))
+          plan={"fields":{}}
+          for n,field in enumerate(PLAN_FIELDS):
+              keys=case_keys if field=="04" else [present[0] if field=="quotation" else present[n%len(present)]]
+              plan["fields"][field]={"focus":"Fixture routing, not a semantic verdict","anchors":[{"source_key":k,"passage_id":anchor(k).id} for k in keys]}
+          # Ensure all five non-missing sources are represented.
+          assert {a["source_key"] for f in plan["fields"].values() for a in f["anchors"]}==set(present)
+          mock=Mock();usage_size=[]
+          def model(**kw):
+              req=json.loads(kw["input"][1]["content"])
+              usage_size.append(len(json.dumps(req["documents"],ensure_ascii=False)))
+              assert req["missing_sources"]==[missing]
+              pid=req["documents"][missing]["passages"][0][0]
+              return SimpleNamespace(id="fixture-usage",status="completed",output=[],usage=None,output_text=json.dumps({"assignments":{missing:{"decision":"use","field":"05","purpose":"Fixture original use","passage_ids":[pid]}}}))
+          mock.responses.create.side_effect=model
+          chosen,complete=gen.ensure_source_usage_plan(mock,topic,chosen,plan,pool=docs)
+          assert len(complete["source_usage"])==6 and complete["fields"]==plan["fields"] and mock.responses.create.call_count==1
+          pidx=PassageIndex(chosen)
+          pid=complete["source_usage"][missing]["passage_ids"][0]
+          assertion=pidx.resolve(missing,pid).text
+          qkey=plan["fields"]["quotation"]["anchors"][0]["source_key"]
+          report={"title":topic,"sources":[{"url":d["url"],"title":d["title"],"publisher":d["publisher"]} for d in chosen],
+              "quotation":{"source_url":pidx.documents[qkey]["url"],"source_title":pidx.documents[qkey]["title"],"kind":"paraphrase"},
+              "sections":[{"id":f,"source_keys":list(dict.fromkeys(a["source_key"] for a in plan["fields"][f]["anchors"])),
+                           "body":[assertion if f=="05" else anchor(plan["fields"][f]["anchors"][0]["source_key"]).text]} for f in SECTION_IDS]}
+          assert draft_coverage(report,pidx)["missing_sources"]==[missing]
+          patch=Mock();patch_size=[]
+          def patch_model(**kw):
+              req=json.loads(kw["input"][1]["content"])
+              patch_size.append(len(json.dumps(req["documents"],ensure_ascii=False)))
+              assert req["source_key"]==missing and req["field"]=="05"
+              alias=next(a for a,t in req["documents"][missing]["passages"] if t==assertion)
+              return SimpleNamespace(id="fixture-patch",status="completed",output=[],usage=None,output_text=json.dumps({"patch":{"action":"attach","paragraph_index":0,"assertion":assertion,"addition":"","passage_ids":[alias]}}))
+          patch.responses.create.side_effect=patch_model
+          repaired=gen.repair_missing_source_usage(patch,report,chosen,complete)
+          assert require_draft_coverage(repaired,pidx)["used"]==6
+          assert all(a["body"]==b["body"] for a,b in zip(report["sections"],repaired["sections"]))
+          alt=replacement_candidates(chosen,docs,missing,set())
+          full_size=len(json.dumps(PassageChoices(pidx,pidx.packet()[0]).packet,ensure_ascii=False))
+          print("ACTUAL ORIGINAL SOURCE USAGE REPLAY: "+json.dumps({"stored":len(registry["entries"]),"exact_revalidated":len(docs),"selected":len(chosen),"case_ready":has_case(chosen),"omitted_source":missing,"outline_fields":len(complete["fields"]),"usage_mapped":len(complete["source_usage"]),"draft_coverage_before":5,"draft_coverage_after":6,"body_unchanged":True,"eligible_replacements":len(alt),"targeted_plan_chars":usage_size[0],"targeted_patch_chars":patch_size[0],"full_original_packet_chars":full_size,"mock_calls":2,"ai_calls":0,"note":"actual original passages with synthetic routing/patch verdicts; no semantic API result"},ensure_ascii=False))
+          PY
