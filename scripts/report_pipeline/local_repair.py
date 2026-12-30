@@ -7,6 +7,11 @@ from .claim_evidence import collect_units
 from .passage_index import UnsupportedEvidenceError
 
 
+MAX_REPAIR_SLOTS_PER_ROUND = 12
+MAX_REPAIR_SLOTS_PER_CALL = 6
+ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source"}
+
+
 def repair_slots(report, error):
     """Map exact reviewer unit IDs to one mutable paragraph/row/text object.
     Unlocalized or unsupported targets fail closed; fields and source IDs cannot
@@ -61,9 +66,28 @@ def repair_slots(report, error):
             "source_keys": unit["source_keys"], "context": unit["context"], "issues": []})
         slot["issues"].append({"unit_id": unit["id"], "text": " ".join(u["text"] for u in units.values() if u["group"] == group) if field == group else unit["text"],
                                "code": str(issue.get("code", ""))[:80], "detail": str(issue.get("detail", ""))[:500]})
-    if not slots or len(slots) > 6:
+    for group, slot in slots.items():
+        slot["allow_route"] = group.startswith(("section.05.", "section.06.")) and any(
+            issue["code"] in ROUTING_REASONS for issue in slot["issues"])
+    if not slots or len(slots) > MAX_REPAIR_SLOTS_PER_ROUND:
         raise error
     return slots
+
+
+def can_route(slot):
+    path = slot["path"]
+    return slot.get("allow_route", False) and path[0] == "sections"
+
+
+def repair_batches(slots):
+    """Group compatible targets within a bounded round. Neither a 7th slot
+    nor a source-scope change forces a full rewrite."""
+    normal = {key: value for key, value in slots.items() if not can_route(value)}
+    routed = {key: value for key, value in slots.items() if can_route(value)}
+    for group in (normal, routed):
+        keys = sorted(group, key=lambda key: (tuple(sorted(group[key]["source_keys"])), key))
+        for start in range(0, len(keys), MAX_REPAIR_SLOTS_PER_CALL):
+            yield {key: group[key] for key in keys[start:start + MAX_REPAIR_SLOTS_PER_CALL]}
 
 
 def at(report, path):

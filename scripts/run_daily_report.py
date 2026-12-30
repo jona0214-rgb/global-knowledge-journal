@@ -1526,10 +1526,26 @@ def repair_deep_dive_paragraphs(
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
             if source_evidence:
-                from report_pipeline.passage_index import writer_packet
-                # Preserve original source keys; only the affected sections' cited originals.
-                packet = writer_packet(source_evidence)
-                context["retrieved_evidence"] = {key: packet[key] for key in context["sources"] if key in packet}
+                from report_pipeline.passage_index import writer_packet, PassageIndex
+                from report_pipeline.claim_review_contract import claim_packet
+                # First attempt: exact planned passages and neighboring windows.
+                # If repair still fails, expand only that remaining batch.
+                full = writer_packet(source_evidence)
+                full = {key:full[key] for key in context["sources"] if key in full}
+                planned = {f"source_{i}" for i,d in enumerate(source_evidence,1) if d.get("draft_plan_anchors")}
+                if round_index==0 and set(full) <= planned:
+                    index=PassageIndex(source_evidence)
+                    units=[{"id":issue.key,"group":f"section.{issue.section_id}.{issue.index}",
+                            "text":sections[issue.section_id]["body"][issue.index],
+                            "context":sections[issue.section_id]["title"],
+                            "source_keys":sections[issue.section_id]["source_keys"]} for issue in batch]
+                    packet=claim_packet(index,units)
+                    context["retrieved_evidence"]=packet
+                else:
+                    context["retrieved_evidence"]=full
+                print("Deep Dive repair input: "+json.dumps({"round":round_index+1,
+                    "packet_chars":len(json.dumps(context["retrieved_evidence"],ensure_ascii=False)),
+                    "full_chars":len(json.dumps(full,ensure_ascii=False))}))
             print(
                 f"Deep Dive 부분 보강 {round_index + 1}/{retries + 1}회차, "
                 f"묶음 {start // batch_size + 1}: {', '.join(targets)}"
@@ -2284,8 +2300,11 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 mark("repair")
                 if recovery:
                     recovery.set_phase("repair")
+                from report_pipeline.api_usage import LEDGER
+                count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 report = repair_report_claims(report, source_evidence, exc)
-                repair_requests += 1
+                count_after=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
+                repair_requests += max(1,count_after-count_before)
                 # Validate the modified draft before a fresh full evidence audit.
                 # No stale approval survives a change; unchanged text is not rewritten.
                 validate_report_structure(report)

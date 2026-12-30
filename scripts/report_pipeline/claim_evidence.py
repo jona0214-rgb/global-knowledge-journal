@@ -22,6 +22,34 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+USAGE_SECTION_IDS = ("01", "02", "03", "03-1", "03-2", "03-3", "03-4", "03-5", "04", "05", "06")
+
+
+def source_usage_note(report, number):
+    """Pure cross-reference, not a factual statement about an original.
+    Use only code-owned section IDs and exact matching quotation URL.
+    Whole review still verifies every declared field/source pair.
+    """
+    source = report["sources"][number - 1]
+    key = f"source_{number}"
+    fields = {s.get("id") for s in report.get("sections", [])
+              if key in s.get("source_keys", [])}
+    if fields - set(USAGE_SECTION_IDS):
+        return ""
+    labels = [f"{field}절" for field in USAGE_SECTION_IDS if field in fields]
+    if source.get("url") and source["url"] == report.get("quotation", {}).get("source_url"):
+        labels.append("인용·첨언")
+    return "활용 위치: " + ", ".join(labels) if labels else ""
+
+
+def refresh_source_usage_notes(report):
+    for number, source in enumerate(report.get("sources", []), 1):
+        note = source_usage_note(report, number)
+        if note:
+            source["used_for"] = note
+    return report
+
+
 def collect_units(report: dict) -> list[dict]:
     """Enumerate actual text to prevent the reviewer silently skipping report passages."""
     units = []
@@ -74,7 +102,12 @@ def collect_units(report: dict) -> list[dict]:
     for i, item in enumerate(report.get("further_reading", [])):
         add(f"reading.{i}", " | ".join(str(item.get(k, "")) for k in ("title", "author", "reason")), split=False)
     for i, source in enumerate(report.get("sources", []), 1):
-        add(f"source.{i}", source.get("used_for"), [f"source_{i}"], context=source.get("title", ""))
+        note = source_usage_note(report, i)
+        exact_note = bool(note and source.get("used_for") == note)
+        add(f"source.{i}", source.get("used_for"), [f"source_{i}"], split=not exact_note,
+            context=source.get("title", ""))
+        if exact_note:
+            units[-1]["source_usage_reference"] = True
     return units
 
 
@@ -84,6 +117,8 @@ def measurements(text: str) -> set[str]:
 
 def needs_anchor(unit: dict, kind: str) -> bool:
     # Allow non-factual headings, keywords, open questions and explicit report-plan text only.
+    if kind == "nonclaim" and unit.get("source_usage_reference") is True:
+        return False
     group, text = unit["group"], unit["text"]
     structural = (group in {"title", "subtitle"} or group.startswith(("heading.", "keyword."))
                   or group.endswith(".title") or text.endswith(("?", "？"))
@@ -111,7 +146,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
         # Quantitative observations and named readings cannot be waived as nonclaims.
         nums = measurements(unit["text"])
         # Pure headings/questions may be nonclaims, but assertions should be classified as fact or interpretation.
-        must_anchor = needs_anchor(unit, kind) or unit["group"].startswith(("reading.", "source.", "quotation"))
+        must_anchor = needs_anchor(unit, kind) or (unit["group"].startswith(("reading.", "source.", "quotation")) and not unit.get("source_usage_reference"))
         if must_anchor and not anchors:
             raise ReviewResponseError("claim_required_anchor_missing", uid)
         if nums and kind != "fact":

@@ -117,8 +117,11 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                     raise EvidenceError("unknown claim verdict version")
                 from .claim_review_contract import validate_audit_v2
                 validate_audit_v2(unit,item)
+            if unit.get("source_usage_reference") and (index_version != 1 or verdict_version != 2):
+                raise EvidenceError("source usage reference requires indexed independent review")
             if (needs_anchor(unit, item["kind"]) or
-                    unit["group"].startswith(("reading.", "source.", "quotation"))) and not item["anchors"]:
+                    (unit["group"].startswith(("reading.", "source.", "quotation"))
+                     and not unit.get("source_usage_reference"))) and not item["anchors"]:
                 raise EvidenceError("unanchored claim")
             for anchor in item["anchors"]:
                 if (anchor["source_key"] not in ALL_KEYS or anchor["source_key"] not in unit["source_keys"]

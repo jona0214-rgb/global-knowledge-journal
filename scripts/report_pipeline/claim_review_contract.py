@@ -30,6 +30,8 @@ def empirical_signal(unit):
 
 def structural_candidate(unit):
     """Only a candidate. The independent AI must still affirm no factual premise."""
+    if unit.get("source_usage_reference") is True:
+        return True
     group,text=unit["group"],unit["text"].strip()
     structural=(group in {"title","subtitle"} or group.startswith(("heading.","keyword."))
         or group.endswith(".title") or text.endswith(("?","？"))
@@ -82,7 +84,7 @@ def claim_packet(index,units,*,expanded=False):
         # for the same field, then cross-section anchors and lexical cues;
         # neither selects facts nor substitutes for semantic review.
         exact=[];general=[]
-        for anchor in index.documents[key].get("review_anchors",[]):
+        for anchor in (index.documents[key].get("review_anchors") or index.documents[key].get("draft_plan_anchors", [])):
             pid=anchor.get("passage_id")
             if pid not in by_id:continue
             try:index.resolve(key,pid)

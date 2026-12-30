@@ -64,7 +64,9 @@ class ClaimReviewV2Tests(unittest.TestCase):
 
     def test_expansion_only_unresolved_same_batch_and_coverage(self):
         report={"title":TITLE,"sections":[{"id":"01","title":"개념","source_keys":["source_1"],"body":["습지 환경은 수문 조건과 관련된다."]}]}
-        docs=copy.deepcopy(DOCS);index=PassageIndex(docs);client=Mock()
+        docs=copy.deepcopy(DOCS)
+        docs[0]["document_text"] += " ".join(f"Distinct additional original observation {i} about hydrological conditions and wetland structure." for i in range(120))
+        index=PassageIndex(docs);client=Mock()
         def response(**kw):
             payload=json.loads(kw["input"][1]["content"]);rows={}
             aliases=payload["documents"]["source_1"]["passages"]
