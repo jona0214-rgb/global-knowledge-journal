@@ -1,0 +1,100 @@
+name: Claim packet replay (no model)
+on:
+  push:
+    branches:
+      - codex/claim-review-v2-real-packet-replay-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Actual cached originals, synthetic mixed review units, no AI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts,restore_archive,trusted_run,artifact_candidate
+          from report_pipeline.source_registry import load_pair,reuse_entry,utcnow
+          from report_pipeline.source_documents import retrieve_document,finalize_verified_documents
+          from report_pipeline.case_evidence import has_case
+          from report_pipeline.passage_index import PassageIndex,PassageChoices,claim_choice_schema
+          from report_pipeline.claim_review_contract import claim_packet,route_batches,choice_schema,structural_candidate
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          artifact=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(artifact,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"claim-packet-replay"
+          restore_archive(client.download(artifact["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              try:
+                  doc=reuse_entry(entry,retrieve_document({"url":entry["url"],"title":""}))
+                  return doc,"exact_revalidated" if doc else "identity_or_original_changed"
+              except Exception as e:return None,type(e).__name__
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Cached original:",urlsplit(entry["url"]).hostname,status)
+              if doc:docs.append(doc)
+          assert len(docs)>=6
+          if has_case(docs):
+              selected=finalize_verified_documents(docs)
+              source_policy="production_selection"
+          else:
+              selected=docs[:6]
+              source_policy="packet_size_only_no_direct_case"
+          index=PassageIndex(selected)
+          # Use actual exact qualification windows as fixture routing hints; not
+          # a human or AI evidence verdict, and never persist them.
+          for key,doc in index.documents.items():
+              target=doc.get("qualification_anchor_start",0)
+              p=min(index.by_source[key],key=lambda x:abs(x.start-target))
+              doc["review_anchors"]=[{"field":"01","passage_id":p.id}]
+          units=[]
+          for n in range(196):
+              if n%5==0:
+                  keys=list(index.documents);text="습지 생태계에 관한 일반적인 연관성을 살펴본다."
+              elif n%5==1:
+                  keys=[f"source_{n%6+1}"];text="관측 결과 이동량은 12% 증가했다."
+              else:
+                  keys=[f"source_{n%6+1}",f"source_{(n+1)%6+1}"];text="습지의 구조 및 기능을 검토할 수 있다."
+              units.append({"id":f"section.01.{n}.0","group":f"section.01.{n}","text":text,"source_keys":keys,"context":""})
+          def size(value):return len(json.dumps(value,ensure_ascii=False))
+          old_doc=old_all=new_doc=new_all=0
+          old_batches=0
+          for n in range(0,len(units),25):
+              batch=units[n:n+25]
+              c=PassageChoices(index,claim_packet(index,batch,expanded=True))
+              old_doc+=size(c.packet)
+              old_all+=size({"input":{"units":batch,"documents":c.packet},"schema":claim_choice_schema(c,batch)})
+              old_batches+=1
+          new_batches=route_batches(units)
+          for batch,risk in new_batches:
+              c=PassageChoices(index,claim_packet(index,batch,expanded=risk))
+              new_doc+=size(c.packet)
+              new_all+=size({"input":{"units":[{**u,"structural_candidate":structural_candidate(u)} for u in batch],"documents":c.packet,
+                  "view":"full" if risk else "compact"},"schema":choice_schema(c,batch)})
+          print("REAL CACHED ORIGINAL SIZE REPLAY: "+json.dumps({"cached":len(registry["entries"]),"revalidated":len(docs),"selected":len(selected),"source_policy":source_policy,"case_ready":has_case(selected),"fixture_units":len(units),"old_batches":old_batches,"new_batches":len(new_batches),"old_original_chars":old_doc,"new_original_chars":new_doc,"original_reduction_pct":round(100*(1-new_doc/old_doc),1),"old_payload_schema_chars":old_all,"new_payload_schema_chars":new_all,"payload_schema_reduction_pct":round(100*(1-new_all/old_all),1),"note":"actual reread originals + synthetic routing hints/units, before any expansion; not API tokens or semantic verification","ai_calls":0},ensure_ascii=False))
+          PY
