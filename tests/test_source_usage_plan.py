@@ -7,7 +7,7 @@ import generate_report as gen
 from report_pipeline.passage_index import PassageIndex,PassageChoices,UnsupportedEvidenceError
 from report_pipeline.review_contract import planned_writer_packet
 from report_pipeline.source_usage import (derive_usage,decode_usage,draft_coverage,require_draft_coverage,apply_usage_patch,
-    replacement_candidates,validate_usage,coverage_tasks)
+    replacement_candidates,validate_usage,coverage_tasks,usage_schema,local_patch_schema,REF_SLOTS)
 
 def without_source(index,key):
     plan=f.plan_for(index)
@@ -16,6 +16,9 @@ def without_source(index,key):
             if link["source_key"]==key:
                 link.update(source_key="source_2",passage_id=index.by_source["source_2"][0].id)
     return plan
+
+def slots(alias,**kw):
+    return dict(zip(REF_SLOTS,[alias,None,None,None]))|kw
 
 def api_response(payload,id="mock"):
     return SimpleNamespace(id=id,status="completed",output=[],output_text=json.dumps(payload),usage=None)
@@ -38,7 +41,7 @@ class SourceUsagePlanTests(unittest.TestCase):
             self.assertEqual(["source_5"],payload["missing_sources"])
             self.assertEqual({"source_5"},set(payload["documents"]))
             pid=payload["documents"]["source_5"]["passages"][0][0]
-            return api_response({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"Observation limitations","passage_ids":[pid]}}})
+            return api_response({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"Observation limitations",**slots(pid)}}})
         client.responses.create.side_effect=response
         selected,result=gen.ensure_source_usage_plan(client,"Movement",docs,plan)
         self.assertEqual(1,client.responses.create.call_count)
@@ -53,8 +56,96 @@ class SourceUsagePlanTests(unittest.TestCase):
     def test_invalid_cross_source_plan_id_rejected(self):
         idx=PassageIndex(f.DOCS);packet,_=idx.packet(keys={"source_5","source_6"});choices=PassageChoices(idx,packet)
         wrong=next(a for a,(k,pid) in choices.lookup.items() if k=="source_6")
-        good,bad=decode_usage({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"observation","passage_ids":[wrong]}}},choices,["source_5"])
+        good,bad=decode_usage({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"observation",**slots(wrong)}}},choices,["source_5"])
         self.assertEqual({},good);self.assertEqual("source_usage_wrong_source",bad["source_5"])
+
+    def test_fixed_schema_and_precise_bad_codes(self):
+        idx=PassageIndex(f.DOCS);packet,_=idx.packet(keys={"source_5","source_6"})
+        choices=PassageChoices(idx,packet)
+        alias=next(a for a,(k,pid) in choices.lookup.items() if k=="source_5")
+        wrong=next(a for a,(k,pid) in choices.lookup.items() if k=="source_6")
+        prop=usage_schema(choices,["source_5"])["properties"]["assignments"]["properties"]["source_5"]["anyOf"][0]
+        self.assertEqual(set(prop["required"]),{"decision","field","purpose",*REF_SLOTS})
+        self.assertEqual({"$ref":"#/$defs/source_5_passages"},prop["properties"]["required_ref"])
+        for optional in REF_SLOTS[1:]:
+            self.assertEqual({"type":"null"},prop["properties"][optional]["anyOf"][1])
+        row={"decision":"use","field":"05","purpose":"Relevant limits",**slots(alias)}
+        for changed,code in [
+            ({**row,"required_ref":None},"source_usage_required_ref_missing"),
+            ({**row,"required_ref":"invented"},"source_usage_ref_unknown"),
+            ({**row,"optional_ref_2":wrong},"source_usage_wrong_source"),
+            ({**row,"optional_ref_1":[alias]},"source_usage_ref_type"),
+            ({**row,"purpose":" "},"source_usage_purpose_missing"),
+            ({**row,"field":"04"},"source_usage_field_invalid"),
+            ({k:v for k,v in row.items() if k!="optional_ref_3"},"source_usage_ref_missing"),
+            ({"decision":"use","field":"05","purpose":"old","passage_ids":[alias]*5},"source_usage_ref_count"),
+            ({"decision":"not_suitable","reason":""},"source_usage_reason_missing"),
+            ({"decision":"not_suitable","reason":"No relevant support"},"source_usage_not_suitable"),
+        ]:
+            with self.subTest(code=code):
+                self.assertEqual(({},{"source_5":code}),decode_usage({"assignments":{"source_5":changed}},choices,["source_5"]))
+        row.update(optional_ref_1=alias,optional_ref_2=alias,optional_ref_3=alias)
+        good,bad=decode_usage({"assignments":{"source_5":row}},choices,["source_5"])
+        self.assertEqual({},bad); self.assertEqual([idx.by_source["source_5"][0].id],good["source_5"]["passage_ids"])
+
+    def test_inline_initial_plan_fills_missing_source_without_extra_api(self):
+        docs=copy.deepcopy(f.DOCS);idx=PassageIndex(docs)
+        plan=without_source(idx,"source_5")
+        client=Mock()
+        def response(**kw):
+            payload=json.loads(kw["input"][1]["content"])
+            self.assertIn("source_usage",kw["text"]["format"]["schema"]["required"])
+            aliases={key:doc["passages"][0][0] for key,doc in payload["documents"].items()}
+            fields={field:{"focus":item["focus"],"passage_ids":[aliases[x["source_key"]] for x in item["anchors"]]}
+                    for field,item in plan["fields"].items()}
+            self.assertEqual(5,len({x["source_key"] for item in plan["fields"].values() for x in item["anchors"]}))
+            usage={key:{"decision":"use","field":"05","purpose":"Relevant context",**slots(alias)}
+                   for key,alias in aliases.items()}
+            return api_response({"fields":fields,"source_usage":usage})
+        client.responses.create.side_effect=response
+        initial=gen.create_report_evidence_plan(client,"Movement",docs)
+        selected,complete=gen.ensure_source_usage_plan(client,"Movement",docs,initial)
+        self.assertEqual(1,client.responses.create.call_count)
+        self.assertEqual(6,len(complete["source_usage"]))
+        self.assertEqual(plan["fields"],complete["fields"])
+        self.assertNotIn("source_usage_hints",complete)
+        self.assertEqual(8,client.responses.create.call_args.kwargs["text"]["format"]["schema"]["properties"]["fields"]["properties"]["01"]["properties"]["passage_ids"]["maxItems"])
+
+        self.assertTrue(complete["source_usage"]["source_5"]["passage_ids"])
+        self.assertEqual(docs,selected)
+
+    def test_targeted_retry_preserves_valid_siblings_and_never_replaces_format_error(self):
+        docs=copy.deepcopy(f.DOCS);idx=PassageIndex(docs);plan=without_source(idx,"source_5")
+        for item in plan["fields"].values():
+            for link in item["anchors"]:
+                if link["source_key"]=="source_6":
+                    link.update(source_key="source_2",passage_id=idx.by_source["source_2"][0].id)
+        client=Mock();seen=[]
+        def response(**kw):
+            payload=json.loads(kw["input"][1]["content"])
+            seen.append(payload["missing_sources"])
+            rows={}
+            for key,doc in payload["documents"].items():
+                alias=doc["passages"][0][0]
+                rows[key]={"decision":"use","field":"05","purpose":"Relevant context",**slots(alias)}
+            if len(seen)==1:rows["source_5"]["required_ref"]=None
+            return api_response({"assignments":rows})
+        client.responses.create.side_effect=response
+        with patch.object(gen,"replacement_candidates") as replace:
+            selected,complete=gen.ensure_source_usage_plan(client,"Movement",docs,plan)
+            replace.assert_not_called()
+        self.assertEqual([["source_5","source_6"],["source_5"]],seen)
+        self.assertEqual(6,len(complete["source_usage"]));self.assertEqual(docs,selected)
+
+    def test_missing_source_persistent_error_stops_without_substituting_proof(self):
+        docs=copy.deepcopy(f.DOCS);idx=PassageIndex(docs);plan=without_source(idx,"source_5")
+        client=Mock()
+        client.responses.create.return_value=api_response({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"x",**slots("invented")}}})
+        with patch.object(gen,"replacement_candidates") as replace, self.assertRaises(UnsupportedEvidenceError) as exc:
+            gen.ensure_source_usage_plan(client,"Movement",docs,plan)
+        replace.assert_not_called()
+        self.assertEqual("source_usage_ref_unknown",exc.exception.code)
+        self.assertEqual(2,client.responses.create.call_count)
 
     def test_real_omission_preflight_blocks_before_paid_whole(self):
         docs=copy.deepcopy(f.DOCS);report=f.report_for()
@@ -86,7 +177,7 @@ class SourceUsagePlanTests(unittest.TestCase):
             self.assertEqual("01",payload["field"])
             self.assertEqual({"source_5"},set(payload["documents"]))
             alias=payload["documents"]["source_5"]["passages"][0][0]
-            return api_response({"patch":{"action":"attach","paragraph_index":0,"assertion":"이동량이 12% 증가했다.","addition":"","passage_ids":[alias]}})
+            return api_response({"patch":{"action":"attach","paragraph_index":0,"assertion":"이동량이 12% 증가했다.","addition":"",**slots(alias)}})
         client.responses.create.side_effect=response
         fixed=gen.repair_missing_source_usage(client,report,docs,plan)
         self.assertEqual(1,client.responses.create.call_count)
@@ -98,9 +189,9 @@ class SourceUsagePlanTests(unittest.TestCase):
         packet,_=idx.packet(keys={"source_5"});choices=PassageChoices(idx,packet)
         alias=next(iter(choices.lookup))
         with self.assertRaises(UnsupportedEvidenceError):
-            apply_usage_patch(report,idx,"source_5","01",{"action":"attach","paragraph_index":0,"passage_ids":[alias],"assertion":"없는 근거 주장입니다.","addition":""},choices)
+            apply_usage_patch(report,idx,"source_5","01",{"action":"attach","paragraph_index":0,**slots(alias),"assertion":"없는 근거 주장입니다.","addition":""},choices)
         addition="다만 연구에서 인과관계는 확립되지 않았다."
-        appended=apply_usage_patch(report,idx,"source_5","01",{"action":"append","paragraph_index":0,"passage_ids":[alias],"assertion":addition,"addition":addition},choices)
+        appended=apply_usage_patch(report,idx,"source_5","01",{"action":"append","paragraph_index":0,**slots(alias),"assertion":addition,"addition":addition},choices)
         self.assertEqual(section["body"][0]+" "+addition,appended["sections"][1]["body"][0])
         self.assertEqual(old["sections"][0],appended["sections"][0])
 
@@ -140,7 +231,7 @@ class SourceUsagePlanTests(unittest.TestCase):
                 return api_response({"assignments":{"source_5":{"decision":"not_suitable","reason":"Not directly helpful"}}},"one")
             self.assertEqual(docs[6]["title"],title)
             alias=payload["documents"]["source_5"]["passages"][0][0]
-            return api_response({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"Relevant estuary context","passage_ids":[alias]}}},"two")
+            return api_response({"assignments":{"source_5":{"decision":"use","field":"05","purpose":"Relevant estuary context",**slots(alias)}}},"two")
         client.responses.create.side_effect=response
         with patch("report_pipeline.source_usage.verify_publisher_proof",return_value=True):
             selected,result=gen.ensure_source_usage_plan(client,"River ecology",evidence,plan,pool=docs)

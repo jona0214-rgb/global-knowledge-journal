@@ -158,7 +158,8 @@ def choice_schema(choices,units):
                 return strict_object({"kind":kind,
                     "status":{"type":"string","enum":[status]},
                     "reason_code":reason,"detail":detail,
-                    "passage_ids":{"type":"array","items":options}})
+                    "passage_ids":{"type":"array","items":options,
+                        **({"minItems":1} if status=="supported" else {"maxItems":0} if status=="not_applicable" else {})}})
             factual={"$ref":"#/$defs/claim_factual_kind"}
             reject={"$ref":"#/$defs/claim_reject_reason"}
             branches=[

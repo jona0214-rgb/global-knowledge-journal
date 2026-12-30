@@ -62,39 +62,84 @@ def validate_usage(usage,index):
     return usage
 
 
-def usage_schema(choices,keys):
+REF_SLOTS=("required_ref","optional_ref_1","optional_ref_2","optional_ref_3")
+
+
+def reference_properties(choices,key):
+    """One actual alias is mandatory; three nullable extra slots are bounded
+    by structure rather than relying on model compliance with array length."""
+    options=choices.options({key})
+    return {REF_SLOTS[0]:options, **{slot:{"anyOf":[deepcopy(options),{"type":"null"}]}
+                                      for slot in REF_SLOTS[1:]}}
+
+
+def decode_reference_slots(row,choices,key,field="",prefix="source_usage"):
+    if any(slot not in row for slot in REF_SLOTS):
+        raise ReviewResponseError(prefix+"_ref_missing",field,key)
+    if row[REF_SLOTS[0]] is None:
+        raise ReviewResponseError(prefix+"_required_ref_missing",field,key)
+    ids=[]
+    for slot in REF_SLOTS:
+        alias=row[slot]
+        if alias is None:continue
+        if not isinstance(alias,str) or not alias.strip():
+            raise ReviewResponseError(prefix+"_ref_type",field,key)
+        try:p=choices.resolve(alias,field)
+        except ReviewResponseError as exc:
+            raise ReviewResponseError(prefix+"_ref_unknown",field,key) from exc
+        if p.source_key!=key:
+            raise ReviewResponseError(prefix+"_wrong_source",field,key)
+        if p.id not in ids:ids.append(p.id)
+    return ids
+
+
+def usage_assignments_schema(choices,keys):
     fields={}
     for key in keys:
         fields[key]={"anyOf":[
             strict_object({"decision":{"type":"string","enum":["use"]},"field":{"type":"string","enum":list(GENERAL_FIELDS)},
-                           "purpose":{"type":"string"},"passage_ids":{"type":"array","items":choices.options({key})}}),
+                           "purpose":{"type":"string"},**reference_properties(choices,key)}),
             strict_object({"decision":{"type":"string","enum":["not_suitable"]},"reason":{"type":"string"}})
         ]}
-    return {**strict_object({"assignments":strict_object(fields)}),"$defs":choices.defs}
+    return strict_object(fields)
+
+
+def usage_schema(choices,keys):
+    return {**strict_object({"assignments":usage_assignments_schema(choices,keys)}),"$defs":choices.defs}
 
 
 def decode_usage(value,choices,keys):
     rows=value.get("assignments",{}) if isinstance(value,dict) else {}
     if not isinstance(rows,dict):rows={}
     good={};bad={}
+    fields={"decision","field","purpose",*REF_SLOTS}
     for key in keys:
         row=rows.get(key)
-        if isinstance(row,dict) and set(row)=={"decision","reason"} and row.get("decision")=="not_suitable":
-            bad[key]="source_usage_not_suitable";continue
         try:
-            if (not isinstance(row,dict) or set(row)!={"decision","field","purpose","passage_ids"}
-                 or row["decision"]!="use" or row["field"] not in GENERAL_FIELDS or not isinstance(row["purpose"],str)
-                 or not row["purpose"].strip() or not isinstance(row["passage_ids"],list)
-                 or not 1<=len(row["passage_ids"])<=4):
-                raise ReviewResponseError("source_usage_invalid",source_key=key)
-            ids=[]
-            for alias in row["passage_ids"]:
-                p=choices.resolve(alias,row["field"])
-                if p.source_key!=key:raise ReviewResponseError("source_usage_wrong_source",row["field"],key)
-                if p.id not in ids:ids.append(p.id)
+            if not isinstance(row,dict):
+                raise ReviewResponseError("source_usage_row_missing",source_key=key)
+            if row.get("decision")=="not_suitable":
+                if set(row)!={"decision","reason"} or not isinstance(row["reason"],str) or not row["reason"].strip():
+                    raise ReviewResponseError("source_usage_reason_missing",source_key=key)
+                bad[key]="source_usage_not_suitable";continue
+            if row.get("decision")!="use":
+                raise ReviewResponseError("source_usage_decision_invalid",source_key=key)
+            if "passage_ids" in row:
+                count=row["passage_ids"]
+                raise ReviewResponseError("source_usage_ref_count" if isinstance(count,list) and len(count)>4
+                                          else "source_usage_legacy_shape",source_key=key)
+            if any(slot not in row for slot in REF_SLOTS):
+                raise ReviewResponseError("source_usage_ref_missing",source_key=key)
+            if set(row)!=fields:
+                raise ReviewResponseError("source_usage_row_shape",source_key=key)
+            if row["field"] not in GENERAL_FIELDS:
+                raise ReviewResponseError("source_usage_field_invalid",source_key=key)
+            if not isinstance(row["purpose"],str) or not row["purpose"].strip():
+                raise ReviewResponseError("source_usage_purpose_missing",source_key=key)
+            ids=decode_reference_slots(row,choices,key,row["field"])
             good[key]={"field":row["field"],"purpose":row["purpose"][:1200],"passage_ids":ids}
         except (ReviewResponseError,KeyError,TypeError,ValueError) as exc:
-            bad[key]=getattr(exc,"code","source_usage_invalid")
+            bad[key]=getattr(exc,"code","source_usage_row_shape")
     return good,bad
 
 
@@ -188,7 +233,7 @@ def local_patch_schema(choices,key,paragraph_count):
     return {"anyOf":[
         strict_object({"action":{"type":"string","enum":["attach","append"]},
           "paragraph_index":{"type":"integer","enum":list(range(paragraph_count))},
-          "passage_ids":{"type":"array","items":choices.options({key})},
+          **reference_properties(choices,key),
           "assertion":{"type":"string"},"addition":{"type":"string"}}),
         strict_object({"action":{"type":"string","enum":["unusable"]},"reason":{"type":"string"}})]}
 
@@ -207,18 +252,15 @@ def apply_usage_patch(report,index,key,field,value,choices):
         raise e
     if not isinstance(value,dict) or value.get("action") not in {"attach","append"}:
         fail("source_usage_patch_unusable")
-    if set(value)!={"action","paragraph_index","passage_ids","assertion","addition"}:fail("source_usage_patch_shape")
+    if set(value)!={"action","paragraph_index","assertion","addition",*REF_SLOTS}:fail("source_usage_patch_shape")
     result=deepcopy(report)
     section=next((s for s in result["sections"] if s["id"]==field),None)
-    pos=value["paragraph_index"];aliases=value["passage_ids"]
+    pos=value["paragraph_index"]
     if (not section or type(pos) is not int or not 0<=pos<len(section["body"])
-            or not isinstance(aliases,list) or not 1<=len(aliases)<=4
             or not isinstance(value["assertion"],str) or not isinstance(value["addition"],str)):
         fail("source_usage_patch_shape")
-    for alias in aliases:
-        try:p=choices.resolve(alias,field)
-        except ReviewResponseError:fail("source_usage_patch_invalid_id")
-        if p.source_key!=key:fail("source_usage_patch_wrong_source")
+    try:decode_reference_slots(value,choices,key,field,prefix="source_usage_patch")
+    except ReviewResponseError as exc:fail(exc.code)
     old=section["body"][pos];assertion=normalize(value["assertion"]);addition=normalize(value["addition"])
     if len(assertion)<8:fail("source_usage_patch_assertion_missing")
     if value["action"]=="attach":

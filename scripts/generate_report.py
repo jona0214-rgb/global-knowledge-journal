@@ -58,7 +58,7 @@ from report_pipeline.review_budget import ACTIVE as ACTIVE_BUDGET, OPERATION as 
 from report_pipeline.api_usage import stage_for
 
 from report_pipeline.source_usage import (
-    derive_usage, validate_usage, quotation_key, usage_schema, decode_usage, replacement_candidates,
+    derive_usage, validate_usage, quotation_key, usage_schema, usage_assignments_schema, decode_usage, replacement_candidates,
     draft_coverage, coverage_error, require_draft_coverage, coverage_tasks, local_patch_schema,
     apply_usage_patch, MAX_USAGE_CALLS, MAX_REPLACEMENT_CANDIDATES,
 )
@@ -1170,7 +1170,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
     or incompatible fields. Original fact verification remains mandatory."""
     index=PassageIndex(evidence)
     compact,_=index.packet(topic=topic,compact=True)
-    kept={};requested=list(PLAN_FIELDS);errors={};shown_total=set()
+    kept={};requested=list(PLAN_FIELDS);errors={};shown_total=set();usage_hints={}
     for attempt in range(2):
         packet=compact
         if attempt and errors:
@@ -1185,6 +1185,15 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
                 packet[key]={**doc,"passages":[*doc["passages"],*[[p.id,p.text] for p in extra]]}
         choices=PassageChoices(index,packet)
         shown_total.update(choices.shown)
+        schema=plan_schema(choices,requested)
+        # Match the existing outline decoder limit without changing the qualification fingerprint.
+        for field_schema in schema["properties"]["fields"]["properties"].values():
+            field_schema["properties"]["passage_ids"]["maxItems"]=8
+        if attempt==0:
+            # Same planning call: assign a real intended use for each selected
+            # original, even when its passage is not in the 12 outline fields.
+            schema["properties"]["source_usage"]=usage_assignments_schema(choices,list(index.documents))
+            schema["required"].append("source_usage")
         response=call_openai_with_transient_retries(
             lambda:client.responses.create(
                 model=os.getenv("OPENAI_MODEL","gpt-4.1-mini").strip(),
@@ -1197,19 +1206,26 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
                         "04 documented actual case, 05 current state with verified dates, 06 implications, quotation "
                         "original-language paraphrase and faithful Korean translation from ONE source. Prefer a foreign original when suitable. "
                         "For ONLY requested fields, choose concise Korean focus and one to eight short passage_ids from the supplied originals. "
-                        "Use at least four of the six verified sources across the complete outline; use all six when relevant but never force weak evidence. "
-                        "All six remain available to the writer. At least 80% (10 of 12) of the complete outline fields must be grounded, including mandatory 04 actual case and quotation. Optional outline fields may remain unplanned rather than inventing evidence. "+CASE_POLICY+" "
+                        "Use at least four of the six verified sources across the complete outline; assess EACH of the six for its distinct contribution before assigning fields. "
+                        "Use all six when relevant but never force weak evidence. "
+                        + ("For source_usage, plan one useful general section per original. Select required_ref as a real alias from THAT original and optional_ref_1, optional_ref_2, optional_ref_3 as additional aliases or null. If that original cannot contribute a useful supported claim, return not_suitable with a reason. These assignments are planning hints, not proof. " if attempt==0 else "")
+                        + "All six remain available to the writer. At least 80% (10 of 12) of the complete outline fields must be grounded, including mandatory 04 actual case and quotation. Optional outline fields may remain unplanned rather than inventing evidence. "+CASE_POLICY+" "
                         "Do not invent IDs, facts, readings or evidence. Duplicate anchors are unnecessary. For a repair, leave accepted fields unchanged; "
                         "use missing sources where relevant. If genuinely unsupported, return empty passage_ids for that field.")},
                     {"role":"user","content":json.dumps({"topic":topic,"requested_fields":requested,
                         "prior_valid_fields":list(kept),"already_planned_sources":sorted(plan_sources(kept)),
                         "missing_sources":sorted(set(index.documents)-plan_sources(kept)),
                         "repair_reasons":errors,"documents":choices.packet},ensure_ascii=False)}],
-                text={"format":{"type":"json_schema","name":"report_evidence_plan","schema":plan_schema(choices,requested),"strict":True}},
+                text={"format":{"type":"json_schema","name":"report_evidence_plan","schema":schema,"strict":True}},
                 max_output_tokens=5000 if attempt==0 else min(5000,600*len(requested)+400),
             ),"리포트 작성 근거 계획")
         try:
-            good,bad=decode_plan_fields(parse_completed_json(response),choices,requested)
+            value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
+            good,bad=decode_plan_fields(value,choices,requested)
+            if attempt==0:
+                usage_hints,hint_errors=decode_usage({"assignments":value.get("source_usage") if isinstance(value,dict) else None},
+                                                    choices,list(index.documents))
+                print("Inline source usage: "+json.dumps({"mapped":sorted(usage_hints),"unresolved":hint_errors}))
         except RetryableReportGenerationError:
             good={};bad={field:"incomplete_or_invalid_json" for field in requested}
         kept.update(good)
@@ -1219,6 +1235,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
         used=plan_sources(kept)
         if len(kept)>=PLAN_MIN_FIELDS and PLAN_REQUIRED_FIELDS<=set(kept) and len(used)>=min(PLAN_MIN_SOURCE_COVERAGE,len(index.documents)):
             plan=validate_plan({"fields":{field:kept[field] for field in PLAN_FIELDS if field in kept}},index,shown_total)
+            if usage_hints:plan["source_usage_hints"]=usage_hints
             print("Evidence plan: "+json.dumps({"repair":bool(attempt),"fields":len(kept),"minimum_fields":PLAN_MIN_FIELDS,
                 "unplanned_fields":[field for field in PLAN_FIELDS if field not in kept],"deferred_field_reasons":errors,"planned_source_count":len(used),
                 "unplanned_but_verified_sources":sorted(set(index.documents)-used),"documents":len(packet),"passages_shown":len(choices.shown),
@@ -1650,6 +1667,18 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
     plan=copy.deepcopy(plan)
     index=PassageIndex(evidence)
     usage=derive_usage(plan,index)
+    # The outline's validated passages take precedence. Same-call hints can
+    # fill only uncovered originals, and must survive exact ID re-resolution.
+    for key,row in plan.pop("source_usage_hints",{}).items():
+        if key in usage or key not in index.documents:continue
+        try:
+            if row["field"] not in PLAN_FIELDS or not row["purpose"].strip() or not row["passage_ids"]:
+                continue
+            for pid in row["passage_ids"]:index.resolve(key,pid,field=row["field"])
+            usage[key]=row
+        except (ReviewResponseError,KeyError,TypeError,AttributeError):
+            continue
+    print("Source usage initial coverage: "+json.dumps({"mapped":sorted(usage),"missing":sorted(set(index.documents)-set(usage))}))
     excluded=set()
     replacement_attempted=False
     bad={}
@@ -1687,6 +1716,7 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
             input=[{"role":"system","content":(
                 "Plan a genuinely useful claim or explanatory role for ONLY each missing verified source. "
                 "Select one appropriate general report section and exact passage IDs of THAT original. "
+                "For use, required_ref is one mandatory real alias; optional_ref_1, optional_ref_2 and optional_ref_3 are real aliases or null. Do not repeat IDs. "
                 "Use an original fact, mechanism, context, limitation, or comparison directly relevant to the topic. "
                 "Do not assign a weak citation merely to satisfy the six-source requirement. Do not alter the "
                 "documented case or quotation. If the source cannot contribute a useful supported claim, "
@@ -1694,9 +1724,11 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
                 {"role":"user","content":json.dumps(payload,ensure_ascii=False)}],
             text={"format":{"type":"json_schema","name":"source_usage_plan","schema":usage_schema(choices,missing),"strict":True}},
             max_output_tokens=1600),"출처별 사용 근거 연결")
-        try:value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
-        except RetryableReportGenerationError:value={}
-        good,bad=decode_usage(value,choices,missing)
+        try:
+            value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
+            good,bad=decode_usage(value,choices,missing)
+        except RetryableReportGenerationError:
+            good={};bad={key:"source_usage_response_invalid_json" for key in missing}
         usage.update(good)
         print("Source usage planning: "+json.dumps({"attempt":attempt+1,"requested":missing,"mapped":sorted(usage),
             "unresolved":bad,"packet_chars":len(json.dumps(choices.packet,ensure_ascii=False))}))
@@ -1739,7 +1771,7 @@ def repair_missing_source_usage(client,report,evidence,plan,recovery=None):
             input=[{"role":"system","content":(
                 "Repair a missing original-source citation in exactly the designated section. "
                 "If an existing assertion is truly supported by this original, select attach, copy its exact text "
-                "as assertion, leave addition empty, and select real original passage IDs. Otherwise append one concise "
+                "as assertion, leave addition empty, and select real original passage IDs. For attach or append, required_ref is one real alias, optional_ref_1 through optional_ref_3 are real aliases or null. Otherwise append one concise "
                 "useful supported sentence to one existing paragraph; assertion must occur verbatim in the addition. "
                 "Keep all existing text, other sources, facts, and section purpose unchanged. Do not use unrelated sources "
                 "to fill a quota, invent numbers or facts, or attach a citation without supporting evidence. "

@@ -35,6 +35,13 @@ class ClaimReviewV2Tests(unittest.TestCase):
             return {branch["properties"]["status"]["enum"][0] for branch in schema["$defs"][ref]["anyOf"]}
         self.assertIn("not_applicable",allowed("title.0"))
         self.assertNotIn("not_applicable",allowed("subtitle.0"))
+        ref=schema["properties"]["claims"]["properties"]["title.0"]["$ref"].split("/")[-1]
+        by_status={branch["properties"]["status"]["enum"][0]:branch["properties"]["passage_ids"]
+                   for branch in schema["$defs"][ref]["anyOf"]}
+        self.assertEqual(1,by_status["supported"]["minItems"])
+        self.assertEqual(0,by_status["not_applicable"]["maxItems"])
+        self.assertNotIn("minItems",by_status["unsupported"])
+
         label=result("not_applicable","nonclaim","structural_label",detail="Title is a thematic label, not a factual claim.")
         decoded=evaluate_rows({"claims":{"title.0":label,"subtitle.0":label}},c,[title,factual],DOCS,expanded=True)
         self.assertEqual("not_applicable",decoded.passed["title.0"]["verdict"])
