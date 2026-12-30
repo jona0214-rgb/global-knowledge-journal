@@ -32,7 +32,7 @@ def run(docs):
         cards=quantity_cards(choices,[m],limit_per_source=100)
         candidate=next(x for x in cards if x['quantity_type']=='fold' and x['value']=='2.5' and 'active riparian area' in x['clause'])
         ref=candidate['passage_alias']
-        raw={'occurrence_id':candidate['occurrence_id'],'metric_original':'active riparian area','metric_ko':'활성 하천변 구역 면적','context_original':None,'time_original':None,'comparator_original':None,'result_status':'observed'}
+        raw={'occurrence_id':candidate['occurrence_id'],'metric_clause_id':candidate['numeric_clause_id'],'metric_ko':'활성 하천변 구역 면적','context_clause_id':None,'time_clause_id':None,'comparator_clause_id':None,'result_status':'observed'}
         accepted,invalid=decode_measurements([raw],choices,candidates(choices,[m],limit_per_source=100))
         assert accepted and not invalid
         bind_inventory(idx,accepted)

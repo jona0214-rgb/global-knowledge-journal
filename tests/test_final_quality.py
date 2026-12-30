@@ -37,7 +37,7 @@ def fake_quality_row(u,alias,original="",measurement_rows=()):
 def approve_fixture_measurements(choices,phrase,ko):
     from report_pipeline.measurement_cards import candidates,decode_measurements,bind_inventory,approved_rows
     rows=candidates(choices,limit_per_source=100)
-    values=[{"occurrence_id":oid,"metric_original":phrase,"metric_ko":ko,"context_original":None,"time_original":None,"comparator_original":None,"result_status":"observed"} for oid,c in rows.items() if phrase in c["clause"]]
+    values=[{"occurrence_id":oid,"metric_clause_id":c["numeric_clause_id"],"metric_ko":ko,"context_clause_id":None,"time_clause_id":None,"comparator_clause_id":None,"result_status":"observed"} for oid,c in rows.items() if phrase in c["clause"]]
     cards,invalid=decode_measurements(values,choices,rows)
     assert cards and not invalid
     bind_inventory(choices.index,cards)

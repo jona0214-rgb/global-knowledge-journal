@@ -64,7 +64,7 @@ from report_pipeline.source_fact_cards import (
 )
 from report_pipeline.measurement_cards import (
     INSTRUCTIONS as MEASUREMENT_INSTRUCTIONS, candidates as measurement_candidates,
-    measurement_schema, decode_measurements, wire_rows as measurement_wire_rows,
+    measurement_schema, decode_measurements, measurement_diagnostics, wire_rows as measurement_wire_rows,
     bind_inventory, inventory as measurement_inventory, revalidate_measurements, approved_rows,
 )
 from report_pipeline.source_usage import (
@@ -1265,7 +1265,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
                 fact_cards,card_errors=decode_cards(value.get("source_fact_cards") if isinstance(value,dict) else None,choices,list(index.documents))
                 print("Planning original fact cards: "+card_diagnostics(fact_cards,card_errors))
                 measurements_plan,metric_errors=decode_measurements(value.get("source_measurements"),choices,measurement_rows)
-                print("Source-only measurement planning: "+json.dumps({"candidates":len(measurement_rows),"approved":len(measurements_plan),"invalid":len(metric_errors)}))
+                print("Source-only measurement planning: "+json.dumps(measurement_diagnostics(measurements_plan,metric_errors,measurement_rows),ensure_ascii=False))
         except RetryableReportGenerationError:
             good={};bad={field:"incomplete_or_invalid_json" for field in requested}
         kept.update(good)
@@ -1566,11 +1566,11 @@ def review_final_quality(report, evidence, *, quality_cache=None):
                 for oid,r in needed.items():
                     index.documents[r["source_key"]].setdefault("measurement_attempted",[]).append(oid)
             bind_inventory(index,{**existing,**accepted})
-            print("Supplemental source-only measurements: "+json.dumps({"candidates":len(needed),"approved":len(accepted),"invalid":len(metric_errors)}))
+            print("Supplemental source-only measurements: "+json.dumps(measurement_diagnostics(accepted,metric_errors,needed),ensure_ascii=False))
 
     records={};failed=[];format_failed={};pending=[]
     def key(u):
-        return digest(json.dumps(["occurrence-proof-v3",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
+        return digest(json.dumps(["occurrence-clause-proof-v4",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
     for u in units:
         if key(u) in cache:records[u["id"]]=copy.deepcopy(cache[key(u)])
         else:pending.append(u)
@@ -1918,7 +1918,7 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
             print("Targeted original fact cards: "+card_diagnostics(retry_cards,card_errors))
             new_metrics,metric_errors=decode_measurements(value.get("source_measurements"),choices,measurement_rows)
             measurements_plan.update(new_metrics)
-            print("Targeted original measurements: "+json.dumps({"approved":len(new_metrics),"invalid":len(metric_errors)}))
+            print("Targeted original measurements: "+json.dumps(measurement_diagnostics(new_metrics,metric_errors,measurement_rows),ensure_ascii=False))
         except RetryableReportGenerationError:
             good={};bad={key:"source_usage_response_invalid_json" for key in missing}
         usage.update(good)
@@ -2075,7 +2075,7 @@ def generate_report_with_api(
         "for the relation from the preceding step; the caption has text and passage_ids. Abstract and summary-note body "
         "also carry passage_ids. The code assigns paragraph and row IDs automatically; do not invent group IDs. "
         "Select 0–4 short passage aliases from the presented documents for each object; only choose aliases that support its text. "
-        "For quantitative statements in body or tables, use ONLY the source-only approved measurement occurrence and its passage alias; use the same original metric, not a nearby clause. If no suitable approved occurrence exists, omit the optional numerical claim. Preserve measured object, value, unit, period, baseline/conditions, source scope and actual observation versus prediction together. Do not transfer one variable's number to another variable. "
+        "For quantitative statements in body or tables, use ONLY the source-only approved measurement occurrence and its passage alias; use the exact numeric metric clause, not a nearby clause. A null optional time/comparator/condition or unclear status is not a fact: omit that detail unless the exact original independently supports it. If no suitable approved occurrence exists, omit the optional numerical claim. Preserve measured object, value, unit, period, baseline/conditions, source scope and actual observation versus prediction together. Do not transfer one variable's number to another variable. "
         "For section paragraphs, aliases must belong to that section's declared source_keys. If no useful hint exists, use [] "
         "and avoid unsupported optional details. Do not add facts merely to fill evidence fields. "
         "Whole and individual independent reviewers still verify all facts and every source assignment. "

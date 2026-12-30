@@ -15,7 +15,7 @@ from .case_reassessment import proof_valid
 from .document_identity import valid_publisher_proof, valid_record
 
 METHOD = "web_search_direct_document_claim_review_v2"
-METHOD_FINAL_QUALITY = "web_search_direct_document_claim_review_v2_final_quality_v3"
+METHOD_FINAL_QUALITY = "web_search_direct_document_claim_review_v2_final_quality_v4"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
 ARTIFACT = re.compile(r"^outputs/([^/]+)_(?:Report\.(?:json|html|pdf)|Evidence\.json)$")
 

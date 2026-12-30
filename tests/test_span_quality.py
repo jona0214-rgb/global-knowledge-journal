@@ -52,7 +52,7 @@ class SpanQualityTests(unittest.TestCase):
         self.assertEqual(set(u['id'] for u in units),set(seen));self.assertEqual(len(units)-1,len(cache));self.assertNotIn('_quality_audit',report)
         seen.clear();client.responses.create.side_effect=reply(False)
         with patch.object(gen,'get_openai_client',return_value=client):gen.review_final_quality(report,docs,quality_cache=cache)
-        self.assertEqual([target],seen);self.assertEqual(3,report['_quality_audit']['version'])
+        self.assertEqual([target],seen);self.assertEqual(4,report['_quality_audit']['version'])
 
     def test_nested_name_and_aliases_normalize_once(self):
         report,docs=fixture();report['abstract']='와이커스 크릭(와이추즈 크리크(Whychus Creek))을 연구한다.'

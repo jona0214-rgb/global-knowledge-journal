@@ -54,16 +54,21 @@ def run(docs):
             if not phrase:continue
             time=literal(p.text,("Two years after restoration","2 years after restoration","July 2021","2016")) if kind in {"year","calendar_year"} else literal(p.text,("Two years after restoration","2 years after restoration"))
             if kind in {"year","calendar_year"} and (not time or c["literal"] not in time):time=c["literal"]
-            value_row={"occurrence_id":c["occurrence_id"],"metric_original":phrase,"metric_ko":ko,"context_original":None,
-                       "time_original":time,"comparator_original":None,"result_status":status}
+            ids=[cid for cid in c["metric_clause_ids"] if phrase.casefold() in c["clause_choices"][cid]["text"].casefold()]
+            if not ids:continue
+            time_ids=[cid for cid,span in c["clause_choices"].items() if time and time.casefold() in span["text"].casefold()]
+            if kind in {"year","calendar_year"}:time_ids=[c["numeric_clause_id"]]
+            value_row={"occurrence_id":c["occurrence_id"],"metric_clause_id":ids[0],"metric_ko":ko,"context_clause_id":None,
+                       "time_clause_id":time_ids[0] if time_ids else None,"comparator_clause_id":None,"result_status":status}
             good,bad=decode_measurements([value_row],ch,rows)
             if good:return good,c
         raise AssertionError(("missing_exact_measurement",key,kind,value,len(options)))
     area,c=annotate("source_1","fold","2.5",("active riparian area",),"활성 하천변 구역 면적",metric)
     assert "species richness" not in c["clause"].casefold() and "structural diversity" not in c["clause"].casefold()
     # Deliberately attempt a neighboring variable as the exact measured phrase.
-    invalid_proposal={"occurrence_id":c["occurrence_id"],"metric_original":"species richness","metric_ko":"식생 다양성",
-                      "context_original":None,"time_original":None,"comparator_original":None,"result_status":"observed"}
+    neighbor=next((cid for cid,span in c["clause_choices"].items() if "species richness" in span["text"].casefold() and cid!=c["numeric_clause_id"]),"unknown_neighbor")
+    invalid_proposal={"occurrence_id":c["occurrence_id"],"metric_clause_id":neighbor,"metric_ko":"식생 다양성",
+                      "context_clause_id":None,"time_clause_id":None,"comparator_clause_id":None,"result_status":"observed"}
     assert not decode_measurements([invalid_proposal],ch,rows)[0]
     year,_=annotate("source_1","year","2",("restoration",),"복원 이후 관측 기간",metric,"date_or_duration")
     a,_=annotate("source_3","calendar_year","2016",("restoration project","restoration","project"),"복원 사업 완료 시점",prime,"date_or_duration")

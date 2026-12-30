@@ -39,7 +39,7 @@ QUALITY_INSTRUCTIONS=(
     "For each required binding pair select an exact CODE-ISSUED span ID from the unit report_spans and a source passage alias from selected references: "
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
-    "The IDs designate exact snippets; do NOT copy or paraphrase them. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator already fixed the literal measured object, Korean label, local numeric clause, time, comparator, conditions and result status without seeing the report. Independently compare the actual report wording and table headers to THAT measured object and clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
+    "The IDs designate exact snippets; do NOT copy or paraphrase them. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
 )
 
@@ -138,10 +138,11 @@ def quantity_proofs(unit,choices,selected_aliases,bindings,rows):
                     "quantity_type":q["kind"],"value":q["value"],"source_key":p.source_key,
                     "passage_id":p.id,"passage_sha256":digest(normalized_text(p.text)),
                     "occurrence_id":oid,"start":c["start"],"end":c["end"],"clause_start":c["clause_start"],"clause_end":c["clause_end"],
-                    "clause_sha256":c["clause_sha256"],"metric_start":fixed["metric_start"],"metric_end":fixed["metric_end"],
+                    "clause_sha256":c["clause_sha256"],"numeric_clause_id":fixed["numeric_clause_id"],
+                    "metric_clause_id":fixed["metric_clause_id"],"metric_start":fixed["metric_start"],"metric_end":fixed["metric_end"],
                     "metric_sha256":digest(fixed["metric_original"]),"metric_label_sha256":digest(fixed["metric_ko"]),
                     "literal_sha256":digest(c["literal"]),"result_status":fixed["result_status"],
-                    "qualifier_proofs":{k:({"start":fixed[k+"_start"],"end":fixed[k+"_end"],"sha256":digest(fixed[k+"_original"])} if fixed[k+"_original"] else None)
+                    "qualifier_proofs":{k:({"clause_id":fixed[k+"_clause_id"],"start":fixed[k+"_start"],"end":fixed[k+"_end"],"sha256":digest(fixed[k+"_original"])} if fixed[k+"_original"] else None)
                                         for k in ("context","time","comparator")}})
     return out
 
@@ -322,7 +323,7 @@ def reconcile_audited_source_scope(report,evidence):
 
 def quality_manifest(report,audit,records):
     eligible=risk_units(report,audit)
-    return {"version":3,"passed":True,"risk_units":len(eligible),"records":[
+    return {"version":4,"passed":True,"risk_units":len(eligible),"records":[
         {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
         for u in eligible]}
 
@@ -333,7 +334,7 @@ def verify_quality_manifest(report,audit,quality):
     # A structured production report always has table4; minimal legacy test
     # fixtures and older manifests do not. Validate actual bibliographic cells.
     verify_reading_table(report)
-    if not isinstance(quality,dict) or quality.get("version")!=3 or quality.get("passed") is not True:
+    if not isinstance(quality,dict) or quality.get("version")!=4 or quality.get("passed") is not True:
         raise EvidenceError("missing final quality audit")
     actual_groups=report.get("claim_citations",{})
     for section in report.get("sections",[]):
@@ -383,8 +384,11 @@ def verify_quality_manifest(report,audit,quality):
                 if not isinstance(n.get(key),str) or not re.fullmatch(r"[a-f0-9]{64}",n[key]):raise EvidenceError("missing measurement digest")
             if n.get("occurrence_id")!=f"{n['source_key']}.{lo}.{hi}.{n['clause_sha256'][:12]}":
                 raise EvidenceError("invalid quantity occurrence ID")
+            if n.get("numeric_clause_id")!=f"{n['source_key']}.c.{cl}.{ch}.{n['clause_sha256'][:12]}" or n.get("metric_clause_id")!=f"{n['source_key']}.c.{ml}.{mh}.{n['metric_sha256'][:12]}":
+                raise EvidenceError("invalid exact measurement clause ID")
+            if not temporal and n["numeric_clause_id"]!=n["metric_clause_id"]:raise EvidenceError("wrong non-temporal metric clause")
             from .measurement_cards import STATUSES
-            if n.get("result_status") not in set(STATUSES)-{"unclear"}:raise EvidenceError("missing measurement status")
+            if n.get("result_status") not in STATUSES:raise EvidenceError("invalid measurement status")
             qualifiers=n.get("qualifier_proofs")
             if not isinstance(qualifiers,dict) or set(qualifiers)!={"context","time","comparator"}:raise EvidenceError("missing measurement qualifiers")
             for proof in qualifiers.values():
@@ -393,6 +397,8 @@ def verify_quality_manifest(report,audit,quality):
                     not ref["start"]<=proof["start"]<proof["end"]<=ref["end"] or
                     not isinstance(proof.get("sha256"),str) or not re.fullmatch(r"[a-f0-9]{64}",proof["sha256"])):
                     raise EvidenceError("invalid measurement qualifier proof")
+                if proof.get("clause_id")!=f"{n['source_key']}.c.{proof['start']}.{proof['end']}.{proof['sha256'][:12]}":
+                    raise EvidenceError("invalid exact qualifier clause ID")
             if temporal and not cl<=ml<mh<=ch:
                 when=qualifiers["time"]
                 if when is None or not when["start"]<=lo<hi<=when["end"]:raise EvidenceError("unbound temporal event")
