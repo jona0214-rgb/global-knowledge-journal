@@ -1,0 +1,145 @@
+name: Journal reader context live comparison API probe
+on:
+  push:
+    branches:
+      - codex/reader-context-live-probe-20261231
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/reader-context-live-probe-20261231"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(3):
+                  if retry: time.sleep(4*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Actual reader context repair and final comparison checks (max four requests)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MAX_RETRIES: "0"
+          OPENAI_CONNECTION_RETRIES: "0"
+          PYTHONPATH: scripts
+        run: python -u scripts/live_reader_context_probe.py
+      - name: Encrypt private comparison result (never upload plaintext)
+        if: always()
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/reader-context-private"
+          if [ ! -f "$root/comparison.json" ]; then exit 0; fi
+          cat > "$root/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEOzCCAqOgAwIBAgIUA7D/hUFSw+fFg7R83T2oIbTSpAkwDQYJKoZIhvcNAQEL
+          BQAwLTErMCkGA1UEAwwiSm91cm5hbCBjb250ZXh0IHByaXZhdGUgY29tcGFyaXNv
+          bjAeFw0yNjEyMzAxNzA2MjFaFw0yNzAxMDIxNzA2MjFaMC0xKzApBgNVBAMMIkpv
+          dXJuYWwgY29udGV4dCBwcml2YXRlIGNvbXBhcmlzb24wggGiMA0GCSqGSIb3DQEB
+          AQUAA4IBjwAwggGKAoIBgQCfqhSqoGGJswqPCpgPYpfgRnvYttVvPRYM6R4Wb5U9
+          wU04ppOFxnkNF/kp4+TJyhuGomVy4WpT4/DWrQ/7BujVqlFxuFWqWzBr5A9YBqxe
+          MaeGulA+q+8C2i7jTQ9TBNUfPaW5hbE81a4avPCT7ElZmBI/HdpZcArlNuB7b2IL
+          +sgoozNv8bw9KC83W5ei0P4KP54BlY4VkpJo2OWAVSbms4/WY9Gp6Dp6+U8uvdfD
+          D4Mq+/+BlBrdK4vJNo1fiZUo9nd7PQ0XboBG0cc8X1f08U1kHmYtCaxBPD5tciZc
+          ukZhSVffdSrq6NnwEF3ZWXO7MkazhVzOlQGKddReZNpuuhTkx4WKW4FCeEe4AIy6
+          xudjTv9hNcAXvgRmvgDqpqxj8fqu+/daedevItJNX6Tt/TYp1o1JVgLfaKi03nFW
+          7G274Bb1zgivCQXOZYkSmVdjvHIoq6z1dozPLtc/NdfBlmvG53YG/543fi8HDBHo
+          6giJsfH0/ox16TNOQ8lG5PsCAwEAAaNTMFEwHQYDVR0OBBYEFK2mXu2t1S6ZVKZO
+          H4apnHlFOhWjMB8GA1UdIwQYMBaAFK2mXu2t1S6ZVKZOH4apnHlFOhWjMA8GA1Ud
+          EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAFmRIE34Wn6NeoZfIOXbX8Gs
+          mW0Vs/4oPAcI9CnlHkWgIh3WIQGpsVcpBnVS9RRxKEr4ZmiNTF79PxtQZv1Tfui8
+          0R00jEgC01ZuDGSZs7qpXj/XQ5Af24zUg+Nkp4yS463vtnodl5wsklWHzRJk4Ev4
+          7aSknhEIcvW1w4zkSRjPq06l33E4iq73qoOVVpBZCApf+OZL0ZqkEFyngBO7SK08
+          lU2+mvYvx1xVAp0vNq4nahbkU0LsyJodjiAFCaBjKQQBQWUABROEK2abNysuZEci
+          9e5KmwQVI/CiaiaIbIBsC4E0Kih7HQ7E9u1wr2+/1eKt6WaZrghDueIMqRp3C7rs
+          rOleBGqouQi1Ej4cIu0wCpVb1OtRDG02ZD14nl/9+p2xYkV2GszSwednsF6vYclm
+          PUIGFz0fgymmSbCZlvIXaCV8b2GmECyBXul+PrXfbr9eiIC+1ukTP/KRUWGIMfOM
+          5on411Bz1J5lcXMkEfLORtz0Y3Z8KSeQZ/vBwOsJww==
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -aes-256-gcm -binary -in "$root/comparison.json" -outform DER -out "$root/comparison.cms" "$root/recipient.pem"
+          python - <<'PY'
+          import base64,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"reader-context-private/comparison.cms"
+          b=base64.b64encode(p.read_bytes()).decode()
+          chunks=[b[i:i+8000] for i in range(0,len(b),8000)]
+          for i,c in enumerate(chunks,1):print(f"ENCRYPTED_CONTEXT_CHUNK {i}/{len(chunks)} {c}")
+          PY
