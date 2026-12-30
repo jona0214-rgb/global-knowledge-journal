@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import re
 
 from .claim_evidence import collect_units, editorial_label, SENTENCE, normalized_text
 from .passage_index import UnsupportedEvidenceError
 
 
 MAX_REPAIR_SLOTS_PER_CALL = 6
-ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source", "claim_named_source_mismatch"}
+ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source", "claim_named_source_mismatch","source_usage_verified_missing"}
 
 
 def repair_slots(report, error):
@@ -22,6 +23,11 @@ def repair_slots(report, error):
     for issue in issues:
         field = issue.get("field")
         unit = units.get(field) or next((u for u in units.values() if u["group"] == field), None)
+        if not unit and isinstance(field,str) and (m:=re.fullmatch(r"table\.(table_[1-4])\.header\.(\d+)",field)):
+            table=next((x for x in report.get("tables",[]) if x.get("id")==m.group(1)),None)
+            pos=int(m.group(2))
+            if table is not None and pos<len(table.get("headers",[])):
+                unit={"id":field,"group":field,"text":table["headers"][pos],"source_keys":[f"source_{i}" for i in range(1,len(report["sources"])+1)],"context":table.get("title","")}
         if not unit:
             raise error
         group = unit["group"]
@@ -44,6 +50,9 @@ def repair_slots(report, error):
             path = ("summary_note", "body")
         elif root == "term" and len(parts) == 2:
             path = ("term_box", "items", int(parts[1]), "description")
+        elif root=="table" and len(parts)==4 and parts[2]=="header" and parts[3].isdigit():
+            idx=next(i for i,t in enumerate(report["tables"]) if t["id"]==parts[1])
+            path=("tables",idx,"headers",int(parts[3]))
         elif root == "table" and len(parts) == 3:
             idx = next(i for i, t in enumerate(report["tables"]) if t["id"] == parts[1])
             path = ("tables", idx, "rows", int(parts[2])) if parts[2].isdigit() else ("tables", idx, parts[2])
@@ -67,7 +76,7 @@ def repair_slots(report, error):
             raise error
         slot = slots.setdefault(group, {"path": path, "value": value,
             "source_keys": unit["source_keys"], "context": unit["context"], "issues": []})
-        slot["issues"].append({"unit_id": unit["id"], "text": " ".join(u["text"] for u in units.values() if u["group"] == group) if field == group else unit["text"],
+        slot["issues"].append({"unit_id": unit["id"], "text": (" ".join(u["text"] for u in units.values() if u["group"] == group) or unit["text"]) if field == group else unit["text"],
                                "code": str(issue.get("code", ""))[:80], "detail": str(issue.get("detail", ""))[:500]})
     for group, slot in slots.items():
         reasons={issue["code"] for issue in slot["issues"]}
@@ -78,7 +87,7 @@ def repair_slots(report, error):
         slot["allow_route"] = (
             group.startswith(("section.05.", "section.06.")) and bool(reasons & ROUTING_REASONS)
         ) or (
-            group.startswith("section.") and not group.startswith("section.04.") and bool(reasons & {"wrong_source","claim_named_source_mismatch"})
+            group.startswith("section.") and not group.startswith("section.04.") and bool(reasons & {"wrong_source","claim_named_source_mismatch","source_usage_verified_missing"})
         )
     if not slots:
         raise error
@@ -92,7 +101,7 @@ def can_route(slot):
 
 def repair_priority(group, slot):
     codes={i["code"] for i in slot["issues"]}
-    if group.startswith("section.04.") or codes & {"claim_numeric_mismatch","wrong_number","overstated_causality","translation_mismatch"}:
+    if group.startswith("section.04.") or codes & {"claim_numeric_mismatch","wrong_number","overstated_causality","translation_mismatch","metric_meaning_mismatch","status_mismatch"}:
         return 0
     if not group.startswith(("heading.","source.")) and not group.endswith(".title"):
         return 1 if codes & {"unsupported_claim","missing_evidence","insufficient_context"} else 2
@@ -217,6 +226,9 @@ def decode_repair_row(group,slot,row,prop,choices):
     valid=(isinstance(text,str) and bool(text.strip())) if isinstance(old,str) else (
         isinstance(text,list) and len(text)==len(old) and all(isinstance(x,str) and x.strip() for x in text))
     if not valid:raise ReviewResponseError("repair_text_shape",group)
+    from .editorial_quality import slot_text_issues
+    if problems:=slot_text_issues(group,text,slot.get("context","")):
+        raise ReviewResponseError(problems[0],group)
     refs=resolve_refs(choices,row["passage_ids"],set(slot["source_keys"]),group)
     extra=set()
     if "additional_ref_1" in row:

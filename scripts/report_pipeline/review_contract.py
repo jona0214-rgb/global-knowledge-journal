@@ -84,7 +84,7 @@ def planned_writer_packet(index, plan, topic):
             docs=index.by_source[key];i=docs.index(passage)
             anchors[key].update(p.id for p in docs[max(0,i-1):i+2])
     for key,card in plan.get("source_fact_cards",{}).items():
-        for pid in card.get("facets",{}).values():
+        for pid in [*card.get("facets",{}).values(),card.get("name_passage_id")] :
             if not pid:continue
             passage=index.resolve(key,pid)
             docs=index.by_source[key];i=docs.index(passage)

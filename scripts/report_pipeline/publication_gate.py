@@ -15,6 +15,7 @@ from .case_reassessment import proof_valid
 from .document_identity import valid_publisher_proof, valid_record
 
 METHOD = "web_search_direct_document_claim_review_v2"
+METHOD_FINAL_QUALITY = "web_search_direct_document_claim_review_v2_final_quality_v1"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
 ARTIFACT = re.compile(r"^outputs/([^/]+)_(?:Report\.(?:json|html|pdf)|Evidence\.json)$")
 
@@ -59,7 +60,7 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
     try:
         manifest = json.loads(evidence_path.read_text(encoding="utf-8"))
         report = json.loads(paths[0].read_text(encoding="utf-8"))
-        if manifest["method"] != METHOD or manifest["review"] != "passed":
+        if manifest["method"] not in {METHOD,METHOD_FINAL_QUALITY} or manifest["review"] != "passed":
             raise EvidenceError("missing current claim verification")
         if manifest["artifact_sha256"] != {path.name: file_sha256(path) for path in paths}:
             raise EvidenceError("report JSON/HTML/PDF hash mismatch")
@@ -106,6 +107,9 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
             verify_indexed_source_coverage(report, sources)
         audit = manifest["claims"]
         verify_claim_coverage(report, audit)
+        if manifest["method"]==METHOD_FINAL_QUALITY or "final_quality_audit" in manifest:
+            from .final_quality import verify_quality_manifest
+            verify_quality_manifest(report,audit,manifest.get("final_quality_audit"))
         units = {unit["id"]: unit for unit in collect_units(report)}
         for item in audit:
             unit = units[item["id"]]

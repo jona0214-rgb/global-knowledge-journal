@@ -56,22 +56,65 @@ def card_schema(choices,keys):
     return strict_object({key:strict_object({**{name:{"anyOf":[choices.options({key}),{"type":"null"}]} for name in FACETS},**names})
                           for key in keys})
 
+# Exact name candidates from publisher titles, independently confirmed in the
+# retrieved original. No hard-coded inventory of named projects.
+GEO_SUFFIXES={
+    "National Wildlife Refuge":("국립야생동물 보호구역","국립 야생동물 보호구역","보호구역"),
+    "River":("강","하천"),"Creek":("크릭","하천","강"),"Lake":("호수","호"),
+    "Basin":("분지","유역"),"National Park":("국립공원",),"Preserve":("보호구역",),
+    "Estuary":("하구",),"Marsh":("습지",),"Wetland":("습지",),
+}
+TITLE_NAME=re.compile(r"\b(?:[A-Z][A-Za-z'’-]+\s+){1,4}(?:"+ "|".join(re.escape(x) for x in sorted(GEO_SUFFIXES,key=len,reverse=True))+r")\b")
+
+def title_name_candidates(doc):
+    title=str(doc.get("title",""))
+    result=[]
+    for m in TITLE_NAME.finditer(title):
+        candidate=m.group().strip()
+        # Leading title-case genre terms are not part of the entity.
+        candidate=re.sub(r"^(?:Restoration|Study|Research|Project|The)\s+","",candidate)
+        if len(candidate)>=6:result.append(candidate)
+    return result
+
+
+def name_variants(original,ko=""):
+    result={norm_name(original)}
+    if isinstance(ko,str) and ko.strip():result.add(norm_name(ko))
+    for suffix,translations in GEO_SUFFIXES.items():
+        if original.casefold().endswith(" "+suffix.casefold()):
+            prefix=original[:-(len(suffix)+1)].strip()
+            if prefix:
+                result.update(norm_name(prefix+" "+t) for t in translations)
+                if len(prefix.split())>=2:result.add(norm_name(prefix))
+    return sorted(v for v in result if len(v)>=4)
+
+
 def grounded_name(row,key,facets,index):
-    """A proposed name is useful only for a specific literal publisher title
-    AND exact subject passage. Translated spellings remain routing hints."""
+    """Original title literal and ANY exact supporting original passage, not
+    dependent on the optional AI-selected subject facet or Korean gloss."""
+    doc=index.documents[key]
+    title=norm_name(doc["title"])
     original=row.get("named_subject_original");ko=row.get("named_subject_ko")
-    if not isinstance(original,str) or not isinstance(ko,str) or not facets.get("subject_scope"):
-        return {}
-    original=original.strip();ko=ko.strip();name=norm_name(original)
-    # Do not infer names from generic single common nouns or from model prose.
-    if len(name)<6 or len(name)>120 or len(norm_name(ko))<4 or len(ko)>120 or not re.search(r"[가-힣]",ko):
-        return {}
-    if not any(x[:1].isupper() for x in original.split()) or len(name.split())<2:
-        return {}
-    passage=index.resolve(key,facets["subject_scope"])
-    if name not in norm_name(index.documents[key]["title"]) or name not in norm_name(passage.text):
-        return {}
-    return {"named_subject_original":original,"named_subject_ko":ko}
+    if not isinstance(ko,str) or not re.search(r"[가-힣]",ko) or not 4<=len(norm_name(ko))<=120:ko=""
+    proposals=[]
+    if isinstance(original,str) and original.strip():proposals.append((original.strip(),ko,"title_fallback" if row.get("name_method")=="title_fallback" else "model"))
+    proposals.extend((n,"","title_fallback") for n in title_name_candidates(doc))
+    diagnostics=[]
+    for original,gloss,method in proposals:
+        name=norm_name(original)
+        if len(name)<6 or len(name)>120 or len(name.split())<2 or not any(x[:1].isupper() for x in original.split()):
+            diagnostics.append("name_shape");continue
+        if name not in title:
+            diagnostics.append("name_not_in_title");continue
+        p=next((p for p in index.by_source[key] if name in norm_name(p.text)),None)
+        if p is None:
+            diagnostics.append("name_not_in_original");continue
+        return {"named_subject_original":original,"named_subject_ko":gloss,
+                "name_aliases":name_variants(original,gloss),"name_passage_id":p.id,
+                "name_method":method,"name_diagnostic":"accepted"}
+    return {"name_diagnostic":diagnostics[0] if diagnostics else "no_title_or_model_name"}
+
+
 
 
 def decode_cards(rows,choices,keys):
@@ -119,7 +162,7 @@ def revalidate_cards(index,cards):
                 if name not in FACETS:continue
                 try:facets[name]=index.resolve(key,pid).id
                 except ReviewResponseError:continue
-        names=grounded_name(card,key,facets,index)
+        names=grounded_name(card if card.get("url")==doc["url"] else {},key,facets,index)
         result[key]={"url":doc["url"],"document_kind":source_type(doc),**names,
                      "case_role":doc.get("case_evidence",{}).get("role","context"),
                      "facets":{name:facets.get(name) for name in FACETS}}
@@ -131,18 +174,27 @@ def alias_cards(cards,choices):
     out=deepcopy(cards)
     for card in out.values():
         card["facets"]={name:lookup.get(pid) if pid else None for name,pid in card["facets"].items()}
+        if card.get("name_passage_id"):card["name_passage_id"]=lookup.get(card["name_passage_id"])
     return out
 
 
 def card_diagnostics(cards,invalid):
     return json.dumps({"sources":len(cards),"facet_counts":{key:sum(v is not None for v in row["facets"].values())
                       for key,row in cards.items()},"named_subjects":sum(bool(row.get("named_subject_original")) for row in cards.values()),
+                      "name_status":{key:row.get("name_method",row.get("name_diagnostic","missing")) for key,row in cards.items()},
                       "invalid":invalid},ensure_ascii=False)
 
 
-def mentions_subject(text,name,ko):
+def mentions_subject(text,name,ko="",aliases=()):
     norm=norm_name(text)
-    return bool(name and ko and (name in norm or ko.replace(" ","") in norm.replace(" ","")))
+    candidates={name,ko,*aliases}
+    for candidate in candidates:
+        if not candidate or len(candidate)<4:continue
+        if re.search(r"[가-힣]",candidate):
+            if candidate.replace(" ","") in norm.replace(" ",""):return True
+        elif re.search(r"(?<![\w])"+re.escape(candidate)+r"(?![\w])",norm):
+            return True
+    return False
 
 
 def reconcile_named_source_candidates(report,index,cards):
@@ -167,9 +219,10 @@ def reconcile_named_source_candidates(report,index,cards):
                 if key in keys:continue
                 name=norm_name(card.get("named_subject_original",""))
                 ko=norm_name(card.get("named_subject_ko",""))
-                if not name or not ko:continue
-                if not mentions_subject(text,name,ko):continue
-                if any(mentions_subject(index.documents[k]["document_text"],name,ko) for k in keys):
+                aliases=card.get("name_aliases",[])
+                if not name:continue
+                if not mentions_subject(text,name,ko,aliases):continue
+                if any(mentions_subject(index.documents[k]["title"],name,ko,aliases) for k in keys):
                     continue
                 keys.append(key)
                 changes.append({"field":f"section.{field}.{i}","candidate":key})
@@ -186,23 +239,26 @@ def bind_subject_identities(index,cards):
         card=cards.get(key,{})
         if card.get("url")!=doc["url"]:continue
         identity=grounded_name(card,key,card.get("facets",{}),index)
-        if identity:
+        if identity.get("named_subject_original"):
             doc["draft_subject_identity"]=identity
 
 
-def verify_named_claim_scope(text,supporting_keys,documents):
-    """Reject a factual claim about an explicitly identified selected subject
-    when NONE of its cited originals even mentions that subject. A name match
-    is never sufficient for approval: independent semantic checks still apply.
-    """
+def verify_named_claim_scope(text,supporting_keys,documents,passages=None):
+    """Owner title and actual selected anchors, never an unrelated paragraph
+    somewhere in the other source. Cross-language aliases are routing cues,
+    not permission to infer that a numeric or factual claim is true."""
     claim=norm_name(text)
     for owner,doc in documents.items():
         card=doc.get("draft_subject_identity",{})
         name=norm_name(card.get("named_subject_original",""))
         ko=norm_name(card.get("named_subject_ko",""))
-        if not mentions_subject(claim,name,ko):continue
+        aliases=card.get("name_aliases",[])
+        if not mentions_subject(claim,name,ko,aliases):continue
         if owner in supporting_keys:continue
-        if any(mentions_subject(documents[key]["document_text"],name,ko) for key in supporting_keys):
+        # Other documents may legitimately cover this subject, but the actual
+        # reviewed passage (not a distant incidental mention) must name it.
+        selected=passages or {}
+        if any(mentions_subject(p,name,ko,aliases) for k in supporting_keys for p in selected.get(k,[])):
             continue
         return owner
     return ""

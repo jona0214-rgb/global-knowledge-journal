@@ -262,6 +262,9 @@ def apply_usage_patch(report,index,key,field,value,choices):
     try:decode_reference_slots(value,choices,key,field,prefix="source_usage_patch")
     except ReviewResponseError as exc:fail(exc.code)
     old=section["body"][pos];assertion=normalize(value["assertion"]);addition=normalize(value["addition"])
+    from .editorial_quality import slot_text_issues
+    if addition and (issues:=slot_text_issues(f"section.{field}.{pos}",addition)):
+        fail(issues[0])
     if len(assertion)<8:fail("source_usage_patch_assertion_missing")
     if value["action"]=="attach":
         if addition or assertion not in normalize(old):fail("source_usage_patch_assertion_missing")

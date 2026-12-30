@@ -1207,12 +1207,15 @@ def record_generation_timeline(
 
 def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock", *, source_evidence: list[dict] | None = None):
     from report_pipeline.claim_evidence import verify_claim_coverage
-    from report_pipeline.publication_gate import file_sha256
+    from report_pipeline.publication_gate import file_sha256, METHOD, METHOD_FINAL_QUALITY
     claim_audit = report.pop("_claim_audit", None)
+    quality_audit = report.pop("_quality_audit", None)
     if mode == "api":
         if not source_evidence or not claim_audit:
             raise ValueError("API report requires validated source documents and claim audit.")
         verify_claim_coverage(report, claim_audit)
+        from report_pipeline.final_quality import verify_quality_manifest
+        verify_quality_manifest(report,claim_audit,quality_audit)
         from report_pipeline.case_reassessment import proof_valid
         from report_pipeline.case_evidence import has_case
         if not has_case(source_evidence) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
@@ -1252,7 +1255,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             evidence_path = report_json_path.with_name(report_json_path.name.replace("_Report.json", "_Evidence.json"))
             staged_evidence_path = staging_path / evidence_path.name
             save_json(staged_evidence_path, {
-                "method": "web_search_direct_document_claim_review_v2",
+                "method": METHOD_FINAL_QUALITY if mode=="api" else METHOD,
                 "passage_index_version": 1,
                 "claim_verdict_version": 2,
                 "case_evidence_version": 2,
@@ -1261,6 +1264,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
                 "sources": public_evidence(source_evidence),
                 "review": "passed",
                 "claims": claim_audit,
+                **({"final_quality_audit":quality_audit} if mode=="api" else {}),
                 "artifact_sha256": {
                     path.name: file_sha256(path) for path in
                     (staged_json_path, staged_html_path, staged_pdf_path)
@@ -1568,6 +1572,9 @@ def repair_deep_dive_paragraphs(
                     remaining = check_deep_dive_paragraph(
                         issue.section_id, issue.index, text, existing_sentences,
                     )
+                    from report_pipeline.editorial_quality import slot_text_issues
+                    if errors:=slot_text_issues(f"section.{issue.section_id}.{issue.index}",text):
+                        remaining=DeepDiveParagraphIssue(issue.section_id,issue.index,len(text),tuple(errors))
                 else:
                     remaining = DeepDiveParagraphIssue(
                         issue.section_id, issue.index, 0, ("응답에 해당 문단의 문자열이 없음",),
@@ -2164,6 +2171,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         generate_report,
         generate_topic_candidates_with_api,
         review_report_evidence,
+        review_final_quality,
         repair_report_claims,
         source_recovery_policy,
     )
@@ -2340,14 +2348,21 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             continue
 
         report = normalize_table_rows(report)
+        from report_pipeline.editorial_quality import strip_redundant_alias_columns
+        strip_redundant_alias_columns(report)
         mark("review")
         if recovery:
             recovery.set_phase("review")
         review_cache = {}
+        quality_cache={}
         structure_baseline=deepcopy(report)
         for semantic_attempt in range(3):
             try:
                 review_report_evidence(report, source_evidence, review_cache=review_cache)
+                # Production review always provides an audit. The renderer
+                # itself fails closed if either proof is missing.
+                if report.get("_claim_audit"):
+                    review_final_quality(report,source_evidence,quality_cache=quality_cache)
                 break
             except UnsupportedEvidenceError as exc:
                 # Only substantive issues with exact draft unit IDs may be repaired.
@@ -2370,6 +2385,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 # No stale approval survives a change; unchanged text is not rewritten.
                 validate_report_structure(report,semantic_repair_baseline=structure_baseline)
                 report = normalize_table_rows(report)
+                strip_redundant_alias_columns(report)
                 mark("review")
                 if recovery:
                     recovery.set_phase("review")

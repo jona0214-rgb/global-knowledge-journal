@@ -195,6 +195,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
         found_nums = set()
         found_percents = set()
         exact_passages=[]
+        named_passages=defaultdict(list)
         for link in anchors:
             if not isinstance(link, dict):
                 raise EvidenceError("주장 근거 구조 오류")
@@ -205,6 +206,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
                     or GAP.strip() in passage or passage not in by_key[key]["document_text"]):
                 raise EvidenceError(f"주장 {uid} 원문 또는 출처 연결 오류")
             exact_passages.append(passage)
+            named_passages[key].append(passage)
             found_nums.update(number_literals(passage))
             found_nums.update(n for _,n in supported_quantities(passage))
             found_percents.update(percentage_literals(passage) | {n for u,n in supported_quantities(passage) if u=="percent"})
@@ -212,7 +214,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
             if "passage_id" in link:
                 ref.update({k: link[k] for k in ("passage_id", "start", "end")})
             refs.append(ref)
-        if refs and (wrong:=verify_named_claim_scope(unit["text"],{ref["source_key"] for ref in refs},by_key)):
+        if refs and (wrong:=verify_named_claim_scope(unit["text"],{ref["source_key"] for ref in refs},by_key,named_passages)):
             raise UnsupportedEvidenceError(f"주장 {uid} 명시된 사례·대상이 연결 원문에서 확인되지 않음",
                                            code="claim_named_source_mismatch",field=uid,source_key=wrong)
         if nums - found_nums or percentage_literals(unit["text"]) - found_percents or missing_quantities(unit["text"],exact_passages):
