@@ -111,6 +111,12 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
             unit = units[item["id"]]
             if item["kind"] not in KINDS:
                 raise EvidenceError("unknown claim classification")
+            verdict_version=manifest.get("claim_verdict_version")
+            if verdict_version is not None:
+                if type(verdict_version) is not int or verdict_version!=2:
+                    raise EvidenceError("unknown claim verdict version")
+                from .claim_review_contract import validate_audit_v2
+                validate_audit_v2(unit,item)
             if (needs_anchor(unit, item["kind"]) or
                     unit["group"].startswith(("reading.", "source.", "quotation"))) and not item["anchors"]:
                 raise EvidenceError("unanchored claim")
