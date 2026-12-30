@@ -9,6 +9,7 @@ from report_pipeline.passage_index import PassageIndex,PassageChoices
 from report_pipeline.source_fact_cards import bind_subject_identities,revalidate_cards
 from report_pipeline.measurement_cards import candidates,decode_measurements,bind_inventory,approved_rows,report_occurrences
 from report_pipeline.final_quality import decode_quality,quality_schema,required_bindings,required_checks,CHECKS,BINDINGS,REFS
+from report_pipeline.relation_proof import relation_payload
 
 def run(docs):
     by_host={urlsplit(d["url"]).hostname:d for d in docs}
@@ -95,6 +96,30 @@ def run(docs):
         good,bad,invalid=decode_quality({"units":{u["id"]:row}},ch,[u],selected,{u["id"]:{"kind":"fact"}})
         got="pass" if good else "revise" if bad else "format_invalid"
         results[u["id"]]={"expected":expect,"gate":got,"invalid":invalid,"rejected":{k:v["code"] for k,v in bad.items()}}
+    # In addition to the original mock rejections, deliberately feed the
+    # observed erroneous model PASS to the new deterministic relation gate.
+    u=next(u for u,_,_ in tests if u["id"]=="stage_method_wrong")
+    stage_relation=relation_payload(ch,[u])[u["id"]]["original_relation_cards"]
+    assert any(s["role"]=="method" and s["polarity"]=="negated" for s in stage_relation),"explicit original negated method relation unavailable"
+    ref=next(s["passage_aliases"][0] for s in stage_relation if s["role"]=="method" and s["polarity"]=="negated")
+    mock_pass={"decision":"pass","checks":{k:"match" if k in required_checks(u) else "not_applicable" for k in CHECKS},
+               "bindings":{k:("r0" if k.startswith("report_") else ref) if k in required_bindings(u) else None for k in BINDINGS},
+               **dict(zip(REFS,[ref,None,None,None]))}
+    good,bad,invalid=decode_quality({"units":{u["id"]:mock_pass}},ch,[u],selected,{u["id"]:{"kind":"fact"}})
+    assert not good and not invalid and bad[u["id"]]["code"]=="claim_relation_contradiction",("false_model_pass_not_blocked",bad,invalid)
+    # Same source, same named term, correct positive/negative characterization
+    # must remain eligible rather than being blocked by a generic rule.
+    correct=next(u for u,_,_ in tests if u["id"]=="stage_target_supported")
+    rr=relation_payload(ch,[correct])[correct["id"]]["original_relation_cards"]
+    aliases=list(dict.fromkeys(a for s in rr for a in s["passage_aliases"]))
+    assert aliases
+    common=next((a for a in aliases if {s["role"] for s in rr if a in s["passage_aliases"] and ((s["role"]=="target" and s["polarity"]=="affirmed") or (s["role"]=="method" and s["polarity"]=="negated"))}=={"target","method"}),None)
+    assert common,"source target/method relation pair missing"
+    pos={"decision":"pass","checks":{k:"match" if k in required_checks(correct) else "not_applicable" for k in CHECKS},
+         "bindings":{k:("r0" if k.startswith("report_") else common) if k in required_bindings(correct) else None for k in BINDINGS},**dict(zip(REFS,[common,None,None,None]))}
+    good,bad,invalid=decode_quality({"units":{correct["id"]:pos}},ch,[correct],selected,{correct["id"]:{"kind":"fact"}})
+    assert not bad and not invalid and good and len([r for r in good[correct["id"]]["relation_proofs"] if r["mode"]=="explicit_bound"])==2
+    print("RELATION ADVERSARIAL REPLAY: "+json.dumps({"original_negative_method_cue":True,"wrong_mock_pass_blocked":True,"correct_target_and_negated_method_bound":2,"paid_calls":0}))
     print("OCCURRENCE REPLAY: "+json.dumps({"cases":len(tests),"correct_mock_contract":sum(v["expected"]==v["gate"] for v in results.values()),"source_only_bound_occurrences":len(approved),"neighbor_metric_literal_blocked":True,"paid_calls":0,"results":results},ensure_ascii=False))
     assert all(v["expected"]==v["gate"] for v in results.values()),"mock contract regression"
 

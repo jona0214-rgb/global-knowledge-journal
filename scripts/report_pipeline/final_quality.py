@@ -13,13 +13,15 @@ from .quantity_match import quantities,supported_quantities
 from .measurement_cards import report_occurrences, approved_rows, candidates as occurrence_candidates, inventory, TEMPORAL
 from .source_evidence import EvidenceError
 from .source_documents import normalized_text
+from .relation_proof import (INSTRUCTIONS as RELATION_INSTRUCTIONS, report_relations, relation_passage_ids,
+    check_relations, verify_relation_proofs)
 
 CHECKS=("scope","metric_and_value","time_and_comparator","observed_or_expected","translation")
 REFS=("required_ref","optional_ref_1","optional_ref_2","optional_ref_3")
 BINDINGS=("report_metric","original_metric","report_time_or_comparison","original_time_or_comparison",
           "report_result_status","original_result_status")
 REASONS=("wrong_source","metric_meaning_mismatch","translation_mismatch","status_mismatch",
-         "wrong_number","unsupported_claim","missing_evidence","overstated_causality")
+         "wrong_number","unsupported_claim","missing_evidence","overstated_causality","relation_mismatch")
 RISK=re.compile(r"수십억|수백만|수천만|완공|완료|진행\s*중|관측|측정|평가 결과|개체수|면적|연대측정|입증|배로|배 확대|복원 사업|관찰 결과|최초|가장 큰")
 TIME=re.compile(r"시점|이후|이전|지난|현재|완공|완료|진행\s*중|전후|년|개월|일간|기간|대비|비교|기준|복원 후")
 STATUS=re.compile(r"관측|측정|결과|입증|예상|기대|완공|완료|진행\s*중|추정|목표|계획|효과|성과|확대|증가|감소|개선|미평가|평가하지|제거")
@@ -40,6 +42,7 @@ QUALITY_INSTRUCTIONS=(
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
     "The IDs designate exact snippets; do NOT copy or paraphrase them. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
+    + RELATION_INSTRUCTIONS+" "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
 )
 
@@ -51,7 +54,7 @@ def risk_units(report,audit):
         record=records.get(u["id"],{})
         if record.get("verdict")!="supported":continue
         group=u["group"];text=u["text"]
-        if (measurements(text) or quantities(text) or RISK.search(text) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2."))):
+        if (measurements(text) or quantities(text) or RISK.search(text) or report_relations(u) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2."))):
             answer.append(u)
     return answer
 
@@ -226,9 +229,10 @@ def decode_quality(value,choices,units,documents,prior):
                 p=choices.resolve(bindings["original_metric"],uid)
                 if not any(n["passage_id"]==p.id and (n["quantity_type"],n["value"]) in metric_values for n in numeric):
                     raise UnsupportedEvidenceError("측정 대상에 연결된 수치·단위 근거가 없음",code="claim_numeric_mismatch",field=uid)
+            relations=check_relations(u,choices,selected_aliases)
             audit=validate_claim_batch([u],documents,{"claims":[{"id":uid,"kind":prior[uid]["kind"],"supported":True,"issue":"","anchors":links}]})[0]
             audit["verdict"]="supported"
-            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric}
+            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric,"relation_proofs":relations}
         except UnsupportedEvidenceError as e:
             rejected[uid]={"field":uid,"code":e.code,"detail":str(e)[:500],"classification":"semantic"}
         except (ReviewResponseError,EvidenceError,KeyError,TypeError,ValueError) as e:
@@ -253,6 +257,8 @@ def audit_packet(index,units,prior,expanded=False):
             p=index.resolve(k,a["passage_id"])
             ps=index.by_source[k];i=ps.index(p)
             wanted[k].update(x.id for x in ps[max(0,i-1):i+2])
+    for k,ids in relation_passage_ids(index,units).items():
+        wanted[k].update(ids)
     for c in inventory(index).values():
         if c["source_key"] in keys:
             wanted[c["source_key"]].add(c["passage_id"])
@@ -323,8 +329,8 @@ def reconcile_audited_source_scope(report,evidence):
 
 def quality_manifest(report,audit,records):
     eligible=risk_units(report,audit)
-    return {"version":4,"passed":True,"risk_units":len(eligible),"records":[
-        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
+    return {"version":5,"passed":True,"risk_units":len(eligible),"records":[
+        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"relation_proofs":records[u["id"]]["relation_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
         for u in eligible]}
 
 
@@ -334,7 +340,7 @@ def verify_quality_manifest(report,audit,quality):
     # A structured production report always has table4; minimal legacy test
     # fixtures and older manifests do not. Validate actual bibliographic cells.
     verify_reading_table(report)
-    if not isinstance(quality,dict) or quality.get("version")!=4 or quality.get("passed") is not True:
+    if not isinstance(quality,dict) or quality.get("version")!=5 or quality.get("passed") is not True:
         raise EvidenceError("missing final quality audit")
     actual_groups=report.get("claim_citations",{})
     for section in report.get("sections",[]):
@@ -366,6 +372,7 @@ def verify_quality_manifest(report,audit,quality):
             else:
                 ref=anchors.get(v.get("passage_id"))
                 if not ref or any(v.get(x)!=ref[x] for x in ("source_key","start","end")) or v["sha256"]!=ref["passage_sha256"]:raise EvidenceError("stale original span proof")
+        verify_relation_proofs(u,row.get("relation_proofs"),anchors)
         numeric=row.get("quantity_proofs")
         expected=report_occurrences(u)
         if not isinstance(numeric,list) or len(numeric)!=len(expected) or {n.get("report_quantity_id") for n in numeric}!=set(expected):raise EvidenceError("incomplete quantity occurrence proof")
