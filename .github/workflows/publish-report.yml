@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 110
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: daily-global-knowledge-report-publication
       cancel-in-progress: false
@@ -22,17 +23,20 @@ jobs:
 
     steps:
       - name: Checkout main
+        id: checkout
         uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
 
       - name: Set up Python
+        id: setup
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Wait for the 07:00 KST publication gate
+        id: gate
         if: github.event_name == 'schedule'
         shell: bash
         run: |
@@ -48,31 +52,50 @@ jobs:
             echo "07:00 KST 이후이거나 예약이 지연되어 즉시 공개를 확인합니다."
           fi
 
+      - name: Start publication operation record
+        run: |
+          export REPORT_OPERATION_LOG_PATH="$RUNNER_TEMP/journal-publication-operation/attempt.json"
+          export REPORT_SLOT_DATE="$(TZ=Asia/Seoul date +'%Y-%m-%d')"
+          echo "REPORT_OPERATION_LOG_PATH=$REPORT_OPERATION_LOG_PATH" >> "$GITHUB_ENV"
+          echo "REPORT_SLOT_DATE=$REPORT_SLOT_DATE" >> "$GITHUB_ENV"
+          python3 scripts/journal_operation_log.py start --kind publication
+
       - name: Wait for a staged report
         id: staged
         shell: bash
         run: |
           FOUND=0
+          ALREADY=0
           for ATTEMPT in $(seq 1 16); do
             git fetch origin main
             if git ls-remote --exit-code --heads origin report-staging >/dev/null 2>&1; then
               git fetch origin report-staging
-              AHEAD_COUNT="$(git rev-list --count origin/main..origin/report-staging)"
-              if [ "$AHEAD_COUNT" -gt 0 ]; then
+              NEW_DATES="$(python scripts/record_publication.py --list-new-dates --base origin/main --head origin/report-staging)"
+              if [ -n "$NEW_DATES" ]; then
                 FOUND=1
-                echo "report-staging에서 공개 대기 커밋 ${AHEAD_COUNT}개를 확인했습니다."
+                echo "report-staging에서 공개 대기 날짜: $NEW_DATES"
                 break
               fi
             fi
 
+            if python -c 'import os,json,subprocess; day=os.environ["REPORT_SLOT_DATE"]; rows=json.loads(subprocess.check_output(["git","show","origin/main:public/reports.json"])); raise SystemExit(0 if any(x.get("date")==day and x.get("status")=="published_api" for x in rows) else 1)'; then
+              ALREADY=1
+              echo "당일 날짜가 이미 main에 존재하고 새 스테이징 날짜 없음."
+              break
+            fi
             if [ "$ATTEMPT" -lt 16 ]; then
               echo "공개할 스테이징 결과가 없습니다. 5분 뒤 다시 확인합니다 (${ATTEMPT}/16)."
               sleep 300
             fi
           done
           echo "has_staged_report=$FOUND" >> "$GITHUB_OUTPUT"
+          echo "already_published=$ALREADY" >> "$GITHUB_OUTPUT"
+          if [ "$ALREADY" = "1" ]; then
+            echo "REPORT_PUBLICATION_SKIPPED=1" >> "$GITHUB_ENV"
+          fi
 
       - name: Promote staged report to main
+        id: promote
         if: steps.staged.outputs.has_staged_report == '1'
         shell: bash
         run: |
@@ -88,34 +111,69 @@ jobs:
 
           python scripts/verify_report_integrity.py --base origin/main
 
-          python scripts/record_publication.py
-          REPORT_DATE="$(python -c 'import json; print(json.load(open("public/latest.json", encoding="utf-8"))["date"])')"
-          echo "REPORT_EFFECTIVE_DATE=$REPORT_DATE" >> "$GITHUB_ENV"
+          python scripts/record_publication.py --base origin/main
+          REPORT_DATES="$(python scripts/record_publication.py --list-new-dates --base origin/main --head HEAD)"
+          # HEAD lacks uncommitted generation-history metadata but includes staged catalog.
+          echo "REPORT_PUBLISHED_DATES=$REPORT_DATES" >> "$GITHUB_ENV"
           git add public/generation-history.json public/generation-status.json
           git commit -m "chore: record daily report publication"
           git push origin HEAD:report-staging
           git push origin HEAD:main
+          echo "REPORT_MAIN_PUSHED_AT=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
 
           {
             echo "## Publication"
             echo ""
-            echo "- Report date: \`$REPORT_DATE\`"
+            echo "- Report dates: \`$REPORT_DATES\`"
             echo "- Publication gate: \`07:00 KST\`"
             echo "- Main push completed at UTC: \`$(date -u +'%Y-%m-%dT%H:%M:%SZ')\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify report is visible on GitHub Pages
+        id: verify
         if: steps.staged.outputs.has_staged_report == '1'
         timeout-minutes: 16
         run: |
-          python scripts/verify_published_site.py \
-            --base-url "$SITE_BASE_URL" \
-            --date "$REPORT_EFFECTIVE_DATE" \
-            --timeout-seconds 900 \
-            --interval-seconds 15
+          python scripts/verify_published_site.py --base-url "$SITE_BASE_URL" \
+            --dates $REPORT_PUBLISHED_DATES --timeout-seconds 900 --interval-seconds 15
+          echo "REPORT_PAGES_VERIFIED_AT=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
 
       - name: Report missing staged output
-        if: steps.staged.outputs.has_staged_report != '1'
+        id: missing_staged
+        if: steps.staged.outputs.has_staged_report != '1' && steps.staged.outputs.already_published != '1'
         run: |
           echo "07:00 이후 75분 동안 공개할 스테이징 리포트를 찾지 못했습니다." >&2
           exit 1
+
+
+      - name: Record publication outcome and failure decision time
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          STEP_WAIT_STAGED: ${{ steps.staged.outcome }}
+          STEP_CHECKOUT: ${{ steps.checkout.outcome }}
+          STEP_SETUP: ${{ steps.setup.outcome }}
+          STEP_GATE: ${{ steps.gate.outcome }}
+          STEP_PROMOTE: ${{ steps.promote.outcome }}
+          STEP_VERIFY: ${{ steps.verify.outcome }}
+          STEP_MISSING_STAGED: ${{ steps.missing_staged.outcome }}
+        run: |
+          export REPORT_OPERATION_LOG_PATH="${REPORT_OPERATION_LOG_PATH:-$RUNNER_TEMP/journal-publication-operation/attempt.json}"
+          if [ -f scripts/journal_operation_log.py ]; then
+            python3 scripts/journal_operation_log.py finalize --kind publication
+          else
+            mkdir -p "$(dirname "$REPORT_OPERATION_LOG_PATH")"
+            python3 -c 'import os,json,datetime; print(json.dumps({"schema_version":1,"kind":"publication","status":os.getenv("JOB_STATUS"),"run_id":os.getenv("GITHUB_RUN_ID"),"reason_code":"pre_checkout_operation_unavailable","step_outcomes":{k[5:].lower():v for k,v in os.environ.items() if k.startswith("STEP_")},"decision_at_utc":None,"observed_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat()}))' | tee "$REPORT_OPERATION_LOG_PATH"
+          fi
+
+      - name: Preserve publication metadata
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-operation-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/journal-publication-operation/attempt.json
+          if-no-files-found: warn
+          retention-days: 90

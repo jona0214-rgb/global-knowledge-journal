@@ -82,11 +82,18 @@ def verify_once(base_url: str, report_date: str, expected_report: dict) -> bool:
     if not remote_report:
         return False
 
-    pdf_path = remote_report.get("pdf_url") or expected_report.get("pdf_url")
-    if not pdf_path:
+    if expected_report.get("report_id") and remote_report.get("report_id") != expected_report["report_id"]:
         return False
-    pdf_url = urljoin(base_url, str(pdf_path)) + f"?v={cache_buster}"
-    return asset_is_visible(pdf_url)
+    for field in ("html_url","pdf_url"):
+        expected=expected_report.get(field)
+        remote=remote_report.get(field)
+        if expected and expected != remote:
+            return False
+        if field=="pdf_url" and not remote:
+            return False
+        if remote and not asset_is_visible(urljoin(base_url,str(remote))+f"?v={cache_buster}"):
+            return False
+    return True
 
 
 def append_step_summary(report_date: str, visible: bool, message: str) -> None:
@@ -103,45 +110,43 @@ def append_step_summary(report_date: str, visible: bool, message: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", required=True)
-    parser.add_argument("--date", required=True)
-    parser.add_argument("--timeout-seconds", type=int, default=900)
-    parser.add_argument("--interval-seconds", type=int, default=15)
-    args = parser.parse_args()
-
-    expected_report = load_expected_report(args.date)
-    deadline = time.monotonic() + max(1, args.timeout_seconds)
-    attempt = 0
-    last_error = ""
-
-    while time.monotonic() < deadline:
-        attempt += 1
-        try:
-            if verify_once(args.base_url, args.date, expected_report):
-                visible_utc = utc_now_iso()
-                visible_kst = kst_now_iso()
-                message = (
-                    f"Pages visible after {attempt} checks: "
-                    f"UTC {visible_utc}, KST {visible_kst}"
-                )
-                print(message)
-                append_step_summary(args.date, True, message)
-                return
-        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
-            last_error = f"{type(exc).__name__}: {exc}"
-
-        print(
-            f"Pages 공개 대기 {attempt}회: {args.date}, "
-            f"마지막 오류={last_error or '아직 목록·PDF 미반영'}"
-        )
-        time.sleep(max(1, args.interval_seconds))
-
-    message = (
-        f"{args.timeout_seconds}초 안에 Pages 공개를 확인하지 못했습니다. "
-        f"마지막 오류={last_error or '목록·PDF 미반영'}"
-    )
-    print(message)
-    append_step_summary(args.date, False, message)
-    raise SystemExit(1)
+    group=parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--date")
+    group.add_argument("--dates",nargs="+")
+    parser.add_argument("--timeout-seconds",type=int,default=900)
+    parser.add_argument("--interval-seconds",type=int,default=15)
+    args=parser.parse_args()
+    dates=list(dict.fromkeys(args.dates or [args.date]))
+    pending={d:load_expected_report(d) for d in dates}
+    deadline=time.monotonic()+max(1,args.timeout_seconds)
+    attempt=0
+    last_error={}
+    while pending and time.monotonic()<deadline:
+        attempt+=1
+        for day,expected in list(pending.items()):
+            if time.monotonic()>=deadline:break
+            try:
+                if verify_once(args.base_url,day,expected):
+                    visible_utc=utc_now_iso()
+                    message=f"Pages visible after {attempt} checks: UTC {visible_utc}, KST {kst_now_iso()}"
+                    print(day,message)
+                    append_step_summary(day,True,message)
+                    # Date-specific metadata is available even if another
+                    # report in the same batch later fails.
+                    env=os.getenv("GITHUB_ENV","")
+                    if env:
+                        with Path(env).open("a",encoding="utf-8") as f:
+                            f.write(f"PAGES_VERIFIED_{day.replace('-','_')}={visible_utc}\n")
+                    del pending[day]
+            except (HTTPError,URLError,TimeoutError,json.JSONDecodeError) as exc:
+                last_error[day]=type(exc).__name__
+        if pending:
+            print("Pages 공개 대기:",",".join(pending))
+            time.sleep(max(1,args.interval_seconds))
+    for day in pending:
+        message=f"{args.timeout_seconds}초 안에 Pages 공개를 확인하지 못했습니다: {last_error.get(day,'목록·HTML/PDF 미반영')}"
+        print(day,message);append_step_summary(day,False,message)
+    if pending:raise SystemExit(1)
 
 
 if __name__ == "__main__":
