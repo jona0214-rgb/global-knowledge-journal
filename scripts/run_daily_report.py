@@ -1525,24 +1525,26 @@ def repair_deep_dive_paragraphs(
             batch = round_issues[start:start + batch_size]
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
+            choices=None
             if source_evidence:
-                from report_pipeline.passage_index import writer_packet, PassageIndex
+                from report_pipeline.passage_index import writer_packet, PassageIndex, PassageChoices, strict_object
                 from report_pipeline.claim_review_contract import claim_packet
-                # First attempt: exact planned passages and neighboring windows.
-                # If repair still fails, expand only that remaining batch.
+                from report_pipeline.draft_routes import embedded_text_schema
                 full = writer_packet(source_evidence)
                 full = {key:full[key] for key in context["sources"] if key in full}
                 planned = {f"source_{i}" for i,d in enumerate(source_evidence,1) if d.get("draft_plan_anchors")}
+                index=PassageIndex(source_evidence)
+                units=[{"id":issue.key,"group":f"section.{issue.section_id}.{issue.index}",
+                        "text":sections[issue.section_id]["body"][issue.index],
+                        "context":sections[issue.section_id]["title"],
+                        "source_keys":sections[issue.section_id]["source_keys"]} for issue in batch]
                 if round_index==0 and set(full) <= planned:
-                    index=PassageIndex(source_evidence)
-                    units=[{"id":issue.key,"group":f"section.{issue.section_id}.{issue.index}",
-                            "text":sections[issue.section_id]["body"][issue.index],
-                            "context":sections[issue.section_id]["title"],
-                            "source_keys":sections[issue.section_id]["source_keys"]} for issue in batch]
                     packet=claim_packet(index,units)
-                    context["retrieved_evidence"]=packet
                 else:
-                    context["retrieved_evidence"]=full
+                    packet,_=index.packet(keys=set(full))
+                choices=PassageChoices(index,packet)
+                context["retrieved_evidence"]=choices.packet
+                context["_route_schema"]={**strict_object({u["id"]:embedded_text_schema({"type":"string"},choices,set(u["source_keys"])) for u in units}),"$defs":choices.defs}
                 print("Deep Dive repair input: "+json.dumps({"round":round_index+1,
                     "packet_chars":len(json.dumps(context["retrieved_evidence"],ensure_ascii=False)),
                     "full_chars":len(json.dumps(full,ensure_ascii=False))}))
@@ -1557,8 +1559,10 @@ def repair_deep_dive_paragraphs(
                 print(f"Deep Dive 보강 검증 실패: {exc} / 이 묶음의 기존 초안을 유지합니다.")
                 continue
 
+            group_refs={}
             for issue in batch:
-                raw_text = revisions.get(issue.key)
+                row=revisions.get(issue.key)
+                raw_text=row.get("text") if isinstance(row,dict) else row
                 if isinstance(raw_text, str):
                     text = normalize_body_paragraph(raw_text)
                     remaining = check_deep_dive_paragraph(
@@ -1573,8 +1577,24 @@ def repair_deep_dive_paragraphs(
                     print(f"Deep Dive 보강 미달: {issue.key} ({', '.join(remaining.reasons)})")
                     continue
                 sections[issue.section_id]["body"][issue.index] = text
+                if choices is not None:
+                    from report_pipeline.draft_routes import resolve_refs
+                    from report_pipeline.passage_index import ReviewResponseError
+                    gid=f"section.{issue.section_id}.{issue.index}"
+                    try:
+                        if not isinstance(row,dict) or set(row)!={"text","passage_ids"}:
+                            raise ReviewResponseError("route_ref_shape",gid)
+                        group_refs[gid]=resolve_refs(choices,row["passage_ids"],set(sections[issue.section_id]["source_keys"]),gid)
+                    except ReviewResponseError as exc:
+                        # Length-compliant prose does not depend on optional route
+                        # metadata. Clear hints; independent review still follows.
+                        group_refs[gid]=[]
+                        print("Deep Dive route fallback: "+json.dumps({"group":gid,"code":exc.code}))
                 existing_sentences.extend(paragraph_sentences(text))
                 del pending[issue.slot]
+            if choices is not None and group_refs:
+                from report_pipeline.draft_routes import refresh_group_routes
+                refresh_group_routes(report,source_evidence,group_refs)
 
         if not pending:
             validate_report_structure(report)

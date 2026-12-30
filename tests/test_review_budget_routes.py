@@ -57,7 +57,8 @@ class BudgetRoutes(unittest.TestCase):
             result={}
             for key,slot in payload["targets"].items():
                 text=["이동량","12% 증가"] if isinstance(slot["value"],list) else "이동량은 12% 늘었다."
-                result[key]={"text":text,"additional_passage_ids":[]} if props[key].get("type")=="object" else text
+                result[key]={"text":text,"passage_ids":[]}
+                if "additional_ref_1" in props[key]["properties"]:result[key].update(additional_ref_1=None,additional_ref_2=None)
             return response(result)
         client.responses.create.side_effect=respond
         with patch.object(gen,"get_openai_client",return_value=client):

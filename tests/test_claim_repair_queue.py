@@ -64,7 +64,8 @@ class QueueTests(unittest.TestCase):
             rows={}
             for k in payload["targets"]:
                 text="이동량은 12% 늘었다." if not k.startswith("source.") else "검증된 참고 위치"
-                rows[k]={"text":text,"additional_passage_ids":[]} if props[k].get("type")=="object" else text
+                rows[k]={"text":text,"passage_ids":[]}
+                if "additional_ref_1" in props[k]["properties"]:rows[k].update(additional_ref_1=None,additional_ref_2=None)
             return model_response(rows)
         client.responses.create.side_effect=respond
         with patch.object(gen,"get_openai_client",return_value=client):
@@ -115,16 +116,17 @@ class QueueTests(unittest.TestCase):
         def response(**kw):
             payload=json.loads(kw["input"][1]["content"])
             alias=payload["originals"]["source_3"]["passages"][0][0]
-            return model_response({"section.05.1":{"text":"이동량은 12% 늘었다.","additional_passage_ids":[alias]}})
+            return model_response({"section.05.1":{"text":"이동량은 12% 늘었다.","passage_ids":[],"additional_ref_1":alias,"additional_ref_2":None}})
         client.responses.create.side_effect=response
         with patch.object(gen,"get_openai_client",return_value=client):
             out=gen.repair_report_claims(report,fixtures.DOCS,err)
         self.assertEqual(["source_2","source_3"],out["sections"][2]["source_keys"])
         self.assertEqual(report["sections"][0],out["sections"][0])
         self.assertIn("05절",out["sources"][2]["used_for"])
-        client.responses.create.side_effect=lambda **kw:model_response({"section.05.1":{"text":"이동량은 12% 늘었다.","additional_passage_ids":["invented_id"]}})
-        with patch.object(gen,"get_openai_client",return_value=client),self.assertRaises(ReviewResponseError):
-            gen.repair_report_claims(report,fixtures.DOCS,err)
+        client.responses.create.side_effect=lambda **kw:model_response({"section.05.1":{"text":"이동량은 12% 늘었다.","passage_ids":[],"additional_ref_1":"invented_id","additional_ref_2":None}})
+        with patch.object(gen,"get_openai_client",return_value=client):
+            unresolved=gen.repair_report_claims(report,fixtures.DOCS,err)
+        self.assertEqual(report["sections"][2],unresolved["sections"][2])
         self.assertEqual(["source_2"],report["sections"][2]["source_keys"])
 
     def test_code_note_no_model_and_cache_unchanged(self):

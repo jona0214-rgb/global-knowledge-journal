@@ -51,8 +51,9 @@ from report_pipeline.claim_review_contract import (choice_schema as claim_status
     evaluate_rows as evaluate_claim_rows, claim_packet, route_batches, structural_candidate,
     MAX_CLAIM_CALLS, numeric_candidate_ids, issue as claim_issue)
 
-from report_pipeline.local_repair import repair_batches, can_route, neutralize_labels, prune_optional_sentences
-from report_pipeline.draft_routes import wire_schema as draft_route_schema, alias_plan, decode_routes, route_units
+from report_pipeline.local_repair import (repair_batches, can_route, neutralize_labels, prune_optional_sentences,
+    repair_wire_property, decode_repair_row)
+from report_pipeline.draft_routes import (embed_writer_schema, extract_embedded_routes, alias_plan, decode_routes, route_units, embedded_text_schema, resolve_refs, refresh_group_routes)
 from report_pipeline.review_budget import ACTIVE as ACTIVE_BUDGET, OPERATION as BUDGET_OPERATION, BudgetedClient, BudgetExceeded
 from report_pipeline.api_usage import stage_for
 
@@ -1540,17 +1541,25 @@ def repair_report_claims(report, evidence, error):
     return repaired
 
 
-def repair_claim_batch(report, evidence, slots):
-    """One scoped repair call. Only 05/06 evidence shortages can propose an
-    additional already-qualified original, with an exact passage alias.
-    Whole and claim reviews independently confirm the new relationship."""
+def repair_claim_batch(report,evidence,slots):
+    """Retain every valid row, retry only malformed target rows once.
+    Nothing is approved until subsequent independent review."""
+    repaired=report
+    pending=slots
+    for attempt in range(2):
+        repaired,pending=repair_claim_batch_once(repaired,evidence,pending)
+        if not pending:break
+        print("Claim repair format retry: "+json.dumps({"attempt":attempt+1,"remaining":list(pending),
+            "next":"retry_only_bad_rows" if attempt==0 else "defer_to_independent_review"}))
+    return repaired
+
+
+def repair_claim_batch_once(report, evidence, slots):
     from report_pipeline.local_repair import apply_slots
     from report_pipeline.passage_index import strict_object
     routed = all(can_route(slot) for slot in slots.values())
     allowed = {k for slot in slots.values() for k in slot["source_keys"]}
     index=PassageIndex(evidence)
-    # Preserve full exact case/number evidence. For other repairs send
-    # whole-review anchors, lexical windows and neighboring passages first.
     units=[]
     for group,slot in slots.items():
         text = " | ".join(str(x) for x in slot["value"]) if isinstance(slot["value"],list) else slot["value"]
@@ -1560,20 +1569,11 @@ def repair_claim_batch(report, evidence, slots):
     risky = any(high_risk(u) for u in units)
     packet = claim_packet(index,units,expanded=risky and not routed)
     if risky and routed:
-        # Numeric/causal originals already assigned to the slots stay full;
-        # alternative candidates are only a compact routing aid. Final
-        # independent review will read full originals for high-risk claims.
         primary,_=index.packet(keys=allowed)
         packet.update(primary)
     choices=PassageChoices(index,packet)
-    props={}
-    for key,slot in slots.items():
-        value={"type":"array","items":{"type":"string"}} if isinstance(slot["value"],list) else {"type":"string"}
-        props[key]=strict_object({"text":value,"additional_passage_ids":{"type":"array",
-            "items":choices.options(set(index.documents)-set(slot["source_keys"]))}}) if routed and set(index.documents)-set(slot["source_keys"]) else value
-    schema = strict_object(props)
-    if routed:
-        schema["$defs"]=choices.defs
+    props={key:repair_wire_property(slot,choices,routed=routed) for key,slot in slots.items()}
+    schema={**strict_object(props),"$defs":choices.defs}
     payload = {"targets":{key:{k:v for k,v in slot.items() if k!="path"} for key,slot in slots.items()},
                "originals":choices.packet}
     print("Claim repair input: "+json.dumps({"slots":list(slots),"routing":routed,
@@ -1588,39 +1588,39 @@ def repair_claim_batch(report, evidence, slots):
             "Keep established claims, terminology and limitations. Preserve paragraph role and table column count; "
             "do not invent content to meet length. If no factual detail is supported, use an honest scope limitation. "
             "Separate observed facts from explicit, tentative interpretation; never hide a factual assertion as opinion. "
-            "Only slots whose schema offers additional_passage_ids can use another already-verified source. "
-            "Prefer existing assigned sources, supply additional aliases ONLY when the revised text genuinely uses them. "
+            "For each slot return text and up to four passage_ids from the slot's existing source_keys, or [] if no route hint. "
+            "Only slots offering additional_ref_1 and additional_ref_2 may add existing qualified sources. "
+            "Each is exactly one offered alias or null. Prefer null if current sources support the revised paragraph. "
             "Never change the case, citation identity, quotation, or another paragraph. "
             "A partial original view does not license speculation. All new facts and source assignments will be independently rechecked.")},
             {"role":"user","content":json.dumps(payload,ensure_ascii=False)}],
         text={"format":{"type":"json_schema","name":"claim_local_repair","schema":schema,"strict":True}},
         max_output_tokens=3500), "주장 부분 복구")
-    value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
-    if not isinstance(value,dict) or set(value)!=set(slots):
-        raise UnsupportedEvidenceError("부분 근거 수정의 대상 키 불일치")
-    updates={}; new_keys={}
+    try:value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
+    except RetryableReportGenerationError:
+        value={}
+    value=value if isinstance(value,dict) else {}
+    repaired=copy.deepcopy(report)
+    pending={};group_refs={};outcomes={}
     for key,slot in slots.items():
-        row=value[key]
-        if props[key].get("type")=="object":
-            if not isinstance(row,dict) or set(row)!={"text","additional_passage_ids"} or not isinstance(row["additional_passage_ids"],list) or len(row["additional_passage_ids"])>4:
-                raise UnsupportedEvidenceError("부분 근거 수정 출처 연결 형식 오류",field=key)
-            updates[key]=row["text"]
-            for alias in row["additional_passage_ids"]:
-                passage=choices.resolve(alias,key)
-                if passage.source_key in slot["source_keys"] or row["text"]==slot["value"]:
-                    raise UnsupportedEvidenceError("부분 근거 수정 출처 연결 오류",field=key,source_key=passage.source_key)
-                new_keys.setdefault(key,set()).add(passage.source_key)
-            if len(new_keys.get(key,set()))>2:
-                raise UnsupportedEvidenceError("부분 근거 수정 추가 출처 초과",field=key)
-        else:
-            updates[key]=row
-    repaired=apply_slots(report,slots,updates)
-    for key,keys in new_keys.items():
-        if not can_route(slots[key]):
-            raise UnsupportedEvidenceError("허용되지 않은 출처 연결 수정",field=key)
-        section=repaired["sections"][slots[key]["path"][1]]
-        section["source_keys"]=list(dict.fromkeys(section["source_keys"]+sorted(keys)))
-    return repaired
+        try:
+            text,refs,new_keys=decode_repair_row(key,slot,value.get(key),props[key],choices)
+            if text==slot["value"]:
+                outcomes[key]="unchanged_deferred";continue
+            candidate=apply_slots(repaired,{key:slot},{key:text})
+            if new_keys:
+                section=candidate["sections"][slot["path"][1]]
+                section["source_keys"]=list(dict.fromkeys(section["source_keys"]+sorted(new_keys)))
+            repaired=candidate
+            group_refs[key]=refs
+            outcomes[key]="applied_pending_review"
+        except (UnsupportedEvidenceError,ReviewResponseError,ValueError,TypeError,KeyError) as exc:
+            pending[key]=slot
+            outcomes[key]=getattr(exc,"code","repair_row_invalid")
+    refresh_group_routes(repaired,evidence,group_refs)
+    print("Claim repair row outcomes: "+json.dumps({"rows":outcomes,"extra_unknown_rows":len(set(value)-set(slots)),
+        "applied":len(group_refs),"retry":len(pending)}))
+    return repaired,pending
 
 
 def reread_replacement_candidates(recovery, evidence, pool):
@@ -1835,19 +1835,17 @@ def generate_report_with_api(
     plan_index = PassageIndex(evidence)
     source_view = planned_writer_packet(plan_index, plan, topic_text)
     writer_choices=PassageChoices(plan_index,source_view)
-    schema["properties"]["draft_evidence_routes"]=draft_route_schema(writer_choices)
-    schema["required"]=list(dict.fromkeys(schema.get("required",[])+["draft_evidence_routes"]))
-    schema["$defs"]={**schema.get("$defs",{}),**writer_choices.defs}
+    embed_writer_schema(schema,writer_choices)
     system_prompt += (
-        "\nReturn draft_evidence_routes alongside the report: one row per supporting paragraph/table row, "
-        "group_id section.<section_id>.<zero_based_paragraph> or table.<table_id>.<zero_based_row>; "
-        "flow.edge.<zero_based_edge> for every adjacent pair in steps and flow.caption for the caption. "
-        "Also route abstract.0, summary_note, and other factual groups when possible. Choose only real "
-        "short passage aliases from the supplied packet, 1–8 per group. For a section use only that section's source_keys. "
-        "Do not route pure labels or fabricate evidence. Every empirical value must match the original "
-        "subject, period, number and unit; omit an unsupported optional detail rather than inventing one. "
-        "Table titles are neutral labels, not unsupported findings; table_4 title must be <표4> 더 읽을 거리. "
-        "The routes are hints; independent validation is mandatory."
+        "\nEach section body item is an object with text and passage_ids. Each table row contains cells and passage_ids. "
+        "Each flow step has text and incoming_passage_ids: first step must have [], subsequent steps select evidence "
+        "for the relation from the preceding step; the caption has text and passage_ids. Abstract and summary-note body "
+        "also carry passage_ids. The code assigns paragraph and row IDs automatically; do not invent group IDs. "
+        "Select 0–4 short passage aliases from the presented documents for each object; only choose aliases that support its text. "
+        "For section paragraphs, aliases must belong to that section's declared source_keys. If no useful hint exists, use [] "
+        "and avoid unsupported optional details. Do not add facts merely to fill evidence fields. "
+        "Whole and individual independent reviewers still verify all facts and every source assignment. "
+        "Table titles are neutral labels; table_4 title must be <표4> 더 읽을 거리."
     )
     user_prompt += "\n\n# Evidence-first outline (proposed focus, not itself factual evidence)\n" + json.dumps(
         {"plan": alias_plan(plan,writer_choices), "unplanned_fields": [field for field in PLAN_FIELDS if field not in plan["fields"]]}, ensure_ascii=False)
@@ -1907,7 +1905,10 @@ def generate_report_with_api(
         ) from exc
 
     report = parse_report_response(response)
-    raw_routes=report.pop("draft_evidence_routes",[])
+    # Canonical prose is preserved even when an optional route is malformed.
+    # All route fields are removed before rendering/public JSON.
+    raw_routes=extract_embedded_routes(report)
+    report.pop("draft_evidence_routes",None)
     draft_routes=decode_routes(report,raw_routes,writer_choices)
     try:
         validate_source_bindings(report, evidence)
@@ -1985,13 +1986,17 @@ def generate_paragraph_revisions(
         "required": list(targets),
         "properties": {key: {"type": "string"} for key in targets},
     }
+    if context.get("_route_schema"):
+        schema=context["_route_schema"]
+        instructions += " 각 요청 문단의 text와 passage_ids를 반환한다. 현재 문단에 허용된 실제 원문의 짧은 근거 ID만 최대 4개 고르거나 []로 둔다. 근거 ID는 최종 사실 판정을 대신하지 않는다."
+    payload_context={k:v for k,v in context.items() if k!="_route_schema"}
     response = call_openai_with_transient_retries(
         lambda: client.responses.create(
             model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip(),
             input=[
                 {"role": "system", "content": instructions},
                 {"role": "user", "content": json.dumps(
-                    {"draft": context, "targets": targets}, ensure_ascii=False
+                    {"draft": payload_context, "targets": targets}, ensure_ascii=False
                 )},
             ],
             text={"format": {
@@ -2005,8 +2010,10 @@ def generate_paragraph_revisions(
         "Deep Dive 문단 보강",
     )
     revisions = parse_completed_json(response)
-    if not isinstance(revisions, dict) or revisions.keys() - targets.keys():
+    if not isinstance(revisions, dict) or (revisions.keys() - targets.keys() and not context.get("_route_schema")):
         raise RetryableReportGenerationError("보강 응답의 문단 키 또는 형식이 요청과 일치하지 않습니다.")
+    if context.get("_route_schema"):
+        revisions={k:v for k,v in revisions.items() if k in targets}
     # 올바른 슬롯은 후속 검증에 넘긴다. 누락·비문자열 슬롯만 다음 회차에 다시 요청한다.
     return revisions
 

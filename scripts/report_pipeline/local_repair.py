@@ -181,3 +181,45 @@ def apply_slots(report, slots, replacements):
     result.pop("_claim_audit", None)
     result.pop("claim_citations", None)
     return result
+
+
+def repair_wire_property(slot,choices,*,routed=False):
+    """Same schema used by production and the limited structure test."""
+    from .draft_routes import embedded_text_schema
+    from .passage_index import strict_object
+    value={"type":"array","items":{"type":"string"}} if isinstance(slot["value"],list) else {"type":"string"}
+    allowed=set(slot["source_keys"])
+    prop=embedded_text_schema(value,choices,allowed)
+    extras=set(choices.packet)-allowed
+    if routed and extras:
+        nullable={"anyOf":[choices.options(extras),{"type":"null"}]}
+        prop["properties"].update({"additional_ref_1":deepcopy(nullable),"additional_ref_2":deepcopy(nullable)})
+        prop["required"].extend(["additional_ref_1","additional_ref_2"])
+    return prop
+
+
+def decode_repair_row(group,slot,row,prop,choices):
+    """Validate exactly one response row; no invalid alias is ever attached.
+    Valid prose and proof hints are returned separately from semantic approval."""
+    from .draft_routes import resolve_refs
+    from .passage_index import ReviewResponseError
+    if not isinstance(row,dict) or set(row)!=set(prop["properties"]):
+        raise ReviewResponseError("repair_row_shape",group)
+    text=row["text"];old=slot["value"]
+    valid=(isinstance(text,str) and bool(text.strip())) if isinstance(old,str) else (
+        isinstance(text,list) and len(text)==len(old) and all(isinstance(x,str) and x.strip() for x in text))
+    if not valid:raise ReviewResponseError("repair_text_shape",group)
+    refs=resolve_refs(choices,row["passage_ids"],set(slot["source_keys"]),group)
+    extra=set()
+    if "additional_ref_1" in row:
+        for key in ("additional_ref_1","additional_ref_2"):
+            alias=row[key]
+            if alias is None:continue
+            p=choices.resolve(alias,group)
+            if p.source_key in slot["source_keys"] or not can_route(slot):
+                raise ReviewResponseError("repair_additional_scope",group,p.source_key)
+            if text==old:
+                raise ReviewResponseError("repair_additional_without_text_change",group,p.source_key)
+            extra.add(p.source_key)
+            if p.id not in refs:refs.append(p.id)
+    return text,refs,extra
