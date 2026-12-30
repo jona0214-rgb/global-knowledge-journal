@@ -119,25 +119,29 @@ def select_scheduled_report_date(
     current_date: str,
     published_reports: list,
     lookback_days: int,
-) -> str:
-    """최근 기간에서 가장 오래된 미발행 날짜를 예약 실행 대상으로 고른다."""
+    slot: str = "legacy",
+) -> str | None:
+    """Daily = today only; recovery = oldest earlier missing day, no fallback."""
     if lookback_days < 1:
         raise ValueError("REPORT_RECOVER_MISSING_DAYS는 1 이상의 정수여야 합니다.")
-
     current = datetime.strptime(current_date, "%Y-%m-%d").date()
-    published_dates = {
-        str(item.get("date", "")).strip()
-        for item in published_reports
-        if isinstance(item, dict) and item.get("status") == "published_api"
-    }
-    candidates = [
-        (current - timedelta(days=days_ago)).isoformat()
-        for days_ago in reversed(range(lookback_days))
-    ]
-    return next(
-        (candidate for candidate in candidates if candidate not in published_dates),
-        current_date,
-    )
+    available_dates = {str(item.get("date", "")).strip() for item in published_reports
+                       if isinstance(item, dict) and item.get("status") == "published_api"}
+    if slot == "daily":
+        return current_date if current_date not in available_dates else None
+    if slot == "recovery":
+        candidates = [(current-timedelta(days=n)).isoformat() for n in range(lookback_days,0,-1)]
+        return next((d for d in candidates if d not in available_dates),None)
+    if slot != "legacy":
+        raise ValueError("unknown report schedule slot")
+    candidates = [(current-timedelta(days=n)).isoformat() for n in reversed(range(lookback_days))]
+    return next((d for d in candidates if d not in available_dates),current_date)
+
+def mark_generation_skipped():
+    env = os.getenv("GITHUB_ENV","")
+    if env:
+        with Path(env).open("a",encoding="utf-8") as f:
+            f.write("\nREPORT_GENERATION_SKIPPED=1\n")
 
 
 def export_effective_report_date(report_date: str) -> None:
@@ -152,7 +156,7 @@ def export_effective_report_date(report_date: str) -> None:
         with Path(step_summary_path).open("a", encoding="utf-8") as summary_file:
             summary_file.write(
                 "\n- Effective report date after missing-date scan: "
-                f"`{report_date}`\n"
+                f"`{report_date or 'none'}`\n"
             )
 
 
@@ -341,8 +345,28 @@ def get_rotation_target(
     topic_db: dict,
     taxonomy: dict,
     published_history: list[dict],
+    target_date: str | None = None,
 ) -> str:
     category_order = taxonomy["category_order"]
+    if target_date:
+        target = datetime.strptime(target_date,"%Y-%m-%d").date()
+        anchors=[]
+        for item in published_history:
+            category=canonical_main_category(item,taxonomy)
+            try:
+                day=datetime.strptime(str(item.get("date","")),"%Y-%m-%d").date()
+            except ValueError:
+                continue
+            if category in category_order:
+                anchors.append((day,category))
+        # Anchor to closest earlier report; backfill before first dated anchor
+        # can use the earliest later edition. Missing days retain their slot.
+        earlier=[x for x in anchors if x[0]<target]
+        later=[x for x in anchors if x[0]>target]
+        anchor=max(earlier,default=None) or min(later,default=None)
+        if anchor:
+            day,category=anchor
+            return category_order[(category_order.index(category)+(target-day).days)%len(category_order)]
     rotation = topic_db.get("category_rotation", {})
     configured_next = str(rotation.get("next_main_category", "")).strip()
 
@@ -358,7 +382,7 @@ def get_rotation_target(
     return category_order[0]
 
 
-def select_topic(topic_db):
+def select_topic(topic_db, target_date=None):
     taxonomy = load_topic_taxonomy()
     merge_taxonomy_candidates(topic_db, taxonomy)
 
@@ -372,6 +396,7 @@ def select_topic(topic_db):
         topic_db=topic_db,
         taxonomy=taxonomy,
         published_history=published_history,
+        target_date=target_date,
     )
 
     category_candidates = [
@@ -929,6 +954,7 @@ def update_topic_db(topic_db: dict, report: dict, html_path: Path, pdf_path: Pat
         )
 
     recent_reports = topic_db.setdefault("recent_reports", [])
+    prior_latest=max((str(item.get("date","")) for item in recent_reports if item.get("status") in {"published","published_api"}),default="")
     report_title_key = normalize_topic_title(report["title"])
     recent_reports[:] = [
         item for item in recent_reports
@@ -957,7 +983,8 @@ def update_topic_db(topic_db: dict, report: dict, html_path: Path, pdf_path: Pat
         "status": report.get("status", "published_api")
     })
 
-    topic_db["updated_at"] = today
+    recent_reports.sort(key=lambda item:str(item.get("date","")))
+    topic_db["updated_at"] = max(today, str(topic_db.get("updated_at","")))
 
     published_reports = [
         item for item in recent_reports
@@ -974,17 +1001,19 @@ def update_topic_db(topic_db: dict, report: dict, html_path: Path, pdf_path: Pat
         if category in category_counts:
             category_counts[category] += 1
 
-    current_index = category_order.index(current_main_category)
+    latest_category = canonical_main_category(published_reports[-1],taxonomy) if published_reports else current_main_category
+    latest_category = latest_category if latest_category in category_order else current_main_category
+    current_index = category_order.index(latest_category)
     next_index = (current_index + 1) % len(category_order)
     previous_rotation = topic_db.get("category_rotation", {})
     completed_cycles = int(previous_rotation.get("completed_cycles", 0))
-    if next_index == 0:
+    if next_index == 0 and today>prior_latest:
         completed_cycles += 1
 
     topic_db["category_rotation"] = {
         "taxonomy_version": taxonomy["taxonomy_version"],
         "category_order": category_order,
-        "last_main_category": current_main_category,
+        "last_main_category": latest_category,
         "next_main_category": category_order[next_index],
         "next_index": next_index,
         "completed_cycles": completed_cycles,
@@ -1116,7 +1145,8 @@ def record_generation_timeline(
         if repository and run_id
         else ""
     )
-    scheduled_at = scheduled_for_kst(report_date, schedule_cron)
+    slot_date = os.getenv("REPORT_SLOT_DATE","").strip() or report_date
+    scheduled_at = scheduled_for_kst(slot_date, schedule_cron)
 
     entry = {
         "date": report_date,
@@ -1124,6 +1154,8 @@ def record_generation_timeline(
         "status": report.get("status", "published_api"),
         "event_name": os.getenv("GITHUB_EVENT_NAME", "local"),
         "schedule_cron": schedule_cron,
+        "schedule_slot": os.getenv("REPORT_SCHEDULE_SLOT","manual"),
+        "slot_date": slot_date,
         "scheduled_for_kst": scheduled_at,
         "workflow_started_at": workflow_started_at,
         "generation_started_at": generation_started_at,
@@ -1966,13 +1998,19 @@ def validate_editorial_format(report: dict) -> None:
 
 def run_api(report_date: str | None = None):
     from report_pipeline.api_usage import LEDGER
+    from report_pipeline.operation_log import OperationLog
     LEDGER.reset()
-    holder = {}
+    operation = OperationLog.from_env()
+    holder = {"operation":operation, "phase":"date_selection"}
     error = None
     try:
+        if operation: operation.mark("date_selection")
         return _run_api_impl(report_date, recovery_holder=holder)
     except BaseException as exc:
         error = exc
+        if operation:
+            phase = holder["recovery"].phase if holder.get("recovery") else holder["phase"]
+            operation.fail(exc,phase,LEDGER.summary() if LEDGER.entries else {})
         raise
     finally:
         # Normal success and failure both preserve metadata; abrupt runner loss may not upload.
@@ -1997,8 +2035,16 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
     requested_date = str(
         report_date if report_date is not None else os.getenv("REPORT_DATE", "")
     ).strip()
-    today = resolve_report_date(report_date)
+    slot = os.getenv("REPORT_SCHEDULE_SLOT","legacy")
+    # Freeze the daily/recovery reference date at the gate, rather than after
+    # dependency setup crosses midnight.
+    today = resolve_report_date(report_date or (os.getenv("REPORT_SLOT_DATE") if slot in {"daily","recovery"} else None))
     generation_started_at = utc_now_iso()
+    holder = recovery_holder if recovery_holder is not None else {}
+    operation = holder.get("operation")
+    def mark(phase,**fields):
+        holder["phase"]=phase
+        if operation:operation.mark(phase,**fields)
 
     skip_existing_date = os.getenv("REPORT_SKIP_EXISTING_DATE", "0") == "1"
     recovery_lookback_days = int(os.getenv("REPORT_RECOVER_MISSING_DAYS", "1"))
@@ -2016,7 +2062,15 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 current_date=today,
                 published_reports=published_reports,
                 lookback_days=recovery_lookback_days,
+                slot=slot,
             )
+            if selected_date is None:
+                if operation:
+                    operation.skip("daily_already_available" if slot=="daily" else "no_recovery_backlog")
+                export_effective_report_date("")
+                mark_generation_skipped()
+                print("예약 슬롯에 생성할 날짜 없음: "+slot)
+                return
             if selected_date != today:
                 print(
                     "최근 미발행 날짜 자동 복구: "
@@ -2025,6 +2079,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             today = selected_date
 
         export_effective_report_date(today)
+        if operation:operation.select(today)
         already_published = any(
             isinstance(item, dict)
             and item.get("date") == today
@@ -2036,13 +2091,17 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 f"{today}에는 이미 정식 발행된 리포트가 있어 "
                 "중복 생성·덮어쓰기를 건너뜁니다."
             )
+            if operation:operation.skip("already_available")
+            mark_generation_skipped()
             return
     else:
         export_effective_report_date(today)
+        if operation:operation.select(today)
 
+    mark("topic_selection",selected_date=today)
     topic_db = load_json(TOPIC_DB_PATH, default={})
     try:
-        topic = select_topic(topic_db)
+        topic = select_topic(topic_db,target_date=today) if slot in {"daily","recovery"} or requested_date else select_topic(topic_db)
     except TopicPoolExhaustedError as exc:
         taxonomy = load_topic_taxonomy()
         category_definition = next(
@@ -2073,8 +2132,8 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         print(
             f"주제 후보 보충 완료: '{exc.target_category}' {added_count}개 추가"
         )
-        topic = select_topic(topic_db)
-
+        topic = select_topic(topic_db,target_date=today) if slot in {"daily","recovery"} or requested_date else select_topic(topic_db)
+    if operation:operation.select(today,topic)
     print("OpenAI API로 리포트를 생성합니다.")
     print(f"선정 주제: {topic.get('topic')}")
 
@@ -2103,6 +2162,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery:
             recovery.set_phase("source_pending", attempt_number)
 
+        mark("source_pending",attempt_number=attempt_number)
         try:
             report = generate_report(
                 today=today, selected_topic=topic, validation_feedback=validation_feedback,
@@ -2125,12 +2185,14 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         report["date"] = today
         report = enforce_selected_topic(report, topic)
         repair_requests = 0
+        mark("structure")
         if recovery:
             recovery.set_phase("structure")
         try:
             validate_report_structure(report)
         except DeepDiveParagraphsNeedRepair as exc:
             print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
+            mark("repair")
             if recovery:
                 recovery.set_phase("repair")
             report, repair_requests = repair_deep_dive_paragraphs(
@@ -2149,6 +2211,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             continue
 
         report = normalize_table_rows(report)
+        mark("review")
         if recovery:
             recovery.set_phase("review")
         try:
@@ -2164,10 +2227,12 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             }, ensure_ascii=False))
             raise
         generation_completed_at = utc_now_iso()
+        mark("render")
         if recovery:
             recovery.set_phase("render")
         save_render_publish_report(report, topic_db, mode="api", source_evidence=source_evidence)
         catalog_updated_at = utc_now_iso()
+        mark("rendered")
         if recovery:
             recovery.set_phase("rendered")
         try:
@@ -2183,6 +2248,9 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         except Exception as exc:
             # 측정 정보 실패가 검증 완료 리포트의 발행을 막지 않도록 한다.
             print(f"경고: 생성 타임라인을 기록하지 못했습니다: {exc}")
+        if operation:
+            from report_pipeline.api_usage import LEDGER
+            operation.generated(LEDGER.summary() if LEDGER.entries else {})
         return
 
     raise RuntimeError("리포트 생성 시도 횟수를 소진했습니다.")

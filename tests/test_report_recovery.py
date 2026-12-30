@@ -1246,10 +1246,12 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertIn("Wait for the 07:00 KST publication gate", publish_workflow_text)
         self.assertIn("git push origin HEAD:main", publish_workflow_text)
         self.assertIn(
-            'echo "REPORT_EFFECTIVE_DATE=$REPORT_DATE" >> "$GITHUB_ENV"',
+            '--dates $REPORT_PUBLISHED_DATES',
             publish_workflow_text,
         )
-        self.assertNotIn("continue-on-error: true", publish_workflow_text)
+        verify_step=publish_workflow_text.split("- name: Verify report is visible on GitHub Pages",1)[1].split("- name:",1)[0]
+        self.assertNotIn("continue-on-error: true",verify_step)
+        self.assertIn("Preserve publication metadata",publish_workflow_text)
 
     def test_mock_mode_accepts_recovery_date_without_publishing_catalog(self):
         topic = {"topic": "mock", "main_category": "기술·공학"}

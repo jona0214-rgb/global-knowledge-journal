@@ -20,7 +20,7 @@ on:
     # GitHub cron은 UTC 기준입니다.
     # 14:45 UTC = 23:45 KST: 작업을 미리 시작하고 00:00 생성 게이트까지 대기.
     - cron: "45 14 * * *"
-    # 18:15 UTC = 다음 날 03:15 KST: 누락 시 2차 생성 및 복구.
+    # 18:15 UTC = 다음 날 03:15 KST: 이전 3일의 미발행 날짜만 복구.
     - cron: "15 18 * * *"
 jobs:
   prepare-report:
@@ -40,6 +40,8 @@ jobs:
       REPORT_TARGET_PAGES: "7-9"
       REPORT_MODE: ${{ github.event_name == 'schedule' && 'api' || github.event.inputs.report_mode || 'mock' }}
       REPORT_SKIP_EXISTING_DATE: ${{ github.event_name == 'schedule' && '1' || '0' }}
+      REPORT_SCHEDULE_SLOT: ${{ github.event_name == 'schedule' && (github.event.schedule == '45 14 * * *' && 'daily' || 'recovery') || 'manual' }}
+      REPORT_GENERATION_SKIPPED: "0"
       REPORT_RECOVER_MISSING_DAYS: ${{ github.event_name == 'schedule' && '3' || '1' }}
       REPORT_DATE: ${{ github.event.inputs.report_date || '' }}
       REPORT_SCHEDULE_CRON: ${{ github.event.schedule || '' }}
@@ -54,6 +56,7 @@ jobs:
 
     steps:
       - name: Wait for the 00:00 KST generation gate
+        id: gate
         if: github.event_name == 'schedule' && github.event.schedule == '45 14 * * *'
         shell: bash
         run: |
@@ -75,6 +78,7 @@ jobs:
           fi
 
       - name: Record workflow start
+        id: start_time
         shell: bash
         run: |
           RUN_STARTED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
@@ -84,7 +88,9 @@ jobs:
             EFFECTIVE_DATE="$(TZ=Asia/Seoul date +'%Y-%m-%d')"
           fi
 
+          echo "REPORT_OPERATION_LOG_PATH=$RUNNER_TEMP/journal-generation-operation/attempt.json" >> "$GITHUB_ENV"
           echo "REPORT_RUN_STARTED_AT=$RUN_STARTED_AT" >> "$GITHUB_ENV"
+          echo "REPORT_SLOT_DATE=$(TZ=Asia/Seoul date +'%Y-%m-%d')" >> "$GITHUB_ENV"
           echo "REPORT_EFFECTIVE_DATE=$EFFECTIVE_DATE" >> "$GITHUB_ENV"
           {
             echo "## Generation timing"
@@ -95,11 +101,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Prepare scheduled staging branch
+        id: staging
         if: github.event_name == 'schedule'
         shell: bash
         run: |
@@ -116,12 +124,18 @@ jobs:
             git switch --create report-staging origin/main
           fi
 
+      - name: Start structured operation record
+        if: env.REPORT_MODE == 'api'
+        run: python3 scripts/journal_operation_log.py start --kind generation
+
       - name: Set up Python
+        id: setup
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install Python dependencies
+        id: dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -134,6 +148,7 @@ jobs:
           key: report-korean-pdf-font-${{ runner.os }}-${{ hashFiles('config/pdf_font.json') }}
 
       - name: Prepare and verify Korean PDF font file
+        id: font
         timeout-minutes: 3
         env:
           REPORT_PDF_FONT: ${{ runner.temp }}/report-fonts/NotoSansKR-VF.ttf
@@ -150,9 +165,11 @@ jobs:
           key: ${{ steps.pdf-font-cache.outputs.cache-primary-key }}
 
       - name: Install Playwright browser
+        id: browser
         run: python -m playwright install chromium
 
       - name: Restore trusted source recovery checkpoint
+        id: restore
         if: env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
@@ -164,6 +181,7 @@ jobs:
           python scripts/restore_source_checkpoint.py
 
       - name: Generate API report
+        id: generate
         if: env.REPORT_MODE == 'api'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -188,11 +206,13 @@ jobs:
           fi
 
       - name: Build and validate public knowledge data
-        if: env.REPORT_MODE == 'api'
+        id: knowledge
+        if: env.REPORT_MODE == 'api' && env.REPORT_GENERATION_SKIPPED != '1'
         run: python scripts/build_knowledge_graph.py
 
       - name: Commit generated report
-        if: env.REPORT_MODE == 'api'
+        id: commit
+        if: env.REPORT_MODE == 'api' && env.REPORT_GENERATION_SKIPPED != '1'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -219,7 +239,7 @@ jobs:
           fi
 
       - name: Verify manually generated report on GitHub Pages
-        if: github.event_name == 'workflow_dispatch' && env.REPORT_MODE == 'api'
+        if: github.event_name == 'workflow_dispatch' && env.REPORT_MODE == 'api' && env.REPORT_GENERATION_SKIPPED != '1'
         continue-on-error: true
         timeout-minutes: 16
         run: |
@@ -258,6 +278,42 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      - name: Record outcome and failure decision time
+        if: always() && env.REPORT_MODE == 'api'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          STEP_GATE: ${{ steps.gate.outcome }}
+          STEP_CHECKOUT: ${{ steps.checkout.outcome }}
+          STEP_STAGING: ${{ steps.staging.outcome }}
+          STEP_SETUP: ${{ steps.setup.outcome }}
+          STEP_DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          STEP_FONT: ${{ steps.font.outcome }}
+          STEP_BROWSER: ${{ steps.browser.outcome }}
+          STEP_RESTORE: ${{ steps.restore.outcome }}
+          STEP_GENERATE: ${{ steps.generate.outcome }}
+          STEP_KNOWLEDGE: ${{ steps.knowledge.outcome }}
+          STEP_COMMIT: ${{ steps.commit.outcome }}
+        run: |
+          export REPORT_OPERATION_LOG_PATH="${REPORT_OPERATION_LOG_PATH:-$RUNNER_TEMP/journal-generation-operation/attempt.json}"
+          if [ -f scripts/journal_operation_log.py ]; then
+            python3 scripts/journal_operation_log.py finalize --kind generation
+          else
+            mkdir -p "$(dirname "$REPORT_OPERATION_LOG_PATH")"
+            python3 -c 'import os,json,datetime; print(json.dumps({"schema_version":1,"kind":"generation","status":os.getenv("JOB_STATUS"),"run_id":os.getenv("GITHUB_RUN_ID"),"scheduled_date":os.getenv("REPORT_SLOT_DATE"),"reason_code":"pre_checkout_operation_unavailable","step_outcomes":{k[5:].lower():v for k,v in os.environ.items() if k.startswith("STEP_")},"decision_at_utc":None,"observed_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat()}))' | tee "$REPORT_OPERATION_LOG_PATH"
+          fi
+
+      - name: Preserve operation metadata
+        if: always() && env.REPORT_MODE == 'api'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-operation-generation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/journal-generation-operation/attempt.json
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: Show recovery procedure
         if: failure()
         run: |
@@ -266,7 +322,7 @@ jobs:
             echo ""
             echo "1. Open the failed step and identify API connection, incomplete response, structure validation, PDF page count, or setup failure."
             echo "2. For an incomplete or malformed API response, download the api-failure-diagnostics artifact."
-            echo "3. A scheduled failure is retried automatically at 03:15 KST."
+            echo "3. 03:15 KST only recovers earlier missing dates; the daily slot never backfills."
             echo "4. To retry today manually:"
             echo '   `gh workflow run daily-report.yml --ref main -f report_mode=api`'
             echo "5. To recover a missing date:"

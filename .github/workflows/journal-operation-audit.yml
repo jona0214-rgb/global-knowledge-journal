@@ -1,0 +1,90 @@
+name: Journal Operation Audit
+
+on:
+  schedule:
+    # 15:10 UTC = 00:10 KST, after the previous calendar day's deadline.
+    - cron: "10 15 * * *"
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: "Audit date (YYYY-MM-DD; blank = yesterday KST)"
+        required: false
+        type: string
+  workflow_run:
+    workflows: ["Daily Global Knowledge Report", "Publish Staged Knowledge Report"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit-day:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Read staged catalog, if present
+        run: |
+          if git ls-remote --exit-code --heads origin report-staging >/dev/null 2>&1; then
+            git fetch origin report-staging:refs/remotes/origin/report-staging
+          fi
+      - name: Audit deadline and related operation records (no AI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_DATE: ${{ github.event.inputs.report_date || '' }}
+        run: |
+          if [ -n "$AUDIT_DATE" ]; then
+            python scripts/journal_operation_log.py audit --date "$AUDIT_DATE" --output "$RUNNER_TEMP/operation-audit/day.json"
+          else
+            python scripts/journal_operation_log.py audit --output "$RUNNER_TEMP/operation-audit/day.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journal-operation-day-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/operation-audit/day.json
+          if-no-files-found: warn
+          retention-days: 90
+
+  observe-failure:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.conclusion == 'failure' ||
+       github.event.workflow_run.conclusion == 'cancelled' ||
+       github.event.workflow_run.conclusion == 'timed_out')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Record workflow failure even if runner could not upload its own log
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OBSERVED_RUN: ${{ github.event.workflow_run.id }}
+        run: python scripts/journal_operation_log.py observe --run-id "$OBSERVED_RUN" --output "$RUNNER_TEMP/operation-observer/failure.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journal-operation-observation-${{ github.event.workflow_run.id }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/operation-observer/failure.json
+          if-no-files-found: warn
+          retention-days: 90
