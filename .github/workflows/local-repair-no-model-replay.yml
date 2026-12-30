@@ -1,0 +1,73 @@
+name: No-model checkpoint replay (temporary)
+on:
+  push:
+    branches:
+      - codex/local-draft-repair-real-replay-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual #320 checkpoint (no model calls)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.passage_index import PassageIndex, writer_packet
+          from report_pipeline.review_contract import planned_writer_packet
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,archive_digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert archive_digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),archive_digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          print("Checkpoint policy match:",registry["policy_sha256"]==source_recovery_policy())
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              try:
+                  doc=reuse_entry(entry,retrieve_document({"url":entry["url"],"title":""}))
+                  return doc,"exact_revalidated" if doc else "identity_or_original_changed"
+              except Exception as exc:
+                  return None,type(exc).__name__
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          print("Revalidation:",json.dumps({"stored":len(registry["entries"]),"exact":len(docs),"no_model_calls":True}))
+          chosen=finalize_verified_documents(docs)
+          index=PassageIndex(chosen)
+          # Deterministic fixture for packet-size comparison only, NOT a semantic outline.
+          fields={}
+          for n,(key,doc) in enumerate(index.documents.items()):
+              target=doc.get("qualification_anchor_start",0)
+              p=min(index.by_source[key],key=lambda x:abs(x.start-target))
+              fields[str(n)]={"anchors":[{"source_key":key,"passage_id":p.id}]}
+          view=planned_writer_packet(index,{"fields":fields},"습지 생태계의 구조와 기능")
+          full=len(json.dumps(writer_packet(chosen),ensure_ascii=False))
+          compact=len(json.dumps(view,ensure_ascii=False))
+          print("Actual original packet-size replay:",json.dumps({"selected":len(chosen),"full_chars":full,"compact_chars":compact,"reduction_pct":round((1-compact/full)*100,1),"note":"synthetic plan anchors, actual reread originals, not model token usage"}))
+          PY
