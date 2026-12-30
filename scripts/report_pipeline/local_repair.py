@@ -8,7 +8,7 @@ from .passage_index import UnsupportedEvidenceError
 
 
 MAX_REPAIR_SLOTS_PER_CALL = 6
-ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source"}
+ROUTING_REASONS = {"missing_evidence", "insufficient_context", "unsupported_claim", "wrong_source", "claim_named_source_mismatch"}
 
 
 def repair_slots(report, error):
@@ -70,8 +70,16 @@ def repair_slots(report, error):
         slot["issues"].append({"unit_id": unit["id"], "text": " ".join(u["text"] for u in units.values() if u["group"] == group) if field == group else unit["text"],
                                "code": str(issue.get("code", ""))[:80], "detail": str(issue.get("detail", ""))[:500]})
     for group, slot in slots.items():
-        slot["allow_route"] = group.startswith(("section.05.", "section.06.")) and any(
-            issue["code"] in ROUTING_REASONS for issue in slot["issues"])
+        reasons={issue["code"] for issue in slot["issues"]}
+        # A specific wrong-source finding may repair an ordinary explanation
+        # using another already selected original. The direct case and
+        # paraphrase are still locked. Context shortages alone are not a
+        # license to search every source for unrelated claims.
+        slot["allow_route"] = (
+            group.startswith(("section.05.", "section.06.")) and bool(reasons & ROUTING_REASONS)
+        ) or (
+            group.startswith("section.") and not group.startswith("section.04.") and bool(reasons & {"wrong_source","claim_named_source_mismatch"})
+        )
     if not slots:
         raise error
     return slots

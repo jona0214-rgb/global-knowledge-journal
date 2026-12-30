@@ -8,6 +8,8 @@ from collections import defaultdict
 from .source_documents import GAP, normalized_text
 from .source_evidence import EvidenceError
 from .passage_index import ReviewResponseError, UnsupportedEvidenceError
+from .quantity_match import quantities, supported_quantities, missing_quantities
+from .source_fact_cards import verify_named_claim_scope
 
 # Sentence punctuation followed by a space, avoiding decimal points.
 SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
@@ -192,6 +194,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
         refs = []
         found_nums = set()
         found_percents = set()
+        exact_passages=[]
         for link in anchors:
             if not isinstance(link, dict):
                 raise EvidenceError("주장 근거 구조 오류")
@@ -201,13 +204,18 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
                     or assertion not in unit["text"] or len(passage) < 35 or len(passage) > 500
                     or GAP.strip() in passage or passage not in by_key[key]["document_text"]):
                 raise EvidenceError(f"주장 {uid} 원문 또는 출처 연결 오류")
+            exact_passages.append(passage)
             found_nums.update(number_literals(passage))
-            found_percents.update(percentage_literals(passage))
+            found_nums.update(n for _,n in supported_quantities(passage))
+            found_percents.update(percentage_literals(passage) | {n for u,n in supported_quantities(passage) if u=="percent"})
             ref = {"source_key": key, "passage_sha256": digest(passage), "assertion_sha256": digest(assertion)}
             if "passage_id" in link:
                 ref.update({k: link[k] for k in ("passage_id", "start", "end")})
             refs.append(ref)
-        if nums - found_nums or percentage_literals(unit["text"]) - found_percents:
+        if refs and (wrong:=verify_named_claim_scope(unit["text"],{ref["source_key"] for ref in refs},by_key)):
+            raise UnsupportedEvidenceError(f"주장 {uid} 명시된 사례·대상이 연결 원문에서 확인되지 않음",
+                                           code="claim_named_source_mismatch",field=uid,source_key=wrong)
+        if nums - found_nums or percentage_literals(unit["text"]) - found_percents or missing_quantities(unit["text"],exact_passages):
             raise UnsupportedEvidenceError(f"주장 {uid} 수치 또는 비율이 연결된 원문에 없음", code="claim_numeric_mismatch", field=uid)
         seen.add(uid)
         audit.append({"id": uid, "text_sha256": digest(unit["text"]), "kind": kind, "anchors": refs})

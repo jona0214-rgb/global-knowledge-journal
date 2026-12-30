@@ -31,6 +31,9 @@ def alias_plan(plan,choices):
             link["passage_id"]=lookup[link["passage_id"]]
     for row in out.get("source_usage",{}).values():
         row["passage_ids"]=[lookup[pid] for pid in row["passage_ids"]]
+    if "source_fact_cards" in out:
+        from .source_fact_cards import alias_cards
+        out["source_fact_cards"]=alias_cards(out["source_fact_cards"],choices)
     return out
 
 

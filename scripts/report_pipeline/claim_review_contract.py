@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from .claim_evidence import KINDS, measurements, validate_claim_batch, number_literals, percentage_literals
 from .passage_index import PassageChoices, ReviewResponseError, UnsupportedEvidenceError, strict_object, resolve_claim_verdict
 from .source_evidence import EvidenceError
+from .quantity_match import quantities, supported_quantities, missing_quantities
 
 BATCH_SIZE = 25
 MAX_COMPACT_PASSAGES = 16
@@ -83,15 +84,16 @@ def numeric_candidate_ids(index,unit):
     nums=measurements(unit["text"])
     percents=percentage_literals(unit["text"])
     if not nums and not percents:return []
-    found=set();found_percent=set();ids=[]
+    found=set();found_percent=set();ids=[];selected_text=[]
     for key in unit["source_keys"]:
         for passage in index.by_source[key]:
-            present=number_literals(passage.text) & nums
-            pcts=percentage_literals(passage.text) & percents
+            present=(number_literals(passage.text) | {n for _,n in supported_quantities(passage.text)}) & nums
+            pcts=(percentage_literals(passage.text) | {n for u,n in supported_quantities(passage.text) if u=="percent"}) & percents
             if present or pcts:
                 ids.append(passage.id)
+                selected_text.append(passage.text)
                 found.update(present);found_percent.update(pcts)
-    return ids if nums<=found and percents<=found_percent else []
+    return ids if nums<=found and percents<=found_percent and not missing_quantities(unit["text"],selected_text) else []
 
 
 def claim_packet(index,units,*,expanded=False):
