@@ -78,6 +78,11 @@ def planned_writer_packet(index, plan, topic):
             docs = index.by_source[passage.source_key]
             i = docs.index(passage)
             anchors[passage.source_key].update(p.id for p in docs[max(0,i-1):i+2])
+    for key,row in plan.get("source_usage",{}).items():
+        for pid in row["passage_ids"]:
+            passage=index.resolve(key,pid,field=row["field"])
+            docs=index.by_source[key];i=docs.index(passage)
+            anchors[key].update(p.id for p in docs[max(0,i-1):i+2])
     result = {}
     for key, doc in compact.items():
         chosen = anchors[key] | {pid for pid,_ in doc["passages"]}

@@ -840,6 +840,8 @@ class ReportRecoveryTests(unittest.TestCase):
                 for i in range(6)
             ]),
             patch.object(report_generator, "create_report_evidence_plan", return_value={"fields": {}}),
+            patch.object(report_generator, "ensure_source_usage_plan", side_effect=lambda c,t,e,p,**kw:(e,p)),
+            patch.object(report_generator, "repair_missing_source_usage", side_effect=lambda c,r,e,p,**kw:r),
             patch.object(report_generator, "validate_source_bindings"),
             patch.object(report_generator, "parse_report_response", return_value={}),
             patch.dict(

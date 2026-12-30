@@ -13,6 +13,8 @@ STAGES = {
     "적격 원문 사례 독립 재판정": "case_reassessment",
     "OpenAI 리포트 생성": "writing",
     "리포트 작성 근거 계획": "evidence_plan",
+    "출처별 사용 근거 연결": "source_usage_plan",
+    "누락 출처 부분 복구": "source_usage_repair",
     "Deep Dive 문단 보강": "repair",
     "인용 부분 복구": "quotation_repair",
     "주장 부분 복구": "claim_repair",
@@ -20,8 +22,8 @@ STAGES = {
     "개별 주장 원문 근거 검증": "claim_review",
     "OpenAI 주제 후보 생성": "topic_selection",
 }
-COMPARABLE = {"writing", "repair", "whole_review", "quotation_repair", "claim_repair"}
-EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review", "case_reassessment"}
+COMPARABLE = {"writing", "repair", "whole_review", "quotation_repair", "claim_repair", "source_usage_repair"}
+EXTRA_VERIFICATION = {"source_assessment", "evidence_plan", "claim_review", "case_reassessment", "source_usage_plan"}
 FIELDS = ("requests", "responses", "failed_requests", "unmetered_responses", "incomplete_responses",
           "input_tokens", "output_tokens", "total_tokens", "cached_input_tokens",
           "reasoning_output_tokens", "web_search_calls", "duration_seconds")

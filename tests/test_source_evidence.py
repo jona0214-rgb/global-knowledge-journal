@@ -113,7 +113,9 @@ class SourceEvidenceTests(unittest.TestCase):
 
     def test_review_rejects_unsupported_statistic_even_with_real_url(self):
         report, evidence = grounded_report()
-        report["sections"] = [{"id": "04", "body": ["Amsterdam waiting time fell 15%."]}]
+        evidence[0]["case_evidence"]={"role":"firsthand","name":"Amsterdam test","origin":"Original study"}
+        report["sections"] = [{"id": "04", "source_keys":["source_1"], "body": ["Amsterdam waiting time fell 15%."]},
+                              {"id":"01","source_keys":[f"source_{i}" for i in range(2,7)],"body":["Context."]}]
         with patch.object(generator, "get_openai_client", return_value=Mock()), \
              patch.object(generator, "parse_completed_json", return_value={"passed": False, "issues": ["Unsupported 15%"]}):
             with self.assertRaisesRegex(EvidenceError, "Unsupported 15%"):

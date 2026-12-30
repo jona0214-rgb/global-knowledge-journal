@@ -122,7 +122,7 @@ class OperationLog:
         issues=getattr(error,"issues",[]) or []
         if isinstance(issues,list):
             self.data["failure_issues"]=[{"field":safe(i.get("field")),"code":safe(i.get("code")),
-                                          "classification":safe(i.get("classification"))}
+                                          "classification":safe(i.get("classification")),"source_key":safe(i.get("source_key"))}
                                          for i in issues[:32] if isinstance(i,dict)]
         if usage:
             self.data["api_usage"]=usage
