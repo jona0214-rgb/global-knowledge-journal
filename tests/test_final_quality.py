@@ -25,7 +25,7 @@ def model_response(obj):
 def fake_quality_row(u,alias,original=""):
     # Synthetic reviewer; exact snippets must be present even in mocked proof.
     needed=required_bindings(u)
-    bindings={k:((u["text"] if k.startswith("report_") else original)[:100] if k in needed else None) for k in BINDINGS}
+    bindings={k:(("r0" if k.startswith("report_") else alias) if k in needed else None) for k in BINDINGS}
     return {"decision":"pass","checks":{k:"match" if k in required_checks(u) else "not_applicable" for k in CHECKS},
             "bindings":bindings,**dict(zip(REFS,[alias,None,None,None]))}
 

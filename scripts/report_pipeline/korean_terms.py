@@ -57,8 +57,12 @@ def build_glossary(report,evidence):
         if not isinstance(original,str) or not isinstance(ko,str):return
         original=original.strip();ko=ko.strip();key=norm(original)
         if not 2<=len(original)<=120 or not any(ch.isalpha() and not ('가'<=ch<='힣') for ch in original) or not re.fullmatch(r'[가-힣][가-힣0-9 ·\-]{1,60}',ko):return
-        if key in rows:return
         if not _in_original(original,evidence):return
+        if key in rows:
+            # Source-bound model spelling for the same original is an alias,
+            # not a replacement for the reviewed canonical spelling.
+            if norm(ko)!=norm(rows[key]['ko']):rows[key]['aliases'].append(ko)
+            return
         if norm(ko) in orig_by_ko:
             ambiguous.add(norm(ko));return
         orig_by_ko[norm(ko)]=key
@@ -74,7 +78,13 @@ def build_glossary(report,evidence):
     for item in report.get('term_box',{}).get('items',[]):
         m=PAIR.fullmatch(str(item.get('term','')).strip())
         if m:add(m['original'],m['ko'],method='term_box_candidate')
-    return [x for x in rows.values() if norm(x['ko']) not in ambiguous or x['method']=='reviewed']
+    result=[x for x in rows.values() if norm(x['ko']) not in ambiguous or x['method']=='reviewed']
+    owners={}
+    for x in result:
+        for a in [x['ko'],*x['aliases']]:owners.setdefault(norm(a),set()).add(norm(x['original']))
+    for x in result:
+        x['aliases']=list(dict.fromkeys(a for a in x['aliases'] if len(owners[norm(a)])==1))
+    return result
 
 def _patterns(item):
     terms=[item['original'],item['ko'],*item['aliases']]
@@ -86,24 +96,36 @@ def _patterns(item):
         return start+re.escape(x)+end
     # Consume previously emitted bilingual pairs as one match, including when
     # a later repair repeats them. Do not translate arbitrary parentheses.
-    pair=r'(?<![A-Za-z0-9_가-힣])(?:'+ '|'.join(re.escape(x) for x in sorted(terms,key=len,reverse=True))+r')\s*\('+re.escape(item['original'])+r'\)'
+    aliases='(?:'+'|'.join(re.escape(x) for x in sorted(terms,key=len,reverse=True))+')'
+    # Consume an existing bilingual pair or a known doubled/nested pair as
+    # one unit. Never rewrite an arbitrary Korean phrase outside known aliases.
+    pair=r'(?<![A-Za-z0-9_가-힣])(?:'+'|'.join((aliases+r'\s*\(')*depth+re.escape(item['original'])+r'\)'*depth for depth in (3,2,1))+')'
     return r'(?:'+pair+'|'+'|'.join(atom(x) for x in sorted(terms,key=len,reverse=True))+')'
 
 def normalize_korean_terms(report,evidence):
+    from .editorial_quality import ko_enabled
+    if not ko_enabled():return []
     items=build_glossary(report,evidence)
     if not items:return []
     # Longest names first. One combined pass avoids recursively translating
     # English inside the original spelling just emitted by another term.
     items=sorted(items,key=lambda x:max(len(x['original']),len(x['ko']),*(len(y) for y in x['aliases']),0),reverse=True)
-    rx=re.compile('|'.join(f'(?P<t{i}>{_patterns(x)})' for i,x in enumerate(items)),re.I)
+    rx=re.compile('(?:'+'|'.join(f'(?P<t{i}>{_patterns(x)})' for i,x in enumerate(items))+r')(?:(?P<josa>으로|은|는|이|가|을|를|과|와|로)(?=$|[^가-힣]|[도만의]))?',re.I)
     seen=set();changed=[]
     def edit(obj,key,field,*,reference=False):
         old=obj[key] if isinstance(obj,list) else obj.get(key)
         if not isinstance(old,str):return
         def sub(m):
-            idx=int(m.lastgroup[1:]);item=items[idx];first=idx not in seen
+            idx=next(i for i in range(len(items)) if m.group(f't{i}') is not None);item=items[idx];first=idx not in seen
             seen.add(idx)
-            return f"{item['ko']}({item['original']})" if first or reference else item['ko']
+            particle=m.group('josa') or ''
+            last=item['ko'][-1]
+            if '가'<=last<='힣' and particle:
+                tail=(ord(last)-0xAC00)%28
+                pairs={'은':'은' if tail else '는','는':'은' if tail else '는','이':'이' if tail else '가','가':'이' if tail else '가','을':'을' if tail else '를','를':'을' if tail else '를','과':'과' if tail else '와','와':'과' if tail else '와','으로':'으로' if tail not in (0,8) else '로','로':'으로' if tail not in (0,8) else '로'}
+                particle=pairs[particle]
+            display=f"{item['ko']}({item['original']})" if first or reference else item['ko']
+            return display+particle
         new=rx.sub(sub,old)
         if new!=old:obj[key]=new;changed.append(field)
     # Topic title must match the scheduled topic exactly; keywords, source metadata,

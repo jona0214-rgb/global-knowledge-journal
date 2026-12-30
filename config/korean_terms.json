@@ -1,7 +1,7 @@
 {
   "version": 1,
   "entries": [
-    {"original": "Whychus Creek", "ko": "와이추즈 크리크", "aliases": ["Whychus 하천", "Whychus 강", "와이처스 크리크", "와이추즈 하천"], "reference": "https://www.fws.gov/rivers/guidance/sites/rivers/files/documents/plans/whychus-creek-plan.pdf#page=12"},
+    {"original": "Whychus Creek", "ko": "와이추즈 크리크", "aliases": ["Whychus 하천", "Whychus 강", "와이처스 크리크", "와이추즈 하천", "와이커스 크릭", "왜커스 크릭", "와이추즈 크릭"], "reference": "https://www.fws.gov/rivers/guidance/sites/rivers/files/documents/plans/whychus-creek-plan.pdf#page=12"},
     {"original": "Kissimmee River", "ko": "키시미 강", "aliases": ["Kissimmee 강", "Kissimmee 하천", "키시미강"]},
     {"original": "Prime Hook National Wildlife Refuge", "ko": "프라임 훅 국립야생동물 보호구역", "aliases": ["Prime Hook 보호구역", "프라임 훅 보호구역"]},
     {"original": "Prime Hook", "ko": "프라임 훅", "aliases": []},

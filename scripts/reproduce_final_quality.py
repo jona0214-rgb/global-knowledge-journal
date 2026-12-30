@@ -44,13 +44,13 @@ def run_replay(docs):
     good,bad,invalid=decode_quality(rejected,choices,[metric],selected,old)
     assert not good and not invalid and bad[metric["id"]]["code"]=="metric_meaning_mismatch"
     # Fabricated source-side phrase must never be accepted as a binding.
-    bindings={k:None for k in BINDINGS};bindings.update(report_metric="활성 조림 면적",original_metric="invented afforestation metric")
+    bindings={k:None for k in BINDINGS};bindings.update(report_metric="r0",original_metric="invented afforestation metric")
     for k in required_bindings(metric):
-        if bindings[k] is None:bindings[k]=metric["text"] if k.startswith("report_") else passage
+        if bindings[k] is None:bindings[k]="r0" if k.startswith("report_") else ref
     wrong={"decision":"pass","checks":{k:"match" if k in required_checks(metric) else "not_applicable" for k in CHECKS},
            "bindings":bindings,**dict(zip(REFS,[ref,None,None,None]))}
     good,bad,invalid=decode_quality({"units":{metric["id"]:wrong}},choices,[metric],selected,old)
-    assert not good and invalid[metric["id"]]=="quality_binding_not_literal"
+    assert not good and invalid[metric["id"]]=="quality_binding_not_selected"
     print("FINAL QUALITY ORIGINAL REPLAY: "+json.dumps({"qualified":len(docs),"selected":len(selected),
         "grounded_names":sum(bool(c.get("named_subject_original")) for c in cards.values()),
         "key_project_names":3,"mixed_name_route":True,"wrong_original_blocked":True,

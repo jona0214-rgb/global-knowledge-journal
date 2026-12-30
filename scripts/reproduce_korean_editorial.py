@@ -21,7 +21,7 @@ def run(docs):
     cards=revalidate_cards(index,{});bind_subject_identities(index,cards)
     sources=[{k:d[k] for k in ('title','publisher','url')} for d in selected]
     report={'sources':sources,'abstract':'Whychus Creek 및 Stage 0을 읽어 본다.','sections':[{'id':'05','title':'사례','source_keys':[why,kiss,prime],'body':['Whychus Creek과 Kissimmee 강 사례를 살펴본다.','Prime Hook 보호구역을 읽는다.','이는 пример한 혼입 검사이다.']}],
-            'tables':[{'id':'table_4','title':'<표4> 더 읽을 거리','headers':['관심사','읽을 자료','확인할 질문'],'rows':[['관심',f'임의 제목 [{k}]','어떤 내용을 확인할까?'] for k in list(index.documents)[:5]],'caption':'참고 자료','placement_hint':'08'}],'further_reading':[]}
+            'tables':[{'id':'table_4','title':'<표4> 더 읽을 거리','headers':['관심사','읽을 자료','확인할 질문'],'rows':[[f'관심 {i}',f'임의 제목 [{k}]',f'자료 {i}에서 어떤 내용을 확인할까?'] for i,k in enumerate(list(index.documents)[:5],1)],'caption':'참고 자료','placement_hint':'08'}],'further_reading':[]}
     before=editorial_issues(report);prepare_reader_editorial(report,selected);after=editorial_issues(report)
     assert sum(x['code']=='visible_internal_evidence_id' for x in before)==5
     assert not any(x['code']=='visible_internal_evidence_id' for x in after)
