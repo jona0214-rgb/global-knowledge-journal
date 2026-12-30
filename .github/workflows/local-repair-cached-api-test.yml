@@ -68,11 +68,26 @@ jobs:
           assert registry["report_date"]=="2026-12-29"
           assert registry["policy_sha256"]==source_recovery_policy()
           def read(entry):
-              try:
-                  doc=reuse_entry(entry,retrieve_document({"url":entry["url"],"title":""}))
-                  return doc,"exact_revalidated" if doc else "identity_or_original_changed"
-              except Exception as exc:
-                  return None,type(exc).__name__
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(3):
+                  if retry: time.sleep(3*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
           with ThreadPoolExecutor(max_workers=4) as pool:
               results=list(pool.map(read,registry["entries"]))
           docs=[]
