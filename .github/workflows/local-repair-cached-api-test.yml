@@ -1,0 +1,145 @@
+name: Journal cached API validation (isolated)
+on:
+  push:
+    branches:
+      - codex/local-draft-repair-api-test-20261230
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_OUTPUT_TOKENS: "24000"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      REPORT_VALIDATION_RETRIES: "0"
+      REPORT_PARAGRAPH_REPAIR_RETRIES: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/local-draft-repair-api-test-20261230"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              try:
+                  doc=reuse_entry(entry,retrieve_document({"url":entry["url"],"title":""}))
+                  return doc,"exact_revalidated" if doc else "identity_or_original_changed"
+              except Exception as exc:
+                  return None,type(exc).__name__
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          chosen=finalize_verified_documents(docs)
+          assert len(chosen)==6 and has_case(chosen)
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"selected":len(chosen),"case_ready":True,"qualified_languages":language_counts(docs),"selected_languages":language_counts(chosen),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(chosen,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Prepare pinned Korean font
+        run: |
+          python scripts/report_pipeline/pdf_fonts.py "$RUNNER_TEMP/NotoSansKR-VF.ttf"
+          echo "REPORT_PDF_FONT=$RUNNER_TEMP/NotoSansKR-VF.ttf" >> "$GITHUB_ENV"
+      - run: python -m playwright install chromium
+      - name: Single isolated API test using existing verified originals
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,os
+          from pathlib import Path
+          from unittest.mock import patch
+          from run_daily_report import select_topic,load_json,TOPIC_DB_PATH,REPORTS_JSON_PATH,run_api
+          from report_pipeline.case_evidence import has_case
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.api_usage import LEDGER
+          import generate_report as gen
+          assert os.environ["GITHUB_REPOSITORY"]=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/local-draft-repair-api-test-20261230"
+          assert os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          date=os.environ["REPORT_DATE"]
+          assert date=="2026-12-29"
+          assert all(x["date"]!=date for x in load_json(REPORTS_JSON_PATH,default=[]))
+          topic=select_topic(load_json(TOPIC_DB_PATH,default={}))
+          assert topic["topic"]=="습지 생태계의 구조와 기능: 인류와 자연이 공존하는 지속가능한 공간"
+          path=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay/selected_verified_originals.json"
+          docs=json.loads(path.read_text(encoding="utf-8"))
+          assert len(docs)==6 and has_case(docs)
+          def fixed_sources(client,today,selected_topic,**kwargs):
+              assert today==date and selected_topic==topic["topic"]
+              print("Actual verified originals reused (6); hosted search and source assessment disabled for controlled test")
+              LEDGER.source_recovery={"revalidated":6,"reused":6,"qualified_current":6,"case_ready":True,"hosted_search_rounds":0,"selected_original_language_groups":language_counts(docs)}
+              return docs
+          # Only source acquisition is replaced. Production planner/writer/repair/review/render gates remain intact.
+          with patch.object(gen,"research_report_sources",side_effect=fixed_sources):
+              run_api(report_date=date)
+          PY
+      - name: Confirm validated report and local integrity (never publish or upload)
+        run: |
+          python scripts/build_knowledge_graph.py
+          git add data public
+          find outputs -maxdepth 1 -type f -name '20261229_*' \( -name '*.json' -o -name '*.html' -o -name '*.pdf' \) -exec git add -f {} +
+          python scripts/verify_report_integrity.py --cached
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from pypdf import PdfReader
+          p,=Path("outputs").glob("20261229_*_Report.json")
+          report=json.loads(p.read_text())
+          manifest=json.loads(p.with_name(p.name.replace("_Report.json","_Evidence.json")).read_text())
+          pdf=p.with_suffix(".pdf");html=p.with_suffix(".html")
+          assert len(manifest["sources"])==6 and manifest["review"]=="passed" and manifest["case_evidence_version"]==2
+          pages=len(PdfReader(pdf).pages)
+          assert pages>=6 and html.stat().st_size>1000
+          print("ISOLATED VALIDATED REPORT: "+json.dumps({"date":report["date"],"title":report["title"],"sources":len(manifest["sources"]),"case_roles":[s.get("case_evidence",{}).get("role") for s in manifest["sources"]],"claims":len(manifest["claims"]),"pages":pages,"hashes":manifest["artifact_sha256"],"publication":"not published; runner-local only"},ensure_ascii=False))
+          PY
