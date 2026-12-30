@@ -13,6 +13,7 @@ from .quantity_match import quantities,supported_quantities
 from .measurement_cards import report_occurrences, approved_rows, candidates as occurrence_candidates, inventory, TEMPORAL
 from .source_evidence import EvidenceError
 from .source_documents import normalized_text
+from .reader_context import CASE_CONTEXT_POLICY, comparison_passage_ids
 from .relation_proof import (INSTRUCTIONS as RELATION_INSTRUCTIONS, report_relations, relation_passage_ids,
     check_relations, verify_relation_proofs)
 
@@ -41,8 +42,9 @@ QUALITY_INSTRUCTIONS=(
     "For each required binding pair select an exact CODE-ISSUED span ID from the unit report_spans and a source passage alias from selected references: "
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
-    "The IDs designate exact snippets; do NOT copy or paraphrase them. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
-    + RELATION_INSTRUCTIONS+" "
+    "The IDs designate exact snippets; do NOT copy or paraphrase them. If c0 is offered as a report_time_or_comparison binding, it is the complete actual table header context and must be checked against original comparison groups and dates. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. Select the passage containing the exact occurrence in your references. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
+    + RELATION_INSTRUCTIONS+" "+CASE_CONTEXT_POLICY+" "
+    "comparison_context_refs lists exact original passage aliases likely relevant to dates, sites and comparisons. Inspect the indicated originals, including method and study-group context; these hints are not verdicts. Reject unsupported associations rather than a verified date in isolation. "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
 )
 
@@ -59,12 +61,19 @@ def risk_units(report,audit):
     return answer
 
 
+def temporal_table_context(unit):
+    # The row's column labels are assertions about the observations, not
+    # decorative text. Do not confuse a table ordinal with a duration.
+    return bool(unit.get("group","").startswith("table.") and unit["group"].rsplit(".",1)[-1].isdigit() and
+                any(k in {"year","calendar_year","month","day"} for k,v in quantities(unit.get("context",""))))
+
+
 def required_checks(unit):
     text=unit["text"];g=unit["group"]
     required={"scope","translation"}
     if measurements(text) or quantities(text) or RISK.search(text) and re.search(r"면적|개체수|수십억|수백만|수천만|측정|배",text):
         required.add("metric_and_value")
-    if TIME.search(text) or any(k in {"year","calendar_year","month","day"} for k,v in quantities(text)):
+    if TIME.search(text) or any(k in {"year","calendar_year","month","day"} for k,v in quantities(text)) or temporal_table_context(unit):
         required.add("time_and_comparator")
     if STATUS.search(text) or g.startswith(("section.04.","section.05.")) or (g.startswith("table.") and re.search(r"성과|전후|복원 전|복원 후|결과|관측",unit.get("context",""))):
         required.add("observed_or_expected")
@@ -99,7 +108,19 @@ def report_spans(unit):
         if end<=start or (start==0 and end==len(text)):continue
         part=text[start:end]
         spans[f"r{len(spans)}"]={"text":part,"start":start,"end":end,"sha256":digest(part)}
+    if temporal_table_context(unit):
+        # c0 is the entire exact contextual header, including all columns.
+        # These coordinates are explicitly in context, not within unit text.
+        ctx=unit.get("context","")
+        spans["c0"]={"text":ctx,"start":0,"end":len(ctx),"sha256":digest(ctx),"scope":"context"}
     return spans
+
+
+def report_binding_options(unit,key):
+    spans=report_spans(unit)
+    if key=="report_time_or_comparison" and temporal_table_context(unit):
+        return ["c0"]
+    return [k for k in spans if k.startswith("r")]
 
 
 def quantity_cards(choices,units=None,limit_per_source=12,preferred_ids=None):
@@ -158,7 +179,7 @@ def quality_schema(choices,units):
         fields={k:{"type":"string","enum":["match"] if k in required_checks(u) else ["match","not_applicable"]} for k in CHECKS}
         refs={REFS[0]:selected,**{k:{"anyOf":[copy.deepcopy(selected),{"type":"null"}]} for k in REFS[1:]}}
         required=required_bindings(u)
-        bindings={k:({"type":"string","enum":list(report_spans(u))} if k.startswith("report_") else copy.deepcopy(selected)) if k in required else {"type":"null"} for k in BINDINGS}
+        bindings={k:({"type":"string","enum":report_binding_options(u,k)} if k.startswith("report_") else copy.deepcopy(selected)) if k in required else {"type":"null"} for k in BINDINGS}
         opts=quantity_options(choices,u,approved)
         positive={"decision":{"type":"string","enum":["pass"]},"checks":strict_object(fields),"bindings":strict_object(bindings),**refs}
         if opts:positive["quantity_bindings"]=strict_object({qid:{"type":"string","enum":ids} for qid,ids in opts.items()})
@@ -212,9 +233,9 @@ def decode_quality(value,choices,units,documents,prior):
                 if not isinstance(value,str):raise ReviewResponseError("quality_binding_missing",uid)
                 if k.startswith("report_"):
                     span=spans.get(value)
-                    if not span:raise ReviewResponseError("quality_unknown_report_span",uid)
+                    if not span or value not in report_binding_options(u,k):raise ReviewResponseError("quality_unknown_report_span",uid)
                     binding_hashes[k]=span["sha256"]
-                    binding_proofs[k]={"span_id":value,"start":span["start"],"end":span["end"],"sha256":span["sha256"]}
+                    binding_proofs[k]={"span_id":value,"start":span["start"],"end":span["end"],"sha256":span["sha256"],**({"scope":"context"} if span.get("scope")=="context" else {})}
                 else:
                     if value not in selected_aliases:raise ReviewResponseError("quality_binding_not_selected",uid)
                     p=choices.resolve(value,uid)
@@ -257,6 +278,8 @@ def audit_packet(index,units,prior,expanded=False):
             p=index.resolve(k,a["passage_id"])
             ps=index.by_source[k];i=ps.index(p)
             wanted[k].update(x.id for x in ps[max(0,i-1):i+2])
+    for k,ids in comparison_passage_ids(index,units).items():
+        wanted[k].update(ids)
     for k,ids in relation_passage_ids(index,units).items():
         wanted[k].update(ids)
     for c in inventory(index).values():
@@ -368,7 +391,7 @@ def verify_quality_manifest(report,audit,quality):
             if not isinstance(v,dict) or v.get("sha256")!=hashes[k]:raise EvidenceError("invalid span proof")
             if k.startswith("report_"):
                 ref=report_spans(u).get(v.get("span_id"))
-                if not ref or any(v.get(x)!=ref[x] for x in ("start","end","sha256")):raise EvidenceError("stale report span proof")
+                if not ref or v.get("span_id") not in report_binding_options(u,k) or v.get("scope")!=ref.get("scope") or any(v.get(x)!=ref[x] for x in ("start","end","sha256")):raise EvidenceError("stale report span proof")
             else:
                 ref=anchors.get(v.get("passage_id"))
                 if not ref or any(v.get(x)!=ref[x] for x in ("source_key","start","end")) or v["sha256"]!=ref["passage_sha256"]:raise EvidenceError("stale original span proof")

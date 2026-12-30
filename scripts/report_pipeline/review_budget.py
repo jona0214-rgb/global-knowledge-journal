@@ -29,6 +29,7 @@ class RunBudget:
     max_repair_calls: int = 6
     started: float = field(default_factory=time.monotonic)
     repair_started: bool = False
+    final_repair_started: bool = False
     repair_calls: int = 0
 
     @classmethod
@@ -52,10 +53,26 @@ class RunBudget:
     def used():
         return int(sum(e.get("total_tokens",0) for e in LEDGER.entries))
 
+    def begin_repair(self, *, final=False):
+        """Early prose/general repair must not consume the separate final
+        repair reserve. Only a final-gate rejection unlocks it for repair."""
+        self.repair_started=True
+        if final:self.final_repair_started=True
+
+    def reserved_for(self, stage):
+        if self.final_repair_started:
+            # After final repair has begun, review may use the reserve.
+            # Each further patch still leaves bounded headroom to recheck it.
+            return min(35_000,self.reserve) if stage in {"claim_repair","quotation_repair"} else 0
+        if stage=="final_quality_review":
+            return self.reserve
+        # Even after an early repair, retain recheck headroom; never
+        # silently remove all reserves before the final gate.
+        return min(35_000,self.reserve) if self.repair_started else self.reserve
+
     def before(self, stage, request):
         is_repair=stage in {"claim_repair","quotation_repair"}
-        reserve=(min(35_000,self.reserve) if is_repair and self.repair_started else
-                 0 if self.repair_started else self.reserve)
+        reserve=self.reserved_for(stage)
         estimate=self.estimate(request)
         used=self.used()
         reason=None
@@ -67,6 +84,7 @@ class RunBudget:
             reason="estimated_token_limit"
         print("Report API budget: "+json.dumps({"stage":stage,"used":used,"request_estimate":estimate,
               "reserved":reserve,"limit":self.limit,"repair_calls":self.repair_calls,
+              "final_repair_started":self.final_repair_started,
               "decision":reason or "allow"}))
         if reason:
             raise BudgetExceeded(reason,stage)

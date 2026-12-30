@@ -2175,6 +2175,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         review_report_evidence,
         review_final_quality,
         repair_report_claims,
+        improve_reader_context,
         source_recovery_policy,
     )
     from report_pipeline.source_registry import SourceRecovery
@@ -2352,6 +2353,10 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         report = normalize_table_rows(report)
         from report_pipeline.editorial_quality import prepare_reader_editorial
         prepare_reader_editorial(report,source_evidence)
+        if source_evidence:
+            report,context_calls=improve_reader_context(report,source_evidence)
+            repair_requests+=context_calls
+            prepare_reader_editorial(report,source_evidence)
         mark("review")
         if recovery:
             recovery.set_phase("review")
@@ -2359,11 +2364,13 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         quality_cache={}
         structure_baseline=deepcopy(report)
         for semantic_attempt in range(3):
+            final_phase=False
             try:
                 review_report_evidence(report, source_evidence, review_cache=review_cache)
                 # Production review always provides an audit. The renderer
                 # itself fails closed if either proof is missing.
                 if report.get("_claim_audit"):
+                    final_phase=True
                     review_final_quality(report,source_evidence,quality_cache=quality_cache)
                 break
             except UnsupportedEvidenceError as exc:
@@ -2377,7 +2384,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                     recovery.set_phase("repair")
                 from report_pipeline.api_usage import LEDGER
                 from report_pipeline.review_budget import ACTIVE as repair_budget
-                if repair_budget.get():repair_budget.get().repair_started=True
+                if repair_budget.get():repair_budget.get().begin_repair(final=final_phase)
                 exc.repair_round=semantic_attempt+1
                 count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 report = repair_report_claims(report, source_evidence, exc)

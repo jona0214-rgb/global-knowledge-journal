@@ -13,15 +13,16 @@ KOREAN_PROSE_POLICY=(
     "technical term may retain the original spelling in parentheses. For first reader-facing mention use Korean name or standard Korean term (exact original spelling), subsequently use Korean consistently. "
     "Prefer accepted Korean technical translations and verified native pronunciation for proper names, not literal machine transliteration. "
     "Do not introduce unverified names. Preserve exact bibliographic titles and original quotations. Never return foreign explanatory sentences or mixed-script fragments. "
-    "Internal aliases p1, p2, source_1, passage_ids and group IDs are wire-only; never include them in visible strings or table cells. "
+    "Internal aliases p1, p2, p1~p12, source_1, passage_ids and group IDs are wire-only; never include them in visible strings or table cells. "
     "The code renders verified numeric citations. Do not create a separate evidence-ID column."
 )
 
-ALIAS_LIST=re.compile(r"^\s*p\d{1,4}(?:\s*[,，;/]\s*p\d{1,4})*\s*$")
+ALIAS_LIST=re.compile(r"^\s*p\d{1,4}(?:\s*[,，;/~∼～–—-]\s*p\d{1,4})*\s*$")
 INTERNAL_MARK=re.compile(r"(?<![A-Za-z0-9_])(?:source_\d+|passage_ids?|additional_ref_[123]|source_fact_cards|section\.0\d(?:-\d)?\.\d+)(?![A-Za-z0-9_])",re.I)
 CONTEXT_ALIAS=re.compile(r"(?:근거\s*(?:ID|아이디)?|passage\s*ID|evidence\s*ID)\s*[:：]?\s*p\d{1,4}(?:\s*[,，]\s*p\d{1,4})*",re.I)
 EVIDENCE_HEADERS={"근거","근거id","근거번호","원문근거","출처","출처id","출처번호","evidence","evidenceid","passageid","passageids","sourcekeys","references"}
-MULTI_ALIAS=re.compile(r"(?<![\w])p\d{1,4}(?:\s*[,，;/]\s*p\d{1,4})+(?![\w])")
+MULTI_ALIAS=re.compile(r"(?<![A-Za-z0-9_])p\d{1,4}(?:\s*(?:[,，;/~∼～–—-]|부터)\s*p\d{1,4})+(?![A-Za-z0-9_])")
+PAREN_ALIAS=re.compile(r"[（(]\s*p(?:[1-9]|[1-9]\d{1,2})\s*[）)]")
 ALIAS_PROSE=re.compile(r"(?<![\w])p\d{1,4}\s*(?:에 따르면|에 제시|에서 확인|을 참조|를 참조)")
 
 def ko_enabled():
@@ -59,7 +60,7 @@ def alias_only(text):
     return isinstance(text,str) and bool(ALIAS_LIST.fullmatch(text))
 
 def visible_internal(text,*,alias_cell=False):
-    return isinstance(text,str) and (bool(INTERNAL_MARK.search(text) or CONTEXT_ALIAS.search(text) or MULTI_ALIAS.search(text) or ALIAS_PROSE.search(text)) or
+    return isinstance(text,str) and (bool(INTERNAL_MARK.search(text) or CONTEXT_ALIAS.search(text) or MULTI_ALIAS.search(text) or ALIAS_PROSE.search(text) or PAREN_ALIAS.search(text) and not re.search(r"단백질|유전자|polypeptide|protein|gene",text,re.I)) or
                                       (alias_cell and alias_only(text)))
 
 def normalized_header(s):
@@ -93,7 +94,7 @@ def slot_text_issues(group,text,context=""):
     result=set()
     evidence_header=any(normalized_header(x) in EVIDENCE_HEADERS for x in context.split("|"))
     for i,value in enumerate(texts):
-        if visible_internal(value,alias_cell=evidence_header or (alias_only(value) and bool(re.search(r"[,，;/]",value)))):
+        if visible_internal(value,alias_cell=evidence_header or (alias_only(value) and bool(re.search(r"[,，;/~∼～–—-]",value)))):
             result.add("visible_internal_evidence_id")
         if reading and isinstance(text,list) and i==1:continue
         if unpaired_foreign_script(value) or english_prose(value) or (isinstance(value,str) and any(english_prose(s) for s in re.split(r"(?<=[.!?。！？])\s+",value))):
@@ -141,6 +142,8 @@ def editorial_issues(report):
                 out[f"reading.{i}"]={"field":f"reading.{i}","code":code,"detail":"한국어 설명 및 내부 ID 제거","classification":"editorial"}
     # Translation in quotation must be Korean; original-language quote remains exempt.
     q=report.get("quotation",{})
+    if q.get("kind")=="paraphrase" and any(visible_internal(q.get(k)) for k in ("quote","korean_translation")):
+        out["quotation"]={"field":"quotation","code":"visible_internal_evidence_id","detail":"독자용 요약에서 내부 근거 ID 제거, 원문의 의미와 출처 유지","classification":"editorial"}
     if q.get("source_language") not in ("ko","kor") and (english_prose(q.get("korean_translation")) or unpaired_foreign_script(q.get("korean_translation"))):
         out["quotation"]={"field":"quotation","code":"report_language_mismatch","detail":"원문은 보존하고 한국어 번역만 수정","classification":"editorial"}
     return list(out.values())
@@ -155,12 +158,34 @@ def require_editorial_quality(report):
         raise problem
 
 
+# Sentence-final, exclusively lower-case passage-range markers are formatted
+# citations, not words of a claim. Do not strip stand-alone labels, ranges in
+# a sentence, formulae, reference titles or original quotes.
+CITATION_RANGE=re.compile(r"\s*[（(]\s*p\d{1,4}\s*[,，;/~∼～–—-]\s*p\d{1,4}(?:\s*[,，;/~∼～–—-]\s*p\d{1,4})*\s*[）)](?=\s*[.!?。！？]|\s*$)")
+
+def remove_wire_range_citations(report):
+    changed=[]
+    for sec in report.get("sections",[]):
+        for i,text in enumerate(sec.get("body",[])):
+            if not isinstance(text,str):continue
+            # A marker with a direct scientific/experimental label is ambiguous.
+            # Leave it for targeted review instead of silently altering meaning.
+            if re.search(r"유전자|단백질|실험군|표본|샘플|protein|gene|samples?|specimen",text,re.I):continue
+            revised=CITATION_RANGE.sub("",text)
+            if revised!=text:
+                sec["body"][i]=revised;changed.append(f"section.{sec['id']}.{i}")
+    if changed:
+        for k in ("_claim_audit","_quality_audit","claim_citations"):report.pop(k,None)
+        print("Removed visible citation-only range aliases: "+json.dumps(changed))
+    return changed
+
 def prepare_reader_editorial(report,evidence):
     """Run deterministic non-factual transformations before independent audit.
     Never call after a successful audit; any changed text invalidates old proofs."""
     from .reading_table import canonicalize_reading_table
     from .korean_terms import normalize_korean_terms
     normalize_korean_terms(report,evidence)
+    remove_wire_range_citations(report)
     # Binding/qualification is independently enforced by validate_source_bindings
     # at the writer/reviewer entry point. Do not manufacture bibliography from
     # an incomplete or mismatched packet; the ordinary source gate will reject it.
