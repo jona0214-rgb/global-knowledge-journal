@@ -73,6 +73,8 @@ jobs:
               NEW_DATES="$(python scripts/record_publication.py --list-new-dates --base origin/main --head origin/report-staging)"
               if [ -n "$NEW_DATES" ]; then
                 FOUND=1
+                echo "REPORT_REVIEW_STAGED_DATES=$NEW_DATES" >> "$GITHUB_ENV"
+                echo "REPORT_REVIEW_STAGED_SHA=$(git rev-parse origin/report-staging)" >> "$GITHUB_ENV"
                 echo "report-staging에서 공개 대기 날짜: $NEW_DATES"
                 break
               fi
@@ -93,6 +95,12 @@ jobs:
           if [ "$ALREADY" = "1" ]; then
             echo "REPORT_PUBLICATION_SKIPPED=1" >> "$GITHUB_ENV"
           fi
+
+      - name: Preserve reader-only staged report snapshot
+        if: steps.staged.outputs.has_staged_report == '1'
+        continue-on-error: true
+        run: |
+          PYTHONPATH=scripts python3 -m report_pipeline.error_review staged "$RUNNER_TEMP/journal-error-review" "$REPORT_REVIEW_STAGED_SHA" $REPORT_REVIEW_STAGED_DATES
 
       - name: Promote staged report to main
         id: promote
@@ -176,4 +184,20 @@ jobs:
           name: journal-operation-publication-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/journal-publication-operation/attempt.json
           if-no-files-found: warn
+          retention-days: 90
+
+      - name: Prepare publication error review
+        if: failure()
+        continue-on-error: true
+        run: |
+          PYTHONPATH=scripts python3 -m report_pipeline.error_review "$RUNNER_TEMP/journal-error-review" "$RUNNER_TEMP/journal-publication-operation/attempt.json"
+
+      - name: Preserve failed publication review
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-error-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/journal-error-review/error-review.html
+          if-no-files-found: ignore
           retention-days: 90

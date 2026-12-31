@@ -113,8 +113,16 @@ def quality(value):
     if not isinstance(value,dict) or value.get("mode")!="observation_v1":return None
     if value.get("result") not in {"PASS","PASS_WITH_WARNINGS"} or value.get("strict_result") not in {"PASS","FAIL"}:return None
     warnings=value.get("warnings",[])
-    return {"result":value["result"],"strict_result":value["strict_result"],
-            "warning_codes":sorted({w["code"] for w in warnings[:100] if isinstance(w,dict) and w.get("code") in QUALITY_CODES}) if isinstance(warnings,list) else []}
+    codes={w["code"] for w in warnings[:100] if isinstance(w,dict) and w.get("code") in QUALITY_CODES} if isinstance(warnings,list) else set()
+    metrics=value.get("metrics",{})
+    diversity=numbers(metrics.get("language_diversity"),{"korean","foreign","unknown"}) if isinstance(metrics,dict) else {}
+    # Backward compatibility: old language warnings are observations only.
+    legacy_diversity="source_language_group_missing" in codes
+    codes.discard("source_language_group_missing")
+    return {"result":"PASS" if value["result"]=="PASS_WITH_WARNINGS" and not codes and legacy_diversity else value["result"],"strict_result":value["strict_result"],
+            "warning_codes":sorted(codes),
+            "language_diversity":diversity or None,
+            "legacy_language_observation":legacy_diversity}
 
 def summarize(record, run_id, attempt=1, run_number=None, *, origin="operation_artifact"):
     if not isinstance(record,dict) or record.get("schema_version")!=1 or ident(record.get("run_id"))!=ident(run_id):
@@ -184,6 +192,11 @@ def observed_record(client,run):
             "failure_stage":STEP_NAMES.get(failed.get("name"),"workflow"),"reason_code":run.get("conclusion"),
             "decision_at_utc":end,"decision_time_basis":"actions_step_completed" if end else "not_observed"}
 
+def artifact_ref(items,name):
+    """Only exact, unexpired run artifact IDs; never accept a model-provided URL."""
+    item=next((x for x in items if x.get("name")==name and not x.get("expired") and ident(x.get("id"))),None)
+    return {"id":ident(item["id"]),"expires_at":stamp(item.get("expires_at"))} if item else None
+
 def fetch_record(client,rid):
     run=client.get(f"/actions/runs/{int(rid)}")
     if not trusted(run,rid):raise ValueError("unrelated or unfinished operation")
@@ -196,7 +209,10 @@ def fetch_record(client,rid):
             raw=decode_artifact(client.download(item["id"]),item.get("digest"))
             if raw.get("kind")!=kind:raise ValueError("operation kind mismatch")
             raw["completed_at_utc"]=run.get("updated_at")
-            return summarize(raw,rid,attempt,run.get("run_number"))
+            result=summarize(raw,rid,attempt,run.get("run_number"))
+            result["details_artifact"]=artifact_ref(artifacts,name)
+            result["error_review_artifact"]=artifact_ref(artifacts,f"journal-error-review-{rid}-{attempt}")
+            return result
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,zipfile.BadZipFile) as exc:
         print("Operation artifact unavailable:",rid,type(exc).__name__)
     return summarize(observed_record(client,run),rid,attempt,run.get("run_number"),origin="actions_metadata")
@@ -225,7 +241,7 @@ def main():
     ids=set()
     if a.run_id:ids.add(a.run_id)
     if a.recent:
-        present={(x["run_id"],x["run_attempt"]) for x in old if x.get("origin") in {"operation_artifact","actions_log"}}
+        present={(x["run_id"],x["run_attempt"]) for x in old if x.get("origin") in {"operation_artifact","actions_log"} and (x.get("origin")=="actions_log" or "details_artifact" in x)}
         for workflow in WORKFLOWS:
             filename=workflow.rsplit("/",1)[-1]
             runs=client.get(f"/actions/workflows/{filename}/runs?branch=main&status=completed&per_page=12").get("workflow_runs",[])

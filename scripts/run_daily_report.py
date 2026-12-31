@@ -2377,10 +2377,13 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             )
             continue
 
+        from report_pipeline.error_review import checkpoint
+        checkpoint(report,"writer_completed")
         source_evidence = report.pop("_retrieved_sources", [])
         # 모델 응답의 날짜를 신뢰하지 않고 실행에서 확정한 발행일을 고정한다.
         report["date"] = today
         report = enforce_selected_topic(report, topic)
+        checkpoint(report,"structure")
         repair_requests = 0
         mark("structure")
         if recovery:
@@ -2398,6 +2401,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             print("리포트 구조 검증 실패: " + validation_feedback + " / 전체 JSON 재생성")
             continue
 
+        checkpoint(report,"structure_checked")
         report = normalize_table_rows(report)
         from report_pipeline.editorial_quality import prepare_reader_editorial
         prepare_reader_editorial(report,source_evidence)
@@ -2405,6 +2409,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             report,context_calls=improve_reader_context(report,source_evidence)
             repair_requests+=context_calls
             prepare_reader_editorial(report,source_evidence)
+        checkpoint(report,"review")
         mark("review")
         if recovery:
             recovery.set_phase("review")
@@ -2441,6 +2446,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 exc.repair_round=general_repairs+final_repairs
                 count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 report = repair_report_claims(report, source_evidence, exc)
+                checkpoint(report,"claim_repair")
                 count_after=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 repair_requests += max(1,count_after-count_before)
                 # Validate the modified draft before a fresh full evidence audit.
@@ -2468,6 +2474,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
             obs.metrics("final_usage",selected=len(source_evidence),used=sum(bool(d.get("review_anchors")) for d in source_evidence),case_ready=has_case(case_docs))
             report["source_quality"]=obs.active().snapshot()
         generation_completed_at = utc_now_iso()
+        checkpoint(report,"render")
         mark("render")
         if recovery:
             recovery.set_phase("render")

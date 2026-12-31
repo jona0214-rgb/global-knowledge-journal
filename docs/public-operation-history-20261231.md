@@ -6,3 +6,10 @@ Before this change, logs.js fetched public/generation-history.json only. That fi
 - The audit workflow now also collects verified run/attempt metadata after a main generation or publication workflow completes and during ordinary daily audit. The operation archive must be bounded, have the exact name and SHA-256 and match verified main run identity. If no artifact exists, only verified Actions metadata is shown, with unknown dates and token usage. Run ID + attempt deduplication preserves failed attempts even after a successful retry.
 - Data is pushed only to the independent journal-operation-history branch; this prevents a metadata push from racing a successful report push to main or report-staging. The page reads that public data file with cache disabled, and falls back to its initial same-origin verified seed if the branch is unavailable. No generation, model invocation, report modification or schedule change is made by this metadata job.
 - The latest 60 entries are displayed in actual execution order. Source warnings and run status are separate. Direct links lead to the underlying run. Stage API accounting comes from recorded response metadata; publication workflows do not use the generation API.
+
+## 실패한 리포트 검토본 및 상세 기록
+- 실행당 `journal-operation-{generation|publication}-{run_id}-{attempt}`의 `attempt.json`에는 실제 단계, 오류 코드, 오류 필드, 검증 항목, 중단 시각, 소스 관찰 지표 및 단계별 사용량을 90일 보존한다. Logs에는 검증된 artifact ID로 연결한다.
+- 본문 응답이 구조화된 시점부터 구조, 원문 연결, 수정, 검토 및 렌더 직전의 최신 독자용 본문 스냅샷을 runner 임시 디렉터리에 기록한다. 실제 실패 시 `journal-error-review-{run_id}-{attempt}`에 **오류 리포트 · 비발행 검토 전용** HTML만 90일 저장한다. 게시 단계 실패도 대기 단계에서 선택한 정확한 staging revision의 대상 문서를 별도 검토본으로 보존한다.
+- 원문 문서 전체, API 원본 메시지, 내부 근거 경로와 키, 비밀값, 인증 URL은 보존하지 않는다. HTML은 텍스트 이스케이프, 외부 요청 제한 CSP를 적용하며 초안 미생성/보존 실패인 경우 그 사실만 표시한다. 검토용 artifact는 공개 저장소의 로그인 가능한 독자가 내려받을 수 있으므로 검증되지 않은 사본임을 명시한다. 정식 발행 목록/지식 DB/요약 통계에 넣지 않는다. 기존 발행 차단은 그대로 유지한다.
+- 외국어 원문 확보는 출처 다양성의 관찰 지표(한국어/비한국어/미분류 수량)로만 기록한다. 외국어 미확보 자체는 경고·실패 원인·품질 미충족 통계에서 제외한다. 외국어 원문을 실제 사용했을 때 번역 정확도 검증은 유지한다.
+- 12/31 #324의 실제 `attempt.json`은 보존되어 있으나 초안 HTML/JSON은 기존 워크플로우에서 업로드하지 않았으므로 복구가 불가능하다. 재생성으로 기존 초안을 꾸며내지 않는다.

@@ -154,8 +154,22 @@ const QUALITY_LABEL = {
 function renderQuality(quality) {
   const codes = Array.isArray(quality.warning_codes) ? quality.warning_codes :
     Array.isArray(quality.warnings) ? [...new Set(quality.warnings.map(w=>w?.code).filter(Boolean))] : [];
-  const labels = codes.map(c=>QUALITY_LABEL[c] || c);
-  return `<p class="timeline-description"><strong>출처 품질:</strong> ${escapeHtml(quality.result)} · 기존 기준 ${escapeHtml(quality.strict_result)}${labels.length ? " · " + escapeHtml(labels.join(", ")) : ""}</p>`;
+  const qualityCodes = codes.filter(c=>c !== "source_language_group_missing");
+  const labels = qualityCodes.map(c=>QUALITY_LABEL[c] || c);
+  const diversity = quality.language_diversity || quality.metrics?.language_diversity;
+  const legacy = quality.legacy_language_observation || codes.includes("source_language_group_missing");
+  const result = legacy && !labels.length && quality.result === "PASS_WITH_WARNINGS" ? "PASS" : quality.result;
+  const diversityText = diversity && Number.isInteger(diversity.korean) && Number.isInteger(diversity.foreign)
+    ? `한국어 ${diversity.korean}개 · 외국어 ${diversity.foreign}개 · 미분류 ${diversity.unknown ?? 0}개`
+    : legacy ? "한 언어권 미확보(기존 관찰 기록)" : "미집계";
+  return `<p class="timeline-description"><strong>출처 품질:</strong> ${escapeHtml(result)} · 기존 기준 ${escapeHtml(quality.strict_result)}${labels.length ? " · " + escapeHtml(labels.join(", ")) : ""}</p><p class="timeline-description"><strong>언어 다양성(참고 지표):</strong> ${escapeHtml(diversityText)} · 실패 판정 제외</p>`;
+}
+function artifactLink(entry, artifact, label) {
+  if (!artifact || !/^\d{1,20}$/.test(String(entry.run_id)) || !/^\d{1,20}$/.test(String(artifact.id))) return "";
+  const expiry = artifact.expires_at ? Date.parse(artifact.expires_at) : NaN;
+  if (Number.isFinite(expiry) && expiry <= Date.now()) return `<span>${escapeHtml(label)} (보존 기간 만료)</span>`;
+  return `<a href="https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/${entry.run_id}/artifacts/${artifact.id}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+
 }
 function renderOperation(entry) {
   const failed = ["failed", "cancelled", "timed_out"].includes(entry.status);
@@ -185,6 +199,7 @@ function renderOperation(entry) {
     ${failed || entry.reason_code ? `<p class="timeline-failure-reason"><strong>원인:</strong> ${escapeHtml(entry.reason || "미확인")}
       ${entry.reason_code ? `<code>${escapeHtml(entry.reason_code)}</code>` : ""}
       ${entry.failure_field ? ` · 검증 위치: <code>${escapeHtml(entry.failure_field)}</code>` : ""}</p>` : ""}
+    ${failed ? `<div class="timeline-links">${artifactLink(entry, entry.details_artifact, "실패 상세 기록(JSON)")}${artifactLink(entry, entry.error_review_artifact, "오류 리포트 검토본(HTML ZIP)") || '<span>오류 리포트: 보존본 없음 또는 미확인</span>'}</div>` : ""}
     ${quality ? renderQuality(quality) : ""}
     ${entry.kind === "publication" && !entry.api_usage ? '<p class="timeline-description">API 사용량: 생성 작업에서 별도 집계</p>' : entry.api_usage ? renderApiUsage(entry.api_usage) : '<p class="timeline-description">API 사용량: 미확인(집계 기록 없음)</p>'}
     ${entry.origin === "actions_log" ? '<p class="timeline-description">기존 Actions 실행 로그에서 확인한 기록입니다. 정확한 중단 결정 시각은 별도 저장되지 않았습니다.</p>' : ""}
@@ -226,10 +241,17 @@ async function initLogs() {
   const [published, operations] = await Promise.allSettled([jsonFrom("public/generation-history.json"), jsonFrom(live)]);
   let attempts = operations.status === "fulfilled" && Array.isArray(operations.value) ? operations.value : null;
   let liveUnavailable = attempts === null || published.status !== "fulfilled";
-  if (attempts === null) {
-    try { attempts = await jsonFrom("public/operation-history.json"); }
-    catch { attempts = []; }
-  }
+  try {
+    const seed = await jsonFrom("public/operation-history.json");
+    if (attempts === null) attempts = seed;
+    else if (Array.isArray(seed)) {
+      const known = new Map(seed.filter(x=>x?.run_id).map(x=>[`${x.run_id}:${x.run_attempt || 1}`,x]));
+      attempts = attempts.map(x => {
+        const prior = known.get(`${x?.run_id}:${x?.run_attempt || 1}`);
+        return prior ? {...prior, ...x, source_quality: x.source_quality ? {...prior.source_quality,...x.source_quality} : prior.source_quality} : x;
+      });
+    }
+  } catch { if (attempts === null) attempts = []; }
   renderGenerationHistory(published.status === "fulfilled" ? published.value : [], attempts, liveUnavailable);
 }
 initLogs();
