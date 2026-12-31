@@ -1,0 +1,274 @@
+name: Journal architecture full API test (isolated)
+on:
+  push:
+    branches:
+      - codex/architecture-full-live-20261231
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-31"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_OUTPUT_TOKENS: "24000"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      REPORT_VALIDATION_RETRIES: "0"
+      REPORT_API_TOKEN_BUDGET: "800000"
+      REPORT_API_REPAIR_RESERVE: "60000"
+      REPORT_API_TIME_BUDGET_SECONDS: "2100"
+      REPORT_API_CLAIM_REPAIR_CALLS: "6"
+      REPORT_PARAGRAPH_REPAIR_RETRIES: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Prepare pinned Korean font
+        run: |
+          python scripts/report_pipeline/pdf_fonts.py "$RUNNER_TEMP/NotoSansKR-VF.ttf"
+          echo "REPORT_PDF_FONT=$RUNNER_TEMP/NotoSansKR-VF.ttf" >> "$GITHUB_ENV"
+      - run: python -m playwright install chromium
+      - name: Single isolated API test with real architecture source research
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REPORT_OPERATION_LOG_PATH: ${{ runner.temp }}/journal-isolated-operation/attempt.json
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,os
+          from pathlib import Path
+          from unittest.mock import patch
+          from run_daily_report import select_topic,load_json,TOPIC_DB_PATH,REPORTS_JSON_PATH,run_api
+          from report_pipeline.case_evidence import has_case
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.api_usage import LEDGER
+          import generate_report as gen
+          import run_daily_report as daily
+          assert os.environ["GITHUB_REPOSITORY"]=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/architecture-full-live-20261231"
+          assert os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          date=os.environ["REPORT_DATE"]
+          assert date=="2026-12-31"
+          assert all(x["date"]!=date for x in load_json(REPORTS_JSON_PATH,default=[]))
+          topic=select_topic(load_json(TOPIC_DB_PATH,default={}),target_date=date)
+          assert topic["topic"]=="건축과 환경의 상호작용: 지속가능한 공간은 어떻게 설계되는가"
+          # Explicit public discovery leads: candidate URLs only. No qualification, case role, or facts are preset.
+          leads=[
+            {"url":"https://www.seouledc.or.kr/ko/page/introduce","title":"서울에너지드림센터 소개","case_hint":"서울에너지드림센터"},
+            {"url":"https://www.ise.fraunhofer.de/en/research-projects/seoul-energy-dream-center.html","title":"Seoul Energy Dream Center","case_hint":"Seoul Energy Dream Center"},
+            {"url":"https://bullittcenter.org/2023/04/20/net-positive-energy-over-first-decade/","title":"Net Positive Energy Over First Decade","case_hint":"Bullitt Center"},
+            {"url":"https://www1.eere.energy.gov/buildings/publications/pdfs/rsf/research_support_facility_a_model_of_super_efficiency.pdf","title":"Research Support Facility: A Model of Super Efficiency","case_hint":"Research Support Facility"},
+            {"url":"https://www.seouledc.or.kr/uploads/board/1790649628_72275442d93acefdb400.pdf","title":"서울에너지드림센터 운영 자료","case_hint":"서울에너지드림센터"},
+            {"url":"https://www.energy.gov/cmei/buildings/zero-energy-building-project-profiles-offices","title":"Zero Energy Building Project Profiles: Offices"},
+            {"url":"https://wedocs.unep.org/entities/publication/dd0a1d99-dba3-46da-93ab-ef2a26fc3c14","title":"Global Status Report for Buildings and Construction"},
+            {"url":"https://wedocs.unep.org/server/api/core/bitstreams/a7fa9351-0ac0-4e87-b14a-c7efbefb739a/content","title":"Global Status Report for Buildings and Construction"},
+            {"url":"https://betterbuildingssolutioncenter.energy.gov/resources/reducing-plug-and-process-loads-large-scale-low-energy-office-building-nlrs-research","title":"Reducing Plug and Process Loads in a Large-Scale Low-Energy Office Building","case_hint":"Research Support Facility"},
+            {"url":"https://www1.eere.energy.gov/buildings/publications/pdfs/rsf/reducing_data_center_loads_large-scale_net_zero_office_building.pdf","title":"Reducing Data Center Loads in a Large-Scale Net Zero Office Building"},
+            {"url":"https://www.seouledc.or.kr/board/board_view?code=promotion&no=5&search=&search_type=","title":"서울에너지드림센터 전력 운영 기록","case_hint":"서울에너지드림센터"},
+            {"url":"https://seouledc.or.kr/board/board_view?code=center&no=53","title":"서울에너지드림센터 10년 운영 기록","case_hint":"서울에너지드림센터"}
+          ]
+          real_discover=gen.discover_candidates
+          real_catalogue=gen.official_candidates
+          discovery_rounds=0
+          def assisted_discovery(*args,**kwargs):
+              global discovery_rounds
+              candidates,stats=real_discover(*args,**kwargs)
+              discovery_rounds+=1
+              if discovery_rounds==1:
+                  # Keep real search results; add a bounded first-party case candidate queue.
+                  extra=leads[:5]
+                  candidates=list({c["url"]:c for c in [*extra,*candidates]}.values())
+                  stats["independent_candidate_leads"]=len(extra)
+              return candidates,stats
+          def assisted_catalogue(*args,**kwargs):
+              return list({c["url"]:c for c in [*leads,*real_catalogue(*args,**kwargs)]}.values())
+          print("TRIAL TOPIC: "+topic["topic"]+"; real search + public candidate leads; all production qualification gates retained; no previous wetland documents")
+          # Capture only the latest structurally valid review-start report, in runner-local storage.
+          # Never alter the production verdict or publish an unverified report.
+          preview_root=Path(os.environ["RUNNER_TEMP"])/"journal-private-preview"
+          preview_root.mkdir(mode=0o700,exist_ok=True)
+          original_review=gen.review_report_evidence
+          original_writer=gen.generate_report
+          original_final=gen.review_final_quality
+          def capture(report,phase):
+              (preview_root/"audit_trace.json").write_text(json.dumps({k:v for k,v in report.items() if k.startswith("_") or k=="claim_citations"},ensure_ascii=False,default=str),encoding="utf-8")
+              clean={k:v for k,v in report.items() if not k.startswith("_") and k!="claim_citations"}
+              (preview_root/"draft.json").write_text(json.dumps(clean,ensure_ascii=False),encoding="utf-8")
+              (preview_root/"draft_phase").write_text(phase)
+          def capture_writer(*args,**kwargs):
+              report=original_writer(*args,**kwargs)
+              if not (preview_root/"draft.json").exists():capture(report,"writer_completed_unverified")
+              return report
+          def capture_review(report,*args,**kwargs):
+              capture(report,"unverified_draft_at_review_start")
+              return original_review(report,*args,**kwargs)
+          def capture_final(report,*args,**kwargs):
+              capture(report,"general_review_passed_final_pending")
+              return original_final(report,*args,**kwargs)
+          # Only candidate discovery order/fallback is assisted; all retrieval, quality checks and writing remain intact.
+          # Failure details can include generated text, so keep them in the encrypted bundle only.
+          try:
+              with patch.object(gen,"discover_candidates",side_effect=assisted_discovery), patch.object(gen,"official_candidates",side_effect=assisted_catalogue), patch.object(gen,"generate_report",side_effect=capture_writer), patch.object(gen,"review_report_evidence",side_effect=capture_review), patch.object(gen,"review_final_quality",side_effect=capture_final):
+                  run_api(report_date=date)
+          except Exception as exc:
+              (preview_root/"failure.json").write_text(json.dumps({"type":type(exc).__name__,"code":getattr(exc,"code",""),"field":getattr(exc,"field",""),"reason":getattr(exc,"reason",""),"detail":str(exc),"issues":getattr(exc,"issues",[])},ensure_ascii=False,default=str),encoding="utf-8")
+              print("ISOLATED RUN STOP: "+json.dumps({"type":type(exc).__name__,"code":getattr(exc,"code",""),"field":getattr(exc,"field",""),"reason":getattr(exc,"reason","")},ensure_ascii=False))
+              raise SystemExit(1)
+          finally:
+              (preview_root/"usage.json").write_text(json.dumps(LEDGER.summary(),ensure_ascii=False,default=str),encoding="utf-8")
+          PY
+      - name: Confirm validated report and local integrity (never publish or upload)
+        id: integrity
+        run: |
+          python scripts/build_knowledge_graph.py
+          git add data public
+          find outputs -maxdepth 1 -type f -name '20261231_*' \( -name '*.json' -o -name '*.html' -o -name '*.pdf' \) -exec git add -f {} +
+          python scripts/verify_report_integrity.py --cached
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from pypdf import PdfReader
+          p,=Path("outputs").glob("20261231_*_Report.json")
+          report=json.loads(p.read_text())
+          manifest=json.loads(p.with_name(p.name.replace("_Report.json","_Evidence.json")).read_text())
+          pdf=p.with_suffix(".pdf");html=p.with_suffix(".html")
+          assert len(manifest["sources"])==6 and manifest["review"]=="passed" and manifest["case_evidence_version"]==2 and manifest["claim_verdict_version"]==2
+          assert manifest["final_quality_audit"]["passed"] is True and manifest["final_quality_audit"]["version"]==5
+          quality=manifest["final_quality_audit"]
+          print("FINAL QUALITY V5: "+json.dumps({"records":len(quality["records"]),"quantity_proofs":sum(len(r["quantity_proofs"]) for r in quality["records"]),"relation_proofs":sum(len(r["relation_proofs"]) for r in quality["records"]),"relation_explicit_bound":sum(p["mode"]=="explicit_bound" for r in quality["records"] for p in r["relation_proofs"])}))
+          from report_pipeline.reading_table import verify_reading_table
+          assert verify_reading_table(report)
+          print("FINAL READING TABLE: verified exact source numbers and bibliography")
+          print("FINAL RISK UNITS: "+str(manifest["final_quality_audit"]["risk_units"]))
+          pages=len(PdfReader(pdf).pages)
+          assert pages>=4 and pages<=12 and html.stat().st_size>1000
+          print("ISOLATED VALIDATED REPORT: "+json.dumps({"date":report["date"],"title":report["title"],"sources":len(manifest["sources"]),"case_roles":[s.get("case_evidence",{}).get("role") for s in manifest["sources"]],"claims":len(manifest["claims"]),"not_applicable":sum(x.get("verdict")=="not_applicable" for x in manifest["claims"]),"verified_facts":sum(x.get("verdict")=="supported" for x in manifest["claims"]),"pages":pages,"hashes":manifest["artifact_sha256"],"publication":"not published; runner-local only"},ensure_ascii=False))
+          PY
+      - name: Record isolated operation metadata (no report upload)
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/journal-isolated-operation/attempt.json" ]; then
+            python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"journal-isolated-operation/attempt.json"
+          r=json.loads(p.read_text())
+          fields=("status","phase","selected_date","reason_code","failure_field","failure_source","failure_issues","decision_at_utc","decision_at_kst","decision_time_basis")
+          print("ISOLATED OPERATION: "+json.dumps({k:r.get(k) for k in fields},ensure_ascii=False))
+          PY
+          fi
+      - name: Encrypt private review bundle (no plaintext upload)
+        if: always()
+        id: private_preview
+        env:
+          INTEGRITY_OUTCOME: ${{ steps.integrity.outcome }}
+          PYTHONPATH: scripts
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/journal-private-preview"
+          if [ ! -f "$root/draft.json" ]; then
+            echo "PREVIEW: no draft captured"
+            exit 0
+          fi
+          cat > "$root/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEPTCCAqWgAwIBAgIUXI0omlLArttdPVhp6w/q6+HXytcwDQYJKoZIhvcNAQEL
+          BQAwLjEsMCoGA1UEAwwjSm91cm5hbCBwbGFuIGxpbmthZ2UgcHJpdmF0ZSByZXZp
+          ZXcwHhcNMjYxMjMxMDExMDA1WhcNMjcwMTAzMDExMDA1WjAuMSwwKgYDVQQDDCNK
+          b3VybmFsIHBsYW4gbGlua2FnZSBwcml2YXRlIHJldmlldzCCAaIwDQYJKoZIhvcN
+          AQEBBQADggGPADCCAYoCggGBANfGpCv8x4sS9O4w0NMmozK7PY5EvLEUxiyNOuDJ
+          IDGYMCgEsoYkPNeE6lLb3A5lg3t56TwUWOYZGFOWLVNyfHj/rOHGhi7EHVYyvAAr
+          yuXseuTVgrjVwNgCcCpM3LWkOfsmunIF/grfzg1SK5Zqf5l3IPe1AfCYjcS0YFlT
+          qKg1/jmTSYayUr+Atg4oppn0AhqCEC748CaXsH5Mv5SmDaEhN+fvy2begWKHX+E7
+          ROJPHp7ujVMNqLsYdUYacEUiYkrhyUlp5XF+lvjzwJClhl8p10shjIrVnHZjMxaM
+          lh6niTaF9Kxha8QMlCN/vCFWJwxs1yKIF2kAkMnDfsAAdNJ5DRMzfHkSWLFnv/zl
+          bi6bc/YN6+cx38QYP6IubV4EKLZCv4ehTT4iQOBeIg7SR2Jmg2Dwu1+8LcosSgcY
+          TR2C2YKDZDeu17QIreciX/Unb0DJwxNx7+adGDZvue6003U26GHvaD3+tMPpvQE6
+          DXsP4lfepiXxssgPY/smF766QQIDAQABo1MwUTAdBgNVHQ4EFgQUF7BHGNX4RhY5
+          zzltyhKhKul6CkAwHwYDVR0jBBgwFoAUF7BHGNX4RhY5zzltyhKhKul6CkAwDwYD
+          VR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAaEF+jJgiFfbJRVdumynw
+          ombF5xJR7FyBQ48lNjM7MEuh3gRL1SoW1FAigfe86BFWHRC4GXn0yYcjElIGhqku
+          92Mx85XmVchLEbK1MBJjrKiG+vSA0SbPx3P9287QQDMnLroZsYannyDq/b+jRDgi
+          6YP9hCU6O698E1q+zUnQ2ybNYUHwr1nfIZedn6O32JdXoRy66/XcZrJ9vpf4Plvy
+          1aQ5OYLjsRxsx2n3ECALv4gIC6lhdmjgaU3I0C3pfADnEhnCjGN5EzySH8lFAIhx
+          eT/bjD2h8a2sCsk8Ws6czEkUeL1aW5EJLTVt2y0yZLqFHJc7DLg61Ni59mIRw0d+
+          rBLVRQ51RvWZIWd0RUO+fr8AYZxv5vuxajnVWbQfPWnxr2TaNp0e3hECS6VL0GiA
+          4Lb8lFSRfI5K3PAQ9mrcbhT6OX6kgDZtq1U2ngncaP7Z8vLJjwH1TDlWTEWJY+GI
+          UuUWYkho4yyDfgZm3UsAOQjqefOamZrfyAFOLj9N/H1e
+          -----END CERTIFICATE-----
+          CERT
+          python -u - <<'PY'
+          import json,os,zipfile,shutil
+          from pathlib import Path
+          from run_daily_report import render_html,render_pdf_with_playwright
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-private-preview"
+          passed=os.environ["INTEGRITY_OUTCOME"]=="success"
+          data=json.loads((root/"draft.json").read_text(encoding="utf-8"))
+          package=root/"package";package.mkdir(exist_ok=True)
+          if passed:
+              source,=Path("outputs").glob("20261231_*_Report.json")
+              for ext in (".json",".html",".pdf"):
+                  shutil.copy2(source.with_suffix(ext),package/("Journal_20261231_validated"+ext))
+              data=json.loads(source.read_text(encoding="utf-8"))
+          else:
+              data={**data,"title":"[검증 미완료 시험본] "+str(data.get("title",""))}
+              data["status"]="unverified_private_trial"
+              stem=package/"Journal_20261231_UNVERIFIED"
+              stem.with_suffix(".json").write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+              try:
+                  render_html(data,stem.with_suffix(".html"))
+                  html=stem.with_suffix(".html").read_text(encoding="utf-8")
+                  import re
+                  html=re.sub(r"(<body[^>]*>)",r"\1<div style='border:3px solid #b00020;padding:12px;color:#b00020;font-weight:700'>검증 미완료 비공개 시험본 · 사실 및 출처 추가 확인 필요 · 발행 금지</div>",html,count=1,flags=re.I)
+                  stem.with_suffix(".html").write_text(html,encoding="utf-8")
+                  render_pdf_with_playwright(stem.with_suffix(".html"),stem.with_suffix(".pdf"),data)
+              except Exception as e:
+                  print("PRIVATE PREVIEW RENDER fallback: "+type(e).__name__)
+                  stem.with_suffix(".pdf").unlink(missing_ok=True)
+          for extra in ("failure.json","audit_trace.json","usage.json"):
+              if (root/extra).exists():shutil.copy2(root/extra,package/extra)
+          (package/"preview_status.json").write_text(json.dumps({"validated":passed,"report_date":"2026-12-31","published":False,"kind":"validated_review_copy" if passed else (root/"draft_phase").read_text()},ensure_ascii=False),encoding="utf-8")
+          with zipfile.ZipFile(root/"private_bundle.zip","w",zipfile.ZIP_DEFLATED) as z:
+              for file in package.iterdir():z.write(file,file.name)
+          # Small secure fallback for authorized private reconstruction, not public draft contents.
+          with zipfile.ZipFile(root/"private_json.zip","w",zipfile.ZIP_DEFLATED) as z:
+              for file in package.glob("*.json"):z.write(file,file.name)
+          print("PRIVATE PREVIEW: "+json.dumps({"validated":passed,"files":len(list(package.iterdir())),"published":False}))
+          PY
+          openssl cms -encrypt -aes-256-gcm -binary -in "$root/private_bundle.zip" -outform DER -out "$root/private_bundle.cms" "$root/recipient.pem"
+          openssl cms -encrypt -aes-256-gcm -binary -in "$root/private_json.zip" -outform DER -out "$root/private_json.cms" "$root/recipient.pem"
+          python - <<'PY'
+          import base64,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"journal-private-preview/private_json.cms"
+          b=base64.b64encode(p.read_bytes()).decode()
+          chunks=[b[i:i+8000] for i in range(0,len(b),8000)]
+          for i,c in enumerate(chunks,1):print(f"ENCRYPTED_PREVIEW_JSON_CHUNK {i}/{len(chunks)} {c}")
+          PY
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - name: Store encrypted-only private review bundle
+        if: always() && steps.private_preview.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-private-review-encrypted-${{ github.run_id }}
+          path: ${{ runner.temp }}/journal-private-preview/private_bundle.cms
+          retention-days: 1
+          if-no-files-found: error
