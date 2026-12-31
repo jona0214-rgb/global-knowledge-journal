@@ -1783,7 +1783,11 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
     # required section shapes, leaks, duplicates and final proof stay gated.
     concise_slots=semantic_repair_short_slots(semantic_repair_baseline,report) if semantic_repair_baseline is not None else set()
     concise_accepted=[]
-    min_total_body_characters = 4000
+    from report_pipeline.source_observation import case_omitted
+    omit=case_omitted(report)
+    # Waive only the minimum four case paragraphs; maintain all other floors.
+    min_total_body_characters = 4000 - (4*80 if omit else 0)
+    minimum_total_paragraphs = 27 - (4 if omit else 0)
     required_ids = ["01", "02", "03", "03-1", "03-2", "03-3", "03-4", "03-5", "04", "05", "06"]
 
     sections = report.get("sections", [])
@@ -1849,6 +1853,7 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
                 yield from iter_text_nodes(child, f"{path}[{index}]")
 
     for section_id, minimum in min_paragraphs.items():
+        if section_id=="04" and omit:continue
         raw_body = section_map[section_id].get("body", [])
         is_deep_dive = section_id in DEEP_DIVE_SUBSECTIONS
         if is_deep_dive and (
@@ -1915,8 +1920,8 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
             + " / ".join(leaked_instruction_text)
         )
 
-    if total_paragraphs < 27:
-        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 27문단 필요")
+    if total_paragraphs < minimum_total_paragraphs:
+        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 {minimum_total_paragraphs}문단 필요")
 
     # Only length-only exceptions; repeated text, leaks and short paragraphs
     # below 120 characters never consume the three allowed slots.

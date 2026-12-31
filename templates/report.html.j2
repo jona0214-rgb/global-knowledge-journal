@@ -913,10 +913,10 @@ th {
   {% if is_subsection %}
     <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% else %}
-    <div class="section-label">{% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}04 / CONTEXT &amp; APPLICATION{% else %}{{ section_label }}{% endif %}</div>
+    <div class="section-label">{% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}{% if not section.get("source_keys") %}04 / CASE NOT VERIFIED{% else %}04 / CONTEXT &amp; APPLICATION{% endif %}{% else %}{{ section_label }}{% endif %}</div>
     <h2 class="section-title">{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% endif %}
-  {% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}<p class="section-note">직접 사례 근거 미확보: 이 절은 확인된 원문에 근거한 개념·적용 범위의 설명입니다.</p>{% endif %}
+  {% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}<p class="section-note">{% if not section.get("source_keys") %}직접 사례 근거 미확보: 실제 사례 분석을 생략합니다.{% else %}직접 사례 근거 미확보: 이 절은 확인된 원문에 근거한 개념·적용 범위의 설명입니다.{% endif %}</p>{% endif %}
   {% if section_body %}
   <p>{{ section_body[0] }}{{ claim_refs("section." ~ section_id ~ ".0") }}</p>
   {% endif %}

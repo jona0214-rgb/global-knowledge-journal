@@ -384,7 +384,9 @@ def reconcile_audited_source_scope(report,evidence):
     groups=report.get("claim_citations",{})
     candidate=copy.deepcopy(report)
     changes=[]
+    from .source_observation import case_omitted
     for section in candidate.get("sections",[]):
+        if case_omitted(candidate,section):continue
         field=section["id"]
         nums={n for g,v in groups.items() if g.startswith("section."+field+".") or g=="heading."+field for n in v}
         allowed=[k for k in section["source_keys"] if int(k.split("_")[1]) in nums]

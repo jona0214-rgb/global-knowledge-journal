@@ -41,6 +41,7 @@ def verify_index_anchor(anchor: dict, source_key: str) -> None:
 
 
 def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
+    from .source_observation import case_omitted
     covered = set()
     expected = {(section["id"], key) for section in report["sections"]
                 for key in section.get("source_keys", [])}
@@ -51,7 +52,7 @@ def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
         for anchor in source["review_anchors"]:
             verify_index_anchor(anchor, key)
             covered.add((anchor["field"], key))
-    if (covered != expected or any(not section.get("source_keys") for section in report["sections"])
+    if (covered != expected or any(not section.get("source_keys") and not case_omitted(report,section) for section in report["sections"])
             or not any(field == "quotation" for field, _ in covered)):
         raise EvidenceError("indexed section evidence coverage mismatch")
 
@@ -77,7 +78,7 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
         if manifest["artifact_sha256"] != {path.name: file_sha256(path) for path in paths}:
             raise EvidenceError("report JSON/HTML/PDF hash mismatch")
         sources = manifest["sources"]
-        from .source_observation import is_observed_report, validate_summary, NOTICE, CASE_NOTICE
+        from .source_observation import is_observed_report, validate_summary, NOTICE, CASE_NOTICE,CASE_OMITTED_NOTICE,case_omitted
         observation=manifest.get("source_quality")
         observed=is_observed_report(report)
         if observed != (observation is not None) or ("source_quality" in report and not observed):
@@ -166,7 +167,7 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
         if observed:
             if observation["result"]=="PASS_WITH_WARNINGS" and NOTICE not in html:
                 raise EvidenceError("missing public source quality warning")
-            if not has_case(case_sources) and CASE_NOTICE not in html:
+            if not has_case(case_sources) and (CASE_OMITTED_NOTICE if case_omitted(report) else CASE_NOTICE) not in html:
                 raise EvidenceError("missing public case limitation")
         for numbers in report["claim_citations"].values():
             for number in numbers:

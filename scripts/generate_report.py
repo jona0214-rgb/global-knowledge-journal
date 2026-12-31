@@ -1474,7 +1474,7 @@ def review_report_evidence(report: dict, evidence: list[dict], *, review_cache=N
         "the matching code and detail (unsupported claim and how to remove or qualify it). Anchors are keyed by exact section and allowed source, each with its own passage aliases; do not change source assignments. Return passed=true only "
         "if every claim is supported and issues is empty. Never approve only because a URL or passage ID exists."
     )
-    if obs.enabled():instructions += " OBSERVATION POLICY overrides only case and total-source coverage requirements: accept supported contextual application in 04 when the direct case is unavailable; do not require every selected source to be used. Every claim, cited pair, translation, number and attribution still requires actual matching evidence."
+    if obs.enabled():instructions += " OBSERVATION POLICY: an exact code-owned omitted 04 limitation is nonfactual and has no claimed source. Do not ask for an actual case in this section; all other claims still need matching original evidence. This overrides only case and total-source coverage requirements: accept supported contextual application in 04 when the direct case is unavailable; do not require every selected source to be used. Every claim, cited pair, translation, number and attribution still requires actual matching evidence."
     _request_review(client, model=os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip(),
                     operation="출처 근거 독립 검토", instructions=instructions,
                     payload={"draft": report, "review_groups": list(dict.fromkeys(u["group"] for u in collect_units(report))), "code_nonclaims":[u["id"] for u in collect_units(report) if u.get("editorial_label") or u.get("source_usage_reference")], "research": choices.packet}, schema_name="source_evidence_review",
@@ -2313,6 +2313,12 @@ def generate_report_with_api(
     source_view = planned_writer_packet(plan_index, plan, topic_text)
     writer_choices=PassageChoices(plan_index,source_view)
     embed_writer_schema(schema,writer_choices)
+    if obs.enabled() and not has_case(evidence):
+        # Fixed field, not AI-generated unsupported case prose.
+        case_schema=schema["properties"]["sections"]["properties"]["04"]["properties"]
+        case_schema["title"]={"type":"string","enum":[obs.CASE_OMISSION_SECTION["title"]]}
+        case_schema["source_keys"]={"type":"array","items":{"type":"string","enum":list(keys)},"minItems":0,"maxItems":0}
+        case_schema["body"]={"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":False,"required":["text","passage_ids"],"properties":{"text":{"type":"string","enum":obs.CASE_OMISSION_SECTION["body"]},"passage_ids":{"type":"array","items":writer_choices.options(),"maxItems":0}}}}
     system_prompt += (
         "\n"+KOREAN_PROSE_POLICY+" "+READER_POLICY+" "+CASE_CONTEXT_POLICY+" "
         "Each section body item is an object with text and passage_ids. Each table row contains cells and passage_ids. "
@@ -2333,6 +2339,8 @@ def generate_report_with_api(
     )
     if obs.enabled():
         system_prompt += ("\nOBSERVATION POLICY (overrides source quota and case/usage requirements ONLY): Use only provided verified originals, never invent a source, title, event, metric or conclusion. Do not force a source into the body solely for coverage. Unused sources may remain listed as supplementary reading. If no qualified direct case is available, Section 04 MUST be supported conceptual/application context, not a claimed real case. No invented scenarios or observations. Keep all non-source layout and factual accuracy requirements. Use only genuinely supported statements; omit unverified numbers and causal claims. Select at most the available distinct sources for reading_plan.")
+    if obs.enabled() and not has_case(evidence):
+        system_prompt += "\nSection 04 is code-owned and omitted because no direct case is verified: return exactly the fixed heading and limitation from its schema, with empty citations and passage IDs. Do not claim any hypothetical/exam scenario as an actual event in ANY section, table or note. Do not make unsupported law, policy, result or debate claims. Remaining text must be independently backed by the given originals."
     user_prompt += "\n\n# Evidence-first outline (proposed focus, not itself factual evidence)\n" + json.dumps(
         {"plan": alias_plan(plan,writer_choices), "unplanned_fields": [field for field in PLAN_FIELDS if field not in plan["fields"]]}, ensure_ascii=False)
     user_prompt += "\n\n# Source-only approved measurements (independent final semantic approval still required)\n" + json.dumps(measurement_wire_rows(approved_rows(writer_choices)),ensure_ascii=False)
@@ -2401,6 +2409,7 @@ def generate_report_with_api(
     # Canonical prose is preserved even when an optional route is malformed.
     # All route fields are removed before rendering/public JSON.
     raw_routes=extract_embedded_routes(report)
+    if obs.enabled() and not has_case(evidence):obs.omit_case(report)
     report.pop("draft_evidence_routes",None)
     from report_pipeline.reading_table import apply_reading_plan
     reading_plan=report.pop("reading_plan",None)

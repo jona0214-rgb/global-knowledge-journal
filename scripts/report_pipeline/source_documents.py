@@ -504,7 +504,8 @@ def public_evidence(documents: list[dict]) -> list[dict]:
 def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) -> None:
     """Require independently retrieved passages for every section and highlighted paraphrase."""
     by_key = {f"source_{i}": doc for i, doc in enumerate(documents, 1)}
-    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", [])}
+    from .source_observation import case_omitted
+    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", []) if not case_omitted(report,s)}
     quote = report.get("quotation", {})
     expected["quotation"] = {k for k, d in by_key.items() if d["url"] == quote.get("source_url")}
     covered = set()

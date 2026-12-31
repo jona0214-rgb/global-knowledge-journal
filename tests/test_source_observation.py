@@ -136,3 +136,20 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(1,result["attempt_outcomes"]["failed"])
         self.assertEqual(["2027-01-02"],result["missing_dates"])
         self.assertEqual(8,result["source_funnel_attempt_totals"]["eligible"])
+
+    def test_case_omission_is_exact_source_free_nonclaim(self):
+        r,docs=self.report(1)
+        sec=next(s for s in r["sections"] if s["id"]=="04")
+        sec["body"]=["Invented case in 2007.", "Unsupported legislative result."]
+        obs.warn("direct_case_missing","collection")
+        obs.omit_case(r)
+        self.assertTrue(obs.case_omitted(r))
+        self.assertNotIn("2007",json.dumps(r,ensure_ascii=False))
+        self.assertTrue(all(u.get("editorial_label") and not u["source_keys"] for u in collect_units(r) if u["group"] in {"heading.04","section.04.0"}))
+        require_draft_coverage(r,PassageIndex(docs))
+        original=f.whole_for(PassageIndex(docs),r)
+        idx=PassageIndex(docs)
+        validate_review_anchors(r,docs,resolve_whole_verdict(r,idx,original,set(idx.by_id)))
+        r["sections"][0]["body"].append("실제 수치는 90% 증가했다.")
+        self.assertFalse(obs.case_omitted(r))
+        with self.assertRaises(EvidenceError):require_draft_coverage(r,idx)

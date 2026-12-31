@@ -366,7 +366,8 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
         raise UnsupportedEvidenceError("출처 근거 검증 실패: " + (details or "검토 결과가 승인되지 않았습니다."),
             code=safe(first.get("code")) or "whole_semantic_rejection",
             field=safe(first.get("field")), source_key=safe(first.get("source_key")))
-    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", [])}
+    from .source_observation import case_omitted
+    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", []) if not case_omitted(report,s)}
     expected["quotation"] = {key for key, doc in index.documents.items()
                              if doc["url"] == report.get("quotation", {}).get("source_url")}
     for field, keys in expected.items():

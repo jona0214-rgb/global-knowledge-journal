@@ -9,12 +9,32 @@ MODE = "observation_v1"
 NOTICE = "출처 품질 관찰 중: 일부 출처 확보·활용 기준이 미충족되었습니다. 확인된 자료 범위에서 작성했습니다."
 CASE_NOTICE = "직접 사례 근거 미확보: 이 절은 확인된 원문에 근거한 개념·적용 범위의 설명입니다."
 UNUSED_NOTE = "본문 미사용 참고 자료"
+CASE_OMITTED_NOTICE = "직접 사례 근거 미확보: 실제 사례 분석을 생략합니다."
+CASE_OMISSION_SECTION = {"id":"04","label":"04 / CASE STUDY","title":"직접 사례 확인 보류",
+                         "body":["이 리포트는 실제 사례를 입증할 원문을 확보하지 못해 구체적인 사례 분석을 생략합니다."],
+                         "source_keys":[]}
+
+def case_omitted(report, section=None):
+    q=report.get("source_quality",{})
+    if not isinstance(q,dict) or q.get("mode")!=MODE or not any(w.get("code")=="case_omitted" for w in q.get("warnings",[]) if isinstance(w,dict)):
+        return False
+    section=section if section is not None else next((s for s in report.get("sections",[]) if s.get("id")=="04"),None)
+    return section==CASE_OMISSION_SECTION
+
+def omit_case(report):
+    if not enabled():raise ValueError("case omission requires observation run")
+    import copy
+    slot=next(i for i,s in enumerate(report["sections"]) if s.get("id")=="04")
+    warn("case_omitted","writing",field="04",action="omit_unverified_case")
+    report["sections"][slot]=copy.deepcopy(CASE_OMISSION_SECTION)
+    report["source_quality"]=active().snapshot()
+    return report
 SAFE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 WARNING_CODES = {
     "source_count_below_six", "direct_case_missing", "source_language_group_missing",
     "plan_coverage_below_target", "plan_required_field_missing", "plan_source_coverage",
     "source_usage_plan_missing", "draft_source_unused", "case_binding_missing",
-    "source_gate_zero_qualified", "alternate_topic_selected",
+    "source_gate_zero_qualified", "alternate_topic_selected", "case_omitted",
 }
 
 def label(value):
@@ -93,7 +113,9 @@ def validate_summary(report, summary, sources, case_ready):
         raise EvidenceError("observation final usage mismatch")
     if len(sources)<6 and "source_count_below_six" not in codes:
         raise EvidenceError("missing original source count warning")
-    if not case_ready and not codes.intersection({"direct_case_missing","case_binding_missing"}):
+    if "case_omitted" in codes and (case_ready or not case_omitted(report)):
+        raise EvidenceError("invalid code-owned omitted case section")
+    if not case_ready and not codes.intersection({"direct_case_missing","case_binding_missing","case_omitted"}):
         raise EvidenceError("missing case evidence warning")
     for i,source in enumerate(sources,1):
         if not source.get("review_anchors") and not any(w["code"]=="draft_source_unused" and w["source_key"]==f"source_{i}" for w in warnings):

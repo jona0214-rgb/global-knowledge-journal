@@ -4,7 +4,8 @@ from .passage_index import (PassageChoices, ReviewResponseError, UnsupportedEvid
 
 
 def whole_expected(report, index):
-    expected = {s["id"]: set(s.get("source_keys", [])) for s in report["sections"]}
+    from .source_observation import case_omitted
+    expected = {s["id"]: set(s.get("source_keys", [])) for s in report["sections"] if not case_omitted(report,s)}
     expected["quotation"] = {key for key, doc in index.documents.items()
                              if doc["url"] == report.get("quotation", {}).get("source_url")}
     return expected

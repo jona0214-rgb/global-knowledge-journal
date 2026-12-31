@@ -237,7 +237,9 @@ def draft_coverage(report,index):
     occurrences={key:[] for key in index.documents}
     invalid=[]
     fields={}
+    from .source_observation import case_omitted
     for section in report.get("sections",[]):
+        if case_omitted(report,section):continue
         field=section.get("id")
         keys=section.get("source_keys")
         if (field not in SECTION_IDS or field in fields or not isinstance(keys,list)
@@ -252,7 +254,7 @@ def draft_coverage(report,index):
     missing=sorted(k for k,v in occurrences.items() if not v)
     case_keys=fields.get("04",[])
     case_ready=has_case([index.documents[k] for k in case_keys])
-    if not case_ready and "04" not in fields:invalid.append("04")
+    if not case_ready and "04" not in fields and not case_omitted(report):invalid.append("04")
     return {"selected":len(index.documents),"used":len(occurrences)-len(missing),
             "missing_sources":missing,"invalid_fields":sorted(set(invalid)),
             "case_ready":case_ready,"source_fields":occurrences}

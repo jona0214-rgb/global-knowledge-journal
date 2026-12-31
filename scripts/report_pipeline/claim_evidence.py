@@ -71,7 +71,7 @@ def editorial_label(report,group):
 
 def collect_units(report: dict) -> list[dict]:
     """Enumerate actual text to prevent the reviewer silently skipping report passages."""
-    from .source_observation import is_observed_report
+    from .source_observation import is_observed_report,case_omitted
     observation_keys=ALL_KEYS[:len(report.get("sources",[]))] if is_observed_report(report) else ALL_KEYS
     units = []
     def add(group, text, keys=None, *, split=True, context=""):
@@ -104,6 +104,10 @@ def collect_units(report: dict) -> list[dict]:
         quote_keys, split=False)
     for section in report.get("sections", []):
         sid, keys = section["id"], section.get("source_keys", [])
+        if case_omitted(report,section):
+            add("heading.04",section["title"],[],split=False);units[-1]["editorial_label"]=True
+            add("section.04.0",section["body"][0],[],split=False);units[-1]["editorial_label"]=True
+            continue
         add(f"heading.{sid}", section.get("title"), keys, split=False)
         if sid=="05" and section.get("title")==editorial_label(report,"heading.05"):
             units[-1]["editorial_label"]=True
@@ -180,7 +184,7 @@ def measurements(text: str) -> set[str]:
 
 def needs_anchor(unit: dict, kind: str) -> bool:
     # Allow non-factual headings, keywords, open questions and explicit report-plan text only.
-    if kind == "nonclaim" and unit.get("source_usage_reference") is True:
+    if kind == "nonclaim" and (unit.get("source_usage_reference") is True or unit.get("editorial_label") is True):
         return False
     group, text = unit["group"], unit["text"]
     structural = (group in {"title", "subtitle"} or group.startswith(("heading.", "keyword."))
