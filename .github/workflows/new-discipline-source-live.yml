@@ -1,0 +1,106 @@
+name: New discipline source and case API probe (isolated)
+on:
+  push:
+    branches:
+      - codex/new-discipline-source-live-webarchive-20261231
+permissions:
+  contents: read
+jobs:
+  source-probe:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_DATE: "2027-01-01"
+      REPORT_MODE: api
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "120"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      REPORT_API_TOKEN_BUDGET: "180000"
+      REPORT_API_REPAIR_RESERVE: "10000"
+      REPORT_API_TIME_BUDGET_SECONDS: "600"
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fresh source research and case role assessment only
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python -u - <<'PY'
+          import json,os,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from urllib.parse import urlsplit
+          from generate_report import research_report_sources,source_recovery_policy,get_openai_client
+          from run_daily_report import select_topic,load_json,TOPIC_DB_PATH,REPORTS_JSON_PATH,TopicPoolExhaustedError
+          from report_pipeline.review_budget import RunBudget,ACTIVE,BudgetExceeded
+          from report_pipeline.api_usage import LEDGER
+          from report_pipeline.case_evidence import qualified_case,case_profile
+          from report_pipeline.case_reassessment import proof_valid
+          from report_pipeline.cache_url import public_url
+          from report_pipeline.source_registry import SourceRecovery
+          assert os.environ["GITHUB_REPOSITORY"]=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/new-discipline-source-live-webarchive-20261231"
+          assert os.environ["GITHUB_RUN_ATTEMPT"]=="1" and os.environ["GITHUB_EVENT_NAME"]=="push"
+          day=os.environ["REPORT_DATE"]
+          assert day=="2027-01-01"
+          topic_db=load_json(TOPIC_DB_PATH,default={})
+          try:
+              topic=select_topic(topic_db,target_date=day)
+          except TopicPoolExhaustedError as exc:
+              assert exc.target_category=="언어·미디어·지식"
+              # Isolated trial-only candidate; no topic-generation API, no save to repository.
+              candidate={"topic":"웹 아카이빙과 디지털 기억: 사라지는 웹페이지를 어떻게 보존하는가","main_category":"언어·미디어·지식","mid_category":"디지털 기록 보존","sub_category":"웹 아카이빙","detail_category":"웹 정보 수집 및 보존","priority":0.85,"status":"candidate","source":"isolated_trial"}
+              topic_db["candidate_pool"].append(candidate)
+              topic=select_topic(topic_db,target_date=day)
+              assert topic["topic"]==candidate["topic"]
+              print("PROBE TOPIC POOL: no usable scheduled candidate; in-memory trial-only topic added; no production write")
+          assert topic["main_category"]=="언어·미디어·지식"
+          print("PROBE TOPIC: "+json.dumps({"trial_target_date":day,"title":topic["topic"],"category":topic["main_category"],"production_schedule_changed":False},ensure_ascii=False))
+          # New runner-local registry only: no earlier-date or architecture/wetland cache,
+          # no manual seeds, no mock source classification, no writer.
+          recovery=SourceRecovery(Path(os.environ["RUNNER_TEMP"])/"isolated-source-only",day,topic,source_recovery_policy(),int(os.environ["GITHUB_RUN_ID"]),1,strict_cases=True)
+          assert recovery.restored_count==0
+          class SourceOnlyBudget(RunBudget):
+              def before(self,stage,request):
+                  if stage not in {"research","source_assessment","case_reassessment"}:
+                      raise BudgetExceeded("source_only_stage",stage)
+                  if sum(e.get("requests",0) for e in LEDGER.entries)>=12:
+                      raise BudgetExceeded("source_only_12_requests",stage)
+                  return super().before(stage,request)
+          LEDGER.reset()
+          budget=SourceOnlyBudget.from_env();token=ACTIVE.set(budget)
+          started=time.monotonic()
+          def receipt(d):
+              return {"title":d["title"],"publisher":d.get("publisher",""),"url":public_url(d["url"]) or None,
+                      "kind":d.get("kind"),"case":d.get("case_evidence",{}),"profile":case_profile(d),
+                      "proof_version":d.get("case_review_proof",{}).get("version"),
+                      "document_sha256":d.get("document_sha256")}
+          try:
+              client=get_openai_client()
+              pool=[]
+              selected=research_report_sources(client,day,topic["topic"],category=topic["main_category"],recovery=recovery,selection_pool=pool)
+              assert len(selected)==6 and qualified_case(selected)
+              assert all(proof_valid(d.get("case_review_proof",{}),d["kind"],d["case_evidence"],d["document_text"],require_specific=True,allow_deselected=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata")) for d in selected)
+              print("PROBE SELECTED ORIGINALS: "+json.dumps([receipt(d) for d in selected],ensure_ascii=False))
+              print("PROBE QUALIFIED CASE: "+json.dumps([receipt(d) for d in qualified_case(selected)],ensure_ascii=False))
+              print("PROBE RESULT: "+json.dumps({"status":"source_gate_passed","selected":len(selected),"pool":len(pool),"elapsed_seconds":round(time.monotonic()-started,2),"writer_calls":0,"published":False},ensure_ascii=False))
+          except Exception as exc:
+              print("PROBE RESULT: "+json.dumps({"status":"source_gate_blocked","type":type(exc).__name__,"code":getattr(exc,"code",""),"field":getattr(exc,"field",""),"reason":getattr(exc,"reason",""),"elapsed_seconds":round(time.monotonic()-started,2),"decision_at":datetime.now(timezone.utc).isoformat(),"writer_calls":0,"published":False},ensure_ascii=False))
+              raise SystemExit(1)
+          finally:
+              print("PROBE REGISTRY: "+json.dumps(recovery.metrics(),ensure_ascii=False))
+              print("PROBE QUALIFIED REGISTRY ORIGINALS: "+json.dumps([{"title":e.get("title"),"url":public_url(e.get("url","")) or None,"publisher":e.get("publisher"),"kind":e.get("kind"),"case":e.get("case_evidence"),"proof_version":e.get("case_review_proof",{}).get("version")} for e in recovery.entries.values()],ensure_ascii=False))
+              LEDGER.source_recovery=recovery.metrics()
+              print("PROBE USAGE: "+json.dumps(LEDGER.summary(),ensure_ascii=False))
+              ACTIVE.reset(token)
+          PY
