@@ -114,3 +114,11 @@ assert.doesNotMatch(historyElement.innerHTML, /href="javascript:/);
 assert.doesNotMatch(historyElement.innerHTML, /<script>/);
 assert.equal((historyElement.innerHTML.match(/timeline-card-failed/g) || []).length, 1);
 console.log("operation_timeline_test=ok");
+context.renderGenerationHistory([], [{...failure, error_review_artifact:{id:"8888",expires_at:"2099-01-01T00:00:00Z"},details_artifact:{id:"7777",expires_at:"2099-01-01T00:00:00Z"},
+  source_quality:{result:"PASS_WITH_WARNINGS",strict_result:"PASS",warning_codes:["source_language_group_missing"],language_diversity:{korean:3,foreign:0,unknown:0}}}]);
+assert.match(historyElement.innerHTML,/오류 리포트 검토본\(HTML ZIP\)/);
+assert.match(historyElement.innerHTML,/actions\/runs\/52913527291\/artifacts\/8888/);
+assert.match(historyElement.innerHTML,/실패 상세 기록\(JSON\)/);
+assert.match(historyElement.innerHTML,/외국어 0개/);
+assert.match(historyElement.innerHTML,/출처 품질:<\/strong> PASS · 기존 기준 PASS/);
+assert.doesNotMatch(historyElement.innerHTML,/원문 언어 다양성 부족/);

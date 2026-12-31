@@ -90,6 +90,7 @@ jobs:
           fi
 
           echo "REPORT_OPERATION_LOG_PATH=$RUNNER_TEMP/journal-generation-operation/attempt.json" >> "$GITHUB_ENV"
+          echo "REPORT_ERROR_REVIEW_DIR=$RUNNER_TEMP/journal-error-review" >> "$GITHUB_ENV"
           echo "REPORT_RUN_STARTED_AT=$RUN_STARTED_AT" >> "$GITHUB_ENV"
           echo "REPORT_SLOT_DATE=$(TZ=Asia/Seoul date +'%Y-%m-%d')" >> "$GITHUB_ENV"
           echo "REPORT_EFFECTIVE_DATE=$EFFECTIVE_DATE" >> "$GITHUB_ENV"
@@ -313,6 +314,22 @@ jobs:
           name: journal-operation-generation-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/journal-generation-operation/attempt.json
           if-no-files-found: warn
+          retention-days: 90
+
+      - name: Prepare failed report for review only
+        if: failure() && env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          PYTHONPATH=scripts python3 -m report_pipeline.error_review "$REPORT_ERROR_REVIEW_DIR" "$REPORT_OPERATION_LOG_PATH"
+
+      - name: Preserve failed report (not published)
+        if: failure() && env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-error-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/journal-error-review/error-review.html
+          if-no-files-found: ignore
           retention-days: 90
 
       - name: Show recovery procedure

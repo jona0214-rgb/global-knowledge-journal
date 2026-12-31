@@ -22,7 +22,7 @@ def summarize(history,catalog,attempts,start,end):
         key=(row["run_id"],row.get("run_attempt"))
         unique[key]=row
     by_category=defaultdict(Counter);warnings=Counter();diagnostics=Counter();outcomes=Counter();failures=Counter()
-    funnel=Counter();tokens_by_stage=Counter();token_totals=Counter()
+    funnel=Counter();tokens_by_stage=Counter();token_totals=Counter();diversity=Counter()
     for row in unique.values():
         q=row["source_quality"];cat=row.get("category") or "unknown"
         state=row.get("status") or "unknown";outcomes[state]+=1
@@ -31,7 +31,17 @@ def summarize(history,catalog,attempts,start,end):
             failures[(row.get("failure_stage","unknown"),row.get("reason_code","unknown"))]+=1
             by_category[cat]["blocked"]+=1
         for w in q.get("warnings",[]):
+            if w.get("code")=="source_language_group_missing":
+                diversity["legacy_single_language_observation"]+=1
+                continue
             warnings[(cat,w["stage"],w["code"],w["action"])]+=1
+        languages=q.get("metrics",{}).get("language_diversity",{})
+        if languages:
+            diversity["measured_attempts"]+=1
+            diversity["korean_selected"]+=languages.get("korean",0)
+            diversity["foreign_selected"]+=languages.get("foreign",0)
+            diversity["unknown_selected"]+=languages.get("unknown",0)
+            diversity["with_foreign"]+=int(languages.get("foreign",0)>0)
         for d in q.get("diagnostics",[]):
             for code,count in d.get("reasons",{}).items():
                 diagnostics[(cat,d["stage"],code)]+=count
@@ -64,6 +74,7 @@ def summarize(history,catalog,attempts,start,end):
             "source_funnel_attempt_totals":dict(funnel),"api_totals_from_available_logs":dict(token_totals),
             "api_tokens_by_stage":dict(tokens_by_stage),"category":{k:dict(v) for k,v in sorted(by_category.items())},
             "warning_matrix":rows(warnings,("category","stage","code","action")),
+            "language_diversity":dict(diversity),
             "diagnostic_matrix":rows(diagnostics,("category","stage","code")),
             "blocked_matrix":rows(failures,("stage","code")),
             "milestones":{str(n):len(publications)>=n for n in (5,10,20)}}

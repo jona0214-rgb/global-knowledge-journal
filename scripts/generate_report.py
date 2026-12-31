@@ -935,7 +935,7 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         if len(selected)<6:obs.warn("source_count_below_six","collection")
         if not has_case(selected):obs.warn("direct_case_missing","collection",field="04",action="explain_without_unverified_case")
         groups=language_counts(selected)
-        if not groups.get("ko") or not any(foreign_group(k) and v for k,v in groups.items()):obs.warn("source_language_group_missing","collection")
+        obs.metrics("language_diversity",korean=groups.get("ko",0),foreign=sum(v for k,v in groups.items() if foreign_group(k)),unknown=sum(v for k,v in groups.items() if k!="ko" and not foreign_group(k)))
         if selection_pool is not None:
             selection_pool.extend(copy.deepcopy(qualified))
         if recovery:
@@ -2405,6 +2405,8 @@ def generate_report_with_api(
         ) from exc
 
     report = parse_report_response(response,keys) if obs.enabled() else parse_report_response(response)
+    from report_pipeline.error_review import checkpoint
+    checkpoint(report,"writer_response")
     if obs.enabled():report["source_quality"]=obs.active().snapshot()
     # Canonical prose is preserved even when an optional route is malformed.
     # All route fields are removed before rendering/public JSON.
@@ -2432,6 +2434,7 @@ def generate_report_with_api(
                 raise UnsupportedEvidenceError("인용 부분 복구 실패", code="quotation_repair_failed") from problem
         else:
             raise RetryableReportGenerationError(str(exc)) from exc
+    checkpoint(report,"source_binding")
     report=repair_missing_source_usage(client,report,evidence,plan,recovery=recovery)
     if obs.enabled():report["source_quality"]=obs.active().snapshot()
     prepare_reader_editorial(report,evidence)

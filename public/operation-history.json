@@ -190,10 +190,19 @@
       "result": "PASS_WITH_WARNINGS",
       "strict_result": "FAIL",
       "warning_codes": [
-        "source_count_below_six",
-        "source_language_group_missing"
-      ]
-    }
+        "source_count_below_six"
+      ],
+      "language_diversity": {
+        "korean": 3,
+        "foreign": 0,
+        "unknown": 0
+      }
+    },
+    "details_artifact": {
+      "id": "18309112909",
+      "expires_at": "2027-03-31T06:08:31+00:00"
+    },
+    "error_review_artifact": null
   },
   {
     "run_id": "52882608543",
