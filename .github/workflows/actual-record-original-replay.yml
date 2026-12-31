@@ -1,0 +1,22 @@
+name: Actual record original proof replay (no API)
+on:
+  push:
+    branches:
+      - codex/case-record-original-replay-20261231
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Replay actual architecture original with independent publisher check and mock evidence selections
+        run: python -u scripts/reproduce_actual_record_case.py
