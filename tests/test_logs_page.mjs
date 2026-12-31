@@ -93,3 +93,24 @@ assert.match(historyElement.innerHTML, /이전 후보 11개/);
 assert.match(historyElement.innerHTML, /재사용 6개/);
 assert.match(historyElement.innerHTML, /추가 검색 0회/);
 console.log("logs_page_test=ok");
+
+// Actual metadata seed: no fabricated fixture values for the December 31 incident.
+const operations = JSON.parse(await fs.readFile(new URL("../public/operation-history.json", import.meta.url), "utf8"));
+const failure = operations.find(x => x.run_id === "52913527291");
+assert.ok(failure);
+context.renderGenerationHistory(history, operations);
+assert.match(historyElement.innerHTML, /생성 실패/);
+assert.match(historyElement.innerHTML, /수치·비율이 연결 원문에서 확인되지 않음/);
+assert.match(historyElement.innerHTML, /342,624/);
+assert.match(historyElement.innerHTML, /term\.2\.1/);
+assert.match(historyElement.innerHTML, /PASS_WITH_WARNINGS/);
+assert.match(historyElement.innerHTML, /공개 실패/);
+assert.match(historyElement.innerHTML, /중단 결정 시각/);
+assert.match(historyElement.innerHTML, /오류 기록 시각\(중단 결정 시각 미확인\)/);
+assert.ok(historyElement.innerHTML.indexOf("342,624") < historyElement.innerHTML.indexOf("120,000"));
+const unsafe = { ...failure, run_url: 'javascript:alert(1)', topic: '<script>test</script>' };
+context.renderGenerationHistory([], [unsafe, unsafe]);
+assert.doesNotMatch(historyElement.innerHTML, /href="javascript:/);
+assert.doesNotMatch(historyElement.innerHTML, /<script>/);
+assert.equal((historyElement.innerHTML.match(/timeline-card-failed/g) || []).length, 1);
+console.log("operation_timeline_test=ok");

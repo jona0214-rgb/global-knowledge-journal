@@ -88,3 +88,62 @@ jobs:
           path: ${{ runner.temp }}/operation-observer/failure.json
           if-no-files-found: warn
           retention-days: 90
+
+  update-public-operation-history:
+    # A separate data branch avoids racing report generation/promotion pushes
+    # to main or report-staging. Never run/report-generate from this job.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: journal-public-operation-history
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Collect verified public operation metadata (no AI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OBSERVED_RUN: ${{ github.event.workflow_run.id || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          history="$RUNNER_TEMP/public-operation-history.json"
+          if git ls-remote --exit-code --heads origin journal-operation-history >/dev/null 2>&1; then
+            git fetch origin journal-operation-history:refs/remotes/origin/journal-operation-history
+            git show origin/journal-operation-history:public/operation-history.json > "$history"
+            exists=1
+          else
+            cp public/operation-history.json "$history"
+            exists=0
+          fi
+          if [ -n "$OBSERVED_RUN" ]; then
+            python scripts/public_operation_history.py --run-id "$OBSERVED_RUN" --recent --output "$history"
+          else
+            python scripts/public_operation_history.py --recent --output "$history"
+          fi
+          # Run code only from trusted main; switch to the data branch after collection.
+          if [ "$exists" = 1 ]; then
+            git switch -C journal-operation-history origin/journal-operation-history
+          else
+            git switch -c journal-operation-history
+          fi
+          cp "$history" public/operation-history.json
+          git add public/operation-history.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh public operation history"
+          fi
+          git push origin HEAD:journal-operation-history
