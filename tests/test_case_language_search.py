@@ -42,6 +42,7 @@ class CaseLanguageTests(unittest.TestCase):
             return docs
         with patch.object(gen,"retrieve_candidates",side_effect=fetch), \
              patch.object(gen,"assess_source_documents",side_effect=lambda c,t,d,**kw:d), \
+             patch.object(gen,"official_candidates",return_value=[]), \
              patch.object(gen,"discover_external_candidates",return_value=fallback) as fallback_call:
             chosen=gen.research_report_sources(client,"2026-12-29","습지 생태계",category="자연·환경·지리")
         self.assertEqual(2,client.responses.create.call_count)

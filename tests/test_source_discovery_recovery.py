@@ -85,6 +85,7 @@ class DiscoveryRecovery(unittest.TestCase):
         external = [{"url": f"https://example.org/{i}", "title": "Actual title",
                      "discovery": "europepmc_metadata"} for i in range(4, 7)]
         with patch.object(generator, "discover_external_candidates", return_value=external) as discover, \
+             patch.object(generator, "official_candidates", return_value=[]), \
              patch.object(generator, "retrieve_candidates", side_effect=lambda candidates, **kw: [
                  document(c, "primary_document" if c["url"].endswith("/5") else "editorial_report")
                  for c in candidates]), \

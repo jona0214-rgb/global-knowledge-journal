@@ -26,7 +26,8 @@ from report_pipeline.source_assessment import (
 from report_pipeline.case_evidence import CASE_POLICY, case_candidates, qualified_case, has_case
 from report_pipeline.source_qualification import QualificationIndex, qualification_schema, unique_object, RECOVERY_CHARS
 from report_pipeline.external_discovery import discover_external_candidates
-from report_pipeline.official_sources import official_candidates, facet_queries
+from report_pipeline.official_sources import official_candidates, facet_queries, official_guidance
+from report_pipeline.work_identity import work_keys,candidate_keys,equivalent_keys,same_work,public_aliases
 from report_pipeline.case_reassessment import (CaseReviewPacket, new_budget as case_review_budget,
     pick_documents as pick_case_review_documents, source_key as case_review_source_key, schema as case_review_schema,
     defer_initial_case, proof_valid as case_proof_valid, candidate_diagnostics, MAX_REVIEW_CHARS)
@@ -883,6 +884,8 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
     feedback = ""
     search_hints = []
     hosted_rounds=0
+    alias_retry_used=False
+    actual_search_scripts={}
     assessment_budget = {"remaining_expansions": MAX_EXPANDED_DOCUMENTS, "remaining_repairs": 1, "remaining_recovery_chars": RECOVERY_CHARS}
     case_budget=case_review_budget()
     max_attempted = MAX_RETRIEVALS  # shared bound, includes cache and every route
@@ -963,53 +966,73 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
             recovery.persist()
 
     def consume_candidates(candidates, max_count, batch_size, route):
-        nonlocal observed_documents
+        nonlocal observed_documents,alias_retry_used
         candidates = [c for c in candidates if attempt_key(c["url"]) not in attempted]
         for start in range(0, min(len(candidates), max_count), batch_size):
             remaining = max_attempted - len(attempted)
-            if remaining <= 0:
-                break
-            known_dois = {d.get("doi_check", {}).get("doi", "").lower() for d in observed_documents}
-            known_dois.discard("")
-            batch = [c for c in candidates[start:min(start+batch_size, max_count)]
-                     if c.get("expected_doi", "").lower() not in known_dois][:remaining]
-            # Deduplicate within the batch as well as across retrieval paths.
-            batch = list({attempt_key(c["url"]): c for c in batch if attempt_key(c["url"]) not in attempted}.values())
-            if not batch:
-                continue
+            if remaining <= 0:break
+            # An observed but ineligible landing page must not suppress an
+            # alternate original. Only already-qualified exact work IDs do.
+            known=[work_keys(d) for d in qualified]
+            batch=[]
+            for c in candidates[start:min(start+batch_size,max_count)]:
+                if len(batch)>=remaining:break
+                if attempt_key(c["url"]) in attempted:continue
+                keys=candidate_keys(c)
+                if keys and any(equivalent_keys(keys,k) for k in known):
+                    if recovery:recovery.record_attempt(c["url"],"duplicate_alias","qualified_work_identity",route)
+                    # Retain candidate only as potential fresh-read fallback.
+                    for doc in qualified:
+                        if equivalent_keys(keys,work_keys(doc)):
+                            doc["alternate_urls"]=public_aliases(doc,[c["url"]])
+                            if recovery:recovery.record_qualified([doc])
+                            break
+                    continue
+                batch.append(c)
+            batch=list({attempt_key(c["url"]):c for c in batch}.values())
+            if not batch:continue
+            # All allocated candidate URLs consume the single shared bound;
+            # skipped aliases can be opened once within these reserved slots.
             attempted.update(attempt_key(c["url"]) for c in batch)
-            outcomes = []
+            outcomes=[]
             if recovery:
-                for c in batch:
-                    recovery.record_attempt(c["url"], "attempted", route=route)
+                for c in batch:recovery.record_attempt(c["url"],"attempted",route=route)
                 recovery.persist()
-                docs = retrieve_candidates(batch, require_minimum=False, outcomes=outcomes)
-                for row in outcomes:
-                    recovery.record_attempt(row["url"], row["status"], row["reason"], route)
+            docs=retrieve_candidates(batch,require_minimum=False,outcomes=outcomes)
+            if recovery:
+                for item in outcomes:recovery.record_attempt(item["url"],item["status"],item["reason"],route)
                 recovery.persist()
-            else:
-                docs = retrieve_candidates(batch, require_minimum=False)
-            previous_count = len(observed_documents)
-            observed_documents = unique_documents(observed_documents + docs)
-            fresh = observed_documents[previous_count:]
-            # Real original titles are useful search leads even when the hosted
-            # answer omitted its CASE label. No lead is treated as verified.
+            # Count independent works, but assess a different accessible
+            # original if the earlier view of the same work was ineligible.
+            fresh=unique_documents([d for d in docs if not any(same_work(d,q) or d["url"]==q["url"] or d["document_sha256"]==q["document_sha256"] for q in qualified)])
+            observed_documents=unique_documents(observed_documents+docs)
             for d in fresh:
                 hint=case_lead_title(d.get("title",""))
-                if hint and not d.get("case_hint"):
-                    d["case_hint"]=hint
+                if hint and not d.get("case_hint"):d["case_hint"]=hint
             assess_fresh(fresh)
+            # A read landing page can still fail substantive qualification.
+            # Reopen at most COMBINED three skipped aliases, once per run;
+            # their URLs were already allocated in the shared 36 URL bound.
+            skipped={attempt_key(o["url"]) for o in outcomes if o["status"]=="duplicate_alias"}
+            alternatives=[c for c in batch if attempt_key(c["url"]) in skipped and not any(equivalent_keys(candidate_keys(c),work_keys(q)) for q in qualified)]
+            if alternatives and not alias_retry_used and (len(qualified)<6 or direct_missing()):
+                alias_retry_used=True;alternatives=alternatives[:3];alt_out=[]
+                print("Source alias recovery: "+json.dumps({"route":route,"candidates":len(alternatives),"reason":"earlier_alias_not_qualified"}))
+                alt=retrieve_candidates(alternatives,require_minimum=False,outcomes=alt_out)
+                if recovery:
+                    for item in alt_out:recovery.record_attempt(item["url"],item["status"],item["reason"],"alternate_original")
+                observed_documents=unique_documents(observed_documents+alt)
+                assess_fresh(unique_documents([d for d in alt if not any(same_work(d,q) for q in qualified)]))
             review_existing_cases()
-            try:
-                return finalize_verified_documents(qualified)
-            except EvidenceError:
-                continue
+            try:return finalize_verified_documents(qualified)
+            except EvidenceError:continue
         return None
 
     if recovery:
         recovery.set_phase("source_pending")
         candidates = recovery.candidates()  # selected six first, at most twelve
         deferred_changed = []
+        cache_alias_fallback=[]
         for start in range(0, len(candidates), 6):
             entries = candidates[start:start+6]
             # Use current publisher metadata; do not feed cached title as identity proof.
@@ -1023,8 +1046,13 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                 restored = recovery.revalidated(entry, fresh)
                 if restored:
                     qualified.append(restored)
-                elif fresh:
-                    deferred_changed.append(fresh)
+                else:
+                    if fresh:deferred_changed.append(fresh)
+                    # A different URL cannot inherit the old case proof.
+                    for u in entry.get("alternate_urls",[])[:2]:
+                        c={"url":u,"title":"","discovery":"cache_alternate_original"}
+                        if entry.get("doi"):c["expected_doi"]=entry["doi"]
+                        cache_alias_fallback.append(c)
             qualified = unique_documents(qualified)
             recovery.sync_qualified(qualified)
             recovery.persist()
@@ -1043,6 +1071,9 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                     return finish(finalize_verified_documents(qualified), 0)
                 except EvidenceError:
                     pass
+        if cache_alias_fallback:
+            picked=consume_candidates(cache_alias_fallback,min(6,max_attempted-len(attempted)),3,"cache_alternate_original")
+            if picked:return finish(picked,0)
         print("Source cache revalidation: " + json.dumps({
             "revalidated": recovery.revalidation_count, "reused": recovery.reused_count,
             "changed": recovery.changed_count, "unavailable": recovery.unavailable_count,
@@ -1073,6 +1104,11 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         if len(attempted) >= max_attempted:
             break
         phase = search_phase(len(qualified), not direct_missing(), round_index)
+        # One explicitly assigned language per paid response. If the first
+        # provider ignored its requested script, target the actually missing
+        # script on the second call. No forced source-language quota.
+        language_slot=("ko" if round_index==0 else ("ko" if actual_search_scripts.get("non_ko_or_other",0)>0 and not actual_search_scripts.get("ko",0) else "en"))
+        guidance=official_guidance(category,language_slot)
         request = {"report_date": today, "topic": topic, "category": category,
                    "case_type": case_type(category), "recovery": feedback,
                    "previously_attempted_urls": sorted(u for u in attempted if u.startswith("https://")),
@@ -1080,7 +1116,8 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                    "unverified_case_search_hints": search_hints,
                    "verified_case": [d["case_evidence"]["name"] for d in qualified_case(qualified)][:1],
                    "search_phase": phase, "original_language_groups": language_counts(qualified),
-                   "separate_search_languages":["ko","en"],
+                   "query_language_slot":language_slot,"official_search_guidance":guidance,
+                   "official_site_query_prefixes":["site:"+host for host in guidance["domains"]],
                    "missing_context_count": max(0,6-len(qualified)),
                    "approved_query_facets": facet_queries(topic,category)}
         if recovery and recovery.attempts:
@@ -1104,8 +1141,8 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
                         "For context_gaps, search ONLY missing contextual facets around the verified case/topic. "
                         "For case_and_context, use separate case-first and background query slots, not a generic combined query; "
                         "prioritize actual case records and use the remaining slot for missing context only. "
-                        "Search internationally: use separate Korean and English query slots rather than mixing languages in a single query when relevant. In second-round case follow-up prioritize the missing original-language group without changing the case target, plus the relevant "
-                        "source country/discipline's original language (e.g. Japanese, French, Chinese). "
+                        "Use ONLY the assigned query_language_slot for search query wording in this response: ko = Korean query containing Hangul; en = English query, translate the topic and case names as needed. Do not mix Korean and English query slots in one response. Source originals can use any relevant language. "
+                        "Use one relevant official_site_query_prefix in a site-scoped tool search, based on official_search_guidance record types and the assigned language; if domains are irrelevant or results inadequate, keep the remaining query slots open to other accountable institutions. These prefixes are query hints, not prequalified publishers, proven sources, or exclusive domain restrictions. Search a specific case name or actor and primary record before any generic definitions. "
                         "Prefer non-Korean original records when they directly support the topic and Korean originals "
                         "when relevant; do not translate a title to pretend it is Korean, do not rely exclusively on Korean "
                         "summaries of foreign originals. If original_language_groups lacks either Korean or non-Korean, "
@@ -1139,9 +1176,13 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         except EvidenceError:
             candidates, stats = [], {"completed_search_calls": 0, "unique_candidates": 0}
             capacity = 0
+        for script,count in stats.get("query_script_counts",{}).items():actual_search_scripts[script]=actual_search_scripts.get(script,0)+count
+        desired_script="ko" if language_slot=="ko" else "non_ko_or_other"
         new = sum(attempt_key(c["url"]) not in attempted for c in candidates)
         print("Source discovery funnel: " + json.dumps({
-            "round": round_index+1, "phase": phase, "response_id": get_value(response,"id","unknown"),
+            "round": round_index+1, "phase": phase, "requested_query_language":language_slot,
+            "requested_script_observed":bool(stats.get("query_script_counts",{}).get(desired_script)),
+            "official_guidance_count":len(guidance["domains"]),"response_id": get_value(response,"id","unknown"),
             "new_candidates":new,"lead_count":len(search_hints),
             "result_status":"usable_candidates" if new else "all_duplicate_urls" if candidates else "no_new_urls",
             "phase_retrieval_limit":capacity, **stats}, ensure_ascii=False))
@@ -1151,23 +1192,26 @@ def research_report_sources(client: OpenAI, today: str, topic: str, *, category:
         if selected:
             return finish(selected, round_index+1, external_used)
         search_hints = list(dict.fromkeys(discovery_case_hints(observed_documents)+search_hints))[:4]
-        # If context is still lacking, try the existing inexpensive provider
-        # before the second paid search. If only case is lacking, keep the
-        # provider available for the outcome of the focused second search.
-        if not external_used and len(attempted)<max_attempted and (
-                (round_index==0 and len(qualified)<6) or
-                (round_index==MAX_HOSTED_RESPONSES-1 and (len(qualified)<6 or direct_missing()))):
-            selected = gather_external(response, round_index+1)
-            if selected:
-                return finish(selected, round_index+1, True)
+        first_search_gap=len(qualified)<6
+        # Reviewed official topic-specific case records take precedence over
+        # scholarly metadata fallback when direct evidence is missing.
         if not official_used and (len(qualified)<6 or direct_missing()) and (not new or len(qualified)<6 or round_index==MAX_HOSTED_RESPONSES-1):
             leads=official_candidates(topic,category,case_missing=direct_missing())
             if leads:
                 official_used=True
                 print("Official catalogue fallback: "+json.dumps({"candidates":len(leads),"missing_count":max(0,6-len(qualified)),"missing_case":direct_missing()}))
                 if recovery:recovery.record_route("official_catalogue",round_index+1,len(leads))
-                picked=consume_candidates(prioritize_languages(leads,12),min(12,max_attempted-len(attempted)),6,"official_catalogue")
+                picked=consume_candidates(prioritize_languages(leads,12),min(8,max_attempted-len(attempted)),6,"official_catalogue")
                 if picked:return finish(picked,round_index+1,external_used)
+        # If context is still lacking, try the existing inexpensive provider
+        # before the second paid search. If only case is lacking, keep the
+        # provider available for the outcome of the focused second search.
+        if not external_used and len(attempted)<max_attempted and (
+                (round_index==0 and (len(qualified)<6 or (first_search_gap and direct_missing()))) or
+                (round_index==MAX_HOSTED_RESPONSES-1 and (len(qualified)<6 or direct_missing()))):
+            selected = gather_external(response, round_index+1)
+            if selected:
+                return finish(selected, round_index+1, True)
         feedback = gap_feedback()
         print("Source recovery: " + feedback)
     # Spend the reserved final case review only after all discovery routes

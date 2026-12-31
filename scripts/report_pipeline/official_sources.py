@@ -6,6 +6,13 @@ from urllib.parse import urlsplit
 
 # Exact hosts only. Native canonical names plus observed official brand aliases.
 IDENTITIES = {
+    "www.nl.go.kr": ("국립중앙도서관", ("국립중앙도서관", "National Library of Korea")),
+    "nl.go.kr": ("국립중앙도서관", ("국립중앙도서관", "National Library of Korea")),
+    "www.loc.gov": ("Library of Congress", ("Library of Congress", "U.S. Library of Congress")),
+    "blogs.loc.gov": ("Library of Congress", ("Library of Congress", "U.S. Library of Congress")),
+    "www.seouledc.or.kr": ("서울에너지드림센터", ("서울에너지드림센터", "Seoul Energy Dream Center")),
+    "seouledc.or.kr": ("서울에너지드림센터", ("서울에너지드림센터", "Seoul Energy Dream Center")),
+
     "www.epa.gov": ("U.S. Environmental Protection Agency", ("US EPA", "U.S. EPA", "United States Environmental Protection Agency", "Environmental Protection Agency", "EPA")),
     "epa.gov": ("U.S. Environmental Protection Agency", ("US EPA", "U.S. EPA", "United States Environmental Protection Agency", "Environmental Protection Agency", "EPA")),
     "www.fws.gov": ("U.S. Fish & Wildlife Service", ("U.S. Fish and Wildlife Service", "United States Fish and Wildlife Service", "US Fish & Wildlife Service", "U.S. Fish & Wildlife Service")),
@@ -42,11 +49,60 @@ def identity_for_url(url):
     except (ValueError,TypeError):
         return None
 
+# Institution/record-type search guidance for ALL rotation categories. These
+# are bounded discovery hints, not a trusted-domain source or case list.
+# Hosts are searched by the hosted tool; no inferred article URL is generated.
+CATEGORY_GUIDES={
+  "인문·철학":{"ko":(["nl.go.kr","aks.ac.kr"],"원전 사료 저술 논쟁 실제 사례"),"en":(["plato.stanford.edu","loc.gov"],"primary texts archives documented intellectual episode")},
+  "사회·정치·법":{"ko":(["law.go.kr","kosis.kr"],"판결 법령 시행 공식 통계 정책 사례"),"en":(["oecd.org","un.org"],"official legislation court records policy implementation statistics")},
+  "경제·경영":{"ko":(["bok.or.kr","kosis.kr"],"경제 지표 공식 통계 기업 사례"),"en":(["worldbank.org","oecd.org"],"official economic reports data documented enterprise or market case")},
+  "과학·수학":{"ko":(["kias.re.kr","kriss.re.kr"],"연구기관 실험 관측 원문 발견 사례"),"en":(["nist.gov","nasa.gov"],"original research observation experiment or technical record")},
+  "기술·공학":{"ko":(["kisti.re.kr","kist.re.kr"],"연구 개발 기술 실증 공정 장비 운영 기록"),"en":(["nist.gov","energy.gov"],"engineering technical report deployed project operational record")},
+  "생명·건강":{"ko":(["kdca.go.kr","nih.go.kr"],"공식 보건 조사 연구 질병 관리"),"en":(["who.int","nih.gov"],"official health study surveillance actual clinical or public health record")},
+  "자연·환경·지리":{"ko":(["nie.re.kr","me.go.kr"],"환경 조사 생태 지역 실제 보전 사업"),"en":(["epa.gov","unep.org"],"official environmental field records conservation implementation")},
+  "역사·문화":{"ko":(["history.go.kr","museum.go.kr"],"사료 소장품 기록 역사 사건 공식 전시"),"en":(["loc.gov","archives.gov"],"archives primary records collection artifact historical event")},
+  "예술·디자인":{"ko":(["mmca.go.kr","seouledc.or.kr"],"작품 전시 실제 건축 설계 운영 기록"),"en":(["metmuseum.org","loc.gov"],"museum collection exhibit built design primary record")},
+  "언어·미디어·지식":{"ko":(["nl.go.kr","korean.go.kr"],"도서관 기록 아카이브 언어 정책 실제 사례"),"en":(["loc.gov","unesco.org"],"library archive original collection media language records")},
+}
+
+WEB_ARCHIVE_LEADS=(
+    ("https://www.nl.go.kr/oasis/contents/O6020000.do","오아시스 개요","국립중앙도서관 웹자원 아카이브 OASIS"),
+    ("https://blogs.loc.gov/thesignal/2020/04/happy-birthday-to-lcwa-celebrating-the-20th-anniversary-of-web-archiving-at-the-library-of-congress/","Library of Congress Web Archiving 20th anniversary","Library of Congress Web Archive"),
+    ("https://www.loc.gov/programs/web-archiving/","Web Archiving Program","Library of Congress Web Archive"),
+    ("https://www.nl.go.kr/oasis/contents/O6040000.do","오아시스 수집 정책",""),
+    ("https://www.loc.gov/programs/web-archiving/for-researchers/","Web Archiving for Researchers",""),
+    ("https://www.nl.go.kr/NL/contents/N11200000000.do","국립중앙도서관 오아시스","국립중앙도서관 웹자원 아카이브 OASIS"),
+)
+ARCHITECTURE_LEADS=(
+    ("https://www.seouledc.or.kr/ko/page/introduce","드림센터 소개","서울에너지드림센터"),
+    ("https://www.ise.fraunhofer.de/en/research-projects/seoul-energy-dream-center.html","Seoul Energy Dream Center","Seoul Energy Dream Center"),
+    ("https://bullittcenter.org/2023/04/20/net-positive-energy-over-first-decade/","Net Positive Energy Over First Decade","Bullitt Center"),
+    ("https://www.energy.gov/cmei/buildings/zero-energy-building-project-profiles-offices","Zero Energy Building Project Profiles: Offices",""),
+)
+
+
+def official_guidance(category,language):
+    guide=CATEGORY_GUIDES.get(category,{}).get(language)
+    if not guide:return {"domains":[],"record_types":"official original case records"}
+    hosts,facet=guide
+    return {"domains":list(hosts),"record_types":facet}
+
+
 def official_candidates(topic,category,*,case_missing=False):
-    if category!="자연·환경·지리" or not any(x in topic.casefold() for x in ("습지","wetland","peatland","marsh restoration")):
-        return []
-    return [{"url":url,"title":title,"case_hint":hint,"discovery":"reviewed_official_catalogue"} for url,title,hint in WETLAND_LEADS]
+    folded=topic.casefold()
+    # Independently reviewed specific URLs only; general categories use
+    # domain-scoped discovery guidance rather than fabricated article paths.
+    if category=="자연·환경·지리" and any(x in folded for x in ("습지","wetland","peatland","marsh restoration")):leads=WETLAND_LEADS
+    elif category=="언어·미디어·지식" and any(x in folded for x in ("웹 아카이빙","웹아카이빙","웹자원 아카이브","web archiving","web archive")):leads=WEB_ARCHIVE_LEADS
+    elif category=="예술·디자인" and any(x in folded for x in ("친환경 건축","지속가능한 공간","건축과 환경","sustainable architecture","zero energy building")):leads=ARCHITECTURE_LEADS
+    else:leads=()
+    return [{"url":url,"title":title,"case_hint":hint,"discovery":"reviewed_official_catalogue"} for url,title,hint in leads]
+
 
 def facet_queries(topic,category):
-    return (["wetland ecosystem function restoration field study", "습지 생태계 기능 복원 사례"]
-            if official_candidates(topic,category) else [])
+    folded=topic.casefold()
+    if category=="자연·환경·지리" and any(x in folded for x in ("습지","wetland","peatland","marsh restoration")):
+        return ["wetland ecosystem function restoration field study", "습지 생태계 기능 복원 사례"]
+    if category=="언어·미디어·지식" and any(x in folded for x in ("웹 아카이빙","웹아카이빙","웹자원 아카이브","web archiving","web archive")):
+        return ["web archiving national library digital preservation", "웹 아카이빙 국가도서관 디지털 보존"]
+    return []

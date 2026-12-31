@@ -41,7 +41,7 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
         raise EvidenceError("완료된 웹 검색 결과가 없습니다.")
     stats = {"completed_search_calls": len(completed), "raw_annotations": 0,
              "raw_tool_urls": 0, "invalid_urls": 0, "duplicate_urls": 0,
-             "missing_titles": 0, "action_types": {}, "query_script_counts": {},
+             "missing_titles": 0, "action_types": {}, "query_script_counts": {}, "query_site_filter_count":0,
              "message_count": 0, "output_text_parts": 0,
              "raw_text_results": 0, "search_sources_present": 0, "search_sources_nonempty": 0,
              "results_present": 0, "results_nonempty": 0, "annotations_nonempty": 0}
@@ -140,6 +140,7 @@ def discover_candidates(response, *, limit: int = 30) -> tuple[list[dict], dict]
             queries=[]
         for q in dict.fromkeys(str(x) for x in queries+[get_value(action,"query","")] if isinstance(x,str) and x.strip()):
             query_scripts["ko" if HANGUL.search(q) else "non_ko_or_other"]+=1
+            stats["query_site_filter_count"]+=int(bool(re.search(r"\bsite:[A-Za-z0-9.-]+",q,re.I)))
         for source in get_value(action, "sources", []) or []:
             if get_value(source, "type") != "url":
                 continue

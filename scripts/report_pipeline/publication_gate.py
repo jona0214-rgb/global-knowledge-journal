@@ -13,6 +13,7 @@ from .source_documents import DIRECT_SOURCE_KINDS, SOURCE_KINDS
 from .case_evidence import has_case, valid_case
 from .case_reassessment import proof_valid
 from .document_identity import valid_publisher_proof, valid_record
+from .work_identity import work_keys,same_work
 
 METHOD = "web_search_direct_document_claim_review_v2"
 METHOD_FINAL_QUALITY = "web_search_direct_document_claim_review_v2_final_quality_v5"
@@ -54,7 +55,18 @@ def verify_indexed_source_coverage(report: dict, sources: list[dict]) -> None:
             or not any(field == "quotation" for field, _ in covered)):
         raise EvidenceError("indexed section evidence coverage mismatch")
 
-def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_policy=False, require_specific_case=False) -> None:
+def verify_source_work_identity(sources,work_version=None):
+    """Verify fresh manifests without retroactively rewriting old editions."""
+    if work_version is not None and (type(work_version) is not int or work_version!=1):
+        raise EvidenceError("unknown source work identity policy")
+    if work_version==1 or any("work_identity_keys" in s for s in sources):
+        if any(s.get("work_identity_keys")!=list(work_keys(s)) for s in sources):
+            raise EvidenceError("unverified source work identity")
+        if any(same_work(a,b) for i,a in enumerate(sources) for b in sources[i+1:]):
+            raise EvidenceError("duplicate original work in source manifest")
+
+
+def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_policy=False, require_specific_case=False, require_work_policy=False) -> None:
     paths = [prefix.with_name(prefix.name + "_Report." + ext) for ext in ("json", "html", "pdf")]
     evidence_path = prefix.with_name(prefix.name + "_Evidence.json")
     try:
@@ -66,6 +78,9 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
             raise EvidenceError("report JSON/HTML/PDF hash mismatch")
         sources = manifest["sources"]
         validate_source_bindings(report, sources)
+        if require_work_policy and manifest.get("source_identity_version")!=1:
+            raise EvidenceError("missing current source work identity policy")
+        verify_source_work_identity(sources,manifest.get("source_identity_version"))
         if any(not DIGEST.fullmatch(source.get("document_sha256", "")) or
                not source.get("retrieved_at") or not source.get("review_anchors") or source.get("kind") not in SOURCE_KINDS
                or source.get("doi_check", {}).get("status") not in {
@@ -152,7 +167,7 @@ def verify_changed_reports(root: Path, diff_args: list[str]) -> int:
     ).split("\0")
     prefixes = {match.group(1) for path in paths if (match := ARTIFACT.fullmatch(path))}
     for name in sorted(prefixes):
-        verify_bundle(root / "outputs" / name, require_case_policy=True, require_identity_policy=True, require_specific_case=True)
+        verify_bundle(root / "outputs" / name, require_case_policy=True, require_identity_policy=True, require_specific_case=True, require_work_policy=True)
     if prefixes or "public/latest.json" in paths or "public/reports.json" in paths:
         catalog = json.loads((root / "public/reports.json").read_text(encoding="utf-8"))
         latest = json.loads((root / "public/latest.json").read_text(encoding="utf-8"))

@@ -13,7 +13,8 @@ from pathlib import Path
 import re
 
 from .json_store import save_json_atomic
-from .source_documents import SOURCE_KINDS, GAP, MAX_TEXT, normalized_text
+from .source_documents import SOURCE_KINDS, GAP, MAX_TEXT, normalized_text, unique_documents
+from .work_identity import work_keys,entry_keys,same_entry,same_work,valid_saved_keys,public_aliases
 from .source_assessment import BIBLIOGRAPHY
 from .case_evidence import valid_case, empty_case, qualified_case
 from .cache_url import public_url, normalize_cache_url, attempt_key, URL_REASONS
@@ -31,7 +32,7 @@ STATE = "recovery_state.json"
 FILES = {REGISTRY, STATE}
 HEX = re.compile(r"^[0-9a-f]{64}$")
 SAFE_LABEL = re.compile(r"^[A-Za-z0-9_. :/-]{1,100}$")
-STATUS = {"attempted", "read", "unavailable", "not_qualified", "qualified", "reused", "changed"}
+STATUS = {"attempted", "read", "unavailable", "not_qualified", "qualified", "reused", "changed", "duplicate_alias"}
 PHASES = {"source_pending", "source_ready", "evidence_plan", "writing", "structure", "repair", "review", "render", "rendered", "failed"}
 
 
@@ -70,7 +71,7 @@ def policy_fingerprint(*callables):
     """Track the qualification policy, not unrelated writer changes."""
     here = Path(__file__).parent
     pieces = [str(VERSION), os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip()]
-    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py", "case_reassessment.py", "case_specificity.py"):
+    for filename in ("source_documents.py", "source_assessment.py", "source_evidence.py", "source_registry.py", "case_evidence.py", "cache_url.py", "passage_index.py", "source_qualification.py", "document_identity.py", "source_similarity.py", "text_integrity.py", "source_search_policy.py", "external_discovery.py", "official_sources.py", "case_reassessment.py", "case_specificity.py", "work_identity.py"):
         pieces.append(sha((here / filename).read_bytes()))
     pieces.extend(sha(inspect.getsource(fn)) for fn in callables)
     return sha(json_bytes(pieces))
@@ -148,7 +149,8 @@ def cache_entry_result(doc, now, run_id, attempt):
             "document_sha256": doc["document_sha256"], "identity_sha256": identity,
             "anchor_sha256": anchor, "anchor_start": start, "anchor_end": end,
             "qualified_at": now.isoformat(), "qualified_run_id": run_id, "qualified_attempt": attempt,
-            "selected": False,"case_review_proof":doc.get("case_review_proof",{})}
+            "selected": False,"case_review_proof":doc.get("case_review_proof",{}),
+            "work_identity_keys":list(work_keys(doc)),"alternate_urls":public_aliases(doc)}
     if not validate_entry(entry, now):
         return None, "invalid_entry_metadata"
     return entry, "stored_" + ("normalized" if url_reason in {"tracking_removed","selector_and_tracking"}
@@ -166,7 +168,9 @@ def validate_entry(row, now, *, allow_expired=False):
     expected = {"url", "document_url", "title", "publisher", "kind", "doi", "doi_status", "document_sha256",
                 "identity_sha256", "anchor_sha256", "anchor_start", "anchor_end", "qualified_at",
                 "qualified_run_id", "qualified_attempt", "selected", "case_evidence", "publisher_identity", "case_review_proof"}
-    if not isinstance(row, dict) or set(row) != expected:
+    if not isinstance(row, dict) or (set(row)!=expected and set(row)!=expected|{"work_identity_keys","alternate_urls"}):
+        return False
+    if "work_identity_keys" in row and (not valid_saved_keys(row) or not isinstance(row["alternate_urls"],list) or row["alternate_urls"]!=public_aliases(row)):
         return False
     at = timestamp(row["qualified_at"], now)
     doi = row["doi"]
@@ -189,7 +193,8 @@ def validate_entry(row, now, *, allow_expired=False):
 def reuse_entry(entry, fresh):
     """Restore prior classification only after an independent fresh retrieval."""
     doi = fresh.get("doi_check", {})
-    if (fresh.get("title") != entry["title"]
+    if ("work_identity_keys" in entry and list(work_keys(fresh))!=entry["work_identity_keys"]
+            or fresh.get("title") != entry["title"]
             or public_url(fresh.get("url")) != entry["url"] or public_url(fresh.get("document_url")) != entry["document_url"]
             or doi.get("status") != entry["doi_status"] or str(doi.get("doi", "")).casefold() != entry["doi"].casefold()
             or sha(fresh.get("document_text", "")) != entry["document_sha256"] or fresh.get("document_sha256") != entry["document_sha256"]
@@ -204,7 +209,7 @@ def reuse_entry(entry, fresh):
             "scope": "Previously qualified for this exact topic; original and identity freshly revalidated.",
             "publisher_identity":entry["publisher_identity"],"source_origins":source_origins(fresh),
             "anchor_sha256": entry["anchor_sha256"], "qualification_anchor_start": entry["anchor_start"],
-            "qualification_anchor_end": entry["anchor_end"],"case_review_proof":entry.get("case_review_proof",{})}
+            "qualification_anchor_end": entry["anchor_end"],"case_review_proof":entry.get("case_review_proof",{}),"alternate_urls":public_aliases(entry)}
 
 
 def load_pair(directory: Path, now, *, require_receipt=True):
@@ -403,11 +408,24 @@ class SourceRecovery:
                 continue
             entry, reason = cache_entry_result(doc, self.now(), self.context["run_id"], self.context["run_attempt"])
             self.registration[attempt_key(doc.get("url"))] = reason
+            same=next((prior for key,prior in self.case_current.items() if key!=doc["url"] and same_work(prior,doc)),None)
+            if same is not None:
+                self.registration[attempt_key(doc.get("url"))]="duplicate_work_identity"
+                prior_entry=self.entries.get(public_url(same["url"]))
+                if prior_entry:
+                    prior_entry["alternate_urls"]=public_aliases(prior_entry,[doc.get("url"),doc.get("document_url"),*doc.get("alternate_urls",[])])
+                    prior_entry.setdefault("work_identity_keys",list(entry_keys(prior_entry)))
+                self.record_attempt(doc["url"],"duplicate_alias","duplicate_work_identity","source_assessment")
+                continue
             self.sources_valid.add(doc["url"])
             self.case_current[doc["url"]] = doc
             self.direct_valid = {d["url"] for d in qualified_case(list(self.case_current.values()))}
             self.record_attempt(doc["url"], "qualified", route="source_assessment")
             if entry:
+                other=next((e for u,e in self.entries.items() if u!=entry["url"] and same_entry(e,entry)),None)
+                if other is not None:
+                    entry["alternate_urls"]=public_aliases(entry,[other["url"],other["document_url"],*other.get("alternate_urls",[])])
+                    self.entries.pop(other["url"],None)
                 self.entries[entry["url"]] = entry
         self.persist()
         if docs:
@@ -439,6 +457,7 @@ class SourceRecovery:
         return None
 
     def sync_qualified(self, qualified):
+        qualified=unique_documents(qualified)
         self.sources_valid = {d["url"] for d in qualified}
         self.case_current = {d["url"]: d for d in qualified}
         self.direct_valid = {d["url"] for d in qualified_case(qualified)}
@@ -472,7 +491,15 @@ class SourceRecovery:
         now = self.now()
         entries = [e for e in self.entries.values() if validate_entry(e, now)]
         entries.sort(key=lambda e: (not e["selected"], e["case_evidence"]["role"] == "context", e["url"]))
-        entries = entries[:MAX_ENTRIES]
+        deduped=[]
+        for e in entries:
+            prior=next((p for p in deduped if same_entry(p,e)),None)
+            if prior is not None:
+                prior["alternate_urls"]=public_aliases(prior,[e["url"],e["document_url"],*e.get("alternate_urls",[])])
+                prior.setdefault("work_identity_keys",list(entry_keys(prior)))
+                continue
+            deduped.append(e)
+        entries = deduped[:MAX_ENTRIES]
         self.entries = {e["url"]: e for e in entries}
         registry = {**self.context, "entries": entries}
         output = self.root / "upload"

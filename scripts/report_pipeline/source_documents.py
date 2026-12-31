@@ -19,6 +19,8 @@ from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
 from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record, overlay_region, utility_title
 from .source_similarity import text_fingerprint, near_duplicate
+from .work_identity import work_keys,candidate_keys,public_aliases,kci_key,same_work
+from .cache_url import attempt_key
 from .text_integrity import decode_html, usable_text
 from .source_search_policy import choose_context_with_language
 
@@ -280,10 +282,18 @@ def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> 
     raise EvidenceError("document title not verifiable")
 
 
+def _retrieval_error(message,stage):
+    error=EvidenceError(message);error.stage=stage;return error
+
+
 def retrieve_document(candidate: dict) -> dict:
     url = candidate["url"]
-    for _ in range(4):
-        host, ip, path = public_https_target(url)
+    for hop in range(4):
+        try:host, ip, path = public_https_target(url)
+        except EvidenceError as exc:
+            exc.stage="redirect_target_policy" if hop else "initial_url_policy"
+            raise
+
         conn = PinnedHTTPSConnection(host, ip)
         try:
             conn.request("GET", path, headers={
@@ -295,25 +305,30 @@ def retrieve_document(candidate: dict) -> dict:
             if response.status in {301, 302, 303, 307, 308}:
                 target = response.getheader("Location")
                 if not target:
-                    raise EvidenceError("redirect without target")
+                    raise _retrieval_error("redirect without target","redirect_response")
                 url = urljoin(url, target)
                 continue
             if response.status != 200:
-                raise EvidenceError(f"source HTTP {response.status}")
+                raise _retrieval_error(f"source HTTP {response.status}","http_response")
             if response.getheader("Content-Encoding", "identity").lower() != "identity":
-                raise EvidenceError("unsupported source compression")
+                raise _retrieval_error("unsupported source compression","response_encoding")
             content_type = response.headers.get_content_type()
             if content_type not in {"text/html", "application/xhtml+xml", "application/pdf"}:
-                raise EvidenceError("unsupported source format")
+                raise _retrieval_error("unsupported source format","content_type")
             data = response.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
-                raise EvidenceError("source exceeds retrieval limit")
-            metadata, text = extract_document(data, content_type, response.headers.get_content_charset(), url)
-            doi_check = check_doi_status(metadata, candidate["url"])
+                raise _retrieval_error("source exceeds retrieval limit","download_limit")
+            try:metadata,text=extract_document(data,content_type,response.headers.get_content_charset(),url)
+            except EvidenceError as exc:exc.stage="original_extraction";raise
+            try:doi_check=check_doi_status(metadata,candidate["url"])
+            except EvidenceError as exc:exc.stage="doi_verification";raise
             expected_doi = candidate.get("expected_doi")
             if expected_doi and doi_check.get("doi", "").lower() != expected_doi.lower():
-                raise EvidenceError("bibliographic DOI does not match retrieved original")
-            title = resolve_document_title(candidate, metadata, doi_check)
+                raise _retrieval_error("bibliographic DOI does not match retrieved original","doi_identity")
+            initial_id,final_id=kci_key(candidate["url"]),kci_key(url)
+            if initial_id and final_id and initial_id!=final_id:raise _retrieval_error("provider document identity mismatch","provider_identity")
+            try:title=resolve_document_title(candidate,metadata,doi_check)
+            except EvidenceError as exc:exc.stage="original_title";raise
             discovery_title = candidate.get("title", "")
             return {**candidate, "title": title, "discovery_title": discovery_title if discovery_title != title else "",
                     "doi_check": doi_check, "document_url": url, "retrieved_at": datetime.now(timezone.utc).isoformat(),
@@ -321,59 +336,86 @@ def retrieve_document(candidate: dict) -> dict:
                     "document_metadata": metadata, "document_text": text}
         finally:
             conn.close()
-    raise EvidenceError("too many redirects")
+    raise _retrieval_error("too many redirects","redirect_limit")
 
 
 def unique_documents(documents: list[dict]) -> list[dict]:
     selected = []
     seen_url, seen_hash, seen_doi = set(), set(), set()
-    fingerprints=[]
+    fingerprints=[];duplicate_reasons=Counter()
     for doc in documents:
         url = canonical_url(doc["document_url"])
         digest = doc["document_sha256"]
         doi = (doc.get("doi_check", {}).get("doi") or next(iter(doc["document_metadata"].get("citation_doi", [])), "")).lower()
+        existing=next((i for i,prior in enumerate(selected) if same_work(doc,prior)),None)
+        if existing is not None:
+            # Keep one independently read original. Never merge body, claims,
+            # publisher or case verdict. Preserve safe alternative URLs only.
+            original=selected[existing]
+            selected[existing]={**original,"alternate_urls":public_aliases(original,[doc.get("url"),doc.get("document_url"),*doc.get("alternate_urls",[])])}
+            duplicate_reasons["work_identity"]+=1
+            continue
         if not url or url in seen_url or digest in seen_hash or (doi and doi in seen_doi):
+            duplicate_reasons["url_digest_or_doi"]+=1
             continue
         body_fp=text_fingerprint(doc.get("document_text",""))
         if any(near_duplicate(body_fp, existing) for existing in fingerprints):
+            duplicate_reasons["near_duplicate_body"]+=1
             continue
         selected.append(doc)
         fingerprints.append(body_fp)
         seen_url.add(url)
         seen_hash.add(digest)
-        if doi:
-            seen_doi.add(doi)
+        if doi:seen_doi.add(doi)
+    if duplicate_reasons:print("Source duplicate screening: "+json.dumps(dict(duplicate_reasons)))
     return selected
 
 
 def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
                         outcomes: list[dict] | None = None) -> list[dict]:
-    def safely_fetch(candidate):
-        try:
-            return retrieve_document(candidate), None
-        except EvidenceError as exc:
-            # Controlled error labels from our own retrieval code, not content or URLs.
-            return None, str(exc)
-        except Exception as exc:
-            return None, type(exc).__name__
-    failures = Counter()
-    fetched = []
+    # Groups of exact public provider selectors / DOI candidate aliases share
+    # one retrieval queue. If the first URL fails, the next is still tried.
+    # A successful read NEVER licenses any unopened alias as a second source.
+    limited=candidates[:12];groups=[];by_key={}
+    for c in limited:
+        keys=candidate_keys(c)
+        existing=next((by_key[k] for k in keys if k in by_key),None)
+        if existing is None:existing=len(groups);groups.append([])
+        groups[existing].append(c)
+        for k in keys:by_key[k]=existing
+    def safely_fetch_group(group):
+        results=[];chosen=None
+        for c in group:
+            if chosen is not None:
+                chosen["alternate_urls"]=public_aliases(chosen,[c["url"]])
+                results.append((c,None,"duplicate_work_alias","duplicate_alias","already_read_work"));continue
+            try:
+                doc=retrieve_document(c)
+                chosen=doc
+                results.append((c,doc,None,"read","original_read"))
+            except EvidenceError as exc:
+                results.append((c,None,str(exc),"unavailable",getattr(exc,"stage","original_retrieval")))
+            except Exception as exc:
+                results.append((c,None,type(exc).__name__,"unavailable","original_retrieval"))
+        return results
+    failures = Counter();fetched=[];skipped=0;detail=[];attempted_count=0
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for candidate, (doc, failure) in zip(candidates[:12], pool.map(safely_fetch, candidates[:12]), strict=True):
-            if outcomes is not None:
-                outcomes.append({"url": candidate["url"], "status": "unavailable" if failure else "read",
-                                 "reason": failure or ""})
-            if failure:
-                failures[failure] += 1
-            elif doc:
-                fetched.append(doc)
-    selected = unique_documents(fetched)
+        for rows in pool.map(safely_fetch_group,groups):
+            for candidate,doc,failure,status,stage in rows:
+                if outcomes is not None:
+                    outcomes.append({"url": candidate["url"], "status":status,"reason":failure or ""})
+                detail.append({"host":urlsplit(candidate["url"]).hostname,"url_id":hashlib.sha256(attempt_key(candidate["url"]).encode()).hexdigest()[:16],"status":status,"stage":stage,"reason":failure or ""})
+                if status=="duplicate_alias":skipped+=1;continue
+                attempted_count+=1
+                if failure:failures[failure]+=1
+                elif doc:fetched.append(doc)
+    selected=unique_documents(fetched)
+    print("Source retrieval per original: "+json.dumps(detail,ensure_ascii=False))
     print("Source retrieval funnel: " + json.dumps({
-        "attempted": min(12, len(candidates)), "retrieved": len(fetched),
-        "unique_documents": len(selected), "duplicates": len(fetched) - len(selected),
-        "rejected": dict(failures),
-    }, ensure_ascii=False))
-    if require_minimum and len(selected) < 6:
+        "attempted":attempted_count,"allocated_candidates":len(limited),"aliases_skipped":skipped,
+        "retrieved":len(fetched),"unique_documents":len(selected),"duplicates":len(fetched)-len(selected),"rejected":dict(failures),
+    },ensure_ascii=False))
+    if require_minimum and len(selected)<6:
         raise EvidenceError(f"직접 읽을 수 있는 독립 원문 {len(selected)}개: 최소 6개 필요.")
     return selected
 
@@ -438,10 +480,11 @@ def public_evidence(documents: list[dict]) -> list[dict]:
     result = []
     for doc in documents:
         entry = {k: v for k, v in doc.items() if k in fields}
+        entry["work_identity_keys"] = list(work_keys(doc))
         entry["bibliographic_metadata"] = {
             k: v for k, v in doc.get("document_metadata", {}).items()
             if k in {"citation_title", "citation_author", "citation_journal_title", "citation_doi",
-                     "citation_publication_date", "citation_date", "dc.date", "dc.publisher", "dc.creator",
+                     "citation_publication_date", "citation_date", "dc.title", "citation_publisher", "dc.date", "dc.publisher", "dc.creator",
                      "author", "article:author", "article:published_time", "og:site_name", "pdf_title", "pdf_author", "official_identity_evidence"}
         }
         result.append(entry)
