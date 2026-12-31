@@ -92,6 +92,8 @@ def planned_writer_packet(index, plan, topic):
     for card in plan.get("source_measurements",{}).values():
         passage=index.resolve(card["source_key"],card["passage_id"])
         anchors[passage.source_key].add(passage.id)
+    from .status_cards import writer_status_passage_ids
+    for key,ids in writer_status_passage_ids(index).items():anchors[key].update(ids)
     from .reader_context import writer_case_context_ids
     for key,ids in writer_case_context_ids(index,plan).items():
         anchors[key].update(ids)

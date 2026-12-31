@@ -77,8 +77,13 @@ def collect_units(report: dict) -> list[dict]:
         parts = SENTENCE.split(normalized_text(text)) if split else [normalized_text(text)]
         for index, part in enumerate(parts):
             if part:
-                units.append({"id": f"{group}.{index}", "group": group, "text": part,
-                              "source_keys": list(keys if keys is not None else ALL_KEYS), "context": context})
+                unit={"id": f"{group}.{index}", "group": group, "text": part,
+                      "source_keys": list(keys if keys is not None else ALL_KEYS), "context": context}
+                from .status_cards import report_status
+                date=report.get("date","")
+                if isinstance(date,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",date) and report_status(unit):
+                    unit["report_as_of"]=date
+                units.append(unit)
     add("title", report.get("title"), split=False)
     add("subtitle", report.get("subtitle"), split=False)
     abstract = report.get("abstract", "")

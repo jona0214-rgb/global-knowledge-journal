@@ -16,6 +16,7 @@ from .source_documents import normalized_text
 from .reader_context import CASE_CONTEXT_POLICY, comparison_passage_ids
 from .event_cards import ReportPassageIndex as PassageIndex
 from .claim_context import enforce_measurement_context,enforce_comparison_context
+from .status_cards import (report_status,status_passage_ids,check_status,verify_status_proofs,STATUS_POLICY)
 from .relation_proof import (INSTRUCTIONS as RELATION_INSTRUCTIONS, report_relations, relation_passage_ids,
     check_relations, verify_relation_proofs)
 
@@ -45,20 +46,20 @@ QUALITY_INSTRUCTIONS=(
     "report_metric/original_metric (measured object or dated event including context), report_time_or_comparison/original_time_or_comparison (the actual date, duration, baseline or comparison), "
     "report_result_status/original_result_status (observed, estimated, expected or project status). For non-required fields the schema FIXES null. "
     "The IDs designate exact snippets; do NOT copy or paraphrase them. If c0 is offered as a report_time_or_comparison binding, it is the complete actual table header context and must be checked against original comparison groups and dates. For EVERY report_quantity_occurrences q-ID choose one approved source_measurements occurrence ID in quantity_bindings. The code links that explicitly chosen exact occurrence to its verified original passage. You do not need to repeat that passage in required_ref/optional_ref if another explicit reference already anchors the SAME source. Never substitute a matching value from another event or a different source. The source-only adjudicator selected the exact code-owned numeric/metric clause without seeing the report. The optional Korean label is only a hint; use the actual original clause. Time, comparator, conditions and result status may be absent or unclear; these are not approval and must be independently supported by the selected original whenever the report actually asserts them. Independently compare actual report wording and table headers to THAT numeric metric clause, not the entire surrounding passage. A number cannot migrate to a neighboring metric. E.g. an area increase does not establish species diversity or flood-control increase of that magnitude. Distinct occurrences of the same number retain separate IDs. Reject if the specific approved measurement does not support the report, even if another variable is discussed nearby. For the original metric and time/comparison binding select the corresponding exact original passage from the offered choices. The code only adds an already-selected occurrence's original anchor, never an unrelated semantic reference. A temporal quantity also needs its correct event. Source-only cards are not automatic semantic approval. "
-    + RELATION_INSTRUCTIONS+" "+CASE_CONTEXT_POLICY+" "
+    + RELATION_INSTRUCTIONS+" "+CASE_CONTEXT_POLICY+" "+STATUS_POLICY+" "
     "comparison_context_refs lists exact original passage aliases likely relevant to dates, sites and comparisons. Inspect the indicated originals, including method and study-group context; these hints are not verdicts. Reject unsupported associations rather than a verified date in isolation. "
     "If format_retry_reasons is supplied, resolve the indicated wire shape using the offered IDs; do not change a semantic judgment to pass to satisfy format. Do not quote or invent facts. Prior audit anchors are candidates, not approval."
 )
 
 
-def risk_units(report,audit):
+def risk_units(report,audit,*,include_activity_status=True):
     records={a["id"]:a for a in audit}
     answer=[]
     for u in collect_units(report):
         record=records.get(u["id"],{})
         if record.get("verdict")!="supported":continue
         group=u["group"];text=u["text"]
-        if (measurements(text) or quantities(text) or RISK.search(text) or report_relations(u) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2.","flow","note.","summary_note","abstract.","takeaway."))):
+        if (measurements(text) or quantities(text) or RISK.search(text) or report_relations(u) or (include_activity_status and report_status(u)) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2.","flow","note.","summary_note","abstract.","takeaway."))):
             answer.append(u)
     return answer
 
@@ -70,23 +71,23 @@ def temporal_table_context(unit):
                 any(k in {"year","calendar_year","month","day"} for k,v in quantities(unit.get("context",""))))
 
 
-def required_checks(unit):
+def required_checks(unit,*,include_activity_status=True):
     text=unit["text"];g=unit["group"]
     required={"scope","translation"}
     if measurements(text) or quantities(text) or RISK.search(text) and re.search(r"면적|개체수|수십억|수백만|수천만|측정|배",text):
         required.add("metric_and_value")
     if TIME.search(text) or any(k in {"year","calendar_year","month","day"} for k,v in quantities(text)) or temporal_table_context(unit):
         required.add("time_and_comparator")
-    if STATUS.search(text) or g.startswith(("section.04.","section.05.")) or (g.startswith("table.") and re.search(r"성과|전후|복원 전|복원 후|결과|관측",unit.get("context",""))):
+    if STATUS.search(text) or (include_activity_status and report_status(unit)) or g.startswith(("section.04.","section.05.")) or (g.startswith("table.") and re.search(r"성과|전후|복원 전|복원 후|결과|관측",unit.get("context",""))):
         required.add("observed_or_expected")
     return required
 
 
-def required_bindings(unit):
-    checks=required_checks(unit);result=set()
+def required_bindings(unit,*,include_activity_status=True):
+    checks=required_checks(unit,include_activity_status=include_activity_status);result=set()
     if "metric_and_value" in checks:result.update(BINDINGS[:2])
     if "time_and_comparator" in checks:result.update(BINDINGS[2:4])
-    if STATUS.search(unit["text"]):result.update(BINDINGS[4:])
+    if STATUS.search(unit["text"]) or (include_activity_status and report_status(unit)):result.update(BINDINGS[4:])
     return result
 
 
@@ -318,9 +319,19 @@ def decode_quality(value,choices,units,documents,prior):
                 if not any(n["passage_id"]==p.id and (n["quantity_type"],n["value"]) in metric_values for n in numeric):
                     raise UnsupportedEvidenceError("측정 대상에 연결된 수치·단위 근거가 없음",code="claim_numeric_mismatch",field=uid)
             relations=check_relations(u,choices,selected_aliases)
+            status_proofs=check_status(u,choices,selected_aliases)
+            # A matching code-owned status can only add its exact original
+            # in a source already explicitly chosen by the independent AI.
+            # This is provenance, never approval of an unsupported claim.
+            for proof in status_proofs:
+                p=choices.index.resolve(proof["source_key"],proof["passage_id"],allowed_ids=choices.shown)
+                if p.id not in seen:
+                    links.append({"source_key":p.source_key,"assertion":u["text"],"passage":p.text,
+                                  "passage_id":p.id,"start":p.start,"end":p.end})
+                    seen.add(p.id)
             audit=validate_claim_batch([u],documents,{"claims":[{"id":uid,"kind":prior[uid]["kind"],"supported":True,"issue":"","anchors":links}]})[0]
             audit["verdict"]="supported"
-            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric,"relation_proofs":relations,"derived_quantity_refs":len(derived)}
+            passed[uid]={"audit":audit,"checks":checks,"binding_hashes":binding_hashes,"binding_proofs":binding_proofs,"quantity_proofs":numeric,"relation_proofs":relations,"status_proofs":status_proofs,"derived_quantity_refs":len(derived)}
             if derived:
                 print("Quantity reference derived: "+json.dumps({"unit":uid,"count":len(derived),"routes":[{k:v for k,v in route.items() if k!="alias"} for route in derived]}))
         except UnsupportedEvidenceError as e:
@@ -352,6 +363,8 @@ def audit_packet(index,units,prior,expanded=False):
     for k,ids in comparison_passage_ids(index,units).items():
         wanted[k].update(ids)
     for k,ids in relation_passage_ids(index,units).items():
+        wanted[k].update(ids)
+    for k,ids in status_passage_ids(index,units).items():
         wanted[k].update(ids)
     for c in inventory(index).values():
         if c["source_key"] in keys:
@@ -424,7 +437,7 @@ def reconcile_audited_source_scope(report,evidence):
 def quality_manifest(report,audit,records):
     eligible=risk_units(report,audit)
     return {"version":5,"passed":True,"risk_units":len(eligible),"records":[
-        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"relation_proofs":records[u["id"]]["relation_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
+        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "") + ("\n"+u["report_as_of"] if u.get("report_as_of") else "")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"relation_proofs":records[u["id"]]["relation_proofs"],"status_proofs":records[u["id"]].get("status_proofs",[]),"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
         for u in eligible]}
 
 
@@ -442,21 +455,25 @@ def verify_quality_manifest(report,audit,quality):
         nums={n for g,v in actual_groups.items() if g.startswith("section."+field+".") or g=="heading."+field for n in v}
         if set(section.get("source_keys",[]))!={f"source_{n}" for n in nums}:
             raise EvidenceError("final displayed source scope does not match verified claim citations")
-    risk={u["id"]:u for u in risk_units(report,audit)}
-    prior={a["id"]:a for a in audit}
     rows=quality.get("records",[])
+    if not isinstance(rows,list):raise EvidenceError("incomplete final quality audit")
+    status_enabled=any("status_proofs" in r for r in rows if isinstance(r,dict))
+    if status_enabled and any(not isinstance(r,dict) or "status_proofs" not in r for r in rows):
+        raise EvidenceError("incomplete status proof records")
+    risk={u["id"]:u for u in risk_units(report,audit,include_activity_status=status_enabled)}
+    prior={a["id"]:a for a in audit}
     if quality.get("risk_units")!=len(risk) or not isinstance(rows,list) or len(rows)!=len(risk) or {r.get("id") for r in rows}!=set(risk):
         raise EvidenceError("incomplete final quality audit")
     for row in rows:
         u=risk[row["id"]];checks=row.get("checks",{})
         hashes=row.get("binding_hashes",{})
         if (not isinstance(hashes,dict) or set(hashes)!=set(BINDINGS) or
-            any((v is None and k in required_bindings(u)) or (v is not None and (not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v))) for k,v in hashes.items())):
+            any((v is None and k in required_bindings(u,include_activity_status=status_enabled)) or (v is not None and (not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v))) for k,v in hashes.items())):
             raise EvidenceError("missing or invalid exact quality binding")
         proof=row.get("binding_proofs",{});anchors={a["passage_id"]:a for a in prior[u["id"]]["anchors"]}
         if not isinstance(proof,dict) or set(proof)!=set(BINDINGS):raise EvidenceError("missing span binding proof")
         for k,v in proof.items():
-            if k not in required_bindings(u):
+            if k not in required_bindings(u,include_activity_status=status_enabled):
                 if v is not None or hashes[k] is not None:raise EvidenceError("unexpected optional proof")
                 continue
             if not isinstance(v,dict) or v.get("sha256")!=hashes[k]:raise EvidenceError("invalid span proof")
@@ -467,6 +484,7 @@ def verify_quality_manifest(report,audit,quality):
                 ref=anchors.get(v.get("passage_id"))
                 if not ref or any(v.get(x)!=ref[x] for x in ("source_key","start","end")) or v["sha256"]!=ref["passage_sha256"]:raise EvidenceError("stale original span proof")
         verify_relation_proofs(u,row.get("relation_proofs"),anchors)
+        verify_status_proofs(u,row.get("status_proofs",[]),anchors)
         numeric=row.get("quantity_proofs")
         expected=report_occurrences(u)
         if not isinstance(numeric,list) or len(numeric)!=len(expected) or {n.get("report_quantity_id") for n in numeric}!=set(expected):raise EvidenceError("incomplete quantity occurrence proof")
@@ -503,8 +521,8 @@ def verify_quality_manifest(report,audit,quality):
             if temporal and not cl<=ml<mh<=ch:
                 when=qualifiers["time"]
                 if when is None or not when["start"]<=lo<hi<=when["end"]:raise EvidenceError("unbound temporal event")
-        if (row.get("text_sha256")!=digest(u["text"]) or row.get("context_sha256")!=digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "")) or set(checks)!=set(CHECKS)
-            or any(v not in {"match","not_applicable"} or (k in required_checks(u) and v!="match") for k,v in checks.items())
+        if (row.get("text_sha256")!=digest(u["text"]) or row.get("context_sha256")!=digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "") + ("\n"+u["report_as_of"] if status_enabled and u.get("report_as_of") else "")) or set(checks)!=set(CHECKS)
+            or any(v not in {"match","not_applicable"} or (k in required_checks(u,include_activity_status=status_enabled) and v!="match") for k,v in checks.items())
             or row.get("anchor_ids")!=[a["passage_id"] for a in prior[u["id"]]["anchors"]]):
             raise EvidenceError("stale final quality audit or unmatched required check")
     return True
