@@ -114,8 +114,8 @@ def quotation_key(plan):
     return next(iter(keys)) if len(keys)==1 else None
 
 
-def validate_usage(usage,index):
-    if set(usage)!=set(index.documents):
+def validate_usage(usage,index,*,allow_partial=False):
+    if not set(usage)<=set(index.documents) or (not allow_partial and set(usage)!=set(index.documents)):
         missing=sorted(set(index.documents)-set(usage))
         error=UnsupportedEvidenceError("출처별 작성 근거 계획 누락",code="source_usage_plan_missing",source_key=missing[0] if missing else "")
         error.issues=[{"source_key":key,"code":"source_usage_plan_missing","field":""} for key in missing]
@@ -271,7 +271,8 @@ def coverage_error(coverage,code="draft_source_coverage",usage=None):
 
 def require_draft_coverage(report,index):
     c=draft_coverage(report,index)
-    if c["missing_sources"] or c["invalid_fields"] or not c["case_ready"]:
+    from .source_observation import enabled
+    if c["invalid_fields"] or (not enabled() and (c["missing_sources"] or not c["case_ready"])):
         raise coverage_error(c)
     return c
 

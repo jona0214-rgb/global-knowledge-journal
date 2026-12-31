@@ -42,7 +42,8 @@ def source_usage_note(report, number):
     labels = [f"{field}절" for field in USAGE_SECTION_IDS if field in fields]
     if source.get("url") and source["url"] == report.get("quotation", {}).get("source_url"):
         labels.append("인용·첨언")
-    return "활용 위치: " + ", ".join(labels) if labels else ""
+    from .source_observation import is_observed_report,UNUSED_NOTE
+    return "활용 위치: " + ", ".join(labels) if labels else UNUSED_NOTE if is_observed_report(report) else ""
 
 
 def refresh_source_usage_notes(report):
@@ -70,6 +71,8 @@ def editorial_label(report,group):
 
 def collect_units(report: dict) -> list[dict]:
     """Enumerate actual text to prevent the reviewer silently skipping report passages."""
+    from .source_observation import is_observed_report
+    observation_keys=ALL_KEYS[:len(report.get("sources",[]))] if is_observed_report(report) else ALL_KEYS
     units = []
     def add(group, text, keys=None, *, split=True, context=""):
         if not isinstance(text, str) or not text.strip():
@@ -78,7 +81,7 @@ def collect_units(report: dict) -> list[dict]:
         for index, part in enumerate(parts):
             if part:
                 unit={"id": f"{group}.{index}", "group": group, "text": part,
-                      "source_keys": list(keys if keys is not None else ALL_KEYS), "context": context}
+                      "source_keys": list(keys if keys is not None else observation_keys), "context": context}
                 from .status_cards import report_status
                 date=report.get("date","")
                 if isinstance(date,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",date) and report_status(unit):

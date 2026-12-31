@@ -372,7 +372,8 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
     for field, keys in expected.items():
         if not keys:
             raise UnsupportedEvidenceError(f"원고 출처 연결 누락: {field}", code="draft_source_missing", field=field)
-    if "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
+    from .source_observation import enabled
+    if not enabled() and "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
         raise UnsupportedEvidenceError("원고 검증된 실제 사례 근거 누락: 04", code="draft_case_direct_source_missing", field="04")
     if not isinstance(value.get("anchors"), list):
         raise ReviewResponseError("whole_anchors_missing")
@@ -391,7 +392,7 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
         for key in sorted(keys):
             if (field, key) not in covered:
                 raise ReviewResponseError("whole_pair_missing", field, key)
-    if {key for _, key in covered} != set(index.documents):
+    if not enabled() and {key for _, key in covered} != set(index.documents):
         raise UnsupportedEvidenceError("원고 선정 출처 6개 사용 기준 미충족", code="draft_source_coverage")
     return {"passed": True, "issues": [], "anchors": anchors}
 

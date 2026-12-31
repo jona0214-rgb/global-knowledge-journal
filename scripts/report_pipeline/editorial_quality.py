@@ -242,6 +242,7 @@ def prepare_reader_editorial(report,evidence):
     # at the writer/reviewer entry point. Do not manufacture bibliography from
     # an incomplete or mismatched packet; the ordinary source gate will reject it.
     sources=report.get("sources",[])
-    if len(sources)==len(evidence)==6 and all(s.get("url")==d.get("url") and s.get("title")==d.get("title") and s.get("publisher")==d.get("publisher") for s,d in zip(sources,evidence)):
+    from .source_observation import enabled
+    if len(sources)==len(evidence) and (len(evidence)==6 or (enabled() and 1<=len(evidence)<=6)) and all(s.get("url")==d.get("url") and s.get("title")==d.get("title") and s.get("publisher")==d.get("publisher") for s,d in zip(sources,evidence)):
         canonicalize_reading_table(report,evidence)
     strip_redundant_alias_columns(report)

@@ -77,12 +77,23 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
         if manifest["artifact_sha256"] != {path.name: file_sha256(path) for path in paths}:
             raise EvidenceError("report JSON/HTML/PDF hash mismatch")
         sources = manifest["sources"]
-        validate_source_bindings(report, sources)
+        from .source_observation import is_observed_report, validate_summary, NOTICE, CASE_NOTICE
+        observation=manifest.get("source_quality")
+        observed=is_observed_report(report)
+        if observed != (observation is not None) or ("source_quality" in report and not observed):
+            raise EvidenceError("observation policy mode mismatch")
+        if observed:
+            if manifest["method"]!=METHOD_FINAL_QUALITY or any(manifest.get(k)!=v for k,v in {"case_evidence_version":3,"source_identity_version":1,"identity_evidence_version":1,"passage_index_version":1,"claim_verdict_version":2}.items()):
+                raise EvidenceError("observation requires current fact and integrity audit policies")
+            case_keys=next((s.get("source_keys",[]) for s in report["sections"] if s.get("id")=="04"),[])
+            case_sources=[s for i,s in enumerate(sources,1) if f"source_{i}" in case_keys and any(a.get("field")=="04" for a in s.get("review_anchors",[]))]
+            validate_summary(report,observation,sources,has_case(case_sources))
+        validate_source_bindings(report, sources, allow_partial=observed)
         if require_work_policy and manifest.get("source_identity_version")!=1:
             raise EvidenceError("missing current source work identity policy")
         verify_source_work_identity(sources,manifest.get("source_identity_version"))
         if any(not DIGEST.fullmatch(source.get("document_sha256", "")) or
-               not source.get("retrieved_at") or not source.get("review_anchors") or source.get("kind") not in SOURCE_KINDS
+               not source.get("retrieved_at") or (not observed and not source.get("review_anchors")) or source.get("kind") not in SOURCE_KINDS
                or source.get("doi_check", {}).get("status") not in {
                    "no_doi_found", "crossref_no_linked_adverse_update"} for source in sources):
             raise EvidenceError("incomplete original-source evidence")
@@ -111,7 +122,7 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                     raise EvidenceError("new descriptive proof requires case evidence policy v3")
                 if version>=2 and any(not proof_valid(s.get("case_review_proof",{}),s["kind"],s.get("case_evidence",{}),allow_deselected=True,require_specific=True,publisher_identity=s.get("publisher_identity"),metadata=s.get("bibliographic_metadata",{})) for s in sources):
                     raise EvidenceError("case requires concrete original-specific proof")
-                if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or not has_case(case_sources):
+                if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or (not observed and not has_case(case_sources)):
                     raise EvidenceError("case study lacks qualified same-case original or independent corroboration")
             elif require_case_policy or version is not None:
                 raise EvidenceError("missing current case evidence policy")
@@ -152,6 +163,11 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                 if index_version == 1:
                     verify_index_anchor(anchor, anchor["source_key"])
         html = paths[1].read_text(encoding="utf-8")
+        if observed:
+            if observation["result"]=="PASS_WITH_WARNINGS" and NOTICE not in html:
+                raise EvidenceError("missing public source quality warning")
+            if not has_case(case_sources) and CASE_NOTICE not in html:
+                raise EvidenceError("missing public case limitation")
         for numbers in report["claim_citations"].values():
             for number in numbers:
                 if f'href="#source-{number}"' not in html or f'id="source-{number}"' not in html:

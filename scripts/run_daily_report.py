@@ -382,7 +382,7 @@ def get_rotation_target(
     return category_order[0]
 
 
-def select_topic(topic_db, target_date=None):
+def select_topic(topic_db, target_date=None, *, excluded_titles=()):
     taxonomy = load_topic_taxonomy()
     merge_taxonomy_candidates(topic_db, taxonomy)
 
@@ -404,6 +404,7 @@ def select_topic(topic_db, target_date=None):
         if isinstance(topic, dict)
         and topic.get("status") == "candidate"
         and topic.get("main_category") == target_category
+        and topic.get("topic") not in excluded_titles
     ]
 
     available_topics = []
@@ -1181,6 +1182,7 @@ def record_generation_timeline(
         "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", ""),
         "run_url": run_url,
         "source_sha": os.getenv("GITHUB_SHA", ""),
+        **({"source_quality":report["source_quality"]} if "source_quality" in report else {}),
     }
 
     from report_pipeline.api_usage import LEDGER
@@ -1220,7 +1222,12 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
         verify_quality_manifest(report,claim_audit,quality_audit)
         from report_pipeline.case_reassessment import proof_valid
         from report_pipeline.case_evidence import has_case
-        if not has_case(source_evidence) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
+        from report_pipeline.source_observation import enabled,validate_summary
+        if enabled():
+            case_keys=next((s.get("source_keys",[]) for s in report["sections"] if s["id"]=="04"),[])
+            case_docs=[d for i,d in enumerate(source_evidence,1) if f"source_{i}" in case_keys and any(a.get("field")=="04" for a in d.get("review_anchors",[]))]
+            validate_summary(report,report.get("source_quality"),source_evidence,has_case(case_docs))
+        if (not enabled() and not has_case(source_evidence)) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
             raise ValueError("API report requires concrete specific original case proof before rendering.")
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
@@ -1266,6 +1273,7 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),
                 "review": "passed",
+                **({"source_quality":report["source_quality"]} if mode=="api" and "source_quality" in report else {}),
                 "claims": claim_audit,
                 **({"final_quality_audit":quality_audit} if mode=="api" else {}),
                 "artifact_sha256": {
@@ -1953,7 +1961,8 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
         raise ValueError("section_notes는 최소 2개가 필요합니다.")
 
     sources = report.get("sources", [])
-    if not isinstance(sources, list) or len(sources) < 5:
+    from report_pipeline.source_observation import enabled
+    if not isinstance(sources, list) or len(sources) < (1 if enabled() else 5):
         raise ValueError("sources는 최소 5개가 필요합니다.")
 
     validate_editorial_format(report)
@@ -2097,7 +2106,9 @@ def validate_editorial_format(report: dict) -> None:
             "열 '관심사 / 읽을 자료 / 확인할 질문', 배치 08을 사용하세요."
         )
     rows = reading.get("rows")
-    if not isinstance(rows, list) or not 3 <= len(rows) <= 5 or any(
+    from report_pipeline.source_observation import enabled
+    minimum=min(3,len(report["sources"])) if enabled() else 3
+    if not isinstance(rows, list) or not minimum <= len(rows) <= 5 or any(
         not isinstance(row, list) or len(row) != len(FURTHER_READING_HEADERS)
         or not all(isinstance(cell, str) and cell.strip() for cell in row)
         or not row[-1].strip().endswith(("?", "？"))
@@ -2110,9 +2121,11 @@ def run_api(report_date: str | None = None):
     from report_pipeline.api_usage import LEDGER
     from report_pipeline.operation_log import OperationLog
     from report_pipeline.review_budget import ACTIVE, RunBudget
+    from report_pipeline import source_observation as obs
     LEDGER.reset()
     budget_token=ACTIVE.set(RunBudget.from_env())
     operation = OperationLog.from_env()
+    observation_token=obs.start()
     holder = {"operation":operation, "phase":"date_selection"}
     error = None
     try:
@@ -2132,6 +2145,12 @@ def run_api(report_date: str | None = None):
         # Include consumption from rejected attempts and failed runs in Actions logs.
         if LEDGER.entries:
             print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
+        if obs.active():
+            print("Source quality observation: "+json.dumps(obs.active().detail(),ensure_ascii=False))
+            if operation:
+                operation.data["source_quality"]=obs.active().detail()
+                operation.save()
+        obs.ACTIVE.reset(observation_token)
         ACTIVE.reset(budget_token)
 
 
@@ -2182,6 +2201,8 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
     )
     from report_pipeline.source_registry import SourceRecovery
     from report_pipeline.passage_index import UnsupportedEvidenceError
+    from report_pipeline.source_evidence import EvidenceError
+    from report_pipeline import source_observation as obs
 
     requested_date = str(
         report_date if report_date is not None else os.getenv("REPORT_DATE", "")
@@ -2306,6 +2327,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery_holder is not None:
             recovery_holder["recovery"] = recovery
     total_attempts = validation_retries + 1
+    alternate_used=False
 
     for attempt_index in range(total_attempts):
         attempt_number = attempt_index + 1
@@ -2319,6 +2341,25 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 today=today, selected_topic=topic, validation_feedback=validation_feedback,
                 source_cache=source_cache,
             )
+        except EvidenceError as exc:
+            # Only genuine zero-source exhaustion, not malformed output, API,
+            # provenance, semantic or other operational errors.
+            if not obs.enabled() or alternate_used or attempt_index>=validation_retries or getattr(exc,"code","")!="source_gate_missing_count_and_direct" or obs.active().metrics.get("collection",{}).get("eligible")!=0:
+                raise
+            try:alternate=select_topic(topic_db,target_date=today,excluded_titles=(topic.get("topic"),))
+            except TopicPoolExhaustedError:raise exc
+            if alternate.get("main_category")!=topic.get("main_category"):raise exc
+            if recovery:recovery.finish(error=exc,usage={})
+            alternate_used=True
+            obs.active().previous_topics.append({"topic":str(topic.get("topic",""))[:300],"category":str(topic.get("main_category",""))[:100],"collection":dict(obs.active().metrics.get("collection",{})),"result":"zero_qualified"})
+            obs.warn("alternate_topic_selected","collection",action="same_category_alternate")
+            topic=alternate
+            source_cache={}
+            recovery=SourceRecovery.from_env(today,topic,source_recovery_policy()) if os.getenv("REPORT_SOURCE_RECOVERY_DIR") else None
+            if recovery:source_cache["_recovery"]=recovery
+            holder["recovery"]=recovery
+            if operation:operation.select(today,topic)
+            continue
         except RetryableReportGenerationError as exc:
             if attempt_index >= validation_retries:
                 raise
@@ -2412,6 +2453,15 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                     "next": "block_publication_no_full_rewrite",
                 }, ensure_ascii=False))
                 raise
+        if obs.enabled():
+            from report_pipeline.case_evidence import has_case
+            case_keys=next(s.get("source_keys",[]) for s in report["sections"] if s["id"]=="04")
+            case_docs=[d for i,d in enumerate(source_evidence,1) if f"source_{i}" in case_keys and any(a.get("field")=="04" for a in d.get("review_anchors",[]))]
+            if not has_case(case_docs):obs.warn("case_binding_missing","review",field="04",action="explain_without_unverified_case")
+            for i,doc in enumerate(source_evidence,1):
+                if not doc.get("review_anchors"):obs.warn("draft_source_unused","review",source_key=f"source_{i}",action="label_unused_reference")
+            obs.metrics("final_usage",selected=len(source_evidence),used=sum(bool(d.get("review_anchors")) for d in source_evidence),case_ready=has_case(case_docs))
+            report["source_quality"]=obs.active().snapshot()
         generation_completed_at = utc_now_iso()
         mark("render")
         if recovery:

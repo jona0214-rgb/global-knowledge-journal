@@ -160,15 +160,16 @@ def extract_evidence(response, count: int = 6, *, limit: int | None = None) -> l
         raise EvidenceError(f"독립된 웹 검색 출처 후보 {len(candidates)}개: 최소 {count}개 필요.")
     return candidates
 
-def validate_source_bindings(report: dict, evidence: list[dict]) -> None:
+def validate_source_bindings(report: dict, evidence: list[dict], *, allow_partial=False) -> None:
     """Enforce provenance deterministically even if model schema is bypassed."""
-    if len(evidence) != 6:
+    from .source_observation import enabled
+    if not (1<=len(evidence)<=6 if allow_partial or enabled() else len(evidence)==6):
         raise EvidenceError("웹 검색 근거 6개가 모두 필요합니다.")
     sources = report.get("sources", [])
     if len(sources) != len(evidence):
         raise EvidenceError("보고서 출처 수와 검색 근거 수가 다릅니다.")
     known = {canonical_url(item["url"]): item for item in evidence}
-    if "" in known or len(known) != 6:
+    if "" in known or len(known) != len(evidence):
         raise EvidenceError("검색 근거 URL이 중복되었거나 잘못되었습니다.")
     for index, (source, item) in enumerate(zip(sources, evidence), 1):
         if source.get("url") != item["url"] or source.get("title") != item["title"]:

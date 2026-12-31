@@ -38,7 +38,7 @@ def question_key(text):
 
 def reading_plan_schema(keys):
     from .passage_index import strict_object
-    return {"type":"array","minItems":3,"maxItems":5,"items":strict_object({
+    return {"type":"array","minItems":min(3,len(keys)),"maxItems":min(5,len(keys)),"items":strict_object({
         "interest":{"type":"string"},"source_key":{"type":"string","enum":list(keys)},"question":{"type":"string"}})}
 
 
@@ -73,7 +73,9 @@ def canonicalize_reading_table(report,evidence):
     to actual selected originals, not new facts or an exemption from claim review.
     """
     sources=report.get('sources',[])
-    if not isinstance(sources,list) or len(sources)!=len(evidence) or len(sources)<3:
+    from .source_observation import enabled
+    minimum=min(3,len(evidence)) if enabled() and evidence else 3
+    if not isinstance(sources,list) or len(sources)!=len(evidence) or len(sources)<minimum:
         raise EvidenceError('읽을거리 원문 목록과 보고서 출처 불일치')
     for s,d in zip(sources,evidence):
         if not s.get('title') or not s.get('url') or any(s.get(k)!=d.get(k) for k in ('url','title','publisher')):
@@ -101,7 +103,7 @@ def canonicalize_reading_table(report,evidence):
         if len(rows)==5:break
     fallback=0
     for n,s in enumerate(sources,1):
-        if len(rows)>=3:break
+        if len(rows)>=minimum:break
         if n in used:continue
         preferred=FALLBACKS[(n-1)%len(FALLBACKS)]
         interest,question=next((x for x in [preferred,*FALLBACKS] if question_key(x[0]) not in interests and question_key(x[1]) not in questions),preferred)
@@ -130,7 +132,9 @@ def verify_reading_table(report):
     if not found:return False
     if len(found)!=1:raise EvidenceError('읽을거리 표 중복')
     table=found[0];rows=table.get('rows',[])
-    if table.get('headers')!=HEADERS or not 3<=len(rows)<=5:raise EvidenceError('읽을거리 표 형식 오류')
+    from .source_observation import is_observed_report,enabled
+    minimum=min(3,len(sources)) if sources and (is_observed_report(report) or enabled()) else 3
+    if table.get('headers')!=HEADERS or not minimum<=len(rows)<=5:raise EvidenceError('읽을거리 표 형식 오류')
     numbers=[];reading=[];questions=set();interests=set()
     for row in rows:
         if not isinstance(row,list) or len(row)!=3 or not (n:=bound_reading_number(row[1],sources)) or n in numbers:

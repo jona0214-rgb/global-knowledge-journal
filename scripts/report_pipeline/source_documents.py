@@ -17,6 +17,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
+from . import source_observation as obs
 from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record, overlay_region, utility_title
 from .source_similarity import text_fingerprint, near_duplicate
 from .work_identity import work_keys,candidate_keys,public_aliases,kci_key,same_work
@@ -410,6 +411,7 @@ def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
                 if failure:failures[failure]+=1
                 elif doc:fetched.append(doc)
     selected=unique_documents(fetched)
+    obs.diagnostic("retrieval",dict(failures))
     print("Source retrieval per original: "+json.dumps(detail,ensure_ascii=False))
     print("Source retrieval funnel: " + json.dumps({
         "attempted":attempted_count,"allocated_candidates":len(limited),"aliases_skipped":skipped,
@@ -418,6 +420,14 @@ def retrieve_candidates(candidates: list[dict], *, require_minimum: bool = True,
     if require_minimum and len(selected)<6:
         raise EvidenceError(f"직접 읽을 수 있는 독립 원문 {len(selected)}개: 최소 6개 필요.")
     return selected
+
+
+def finalize_observed_documents(documents):
+    selected=unique_documents(documents)
+    if not selected:raise EvidenceError("no qualified original")
+    case=qualified_case(selected)
+    chosen=choose_context_with_language(selected,case,count=min(6,len(selected)))
+    return [doc if doc in case else {**doc,"case_evidence":empty_case()} for doc in selected if doc in chosen]
 
 
 def finalize_verified_documents(documents: list[dict]) -> list[dict]:
@@ -521,7 +531,7 @@ def validate_review_anchors(report: dict, documents: list[dict], verdict: dict) 
         if field == "04" and doc not in case_documents:
             case_documents.append(doc)
     required = {(field, key) for field, keys in expected.items() for key in keys}
-    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not has_case(case_documents)):
+    if any(not keys for keys in expected.values()) or covered != required or ("04" in expected and not has_case(case_documents) and not obs.enabled()):
         raise EvidenceError("모든 섹션의 출처별 원문 근거·인용 요약 및 검증된 실제 사례 근거가 필요합니다.")
     for doc in documents:
         doc["review_anchors"] = []

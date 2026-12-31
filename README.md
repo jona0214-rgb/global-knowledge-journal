@@ -269,3 +269,6 @@ baseline is the observed 24–28 Dec 2026 logged response usage (not total billi
 search/other calls were not all logged). Compare new full measured usage to the
 observed historical lower bound, and writing/repair/whole review to the 28 Dec
 observed comparison stage. No dollar cost is inferred from tokens alone.
+
+### Source-quality observation (temporary)
+See [policy, failure boundaries and observation milestones](docs/source-quality-observation-20261231.md). The scheduled generation workflow records source-quality warnings independently of verified report publication.
