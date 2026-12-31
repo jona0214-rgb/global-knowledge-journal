@@ -1,0 +1,57 @@
+name: Read-only original heading diagnostic (no API)
+on:
+  push:
+    branches:
+      - codex/case-original-heading-diagnostic-20261231
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Inspect public page heading structure only
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,re
+          from html.parser import HTMLParser
+          from report_pipeline.source_documents import public_https_target,PinnedHTTPSConnection,extract_document
+          url="https://www.seouledc.or.kr/ko/page/introduce"
+          host,ip,path=public_https_target(url)
+          conn=PinnedHTTPSConnection(host,ip)
+          conn.request("GET",path,headers={"User-Agent":"GlobalKnowledgeJournal/1.0 (public source verification)","Accept":"text/html,application/xhtml+xml,application/pdf","Accept-Encoding":"identity"})
+          r=conn.getresponse();raw=r.read(8*1024*1024+1)
+          assert r.status==200 and len(raw)<=8*1024*1024
+          from report_pipeline.text_integrity import decode_html
+          html=decode_html(raw,r.headers.get_content_charset())
+          class P(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.stack=[];self.headings=[];self.cur=None
+              def handle_starttag(self,t,a):
+                  opts={k:str(v)[:100] for k,v in a if k in ("id","class","role","aria-hidden","hidden","style")}
+                  if t not in {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}:self.stack.append((t,opts))
+                  if re.fullmatch("h[1-6]",t):self.cur=[t,"",self.stack[-6:]]
+              def handle_data(self,d):
+                  if self.cur:self.cur[1]+=d
+              def handle_endtag(self,t):
+                  if self.cur and self.cur[0]==t:
+                      name=" ".join(self.cur[1].split())
+                      if name and len(name)<100:self.headings.append([t,name,self.cur[2]])
+                      self.cur=None
+                  for i in range(len(self.stack)-1,-1,-1):
+                      if self.stack[i][0]==t:self.stack=self.stack[:i];break
+          p=P();p.feed(html)
+          print("HEADINGS: "+json.dumps(p.headings[:40],ensure_ascii=False))
+          meta,body=extract_document(raw,"text/html",r.headers.get_content_charset(),url)
+          print("TITLE SIGNALS: "+json.dumps({k:meta.get(k) for k in ("og:title","page_title","identity_heading","dc.title","citation_title")},ensure_ascii=False))
+          print("BODY MARKERS: "+json.dumps({k:body.count(k) for k in ["개인정보","드림센터 소개","2012년","설립연도","개관","설치된","적용된","운영현황"]},ensure_ascii=False))
+          PY
