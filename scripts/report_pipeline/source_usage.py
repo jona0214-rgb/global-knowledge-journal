@@ -9,7 +9,9 @@ from copy import deepcopy
 import hashlib
 
 from .passage_index import (PassageIndex, PassageChoices, PLAN_FIELDS, SECTION_IDS,
-                            UnsupportedEvidenceError, ReviewResponseError, strict_object)
+                            UnsupportedEvidenceError, ReviewResponseError, strict_object,
+                            PLAN_MIN_SOURCE_COVERAGE, PLAN_MIN_FIELDS, PLAN_REQUIRED_FIELDS,
+                            plan_sources, validate_plan_field)
 from .case_evidence import has_case, qualified_case
 from .source_documents import unique_documents
 from .source_search_policy import language_counts
@@ -42,6 +44,69 @@ def derive_usage(plan,index):
             chosen=next((f for f in GENERAL_FIELDS if f in fields),next(iter(fields)))
         result[key]=fields[chosen]
     return result
+
+
+def reconcile_plan_usage_hints(fields, hints, index, shown):
+    """Fill only the outline's diversity gap from same-call decoded usage.
+    These are additional planning anchors, never final claim approvals.
+    Keep focus, original anchors, optional gaps, case and quotation intact.
+    """
+    result=deepcopy(fields)
+    used=plan_sources(result)
+    target=min(PLAN_MIN_SOURCE_COVERAGE,len(index.documents))
+    diagnostics={"before":len(used),"after":len(used),"linked":{},"deferred":{}}
+    if len(result)<PLAN_MIN_FIELDS or not PLAN_REQUIRED_FIELDS<=set(result):
+        return result,diagnostics
+    for key in sorted(set(index.documents)-used):
+        if len(used)>=target:break
+        row=hints.get(key)
+        if not isinstance(row,dict):continue
+        field=row.get("field")
+        ids=row.get("passage_ids")
+        purpose=row.get("purpose")
+        if not isinstance(field,str) or field not in GENERAL_FIELDS or field not in result:
+            diagnostics["deferred"][key]="usage_field_not_planned";continue
+        if (not isinstance(purpose,str) or not purpose.strip() or not isinstance(ids,list)
+                or not 1<=len(ids)<=len(REF_SLOTS) or not all(isinstance(pid,str) for pid in ids)):
+            diagnostics["deferred"][key]="usage_hint_invalid";continue
+        try:
+            passages=[index.resolve(key,pid,field=field,allowed_ids=shown) for pid in dict.fromkeys(ids)]
+            candidate=deepcopy(result[field])
+            existing={a["passage_id"] for a in candidate["anchors"]}
+            candidate["anchors"].extend({"source_key":key,"passage_id":p.id}
+                                        for p in passages if p.id not in existing)
+            validate_plan_field(field,candidate,index,shown)
+        except ReviewResponseError as exc:
+            diagnostics["deferred"][key]=exc.code;continue
+        result[field]=candidate
+        used.add(key)
+        diagnostics["linked"][key]=field
+    diagnostics["after"]=len(used)
+    return result,diagnostics
+
+
+def plan_gate_error(fields,index,hint_errors):
+    """Separate insufficient qualified originals, outline gaps, unusable
+    original support and unresolved planning linkage in metadata-only logs."""
+    used=plan_sources(fields)
+    missing=set(index.documents)-used
+    if len(index.documents)<6:
+        code="plan_qualified_sources_insufficient"
+    elif not PLAN_REQUIRED_FIELDS<=set(fields):
+        code="plan_required_field_missing"
+    elif len(fields)<PLAN_MIN_FIELDS:
+        code="plan_field_coverage"
+    elif missing and all(hint_errors.get(key)=="source_usage_not_suitable" for key in missing):
+        code="plan_source_usage_not_suitable"
+    else:
+        code="plan_source_linkage_insufficient"
+    error=EvidenceError("근거 작성 계획 검증 실패: 제한된 부분 재계획 후에도 확인 불가")
+    error.code=code
+    error.issues=[{"source_key":key,"code":hint_errors.get(key,code),
+                   "classification":"planning"} for key in sorted(missing)]
+    error.field=next((field for field in PLAN_FIELDS if field in PLAN_REQUIRED_FIELDS and field not in fields),"")
+    error.operation_phase="evidence_plan"
+    return error
 
 
 def quotation_key(plan):

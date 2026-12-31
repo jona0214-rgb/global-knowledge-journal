@@ -2120,7 +2120,7 @@ def run_api(report_date: str | None = None):
         error = exc
         if operation:
             phase = holder["recovery"].phase if holder.get("recovery") else holder["phase"]
-            operation.fail(exc,phase,LEDGER.summary() if LEDGER.entries else {})
+            operation.fail(exc,getattr(exc,"operation_phase",phase),LEDGER.summary() if LEDGER.entries else {})
         raise
     finally:
         # Normal success and failure both preserve metadata; abrupt runner loss may not upload.

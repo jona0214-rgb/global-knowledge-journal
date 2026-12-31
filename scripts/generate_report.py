@@ -71,7 +71,7 @@ from report_pipeline.measurement_cards import (
 from report_pipeline.source_usage import (
     derive_usage, validate_usage, quotation_key, usage_schema, usage_assignments_schema, decode_usage, replacement_candidates,
     draft_coverage, coverage_error, require_draft_coverage, coverage_tasks, local_patch_schema,
-    apply_usage_patch, MAX_USAGE_CALLS, MAX_REPLACEMENT_CANDIDATES,
+    apply_usage_patch, MAX_USAGE_CALLS, MAX_REPLACEMENT_CANDIDATES, reconcile_plan_usage_hints, plan_gate_error,
 )
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -1200,7 +1200,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
     index=PassageIndex(evidence)
     compact,_=index.packet(topic=topic,compact=True)
     compact=expand_card_packet(index,compact)
-    kept={};requested=list(PLAN_FIELDS);errors={};shown_total=set();usage_hints={};fact_cards={};measurements_plan={}
+    kept={};requested=list(PLAN_FIELDS);errors={};shown_total=set();usage_hints={};hint_errors={};fact_cards={};measurements_plan={};linked_usage={}
     for attempt in range(2):
         packet=compact
         if attempt and errors:
@@ -1273,10 +1273,18 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
         errors={field:reason for field,reason in bad.items() if field not in kept}
         # If a valid prior field was deliberately reconsidered for coverage,
         # a failed replacement does not erase its existing verified anchors.
+        kept,link_diagnostics=reconcile_plan_usage_hints(kept,usage_hints,index,shown_total)
+        linked_usage.update(link_diagnostics["linked"])
+        print("Evidence plan linkage: "+json.dumps(link_diagnostics))
         used=plan_sources(kept)
         if len(kept)>=PLAN_MIN_FIELDS and PLAN_REQUIRED_FIELDS<=set(kept) and len(used)>=min(PLAN_MIN_SOURCE_COVERAGE,len(index.documents)):
             plan=validate_plan({"fields":{field:kept[field] for field in PLAN_FIELDS if field in kept}},index,shown_total)
             if usage_hints:plan["source_usage_hints"]=usage_hints
+            # Only retain links that survived the optional targeted replan.
+            reconciled=[key for key,field in linked_usage.items() if
+                        field in kept and set(usage_hints[key]["passage_ids"])<=
+                        {a["passage_id"] for a in kept[field]["anchors"] if a["source_key"]==key}]
+            if reconciled:plan["reconciled_usage_keys"]=sorted(reconciled)
             if fact_cards:plan["source_fact_cards"]=fact_cards
             if measurements_plan:plan["source_measurements"]=measurements_plan
             print("Evidence plan: "+json.dumps({"repair":bool(attempt),"fields":len(kept),"minimum_fields":PLAN_MIN_FIELDS,
@@ -1287,7 +1295,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
         if attempt:
             print("Evidence plan recovery: "+json.dumps({"repair":True,"valid_fields":len(kept),"errors":errors,
                 "planned_source_count":len(used),"next":"block_publication"}))
-            raise EvidenceError("근거 작성 계획 검증 실패: 제한된 부분 재계획 후에도 확인 불가")
+            raise plan_gate_error(kept,index,hint_errors)
         requested=[field for field in PLAN_FIELDS if field in errors and field in PLAN_REQUIRED_FIELDS]
         need_fields=max(0,PLAN_MIN_FIELDS-len(kept))
         # Replan mandatory gaps and only enough optional gaps to reach the
@@ -1305,7 +1313,7 @@ def create_report_evidence_plan(client, topic: str, evidence: list[dict]) -> dic
                     requested.append(field);errors[field]="plan_source_coverage"
                     if len(requested)>=need or len(requested)>=3:break
         if not requested:
-            raise EvidenceError("근거 작성 계획 검증 실패: 출처 커버리지 부족")
+            raise plan_gate_error(kept,index,hint_errors)
         print("Evidence plan recovery: "+json.dumps({"repair":False,"valid_fields":len(kept),"errors":errors,
             "planned_source_count":len(used),"next":"repair_only_requested_fields","requested_fields":requested}))
     raise EvidenceError("근거 작성 계획 누락")
@@ -1927,10 +1935,14 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
     measurements_plan=plan.pop("source_measurements",{})
     # The outline's validated passages take precedence. Same-call hints can
     # fill only uncovered originals, and must survive exact ID re-resolution.
+    reconciled=set(plan.pop("reconciled_usage_keys",[]))
     for key,row in plan.pop("source_usage_hints",{}).items():
-        if key in usage or key not in index.documents:continue
+        if (key in usage and key not in reconciled) or key not in index.documents:continue
         try:
             if row["field"] not in PLAN_FIELDS or not row["purpose"].strip() or not row["passage_ids"]:
+                continue
+            if key in reconciled and (key not in usage or row["field"]!=usage[key]["field"]
+                    or not set(row["passage_ids"])<=set(usage[key]["passage_ids"])):
                 continue
             for pid in row["passage_ids"]:index.resolve(key,pid,field=row["field"])
             usage[key]=row
@@ -2121,8 +2133,12 @@ def generate_report_with_api(
         plan = copy.deepcopy(source_cache[plan_key])
         print("Evidence plan reused: verified original packet unchanged")
     else:
-        plan = create_report_evidence_plan(client, topic_text, evidence)
-        evidence,plan=ensure_source_usage_plan(client,topic_text,evidence,plan,pool=qualified_pool,recovery=recovery)
+        try:
+            plan = create_report_evidence_plan(client, topic_text, evidence)
+            evidence,plan=ensure_source_usage_plan(client,topic_text,evidence,plan,pool=qualified_pool,recovery=recovery)
+        except EvidenceError as exc:
+            exc.operation_phase="evidence_plan"
+            raise
         if source_cache is not None:
             source_cache[cache_key] = copy.deepcopy(evidence)
             source_cache[plan_key] = copy.deepcopy(plan)
