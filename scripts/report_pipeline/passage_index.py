@@ -10,7 +10,7 @@ import hashlib
 import re
 
 from .source_documents import GAP
-from .case_evidence import qualified_case, has_case
+from .case_evidence import qualified_case, has_case, case_profile
 from .source_evidence import EvidenceError
 from .source_assessment import BIBLIOGRAPHY, preview_text
 
@@ -149,7 +149,7 @@ class PassageIndex:
             fragments = text.split(GAP.strip())
             result[key] = {
                 "title": doc["title"], "url": doc["url"], "publisher": doc.get("publisher", ""),
-                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_metadata": metadata,
+                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "case_profile":case_profile(doc), "source_origins": doc.get("source_origins", []), "document_metadata": metadata,
                 "partial_view": len(passages) != len(self.by_source[key]),
                 "extract_gap_count": len(fragments)-1,
                 "context_only_short_fragments": [f.strip() for f in fragments if 0 < len(f.strip()) < MIN_PASSAGE]
@@ -347,7 +347,7 @@ def writer_packet(documents: list[dict]) -> dict:
     """Keep exact full extracted originals, trim non-evidence metadata and duplicate summaries."""
     return {f"source_{i}": {
         "url": doc["url"], "title": doc["title"], "publisher": doc.get("publisher", ""),
-        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_text": doc["document_text"],
+        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "case_profile":case_profile(doc), "source_origins": doc.get("source_origins", []), "document_text": doc["document_text"],
         "document_metadata": {k: v for k, v in doc.get("document_metadata", {}).items() if k in BIBLIOGRAPHY},
         "doi_check": {k: v for k, v in doc.get("doi_check", {}).items() if k in ("doi", "status")},
     } for i, doc in enumerate(documents, 1)}

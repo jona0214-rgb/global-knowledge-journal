@@ -20,7 +20,20 @@ CASE_POLICY = ("Section 04 must use the prequalified same identifiable real case
                "traceable independent evidence origins and corroborating central facts. Same press release, "
                "syndication or circular attribution is not independence. Never treat secondary accounts as "
                "original measurements, technical methods or causal findings: use original evidence for such "
-               "claims or omit/qualify them. Verify actual actor, location, time, action, outcome and limits.")
+               "claims or omit/qualify them. Verify actual actor, target/place, time or unique record, and executed action. "
+               "An actual_record proof permits describing the documented implementation/artifact/event only; an observed_record "
+               "proof adds observed status/result, and research_record adds original methods and results. No source role or "
+               "profile licenses any numerical, causal, comparative, technical or outcome assertion without its own original passage. "
+               "If no outcome is documented, explain the actual design/action, purpose and limits; do not invent its effect.")
+
+def case_profile(doc):
+    """Writer/reviewer cue only; the exact proof and final claims remain authoritative."""
+    if doc.get("case_evidence",{}).get("role","context")=="context":return "context"
+    proof=doc.get("case_review_proof",{})
+    if proof.get("version")==3 and proof.get("profile")=="actual_record":return "actual_record"
+    if proof.get("version")==2:
+        return "research_record" if doc.get("kind")=="primary_research" else "observed_record"
+    return "legacy_case"
 
 def norm(s):
     return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", s).casefold()))

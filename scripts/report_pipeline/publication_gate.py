@@ -89,10 +89,12 @@ def verify_bundle(prefix: Path, *, require_case_policy=False, require_identity_p
                             if f"source_{i}" in case.get("source_keys", [])
                             and any(anchor.get("field") == "04" for anchor in source["review_anchors"])]
             version = manifest.get("case_evidence_version")
-            if require_specific_case and version!=2:
+            if require_specific_case and version not in {2,3}:
                 raise EvidenceError("missing current concrete case evidence policy")
-            if version in {1,2} and type(version) is int:
-                if version==2 and any(not proof_valid(s.get("case_review_proof",{}),s["kind"],s.get("case_evidence",{}),allow_deselected=True,require_specific=True,publisher_identity=s.get("publisher_identity"),metadata=s.get("bibliographic_metadata",{})) for s in sources):
+            if version in {1,2,3} and type(version) is int:
+                if version==2 and any(s.get("case_review_proof",{}).get("version")==3 for s in sources):
+                    raise EvidenceError("new descriptive proof requires case evidence policy v3")
+                if version>=2 and any(not proof_valid(s.get("case_review_proof",{}),s["kind"],s.get("case_evidence",{}),allow_deselected=True,require_specific=True,publisher_identity=s.get("publisher_identity"),metadata=s.get("bibliographic_metadata",{})) for s in sources):
                     raise EvidenceError("case requires concrete original-specific proof")
                 if not all(valid_case(s.get("case_evidence"), s["kind"]) for s in sources) or not has_case(case_sources):
                     raise EvidenceError("case study lacks qualified same-case original or independent corroboration")

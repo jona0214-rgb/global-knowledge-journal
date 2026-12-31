@@ -19,10 +19,10 @@ CATEGORY_CASES = {
     "인문·철학": "documented debate, intellectual episode, primary treatise or application / 실제 논쟁·저술·적용",
     "사회·정치·법": "court ruling, social intervention, institution or documented policy case / 판결·제도·사회 사례",
     "과학·수학": "named experiment, observation, discovery or documented application / 실험·관측·발견·응용",
-    "예술·디자인": "named artwork, exhibition, material investigation or design project / 작품·전시·디자인 프로젝트",
+    "예술·디자인": "named artwork, actual built architecture, building design/operating records, exhibition, material investigation / 작품·실제 건축물·설계 및 운영 기록·전시",
     "언어·미디어·지식": "documented language usage, media event, archival or knowledge project / 언어 사용·미디어 사건·기록",
 }
-CASE_CUES = re.compile(r"\b(?:restoration|monitoring|case study|field study|project|trial|implementation|investigation|survey|observed|archive|exhibition|case report)\b|복원|사업|현장|관측|실증|사례|조사|프로젝트|개최|수행|記録|事例|調査",re.I)
+CASE_CUES = re.compile(r"\b(?:restoration|monitoring|case study|field study|project|trial|implementation|investigation|survey|observed|archive|exhibition|case report|architecture|building|museum|design|construction|artifact|collection|ruling|implementation)\b|복원|사업|현장|관측|실증|사례|조사|프로젝트|개최|수행|건축|건립|개관|준공|운영|전시|소장|설계|시행|판결|기록|記録|事例|調査",re.I)
 
 
 def search_phase(qualified_count, case_ready, round_index):
