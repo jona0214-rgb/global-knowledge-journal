@@ -1,0 +1,18 @@
+{"version": 1,
+  "entries": [
+    {"original": "Whychus Creek", "ko": "와이추즈 크리크", "aliases": ["Whychus 하천", "Whychus 강", "와이처스 크리크", "와이추즈 하천", "와이커스 크릭", "왜커스 크릭", "와이추즈 크릭"], "reference": "https://www.fws.gov/rivers/guidance/sites/rivers/files/documents/plans/whychus-creek-plan.pdf#page=12"},
+    {"original": "Kissimmee River", "ko": "키시미 강", "aliases": ["Kissimmee 강", "Kissimmee 하천", "키시미강"]},
+    {"original": "Prime Hook National Wildlife Refuge", "ko": "프라임 훅 국립야생동물 보호구역", "aliases": ["Prime Hook 보호구역", "프라임 훅 보호구역"]},
+    {"original": "Prime Hook", "ko": "프라임 훅", "aliases": []},
+    {"original": "Stage 0 restoration", "ko": "스테이지 0 복원", "aliases": [], "reference": "https://www.mdpi.com/2073-445X/15/3/500"},
+    {"original": "Stage 0", "ko": "스테이지 0", "aliases": ["스테이지0"], "explain": true},
+    {"original": "floodplain", "ko": "범람원", "aliases": ["홍수퇴적지", "흘수퇴적지"], "explain": true, "reference": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200160"},
+    {"original": "backfilling", "ko": "되메우기", "aliases": ["백필링"]},
+    {"original": "anadromous salmonids", "ko": "소하성 연어류", "aliases": ["아나드로무스 연어류"]},
+    {"original": "active riparian area", "ko": "활성 하천변 구역 면적", "aliases": []},
+    {"original": "Canyon Reach 4", "ko": "캐니언 리치 4", "aliases": ["캐년 리치 4", "캐니언 구간 4", "캐니언 리치4"], "reference": "https://www.mdpi.com/2073-445X/15/3/500"},
+    {"original": "Canyon Reach 3", "ko": "캐니언 리치 3", "aliases": ["캐년 리치 3", "캐니언 구간 3", "캐니언 리치3"], "reference": "https://www.mdpi.com/2073-445X/15/3/500"},
+    {"original": "Camp Polk Meadow", "ko": "캠프 폴크 메도", "aliases": ["캠프 포크 메도", "캠프 폴크 메도우", "캠프 폴크 초지"], "reference": "https://www.mdpi.com/2073-445X/15/3/500"},
+    {"original": "valley floor", "ko": "계곡 바닥", "aliases": ["밸리 플로어"], "reference": "https://www.mdpi.com/2073-445X/15/3/500"}
+  ]
+}

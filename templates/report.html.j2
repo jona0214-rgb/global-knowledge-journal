@@ -581,8 +581,8 @@ th {
 }
 
 .final-reference-page {
-  break-before: page;
-  page-break-before: always;
+  break-before: auto;
+  page-break-before: auto;
 }
 
 .sources-title {
@@ -792,8 +792,8 @@ th {
   }
 
   .final-reference-page {
-    break-before: page;
-    page-break-before: always;
+    break-before: auto;
+    page-break-before: auto;
   }
 
   .final-reference-page .reading-block,
@@ -913,9 +913,10 @@ th {
   {% if is_subsection %}
     <h2 class="subsection-title"><span class="subsection-label-inline">{{ section_label }}</span>{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% else %}
-    <div class="section-label">{{ section_label }}</div>
+    <div class="section-label">{% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}{% if not section.get("source_keys") %}04 / CASE NOT VERIFIED{% else %}04 / CONTEXT &amp; APPLICATION{% endif %}{% else %}{{ section_label }}{% endif %}</div>
     <h2 class="section-title">{{ section_title }}{{ claim_refs("heading." ~ section_id) }}{% if not report.get("claim_citations") %}{{ render_section_citations(section) }}{% endif %}</h2>
   {% endif %}
+  {% if section_id == "04" and report.get("source_quality",{}).get("metrics",{}).get("final_usage",{}).get("case_ready") == false %}<p class="section-note">{% if not section.get("source_keys") %}직접 사례 근거 미확보: 실제 사례 분석을 생략합니다.{% else %}직접 사례 근거 미확보: 이 절은 확인된 원문에 근거한 개념·적용 범위의 설명입니다.{% endif %}</p>{% endif %}
   {% if section_body %}
   <p>{{ section_body[0] }}{{ claim_refs("section." ~ section_id ~ ".0") }}</p>
   {% endif %}
@@ -940,15 +941,18 @@ th {
     <tbody>
       {% for row in table.rows %}{% set row_index = loop.index0 %}
       {% set column_count = table.headers|length %}
+      {% set reading_number = bound_reading_number(row[1], report.sources) if table.id == "table_4" and row|length == 3 else none %}
       <tr>
         {% for column_index in range(column_count) %}
         <td>
-          {% if column_index == column_count - 1 and row|length > column_count %}
+          {% if reading_number and column_index == 1 %}
+            <a href="#source-{{ reading_number }}" title="{{ report.sources[reading_number-1].title }}" aria-label="출처 {{ reading_number }}: {{ report.sources[reading_number-1].title }}">원문 [{{ reading_number }}]</a>
+          {% elif column_index == column_count - 1 and row|length > column_count %}
             {{ row[column_index:]|select|join(' · ')|replace('**', '')|replace('__', '') }}
           {% elif column_index < row|length %}
             {{ row[column_index]|string|replace('**', '')|replace('__', '') }}
           {% endif %}
-          {% if column_index == column_count - 1 %}{{ claim_refs("table." ~ table.id ~ "." ~ row_index) }}{% endif %}
+          {% if column_index == column_count - 1 and not reading_number %}{{ claim_refs("table." ~ table.id ~ "." ~ row_index) }}{% endif %}
         </td>
         {% endfor %}
       </tr>
@@ -1021,6 +1025,7 @@ th {
       </tbody>
     </table>
 
+    {% if report.get("source_quality",{}).get("result") == "PASS_WITH_WARNINGS" %}<p class="keyword-line" role="note">출처 품질 관찰 중: 일부 출처 확보·활용 기준이 미충족되었습니다. 확인된 자료 범위에서 작성했습니다.</p>{% endif %}
     {% if report.keywords is defined and report.keywords %}
     <div class="keyword-line">
       <strong>핵심어:</strong>

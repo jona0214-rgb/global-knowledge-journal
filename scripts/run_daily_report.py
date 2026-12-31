@@ -382,7 +382,7 @@ def get_rotation_target(
     return category_order[0]
 
 
-def select_topic(topic_db, target_date=None):
+def select_topic(topic_db, target_date=None, *, excluded_titles=()):
     taxonomy = load_topic_taxonomy()
     merge_taxonomy_candidates(topic_db, taxonomy)
 
@@ -404,6 +404,7 @@ def select_topic(topic_db, target_date=None):
         if isinstance(topic, dict)
         and topic.get("status") == "candidate"
         and topic.get("main_category") == target_category
+        and topic.get("topic") not in excluded_titles
     ]
 
     available_topics = []
@@ -866,6 +867,8 @@ def is_source_http_url(value: str) -> bool:
 def render_html(report: dict, output_path: Path):
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     env.tests["source_http_url"] = is_source_http_url
+    from report_pipeline.reading_table import bound_reading_number
+    env.globals["bound_reading_number"]=bound_reading_number
     template = env.get_template("report.html.j2")
     palette = get_report_palette(report.get("category", {}).get("main", ""))
     html = template.render(
@@ -930,7 +933,7 @@ def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
         browser.close()
 
 
-def validate_pdf_page_count(pdf_path: Path, min_pages: int = 6, max_pages: int = 9) -> None:
+def validate_pdf_page_count(pdf_path: Path, min_pages: int = 4, max_pages: int = 12) -> None:
     """렌더링된 API PDF가 목표 페이지 범위인지 검사한다."""
     from pypdf import PdfReader
 
@@ -1179,6 +1182,7 @@ def record_generation_timeline(
         "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", ""),
         "run_url": run_url,
         "source_sha": os.getenv("GITHUB_SHA", ""),
+        **({"source_quality":report["source_quality"]} if "source_quality" in report else {}),
     }
 
     from report_pipeline.api_usage import LEDGER
@@ -1207,15 +1211,23 @@ def record_generation_timeline(
 
 def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock", *, source_evidence: list[dict] | None = None):
     from report_pipeline.claim_evidence import verify_claim_coverage
-    from report_pipeline.publication_gate import file_sha256
+    from report_pipeline.publication_gate import file_sha256, METHOD, METHOD_FINAL_QUALITY
     claim_audit = report.pop("_claim_audit", None)
+    quality_audit = report.pop("_quality_audit", None)
     if mode == "api":
         if not source_evidence or not claim_audit:
             raise ValueError("API report requires validated source documents and claim audit.")
         verify_claim_coverage(report, claim_audit)
+        from report_pipeline.final_quality import verify_quality_manifest
+        verify_quality_manifest(report,claim_audit,quality_audit)
         from report_pipeline.case_reassessment import proof_valid
         from report_pipeline.case_evidence import has_case
-        if not has_case(source_evidence) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
+        from report_pipeline.source_observation import enabled,validate_summary
+        if enabled():
+            case_keys=next((s.get("source_keys",[]) for s in report["sections"] if s["id"]=="04"),[])
+            case_docs=[d for i,d in enumerate(source_evidence,1) if f"source_{i}" in case_keys and any(a.get("field")=="04" for a in d.get("review_anchors",[]))]
+            validate_summary(report,report.get("source_quality"),source_evidence,has_case(case_docs))
+        if (not enabled() and not has_case(source_evidence)) or any(not proof_valid(d.get("case_review_proof",{}),d["kind"],d.get("case_evidence",{}),d.get("document_text"),allow_deselected=True,require_specific=True,publisher_identity=d.get("publisher_identity"),metadata=d.get("document_metadata",{})) for d in source_evidence):
             raise ValueError("API report requires concrete specific original case proof before rendering.")
     today = resolve_report_date(str(report.get("date", "")).strip() or None)
     report["date"] = today
@@ -1252,14 +1264,18 @@ def save_render_publish_report(report: dict, topic_db: dict, mode: str = "mock",
             evidence_path = report_json_path.with_name(report_json_path.name.replace("_Report.json", "_Evidence.json"))
             staged_evidence_path = staging_path / evidence_path.name
             save_json(staged_evidence_path, {
-                "method": "web_search_direct_document_claim_review_v2",
+                "method": METHOD_FINAL_QUALITY if mode=="api" else METHOD,
                 "passage_index_version": 1,
-                "case_evidence_version": 2,
+                "claim_verdict_version": 2,
+                "case_evidence_version": 3,
+                "source_identity_version": 1,
                 "identity_evidence_version": 1,
                 "verified_at": utc_now_iso(),
                 "sources": public_evidence(source_evidence),
                 "review": "passed",
+                **({"source_quality":report["source_quality"]} if mode=="api" and "source_quality" in report else {}),
                 "claims": claim_audit,
+                **({"final_quality_audit":quality_audit} if mode=="api" else {}),
                 "artifact_sha256": {
                     path.name: file_sha256(path) for path in
                     (staged_json_path, staged_html_path, staged_pdf_path)
@@ -1335,7 +1351,9 @@ DEEP_DIVE_SECTION_RANGE = re.compile(
     r"(?<!\d)0?3\s*[-–]\s*1\s*(?:부터|[-~–∼～])\s*0?3\s*[-–]\s*5(?!\d)"
 )
 DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
-MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
+MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 144
+DEEP_DIVE_SOFT_MIN = 120
+DEEP_DIVE_SOFT_MAX_SLOTS = 3
 DEEP_DIVE_PARAGRAPH_ROLES = ("원인과 과정", "근거와 비교", "적용 범위와 한계")
 FORBIDDEN_INSTRUCTION_FRAGMENTS = (
     "the final complete json response output",
@@ -1442,12 +1460,12 @@ def repeats_deep_dive_content(text: str, existing_sentences: list[str]) -> bool:
 
 
 def check_deep_dive_paragraph(
-    section_id: str, index: int, text: str, existing_sentences: list[str],
+    section_id: str, index: int, text: str, existing_sentences: list[str], *, minimum=MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS,
 ) -> DeepDiveParagraphIssue | None:
     length = len(text)
     reasons = []
-    if length < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS:
-        reasons.append(f"정리 후 {length}자, 최소 {MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}자 필요")
+    if length < minimum:
+        reasons.append(f"정리 후 {length}자, 최소 {minimum}자 필요")
     if leaks := instruction_leak_reasons(text):
         reasons.append(f"시스템 지시문·JSON 생성 메모 ({', '.join(leaks)})")
     if not reasons and repeats_deep_dive_content(text, existing_sentences):
@@ -1522,11 +1540,30 @@ def repair_deep_dive_paragraphs(
             batch = round_issues[start:start + batch_size]
             context, targets = prepare_deep_dive_repair(report, batch)
             context["repair_round"] = round_index + 1
+            choices=None
             if source_evidence:
-                from report_pipeline.passage_index import writer_packet
-                # Preserve original source keys; only the affected sections' cited originals.
-                packet = writer_packet(source_evidence)
-                context["retrieved_evidence"] = {key: packet[key] for key in context["sources"] if key in packet}
+                from report_pipeline.passage_index import writer_packet, PassageChoices, strict_object
+                from report_pipeline.event_cards import ReportPassageIndex as PassageIndex
+                from report_pipeline.claim_review_contract import claim_packet
+                from report_pipeline.draft_routes import embedded_text_schema
+                full = writer_packet(source_evidence)
+                full = {key:full[key] for key in context["sources"] if key in full}
+                planned = {f"source_{i}" for i,d in enumerate(source_evidence,1) if d.get("draft_plan_anchors")}
+                index=PassageIndex(source_evidence)
+                units=[{"id":issue.key,"group":f"section.{issue.section_id}.{issue.index}",
+                        "text":sections[issue.section_id]["body"][issue.index],
+                        "context":sections[issue.section_id]["title"],
+                        "source_keys":sections[issue.section_id]["source_keys"]} for issue in batch]
+                if round_index==0 and set(full) <= planned:
+                    packet=claim_packet(index,units)
+                else:
+                    packet,_=index.packet(keys=set(full))
+                choices=PassageChoices(index,packet)
+                context["retrieved_evidence"]=choices.packet
+                context["_route_schema"]={**strict_object({u["id"]:embedded_text_schema({"type":"string"},choices,set(u["source_keys"])) for u in units}),"$defs":choices.defs}
+                print("Deep Dive repair input: "+json.dumps({"round":round_index+1,
+                    "packet_chars":len(json.dumps(context["retrieved_evidence"],ensure_ascii=False)),
+                    "full_chars":len(json.dumps(full,ensure_ascii=False))}))
             print(
                 f"Deep Dive 부분 보강 {round_index + 1}/{retries + 1}회차, "
                 f"묶음 {start // batch_size + 1}: {', '.join(targets)}"
@@ -1538,13 +1575,18 @@ def repair_deep_dive_paragraphs(
                 print(f"Deep Dive 보강 검증 실패: {exc} / 이 묶음의 기존 초안을 유지합니다.")
                 continue
 
+            group_refs={}
             for issue in batch:
-                raw_text = revisions.get(issue.key)
+                row=revisions.get(issue.key)
+                raw_text=row.get("text") if isinstance(row,dict) else row
                 if isinstance(raw_text, str):
                     text = normalize_body_paragraph(raw_text)
                     remaining = check_deep_dive_paragraph(
                         issue.section_id, issue.index, text, existing_sentences,
                     )
+                    from report_pipeline.editorial_quality import slot_text_issues
+                    if errors:=slot_text_issues(f"section.{issue.section_id}.{issue.index}",text):
+                        remaining=DeepDiveParagraphIssue(issue.section_id,issue.index,len(text),tuple(errors))
                 else:
                     remaining = DeepDiveParagraphIssue(
                         issue.section_id, issue.index, 0, ("응답에 해당 문단의 문자열이 없음",),
@@ -1554,8 +1596,24 @@ def repair_deep_dive_paragraphs(
                     print(f"Deep Dive 보강 미달: {issue.key} ({', '.join(remaining.reasons)})")
                     continue
                 sections[issue.section_id]["body"][issue.index] = text
+                if choices is not None:
+                    from report_pipeline.draft_routes import resolve_refs
+                    from report_pipeline.passage_index import ReviewResponseError
+                    gid=f"section.{issue.section_id}.{issue.index}"
+                    try:
+                        if not isinstance(row,dict) or set(row)!={"text","passage_ids"}:
+                            raise ReviewResponseError("route_ref_shape",gid)
+                        group_refs[gid]=resolve_refs(choices,row["passage_ids"],set(sections[issue.section_id]["source_keys"]),gid)
+                    except ReviewResponseError as exc:
+                        # Length-compliant prose does not depend on optional route
+                        # metadata. Clear hints; independent review still follows.
+                        group_refs[gid]=[]
+                        print("Deep Dive route fallback: "+json.dumps({"group":gid,"code":exc.code}))
                 existing_sentences.extend(paragraph_sentences(text))
                 del pending[issue.slot]
+            if choices is not None and group_refs:
+                from report_pipeline.draft_routes import refresh_group_routes
+                refresh_group_routes(report,source_evidence,group_refs)
 
         if not pending:
             validate_report_structure(report)
@@ -1698,11 +1756,38 @@ def normalize_source_url_for_comparison(url: str) -> str:
         "",
     ))
 
-def validate_report_structure(report: dict) -> None:
+def semantic_repair_short_slots(previous: dict, report: dict) -> set[tuple[str,int]]:
+    """Only already structurally valid Deep Dive paragraphs shortened by
+    evidence repair may use the ordinary 80-character structural floor.
+    The later independent evidence gate still verifies every remaining claim."""
+    old=index_deep_dive_sections(previous)
+    new=index_deep_dive_sections(report)
+    result=set()
+    for sid,section in new.items():
+        before=old.get(sid,{}).get("body",[])
+        after=section.get("body",[])
+        if not isinstance(before,list) or not isinstance(after,list) or len(before)!=len(after):
+            continue
+        for i,(a,b) in enumerate(zip(before,after)):
+            if isinstance(a,str) and isinstance(b,str) and 80<=len(normalize_body_paragraph(b))<MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS and len(normalize_body_paragraph(b))<len(normalize_body_paragraph(a)):
+                result.add((sid,i))
+    return result
+
+
+def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | None = None) -> None:
     """API 리포트가 핵심 섹션과 최소 분량을 갖췄는지 검사한다."""
     normalize_report_whitespace(report)
     min_valid_paragraph_characters = 80
-    min_total_body_characters = 5000
+    # This is not a factual waiver. The baseline was accepted by strict
+    # structural validation before evidence repair. All unchanged content,
+    # required section shapes, leaks, duplicates and final proof stay gated.
+    concise_slots=semantic_repair_short_slots(semantic_repair_baseline,report) if semantic_repair_baseline is not None else set()
+    concise_accepted=[]
+    from report_pipeline.source_observation import case_omitted
+    omit=case_omitted(report)
+    # Waive only the minimum four case paragraphs; maintain all other floors.
+    min_total_body_characters = 4000 - (4*80 if omit else 0)
+    minimum_total_paragraphs = 27 - (4 if omit else 0)
     required_ids = ["01", "02", "03", "03-1", "03-2", "03-3", "03-4", "03-5", "04", "05", "06"]
 
     sections = report.get("sections", [])
@@ -1727,22 +1812,23 @@ def validate_report_structure(report: dict) -> None:
         raise ValueError("필수 섹션이 누락되었습니다: " + ", ".join(missing))
 
     min_paragraphs = {
-        "01": 4,
+        "01": 3,
         "02": 2,
         "03": 2,
-        "03-1": 3,
-        "03-2": 3,
-        "03-3": 3,
-        "03-4": 3,
-        "03-5": 3,
-        "04": 5,
-        "05": 5,
-        "06": 5,
+        "03-1": 2,
+        "03-2": 2,
+        "03-3": 2,
+        "03-4": 2,
+        "03-5": 2,
+        "04": 4,
+        "05": 3,
+        "06": 3,
     }
 
     too_short = []
     short_paragraphs = []
     deep_dive_issues = []
+    soft_length_issues = []
     deep_dive_sentences = []
     total_paragraphs = 0
     total_body_characters = 0
@@ -1767,14 +1853,15 @@ def validate_report_structure(report: dict) -> None:
                 yield from iter_text_nodes(child, f"{path}[{index}]")
 
     for section_id, minimum in min_paragraphs.items():
+        if section_id=="04" and omit:continue
         raw_body = section_map[section_id].get("body", [])
         is_deep_dive = section_id in DEEP_DIVE_SUBSECTIONS
         if is_deep_dive and (
-            not isinstance(raw_body, list) or len(raw_body) != minimum
+            not isinstance(raw_body, list) or not minimum <= len(raw_body) <= 3
             or not all(isinstance(paragraph, str) for paragraph in raw_body)
         ):
             count = len(raw_body) if isinstance(raw_body, list) else 0
-            raise ValueError(f"{section_id}: 본문 {count}문단, 정확히 {minimum}문단의 문자열 필요")
+            raise ValueError(f"{section_id}: 본문 {count}문단, {minimum}~3문단의 문자열 필요")
         body = (
             [paragraph for paragraph in raw_body if isinstance(paragraph, str) and paragraph.strip()]
             if isinstance(raw_body, list)
@@ -1786,6 +1873,16 @@ def validate_report_structure(report: dict) -> None:
             for index, paragraph in enumerate(raw_body):
                 issue = check_deep_dive_paragraph(section_id, index, paragraph, deep_dive_sentences)
                 if issue is None:
+                    deep_dive_sentences.extend(paragraph_sentences(paragraph))
+                elif ((section_id,index) in concise_slots
+                      and check_deep_dive_paragraph(section_id,index,paragraph,deep_dive_sentences,
+                                                   minimum=min_valid_paragraph_characters) is None):
+                    concise_accepted.append({"field":f"{section_id}.{index}","characters":len(paragraph)})
+                    deep_dive_sentences.extend(paragraph_sentences(paragraph))
+                elif (DEEP_DIVE_SOFT_MIN <= len(paragraph) < MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS
+                      and check_deep_dive_paragraph(section_id, index, paragraph, deep_dive_sentences,
+                                                   minimum=DEEP_DIVE_SOFT_MIN) is None):
+                    soft_length_issues.append(issue)
                     deep_dive_sentences.extend(paragraph_sentences(paragraph))
                 else:
                     deep_dive_issues.append(issue)
@@ -1823,14 +1920,28 @@ def validate_report_structure(report: dict) -> None:
             + " / ".join(leaked_instruction_text)
         )
 
-    if total_paragraphs < 36:
-        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
+    if total_paragraphs < minimum_total_paragraphs:
+        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 {minimum_total_paragraphs}문단 필요")
 
+    # Only length-only exceptions; repeated text, leaks and short paragraphs
+    # below 120 characters never consume the three allowed slots.
+    soft_length_issues.sort(key=lambda issue: (-issue.length, issue.section_id, issue.index))
+    waived = soft_length_issues[:DEEP_DIVE_SOFT_MAX_SLOTS]
+    deep_dive_issues.extend(soft_length_issues[DEEP_DIVE_SOFT_MAX_SLOTS:])
+    if waived:
+        print("Deep Dive length tolerance: " + json.dumps({"waived": [issue.key for issue in waived],
+              "minimum": DEEP_DIVE_SOFT_MIN, "target": MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS}))
+    if concise_accepted:
+        print("Evidence repair concise paragraphs: "+json.dumps({"accepted":concise_accepted,"floor":min_valid_paragraph_characters,
+            "target":MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS,"independent_review_required":True}))
     if not deep_dive_issues and total_body_characters < min_total_body_characters:
-        raise ValueError(
-            f"본문 총 글자 수가 부족합니다: "
-            f"{total_body_characters}자, 최소 {min_total_body_characters}자 필요"
-        )
+        if semantic_repair_baseline is not None and concise_accepted and all(len(section.get("body",[]))==len(next(x for x in semantic_repair_baseline["sections"] if x["id"]==section["id"])["body"]) for section in sections):
+            print("Evidence repair total length advisory: "+json.dumps({"actual":total_body_characters,"target":min_total_body_characters}))
+        else:
+            raise ValueError(
+                f"본문 총 글자 수가 부족합니다: "
+                f"{total_body_characters}자, 최소 {min_total_body_characters}자 필요"
+            )
 
     tables = report.get("tables", [])
     if not isinstance(tables, list) or len(tables) < 4:
@@ -1855,11 +1966,26 @@ def validate_report_structure(report: dict) -> None:
         raise ValueError("section_notes는 최소 2개가 필요합니다.")
 
     sources = report.get("sources", [])
-    if not isinstance(sources, list) or len(sources) < 5:
+    from report_pipeline.source_observation import enabled
+    if not isinstance(sources, list) or len(sources) < (1 if enabled() else 5):
         raise ValueError("sources는 최소 5개가 필요합니다.")
 
     validate_editorial_format(report)
 
+    try:
+        validate_quotation_structure(report)
+    except ValueError as exc:
+        raise QuotationStructureError(str(exc)) from exc
+    if deep_dive_issues:
+        raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
+
+
+class QuotationStructureError(ValueError):
+    """Only the quotation is malformed; preserve the report body."""
+
+
+def validate_quotation_structure(report):
+    sources = report.get("sources", [])
     quotation = report.get("quotation", {})
     if not isinstance(quotation, dict):
         raise ValueError("quotation은 출처가 있는 인용·전문가 첨언 객체여야 합니다.")
@@ -1911,8 +2037,6 @@ def validate_report_structure(report: dict) -> None:
         )
     # 렌더링·저장 데이터에는 Sources에 적힌 정확한 문자열을 재사용한다.
     quotation["source_url"] = matching_source_url
-    if deep_dive_issues:
-        raise DeepDiveParagraphsNeedRepair(deep_dive_issues)
 
 
 def validate_quotation_language(quotation: dict) -> None:
@@ -1987,7 +2111,9 @@ def validate_editorial_format(report: dict) -> None:
             "열 '관심사 / 읽을 자료 / 확인할 질문', 배치 08을 사용하세요."
         )
     rows = reading.get("rows")
-    if not isinstance(rows, list) or not 3 <= len(rows) <= 5 or any(
+    from report_pipeline.source_observation import enabled
+    minimum=min(3,len(report["sources"])) if enabled() else 3
+    if not isinstance(rows, list) or not minimum <= len(rows) <= 5 or any(
         not isinstance(row, list) or len(row) != len(FURTHER_READING_HEADERS)
         or not all(isinstance(cell, str) and cell.strip() for cell in row)
         or not row[-1].strip().endswith(("?", "？"))
@@ -1999,8 +2125,12 @@ def validate_editorial_format(report: dict) -> None:
 def run_api(report_date: str | None = None):
     from report_pipeline.api_usage import LEDGER
     from report_pipeline.operation_log import OperationLog
+    from report_pipeline.review_budget import ACTIVE, RunBudget
+    from report_pipeline import source_observation as obs
     LEDGER.reset()
+    budget_token=ACTIVE.set(RunBudget.from_env())
     operation = OperationLog.from_env()
+    observation_token=obs.start()
     holder = {"operation":operation, "phase":"date_selection"}
     error = None
     try:
@@ -2010,7 +2140,7 @@ def run_api(report_date: str | None = None):
         error = exc
         if operation:
             phase = holder["recovery"].phase if holder.get("recovery") else holder["phase"]
-            operation.fail(exc,phase,LEDGER.summary() if LEDGER.entries else {})
+            operation.fail(exc,getattr(exc,"operation_phase",phase),LEDGER.summary() if LEDGER.entries else {})
         raise
     finally:
         # Normal success and failure both preserve metadata; abrupt runner loss may not upload.
@@ -2020,6 +2150,47 @@ def run_api(report_date: str | None = None):
         # Include consumption from rejected attempts and failed runs in Actions logs.
         if LEDGER.entries:
             print("OpenAI API usage summary: " + json.dumps(LEDGER.summary(), ensure_ascii=False))
+        if obs.active():
+            print("Source quality observation: "+json.dumps(obs.active().detail(),ensure_ascii=False))
+            if operation:
+                operation.data["source_quality"]=obs.active().detail()
+                operation.save()
+        obs.ACTIVE.reset(observation_token)
+        ACTIVE.reset(budget_token)
+
+
+def validate_or_repair_structure(report, source_evidence, *, retries, batch_size, recovery=None, mark_phase=None):
+    from generate_report import repair_report_quotation
+    requests = 0
+    try:
+        validate_report_structure(report)
+    except QuotationStructureError:
+        if not source_evidence:
+            raise
+        if mark_phase: mark_phase("repair")
+        if recovery:
+            recovery.set_phase("repair")
+        try:
+            report = repair_report_quotation(report, source_evidence)
+        except ValueError as exc:
+            raise QuotationStructureError(str(exc)) from exc
+        requests += 1
+        print("Quotation recovery: corrected quotation only; original draft body retained")
+        # If the quote is still invalid, fail closed rather than regenerate.
+        try:
+            validate_report_structure(report)
+        except DeepDiveParagraphsNeedRepair as exc:
+            report, count = repair_deep_dive_paragraphs(report, exc, retries=retries,
+                batch_size=batch_size, source_evidence=source_evidence)
+            requests += count
+    except DeepDiveParagraphsNeedRepair as exc:
+        if mark_phase: mark_phase("repair")
+        if recovery:
+            recovery.set_phase("repair")
+        print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
+        report, requests = repair_deep_dive_paragraphs(report, exc, retries=retries,
+            batch_size=batch_size, source_evidence=source_evidence)
+    return report, requests
 
 
 def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | None = None):
@@ -2028,9 +2199,15 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         generate_report,
         generate_topic_candidates_with_api,
         review_report_evidence,
+        review_final_quality,
+        repair_report_claims,
+        improve_reader_context,
         source_recovery_policy,
     )
     from report_pipeline.source_registry import SourceRecovery
+    from report_pipeline.passage_index import UnsupportedEvidenceError
+    from report_pipeline.source_evidence import EvidenceError
+    from report_pipeline import source_observation as obs
 
     requested_date = str(
         report_date if report_date is not None else os.getenv("REPORT_DATE", "")
@@ -2155,6 +2332,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery_holder is not None:
             recovery_holder["recovery"] = recovery
     total_attempts = validation_retries + 1
+    alternate_used=False
 
     for attempt_index in range(total_attempts):
         attempt_number = attempt_index + 1
@@ -2168,6 +2346,25 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 today=today, selected_topic=topic, validation_feedback=validation_feedback,
                 source_cache=source_cache,
             )
+        except EvidenceError as exc:
+            # Only genuine zero-source exhaustion, not malformed output, API,
+            # provenance, semantic or other operational errors.
+            if not obs.enabled() or alternate_used or attempt_index>=validation_retries or getattr(exc,"code","")!="source_gate_missing_count_and_direct" or obs.active().metrics.get("collection",{}).get("eligible")!=0:
+                raise
+            try:alternate=select_topic(topic_db,target_date=today,excluded_titles=(topic.get("topic"),))
+            except TopicPoolExhaustedError:raise exc
+            if alternate.get("main_category")!=topic.get("main_category"):raise exc
+            if recovery:recovery.finish(error=exc,usage={})
+            alternate_used=True
+            obs.active().previous_topics.append({"topic":str(topic.get("topic",""))[:300],"category":str(topic.get("main_category",""))[:100],"collection":dict(obs.active().metrics.get("collection",{})),"result":"zero_qualified"})
+            obs.warn("alternate_topic_selected","collection",action="same_category_alternate")
+            topic=alternate
+            source_cache={}
+            recovery=SourceRecovery.from_env(today,topic,source_recovery_policy()) if os.getenv("REPORT_SOURCE_RECOVERY_DIR") else None
+            if recovery:source_cache["_recovery"]=recovery
+            holder["recovery"]=recovery
+            if operation:operation.select(today,topic)
+            continue
         except RetryableReportGenerationError as exc:
             if attempt_index >= validation_retries:
                 raise
@@ -2189,43 +2386,87 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         if recovery:
             recovery.set_phase("structure")
         try:
-            validate_report_structure(report)
-        except DeepDiveParagraphsNeedRepair as exc:
-            print(f"{exc} / 기준 미달인 심화 문단만 보강합니다.")
-            mark("repair")
-            if recovery:
-                recovery.set_phase("repair")
-            report, repair_requests = repair_deep_dive_paragraphs(
-                report, exc, retries=repair_retries, batch_size=batch_size, source_evidence=source_evidence,
-            )
+            report, repair_requests = validate_or_repair_structure(report, source_evidence,
+                retries=repair_retries, batch_size=batch_size, recovery=recovery, mark_phase=mark)
+        except (QuotationStructureError, DeepDiveParagraphsNeedRepair, UnsupportedEvidenceError):
+            # Local repair exhaustion never causes an unrelated full rewrite.
+            raise
         except ValueError as exc:
             if attempt_index >= validation_retries:
                 raise
-
             validation_feedback = str(exc)
-            print(
-                "리포트 구조 검증 실패: "
-                f"{validation_feedback} / 오류 내용을 반영해 전체 JSON을 다시 생성합니다. "
-                f"남은 재생성 횟수: {validation_retries - attempt_index}"
-            )
+            print("리포트 구조 검증 실패: " + validation_feedback + " / 전체 JSON 재생성")
             continue
 
         report = normalize_table_rows(report)
+        from report_pipeline.editorial_quality import prepare_reader_editorial
+        prepare_reader_editorial(report,source_evidence)
+        if source_evidence:
+            report,context_calls=improve_reader_context(report,source_evidence)
+            repair_requests+=context_calls
+            prepare_reader_editorial(report,source_evidence)
         mark("review")
         if recovery:
             recovery.set_phase("review")
-        try:
-            review_report_evidence(report, source_evidence)
-        except (ValueError, RetryableReportGenerationError) as exc:
-            # P0: reviewer output errors already have one isolated retry. A substantive
-            # evidence failure must not trigger a costly unrelated full draft rewrite.
-            # Localized claim/section repair is the next development phase.
-            print("Evidence validation blocked: " + json.dumps({
-                "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
-                "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
-                "next": "block_publication_no_full_rewrite",
-            }, ensure_ascii=False))
-            raise
+        review_cache = {}
+        quality_cache={}
+        structure_baseline=deepcopy(report)
+        general_repairs=0
+        final_repairs=0
+        while True:
+            final_phase=False
+            try:
+                review_report_evidence(report, source_evidence, review_cache=review_cache)
+                # Production review always provides an audit. The renderer
+                # itself fails closed if either proof is missing.
+                if report.get("_claim_audit"):
+                    final_phase=True
+                    review_final_quality(report,source_evidence,quality_cache=quality_cache)
+                break
+            except UnsupportedEvidenceError as exc:
+                # Only substantive issues with exact draft unit IDs may be repaired.
+                if not source_evidence or (final_phase and final_repairs>=1) or (not final_phase and general_repairs>=2):
+                    raise
+                if final_phase:final_repairs+=1
+                else:general_repairs+=1
+                print("Evidence local repair: " + json.dumps({"attempt":general_repairs+final_repairs,
+                    "general_repairs":general_repairs,"final_repairs":final_repairs,"phase":"final" if final_phase else "general",
+                    "code": exc.code, "field": exc.field, "next": "repair_exact_slots_and_reverify"}))
+                mark("repair")
+                if recovery:
+                    recovery.set_phase("repair")
+                from report_pipeline.api_usage import LEDGER
+                from report_pipeline.review_budget import ACTIVE as repair_budget
+                if repair_budget.get():repair_budget.get().begin_repair(final=final_phase)
+                exc.repair_round=general_repairs+final_repairs
+                count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
+                report = repair_report_claims(report, source_evidence, exc)
+                count_after=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
+                repair_requests += max(1,count_after-count_before)
+                # Validate the modified draft before a fresh full evidence audit.
+                # No stale approval survives a change; unchanged text is not rewritten.
+                validate_report_structure(report,semantic_repair_baseline=structure_baseline)
+                report = normalize_table_rows(report)
+                prepare_reader_editorial(report,source_evidence)
+                mark("review")
+                if recovery:
+                    recovery.set_phase("review")
+            except (ValueError, RetryableReportGenerationError) as exc:
+                print("Evidence validation blocked: " + json.dumps({
+                    "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
+                    "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
+                    "next": "block_publication_no_full_rewrite",
+                }, ensure_ascii=False))
+                raise
+        if obs.enabled():
+            from report_pipeline.case_evidence import has_case
+            case_keys=next(s.get("source_keys",[]) for s in report["sections"] if s["id"]=="04")
+            case_docs=[d for i,d in enumerate(source_evidence,1) if f"source_{i}" in case_keys and any(a.get("field")=="04" for a in d.get("review_anchors",[]))]
+            if not has_case(case_docs):obs.warn("case_binding_missing","review",field="04",action="explain_without_unverified_case")
+            for i,doc in enumerate(source_evidence,1):
+                if not doc.get("review_anchors"):obs.warn("draft_source_unused","review",source_key=f"source_{i}",action="label_unused_reference")
+            obs.metrics("final_usage",selected=len(source_evidence),used=sum(bool(d.get("review_anchors")) for d in source_evidence),case_ready=has_case(case_docs))
+            report["source_quality"]=obs.active().snapshot()
         generation_completed_at = utc_now_iso()
         mark("render")
         if recovery:

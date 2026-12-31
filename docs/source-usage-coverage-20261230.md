@@ -1,0 +1,16 @@
+# Source usage plan and early draft coverage check
+
+The claim-review-v2 isolated run 52662108527 acquired six verified originals and passed the 12-field outline at 12/12, but planned only five sources. The writer omitted at least one selected source from section/quotation links. The expensive whole review completed, then code rejected the draft with `draft_source_coverage`; individual claim review never ran. The exact missing source did not appear in the old failure record (source_5 was the unplanned source, not a proven final omission).
+
+## Policy
+
+- Keep the existing outline tolerance (at least 10/12 fields and the mandatory actual case/quotation). Introduce an independent six-source usage map. For each selected source, retain a code-resolved original passage ID, intended field, and purpose (a planning hint, not verified factual proof).
+- Derive existing source links from the accepted outline with no new API request. For missing sources only, issue at most two bounded usage-routing calls using source-specific original passage ID enums; the model must explicitly reject an unsuitable source rather than force relevance. Never change the mandatory case/quotation plan to fill a source quota.
+- If an unplanned context source is unsuitable, replace its slot only with an already independently qualified, distinct context original from the current pool, or at most two exact revalidations of unused recovery metadata. Verify unchanged document hash, actual publisher proof and case validity. Preserve the chosen direct case, all other source keys and original outline. No new hosted search or weakened qualification. If replacement cannot be supported, block before drafting.
+- Supply all usage anchor windows and neighboring context to the writer. Lock the quotation source to the accepted outline's exact source. Six selected sources must be genuinely cited in sections/quotation; every section needs an actual source.
+- Immediately after writing, compute source-to-field coverage in code. If selected sources or the proved case are missing, only the designated field and source may be repaired, at most two patches. The model must pick actual original passage IDs and either identify an exact existing assertion to attach or append a brief useful supported assertion to an existing paragraph. Code rejects invented IDs, wrong sources, unrelated assertion text and arbitrary body replacement. If no support, stop. All factual semantics are independently checked later; this is not automatic approval.
+- Run deterministic coverage again before any paid whole review; preserve existing whole and claim gates, six distinct originals, actual case and final rendered integrity. Missing source keys, field and stage are logged explicitly, and source-usage plan/repair calls have their own API ledger stages.
+
+## Reproduction
+
+Use fake model results to reproduce a 12/12, five-source outline, an actual draft source_5 omission, a successful exact-assertion patch, incompatible source/ID failure, unusable repair, and replacement from an already-qualified context pool. Code coverage failures must not call the paid whole reviewer. A real-original no-model replay can measure the missing-source packet size; it is not semantic model validation or actual token usage. The next paid trial is a separate user-approved step.

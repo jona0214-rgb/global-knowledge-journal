@@ -118,6 +118,30 @@ class JournalOperationTests(unittest.TestCase):
             self.assertEqual("wrong_source",data["reason_code"])
             self.assertTrue(data["decision_at_utc"])
 
+    def test_planning_failure_distinguished_from_source_collection_without_recovery(self):
+        from report_pipeline.source_evidence import EvidenceError
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"attempt.json"
+            env={"REPORT_SCHEDULE_SLOT":"daily","REPORT_SLOT_DATE":D,"REPORT_DATE":"",
+                 "REPORT_SKIP_EXISTING_DATE":"1","REPORT_RECOVER_MISSING_DAYS":"3","REPORT_OPERATION_LOG_PATH":str(path),
+                 "REPORT_SOURCE_RECOVERY_DIR":"","REPORT_VALIDATION_RETRIES":"0"}
+            topic={"topic":"Wetlands","main_category":"Nature"}
+            for code,phase in (("source_gate_missing_count","source_pending"),
+                               ("plan_source_linkage_insufficient","evidence_plan"),
+                               ("plan_source_usage_not_suitable","evidence_plan")):
+                with self.subTest(code=code):
+                    path.unlink(missing_ok=True)
+                    err=EvidenceError("private")
+                    err.code=code
+                    if phase=="evidence_plan":err.operation_phase=phase
+                    with patch.dict(os.environ,env),patch.object(runner,"get_today_kst",return_value=D),patch.object(runner,"load_json",return_value=[]),patch.object(runner,"select_topic",return_value=topic),patch.object(gen,"generate_report",side_effect=err):
+                        with self.assertRaises(EvidenceError):runner.run_api()
+                    data=json.loads(path.read_text())
+                    self.assertEqual(phase,data["failure_stage"])
+                    self.assertEqual(code,data["reason_code"])
+                    self.assertNotIn("private",json.dumps(data))
+                    self.assertTrue(data["decision_at_utc"])
+
     def test_both_expected_assets_must_be_visible(self):
         import verify_published_site as verifier
         expected={**row(D),"report_id":"r1","html_url":"outputs/a.html","pdf_url":"outputs/a.pdf"}

@@ -1,0 +1,11 @@
+# Quantitative source binding (development only)
+
+Previous restricted live final review returned 10/11 correct: the measured riparian area and vegetation diversity were treated as interchangeable because both occurred in the same original passage. The new pipeline separates their evidence.
+
+1. Index each explicitly typed numerical occurrence with exact original offsets and a local clause hash. Same numbers in different clauses are different IDs; decimal/thousands punctuation and Unicode unit expansion preserve original offsets.
+2. In the **existing evidence plan call** the model sees originals only and selects useful measurement occurrences. It supplies a literal measured-object phrase, Korean label, original time/comparator/conditions if present, and observed/expected status. Code verifies the occurrence, clause, phrase and qualifier offsets; neighboring non-temporal metrics cannot be selected. A time prefix may refer to an actual event in the same anchored original if the time phrase covers that exact occurrence.
+3. Writer uses the approved source inventory. Missing measurements are omitted rather than inferred. One bounded source-only supplemental assessment before final audit can consider new relevant occurrences, without the report wording. Separate API stage is logged.
+4. Final independent reviewer must select the approved source occurrence for every explicitly typed report occurrence and compare the actual measured object, time, comparator and status to the report. The code validates the exact selected anchor, occurrence and source ownership. Unsupported/ineligible claims fail closed; no blanket pass based on numeric equality. Manifest v3 stores hashes and offsets, not copied original text.
+5. Numeric labels, identifiers and untyped numbers still receive the existing independent claim checks; code alone cannot determine cross-language semantic equivalence. The final independent model still must adjudicate translation and the meaning of the specific measurement. No source-qualification, source-count, case, reading-table or Korean name policies were relaxed.
+
+No-model tests distinguish structural verification from semantic verdicts. Actual independent API evaluation and production integration require a separate trial. Existing publications and main are untouched.

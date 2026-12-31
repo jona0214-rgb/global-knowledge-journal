@@ -177,7 +177,7 @@ GitHub 예약 실행 자체가 지연되면 목표 시각보다 늦게 실행될
 - `OPENAI_TIMEOUT_SECONDS`: API 요청 제한시간
 - `REPORT_VALIDATION_RETRIES`: 최초 생성 이후 전체 리포트를 다시 생성할 최대 횟수입니다.
 - `REPORT_PARAGRAPH_REPAIR_BATCH_SIZE`: Deep Dive 부분 보강 요청당 문단 수(기본 3, 범위 1~5)입니다.
-- `REPORT_PARAGRAPH_REPAIR_RETRIES`: 첫 보강 회차 이후 미달 문단만 다시 보강할 최대 회차(기본 2, 범위 0~4)입니다. 최초 초안과 보강 응답 모두에서 심화 문단의 정리 후 180자 기준, 반복 문장, 시스템 문구를 검사합니다. 전체 재생성 횟수와 별개이며 같은 묶음에서도 통과한 문단은 보존합니다.
+- `REPORT_PARAGRAPH_REPAIR_RETRIES`: 첫 보강 회차 이후 미달 문단만 다시 보강할 최대 회차(기본 2, 범위 0~4)입니다. 최초 초안과 보강 응답 모두에서 심화 문단의 정리 후 144자 목표(최대 3개 120~143자 허용) 및 소항목 2~3문단 기준, 반복 문장, 시스템 문구를 검사합니다. 전체 재생성 횟수와 별개이며 같은 묶음에서도 통과한 문단은 보존합니다.
 - `REPORT_RECOVER_MISSING_DAYS`: 예약 실행의 누락일 탐색 범위
 - `REPORT_PDF_FONT`: PDF에 쓸 고정 한글 글꼴 파일. GitHub Actions에서는 자동으로 설정합니다. 로컬에서 미설정 시 기존 시스템 글꼴을 사용합니다.
 
@@ -269,3 +269,6 @@ baseline is the observed 24–28 Dec 2026 logged response usage (not total billi
 search/other calls were not all logged). Compare new full measured usage to the
 observed historical lower bound, and writing/repair/whole review to the 28 Dec
 observed comparison stage. No dollar cost is inferred from tokens alone.
+
+### Source-quality observation (temporary)
+See [policy, failure boundaries and observation milestones](docs/source-quality-observation-20261231.md). The scheduled generation workflow records source-quality warnings independently of verified report publication.

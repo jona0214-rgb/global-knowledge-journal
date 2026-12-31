@@ -239,11 +239,11 @@ class ReportRecoveryTests(unittest.TestCase):
             )
             if section_id in report_runner.DEEP_DIVE_SUBSECTIONS:
                 self.assertNotIn("minLength", body["items"])
-                self.assertEqual((3, 3), (body["minItems"], body["maxItems"]))
+                self.assertEqual((2, 3), (body["minItems"], body["maxItems"]))
             else:
-                self.assertEqual(150, body["items"]["minLength"])
+                self.assertEqual(80, body["items"]["minLength"])
         self.assertEqual(
-            150,
+            80,
             canonical_schema["properties"]["sections"]["items"]["anyOf"][0]
             ["properties"]["body"]["items"]["minLength"],
         )
@@ -398,14 +398,14 @@ class ReportRecoveryTests(unittest.TestCase):
         )
         deep_dive["body"][0] = paragraph + " ." * 100
 
-        with self.assertRaisesRegex(ValueError, rf"03-2의 1번째 문단: 정리 후 {len(paragraph)}자, 최소 180자"):
+        with self.assertRaisesRegex(ValueError, rf"03-2의 1번째 문단: 정리 후 {len(paragraph)}자, 최소 144자"):
             report_runner.validate_report_structure(report)
 
     def test_deep_dive_paragraph_length_boundary(self):
         paragraph = self.load_validatable_report()["sections"][3]["body"][0]
-        issue = report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:179], [])
-        self.assertIn("최소 180자", " ".join(issue.reasons))
-        self.assertIsNone(report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:180], []))
+        issue = report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:143], [])
+        self.assertIn("최소 144자", " ".join(issue.reasons))
+        self.assertIsNone(report_runner.check_deep_dive_paragraph("03-1", 0, paragraph[:144], []))
 
     def test_initial_draft_detects_exact_and_near_duplicate_deep_dive_paragraphs(self):
         for duplicate in (
@@ -432,12 +432,12 @@ class ReportRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"03 도입부의 2번째 문단.*목차 안내"):
             report_runner.validate_report_structure(report)
 
-    def test_deep_dive_requires_exactly_three_paragraphs(self):
+    def test_deep_dive_requires_two_or_three_paragraphs(self):
         report = self.load_validatable_report()
         section = next(section for section in report["sections"] if section["id"] == "03-5")
         section["body"].append(section["body"][-1])
 
-        with self.assertRaisesRegex(ValueError, "03-5: 본문 4문단, 정확히 3문단"):
+        with self.assertRaisesRegex(ValueError, "03-5: 본문 4문단, 2~3문단"):
             report_runner.validate_report_structure(report)
 
     def test_citation_deduplication_is_scoped_to_each_section(self):
@@ -617,7 +617,7 @@ class ReportRecoveryTests(unittest.TestCase):
         self.assertEqual(2, requests)
         initial = repair.call_args_list[0].args[1]
         self.assertEqual(["03-1_p1", "03-1_p2", "03-2_p1"], list(initial))
-        self.assertIn("최소 180자", " ".join(initial["03-1_p1"]["validation_issues"]))
+        self.assertIn("최소 144자", " ".join(initial["03-1_p1"]["validation_issues"]))
         self.assertIn("시스템 지시문", " ".join(initial["03-1_p2"]["validation_issues"]))
         self.assertIn("반복", " ".join(initial["03-2_p1"]["validation_issues"]))
         retry_context, retry = repair.call_args_list[1].args
@@ -840,6 +840,8 @@ class ReportRecoveryTests(unittest.TestCase):
                 for i in range(6)
             ]),
             patch.object(report_generator, "create_report_evidence_plan", return_value={"fields": {}}),
+            patch.object(report_generator, "ensure_source_usage_plan", side_effect=lambda c,t,e,p,**kw:(e,p)),
+            patch.object(report_generator, "repair_missing_source_usage", side_effect=lambda c,r,e,p,**kw:r),
             patch.object(report_generator, "validate_source_bindings"),
             patch.object(report_generator, "parse_report_response", return_value={}),
             patch.dict(

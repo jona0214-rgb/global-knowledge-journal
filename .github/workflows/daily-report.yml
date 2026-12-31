@@ -36,6 +36,7 @@ jobs:
     env:
       REPORT_TIMEZONE: Asia/Seoul
       REPORT_LANGUAGE: ko
+      REPORT_SOURCE_QUALITY_MODE: observe
       REPORT_MIN_PAGES: "6"
       REPORT_TARGET_PAGES: "7-9"
       REPORT_MODE: ${{ github.event_name == 'schedule' && 'api' || github.event.inputs.report_mode || 'mock' }}

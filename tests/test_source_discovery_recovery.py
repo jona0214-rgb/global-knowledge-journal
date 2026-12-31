@@ -67,6 +67,8 @@ class DiscoveryRecovery(unittest.TestCase):
              patch.object(generator, "build_api_response_schema", return_value=schema), \
              patch.object(generator, "research_report_sources", return_value=docs) as research, \
              patch.object(generator, "create_report_evidence_plan", return_value={"fields": {}}) as plan, \
+             patch.object(generator, "ensure_source_usage_plan", side_effect=lambda c,t,e,p,**kw:(e,p)), \
+             patch.object(generator, "repair_missing_source_usage", side_effect=lambda c,r,e,p,**kw:r), \
              patch.object(generator, "parse_report_response", side_effect=[
                  generator.RetryableReportGenerationError("invalid draft"), {}]), \
              patch.object(generator, "validate_source_bindings"):
@@ -83,6 +85,7 @@ class DiscoveryRecovery(unittest.TestCase):
         external = [{"url": f"https://example.org/{i}", "title": "Actual title",
                      "discovery": "europepmc_metadata"} for i in range(4, 7)]
         with patch.object(generator, "discover_external_candidates", return_value=external) as discover, \
+             patch.object(generator, "official_candidates", return_value=[]), \
              patch.object(generator, "retrieve_candidates", side_effect=lambda candidates, **kw: [
                  document(c, "primary_document" if c["url"].endswith("/5") else "editorial_report")
                  for c in candidates]), \

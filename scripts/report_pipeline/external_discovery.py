@@ -3,15 +3,18 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 
 from .source_documents import PinnedHTTPSConnection, public_https_target
 from .source_evidence import EvidenceError, canonical_url, get_value
 from .official_sources import facet_queries
+from .cache_url import public_url
+from .text_integrity import HANGUL
 
 MAX_JSON_BYTES = 2 * 1024 * 1024
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/\S{1,200}", re.I)
 BIOMED_CATEGORIES = {"생명·건강", "자연·환경·지리"}
+ARCHIVE_CATEGORIES={"인문·철학","역사·문화","예술·디자인","언어·미디어·지식"}
 # Query terms are actual hosted search tool metadata, never invented model prose.
 def search_query_terms(response, topic: str) -> list[str]:
     queries = []
@@ -78,7 +81,7 @@ def crossref_candidates(query: str, *, limit: int = 10) -> list[dict]:
     # Provider returns only bibliographic metadata, not abstracts or article text.
     url = "https://api.crossref.org/works?" + urlencode({
         "query.bibliographic": query, "rows": max(1, min(12, limit)),
-        "select": "DOI,title,type",
+        "select": "DOI,title,type,resource,link",
     })
     payload = fetch_json(url)
     if payload.get("status") != "ok":
@@ -93,8 +96,25 @@ def crossref_candidates(query: str, *, limit: int = 10) -> list[dict]:
         title = clean_title(titles[0]) if isinstance(titles, list) and titles else ""
         if not doi or not title:
             continue
-        candidates.append({"url": "https://doi.org/" + quote(doi, safe="/"), "title": title,
-                           "expected_doi": doi, "discovery": "crossref_metadata"})
+        resolver="https://doi.org/"+quote(doi,safe="/")
+        resource=row.get("resource",{})
+        primary=resource.get("primary",{}) if isinstance(resource,dict) else {}
+        direct=public_url(primary.get("URL","")) if isinstance(primary,dict) else ""
+        links=row.get("link",[])
+        # Crossref links are only candidate original locations. No token/auth
+        # query URLs, no HTTP fallback, no license/access bypass. DOI check on
+        # fresh retrieved original still must match expected_doi.
+        alternate=[]
+        if isinstance(links,list):
+            for link in links[:8]:
+                if isinstance(link,dict) and str(link.get("content-type","")).lower() in {"application/pdf","text/html","application/xhtml+xml"}:
+                    safe=public_url(link.get("URL",""))
+                    if safe:alternate.append(safe)
+        urls=list(dict.fromkeys([u for u in [direct,*alternate,resolver] if u]))
+        # At most two alternative direct locations plus the resolver; all URLs
+        # are individual retrieval slots, not hidden unlimited site retries.
+        urls=[u for u in urls if u!=resolver][:2]+[resolver]
+        for u in urls:candidates.append({"url":u,"title":title,"expected_doi":doi,"discovery":"crossref_metadata" if u==resolver else "crossref_original_location"})
     return candidates
 
 
@@ -122,6 +142,29 @@ def europepmc_candidates(query: str, *, limit: int = 10) -> list[dict]:
     return candidates
 
 
+def loc_candidates(query: str, *, limit: int=8) -> list[dict]:
+    """Library of Congress public JSON collections search; metadata only."""
+    payload=fetch_json("https://www.loc.gov/search/?"+urlencode({"q":query,"fo":"json","c":max(1,min(12,limit))}))
+    rows=payload.get("results",[])
+    if not isinstance(rows,list):return []
+    out=[];seen=set()
+    for row in rows[:12]:
+        if not isinstance(row,dict):continue
+        title=clean_title(row.get("title"));raw=row.get("url") or row.get("id")
+        if not title or not isinstance(raw,str):continue
+        # LOC documentation notes legacy http item identifiers mirror actual
+        # https LOC item URLs. Upgrade ONLY this fixed first-party namespace.
+        try:
+            p=urlsplit(raw)
+            if p.hostname!="www.loc.gov" or p.username or p.password or p.query or p.fragment or p.port not in (None,443 if p.scheme=="https" else 80):continue
+        except ValueError:continue
+        if p.scheme not in {"https","http"} or not p.path.startswith(("/item/","/collections/","/resource/")):continue
+        u=public_url(urlunsplit(("https","www.loc.gov",p.path,"","")))
+        if u and u not in seen:
+            out.append({"url":u,"title":title,"discovery":"loc_public_collection_metadata"});seen.add(u)
+    return out
+
+
 def discover_external_candidates(response, topic: str, category: str = "", *,
                                  case_targets=(), case_missing=False) -> list[dict]:
     """At most one call/provider. Prefer accessible OA repositories for life/environment."""
@@ -140,9 +183,12 @@ def discover_external_candidates(response, topic: str, category: str = "", *,
     providers = [("crossref", crossref_candidates)]
     if category in BIOMED_CATEGORIES:
         providers.insert(0, ("europepmc", europepmc_candidates))
+    elif category in ARCHIVE_CATEGORIES:
+        providers.insert(0,("loc_collections",loc_candidates))
     lists = []
     for index, (name, provider) in enumerate(providers):
         query = terms[min(index, len(terms)-1)]
+        if name=="loc_collections":query=next((t for t in terms if not HANGUL.search(t)),query)
         try:
             candidates = provider(query)
             lists.append(candidates)

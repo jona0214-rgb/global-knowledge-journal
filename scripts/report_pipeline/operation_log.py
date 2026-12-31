@@ -119,6 +119,11 @@ class OperationLog:
                          error_type=safe(type(error).__name__),reason=PHASE_REASONS.get(phase,"실행 중단"),
                          decision_at_utc=ts,decision_at_kst=stamp(ts),decision_time_basis="python_exception",
                          failure_field=safe(getattr(error,"field",None)),failure_source=safe(getattr(error,"source_key",None)))
+        issues=getattr(error,"issues",[]) or []
+        if isinstance(issues,list):
+            self.data["failure_issues"]=[{"field":safe(i.get("field")),"code":safe(i.get("code")),
+                                          "classification":safe(i.get("classification")),"source_key":safe(i.get("source_key"))}
+                                         for i in issues[:32] if isinstance(i,dict)]
         if usage:
             self.data["api_usage"]=usage
         self.mark(phase)

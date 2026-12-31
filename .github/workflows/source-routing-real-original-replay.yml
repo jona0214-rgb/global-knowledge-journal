@@ -1,0 +1,22 @@
+name: Work identity and source route actual original replay (no API key)
+on:
+  push:
+    branches:
+      - codex/source-routing-work-identity-20261231
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read actual KCI aliases, official original records and public bibliographic metadata
+        run: python -u scripts/reproduce_work_identity_routing.py

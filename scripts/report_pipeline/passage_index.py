@@ -10,7 +10,7 @@ import hashlib
 import re
 
 from .source_documents import GAP
-from .case_evidence import qualified_case, has_case
+from .case_evidence import qualified_case, has_case, case_profile
 from .source_evidence import EvidenceError
 from .source_assessment import BIBLIOGRAPHY, preview_text
 
@@ -149,7 +149,7 @@ class PassageIndex:
             fragments = text.split(GAP.strip())
             result[key] = {
                 "title": doc["title"], "url": doc["url"], "publisher": doc.get("publisher", ""),
-                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_metadata": metadata,
+                "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "case_profile":case_profile(doc), "source_origins": doc.get("source_origins", []), "document_metadata": metadata,
                 "partial_view": len(passages) != len(self.by_source[key]),
                 "extract_gap_count": len(fragments)-1,
                 "context_only_short_fragments": [f.strip() for f in fragments if 0 < len(f.strip()) < MIN_PASSAGE]
@@ -347,7 +347,7 @@ def writer_packet(documents: list[dict]) -> dict:
     """Keep exact full extracted originals, trim non-evidence metadata and duplicate summaries."""
     return {f"source_{i}": {
         "url": doc["url"], "title": doc["title"], "publisher": doc.get("publisher", ""),
-        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "source_origins": doc.get("source_origins", []), "document_text": doc["document_text"],
+        "kind": doc.get("kind", ""), "case_evidence": doc.get("case_evidence", {}), "case_profile":case_profile(doc), "source_origins": doc.get("source_origins", []), "document_text": doc["document_text"],
         "document_metadata": {k: v for k, v in doc.get("document_metadata", {}).items() if k in BIBLIOGRAPHY},
         "doi_check": {k: v for k, v in doc.get("doi_check", {}).items() if k in ("doi", "status")},
     } for i, doc in enumerate(documents, 1)}
@@ -366,13 +366,15 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
         raise UnsupportedEvidenceError("출처 근거 검증 실패: " + (details or "검토 결과가 승인되지 않았습니다."),
             code=safe(first.get("code")) or "whole_semantic_rejection",
             field=safe(first.get("field")), source_key=safe(first.get("source_key")))
-    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", [])}
+    from .source_observation import case_omitted
+    expected = {s["id"]: set(s.get("source_keys", [])) for s in report.get("sections", []) if not case_omitted(report,s)}
     expected["quotation"] = {key for key, doc in index.documents.items()
                              if doc["url"] == report.get("quotation", {}).get("source_url")}
     for field, keys in expected.items():
         if not keys:
             raise UnsupportedEvidenceError(f"원고 출처 연결 누락: {field}", code="draft_source_missing", field=field)
-    if "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
+    from .source_observation import enabled
+    if not enabled() and "04" in expected and not has_case([index.documents[k] for k in expected["04"] if k in index.documents]):
         raise UnsupportedEvidenceError("원고 검증된 실제 사례 근거 누락: 04", code="draft_case_direct_source_missing", field="04")
     if not isinstance(value.get("anchors"), list):
         raise ReviewResponseError("whole_anchors_missing")
@@ -391,7 +393,7 @@ def resolve_whole_verdict(report: dict, index: PassageIndex, value, shown: set[s
         for key in sorted(keys):
             if (field, key) not in covered:
                 raise ReviewResponseError("whole_pair_missing", field, key)
-    if {key for _, key in covered} != set(index.documents):
+    if not enabled() and {key for _, key in covered} != set(index.documents):
         raise UnsupportedEvidenceError("원고 선정 출처 6개 사용 기준 미충족", code="draft_source_coverage")
     return {"passed": True, "issues": [], "anchors": anchors}
 
