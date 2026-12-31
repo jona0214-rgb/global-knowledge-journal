@@ -17,7 +17,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .source_evidence import EvidenceError, canonical_url
 from .case_evidence import qualified_case, has_case, valid_case, empty_case
-from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record
+from .document_identity import html_identity, structural_region, labelled_records, origin_records, norm as identity_norm, org_key, valid_record, overlay_region, utility_title
 from .source_similarity import text_fingerprint, near_duplicate
 from .text_integrity import decode_html, usable_text
 from .source_search_policy import choose_context_with_language
@@ -101,7 +101,7 @@ class DocumentParser(HTMLParser):
     """Keep actual visible content and bibliographic metadata, never scripts."""
     SKIP = {"script", "style", "noscript", "svg", "iframe", "nav", "footer", "header"}
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-    BREAK = {"p", "div", "section", "article", "h1", "h2", "h3", "li", "br", "tr"}
+    BREAK = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "br", "tr", "td", "th", "dt", "dd"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -119,7 +119,7 @@ class DocumentParser(HTMLParser):
             return
         hidden = ("hidden" in a or str(a.get("aria-hidden", "")).lower() == "true"
                   or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden", str(a.get("style", "")), re.I)))
-        if tag in self.SKIP or structural_region(tag,a) or hidden:
+        if tag in self.SKIP or structural_region(tag,a) or overlay_region(tag,a) or hidden:
             if tag not in self.VOID:
                 self.skip.append(tag)
         elif tag == "html":
@@ -262,7 +262,7 @@ def resolve_document_title(candidate: dict, metadata: dict, doi_check: dict) -> 
     site_names.update(org_key(t) for key in ("og:site_name","application-name")
                       for t in metadata.get(key,[]) if usable_text(t))
     def good(t):
-        return usable_text(t) and len(t.strip())>=3 and not any(c in t for c in "<>\r\n") and t.strip().casefold() not in {"home","login","sign in","access denied","untitled","error","홈","로그인"}
+        return usable_text(t) and len(t.strip())>=3 and not any(c in t for c in "<>\r\n") and t.strip().casefold() not in {"home","login","sign in","access denied","untitled","error","홈","로그인"} and not utility_title(t,candidate.get("url", ""))
     for t in bibliographic:
         if good(t):return t.strip()
     for t in ordinary:

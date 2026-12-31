@@ -112,3 +112,23 @@ class DirectSourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UtilityOverlayTests(unittest.TestCase):
+    def test_privacy_overlay_never_replaces_real_page_title_or_body(self):
+        raw=("<html><head><title>한빛에너지센터</title></head><body><header><img alt='한빛에너지센터'></header>"
+             "<div id='commonPrivacyModal' class='hidden fixed inset-0'><h1>개인정보 처리방침</h1><p>UNRELATED_POLICY_DATA</p></div>"
+             "<main><h3>건축물 소개</h3><table><tr><th>설립연도</th><td>2012년</td></tr></table><p>"+
+             "이 건축물에는 태양광 설비 및 외부 차양이 설치되어 있다. "*10+"</p></main></body></html>").encode()
+        url='https://example.org/building'
+        m,body=extract_document(raw,'text/html',document_url=url)
+        self.assertEqual('건축물 소개',resolve_document_title({'url':url,'title':'misleading'},m,{}))
+        self.assertNotIn('UNRELATED_POLICY_DATA',body)
+        self.assertIn('설립연도 2012년',body)
+    def test_visible_utility_heading_cannot_win_title_but_real_policy_can(self):
+        raw=("<html><head><title>한빛에너지센터</title></head><body><header><img alt='한빛에너지센터'></header>"
+             "<h1>개인정보 처리방침</h1><main><h3>건축물 소개</h3><p>"+"건축과 환경의 관계를 설명하는 실제 원문 자료다. "*20+"</p></main></body></html>").encode()
+        url='https://example.org/building';m,_=extract_document(raw,'text/html',document_url=url)
+        self.assertEqual('건축물 소개',resolve_document_title({'url':url,'title':''},m,{}))
+        self.assertEqual('개인정보 처리방침',resolve_document_title({'url':'https://example.org/privacy-policy','title':''},{'page_title':['개인정보 처리방침']},{}))
+        with self.assertRaises(EvidenceError):resolve_document_title({'url':url,'title':''},{'page_title':['개인정보 처리방침']},{})

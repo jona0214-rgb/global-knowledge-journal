@@ -17,7 +17,7 @@ from .source_search_policy import case_lead_title
 from .official_sources import identity_for_url
 from .source_qualification import norm, sane
 from .case_specificity import (SCOPE,TIME_BASIS,STATUS,LITERALS,PERIOD,RECORD,EXECUTED,OBSERVED,
-    generic_name,official_alias_matches,concrete_evidence,valid_specificity,bind_case_identity,original_fact_span,PASSAGE_FACT_FIELDS,actual_record_span,RECORD_ACTION,RECORD_RELATION)
+    generic_name,official_alias_matches,concrete_evidence,valid_specificity,bind_case_identity,original_fact_span,PASSAGE_FACT_FIELDS,actual_record_span,RECORD_ACTION,RECORD_RELATION,RECORD_PERIOD_LABEL)
 
 MAX_REVIEW_REQUESTS=2
 MAX_REVIEW_DOCUMENTS=6
@@ -304,7 +304,12 @@ class CaseReviewPacket:
             period_linked=sorted((p for p in passages if PERIOD.search(p.text) and (CASE.search(p.text) or relevance(p)>0)),
                 key=lambda p:(-relevance(p),-int(bool(EXECUTED.search(p.text))),p.start))
             groups=[order(CASE),order(ORIGIN),period_linked+order(PERIOD),order(EXECUTED),order(OBSERVED)]
-            if not study:groups=[order(RECORD_ACTION),order(RECORD_RELATION)]+groups
+            if not study:
+                # Rank original event-time/action clauses independently of
+                # generic CASE/ORIGIN keywords or page-level year counts.
+                actual_periods=sorted((p for p in passages if actual_record_span(p.text,"period") or actual_record_span(p.text,"period","record_identifier")),key=lambda p:(-int(bool(RECORD_PERIOD_LABEL.search(p.text))),-relevance(p),p.start))
+                actual_actions=sorted((p for p in passages if actual_record_span(p.text,"action")),key=lambda p:(-relevance(p),p.start))
+                groups=[actual_periods,actual_actions,order(RECORD_RELATION)]+groups
             if study:
                 def source_action_order(regex):
                     return sorted((p for p in passages if regex.search(p.text)),key=lambda p:(-int(bool(re.search(r"\b(?:we|our|this study|were recorded|were observed)\b|본 연구|조사하였다|확인되었다",p.text,re.I))),-relevance(p),p.start))

@@ -24,10 +24,12 @@ def main():
     d=retrieve_document({"url":URL,"title":"","case_hint":NAME})
     identity,reason=publisher_proof(d)
     print("ACTUAL RECORD REPLAY ORIGINAL: "+json.dumps({"title":d['title'],"body_chars":len(d['document_text']),"identity_method":identity.get('method') if identity else None,"identity_reason":reason,"document_sha256":d['document_sha256']},ensure_ascii=False))
+    assert "드림센터 소개" in d["title"] and "개인정보 처리방침" not in d["title"],"incorrect original page title"
     assert identity and not reason
     d.update(publisher=identity['name'],publisher_identity=identity,kind='authoritative_reference',case_evidence=empty_case(),source_origins=source_origins(d))
     assert verify_publisher_proof(d,identity,d['publisher'])
     assert norm(NAME) in norm(d['document_text'])
+    assert "개인정보의 처리 목적" not in d["document_text"],"hidden modal leaked into original body"
     ranked=rank_score(d); assert ranked>0 and pick_documents([d],new_budget())==[d]
     p=CaseReviewPacket([d],"지속가능한 건축")
     packet,_=p.model_view();entry=packet['source_1'];groups=entry['passage_groups'];passages=dict(entry['passages'])

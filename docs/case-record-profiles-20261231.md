@@ -56,3 +56,16 @@ Development only; no change to current main, report dates, published outputs or
 scheduled rotation. Architecture is a source-only regression case from now on. Future
 full report tests should use another topic within the major category rotation, as
 requested. Mock source/semantic replay is not a live AI test.
+
+### Original HTML extraction follow-up
+
+Actual source replay (run 52895460989) exposed a second, distinct defect: the
+Seoul Energy Dream Center introduction URL was returned with a privacy-policy
+heading. Direct public HTML diagnosis (run 52895734241) found the real h3 page
+heading and a hidden/fixed camelCase privacy modal, plus disabled policy dialogs.
+Treat explicit UI overlays as non-original content in both document-body and
+identity heading extraction; refuse utility-only heading substitution on a
+non-policy source, while preserving actual privacy/terms documents. Preserve
+heading and table-cell boundaries. Favor exact actual-record time/action
+passages within the bounded case packet. This changes source extraction hashes;
+prior cached originals must be re-read under the new policy.

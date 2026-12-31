@@ -20,7 +20,8 @@ MAX_ZONE=12000
 MAX_JSONLD=128000
 VOID={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
 STRUCTURE={"header","footer","nav"}
-BLOCK={"p","div","section","article","h1","h2","h3","li","br","tr","span"}
+HEADINGS={"h1","h2","h3","h4","h5","h6"}
+BLOCK={"p","div","section","article","li","br","tr","td","th","dt","dd","span"}|HEADINGS
 BLOCKED={"style","noscript","svg","iframe","script"}
 ORG_HINT=re.compile(r"학회|협회|협의회|연합|재단|센터|위원회|연구[원소]|공단|공사|대학|박물관|도서관|청|시청|신문|교육청|공원|(?:부|시|군|구)$|Society|Institute|University|Association|Council|Foundation|City Hall|Agency|Museum|Library|Department|Ministry|Press|Journal|Service|Survey|Convention|Administration|Bureau|Commission|District|Authority|Organization|Organisation",re.I)
 CONTACT=re.compile(r"@|https?://|www\.|(?:\d[- .()]*){8,}|(?:대표자|개인정보|주소|연락처|전화|사업자등록|이메일|팩스|전화번호|hosting provider|hosted by|호스팅 제공자|web hosting)",re.I)
@@ -82,6 +83,27 @@ def valid_record(r):
 def _dedup(records):
     return list({r["id"]:r for r in records if valid_record(r)}.values())[:MAX_RECORDS]
 
+
+UTILITY_TITLE=re.compile(r"^(?:개인정보\s*(?:처리|취급)\s*방침|개인정보보호정책|이용\s*약관|쿠키\s*(?:정책|설정)|privacy (?:policy|notice|statement)|terms (?:of use|of service)|cookie (?:policy|settings|preferences))$",re.I)
+UTILITY_PATH=re.compile(r"(?:privacy|personal.?information|terms|cookie|policy|약관|개인정보)",re.I)
+
+def utility_title(value,url=""):
+    """A policy can be an actual requested original; a policy dialog is not a building title."""
+    return bool(UTILITY_TITLE.fullmatch(" ".join(str(value or "").split())) and not UTILITY_PATH.search(urlsplit(url or "").path+"?"+urlsplit(url or "").query))
+
+def overlay_region(tag,attrs):
+    """Only explicit dialogs or conventional UI overlay container markers.
+    Shared by text and heading/identity extraction. Never execute page CSS/JS.
+    """
+    if tag=="dialog" or str(attrs.get("role","")).casefold() in {"dialog","alertdialog"} or str(attrs.get("aria-modal","")).casefold()=="true":return True
+    parts=re.split(r"\s+",str(attrs.get("id", ""))+" "+str(attrs.get("class", "")))
+    # CSS utility frameworks often mark a privacy dialog with class="hidden"
+    # and a camelCase modal ID, not the HTML hidden attribute.
+    for part in parts:
+        token=re.sub(r"([a-z0-9])([A-Z])",r"\1-\2",part).casefold()
+        if re.search(r"(?:^|[-_])(?:privacy|policy|terms|cookie)(?:[-_][a-z0-9]+){0,3}[-_](?:modal|popup|dialog|overlay)(?:$|[-_])",token):return True
+    if "hidden" in parts and "fixed" in parts and any("modal" in part.casefold() or "dialog" in part.casefold() for part in parts):return True
+    return any(re.fullmatch(r"(?:modal|popup|layer[_-]?pop(?:up)?|layer[_-]?popup|popup[_-]?layer|pop[_-]?wrap|cookie[_-]?(?:banner|consent))(?:[_-](?:wrap|wrapper|container|dialog|content|body|box|window|overlay|privacy|policy|terms|[0-9]+))?",p.casefold()) or re.fullmatch(r"(?:privacy|terms|cookie)[_-](?:modal|popup|dialog|layer)(?:[_-]\w+)?",p.casefold()) for p in parts)
 
 def structural_region(tag,attrs):
     """Only obvious site chrome, not arbitrary article divs."""
@@ -151,7 +173,7 @@ class IdentityParser(HTMLParser):
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         parent=self.stack[-1] if self.stack else ("",False,"","",False)
-        hidden=parent[1] or "hidden" in a or str(a.get("aria-hidden","")).lower()=="true" or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden",str(a.get("style","")),re.I))
+        hidden=parent[1] or overlay_region(tag,a) or "hidden" in a or str(a.get("aria-hidden","")).lower()=="true" or bool(re.search(r"display\s*:\s*none|visibility\s*:\s*hidden",str(a.get("style","")),re.I))
         ld=not hidden and tag=="script" and str(a.get("type","")).casefold()=="application/ld+json"
         blocked=hidden or (tag in BLOCKED and not ld)
         if tag=="script" and ld:self.ld_current=[]
@@ -165,7 +187,7 @@ class IdentityParser(HTMLParser):
                     if a.get("aria-label") and not blocked:self._add(zone,str(a["aria-label"])[:160]+"\n")
             except ValueError:pass
         if zone=="nav":zone="header"
-        heading=tag if tag in {"h1","h2","h3"} and not zone else parent[3]
+        heading=tag if tag in HEADINGS and not zone else parent[3]
         if not blocked and not ld:
             if tag=="meta":
                 key=(a.get("name") or a.get("property") or a.get("itemprop") or "").casefold()
@@ -187,7 +209,7 @@ class IdentityParser(HTMLParser):
             if len(text)<=MAX_JSONLD and len(self.ld)<8:self.ld.append(text)
             self.ld_current=[]
         if not blocked and zone and tag in BLOCK:self._add(zone,"\n")
-        if tag in {"h1","h2","h3"} and not zone and not blocked:self.headings[tag].append("\n")
+        if tag in HEADINGS and not zone and not blocked:self.headings[tag].append("\n")
         del self.stack[idx:]
     def handle_data(self,data):
         if not self.stack:return
@@ -201,9 +223,9 @@ class IdentityParser(HTMLParser):
         elif heading and sum(map(len,self.headings[heading]))<1000:self.headings[heading].append(data)
 
     def heading(self):
-        for rank in ("h1","h2","h3"):
+        for rank in ("h1","h2","h3","h4","h5","h6"):
             candidates=list(dict.fromkeys(" ".join(x.split()) for x in "".join(self.headings[rank]).splitlines()
-                         if 3<=len(" ".join(x.split()))<=180 and norm(x) not in {"home","로그인","홈","메뉴","자료마당"}))
+                         if 3<=len(" ".join(x.split()))<=180 and norm(x) not in {"home","로그인","홈","메뉴","자료마당"} and not utility_title(x,self.document_url)))
             if candidates:return candidates[0] if len(candidates)==1 else ""
         return ""
 
