@@ -1,0 +1,44 @@
+name: Public operation timeline actual artifact replay (no API)
+on:
+  push:
+    branches: [codex/public-operation-timeline-probe-20261231]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify actual failure artifact and recent run map
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python scripts/public_operation_history.py --run-id 52913527291 --output "$RUNNER_TEMP/actual.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"actual.json"
+          row=json.loads(p.read_text())[0]
+          assert row["origin"]=="operation_artifact"
+          assert row["api_usage"]["totals"]["total_tokens"]==342624
+          assert row["reason_code"]=="claim_numeric_mismatch" and row["failure_field"]=="term.2.1"
+          assert row["status"]=="failed" and row["selected_date"]=="2026-12-31"
+          print("Actual run #324: digest-verified operation artifact; 342624 tokens, failure code and date verified")
+          PY
+          cp public/operation-history.json "$RUNNER_TEMP/merged.json"
+          python scripts/public_operation_history.py --recent --output "$RUNNER_TEMP/merged.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          rows=json.loads((Path(os.environ["RUNNER_TEMP"])/"merged.json").read_text())
+          assert len({(r["run_id"],r["run_attempt"]) for r in rows})==len(rows)
+          assert next(r for r in rows if r["run_id"]=="52913527291")["api_usage"]["totals"]["total_tokens"]==342624
+          print("Verified merged operation record count:",len(rows))
+          PY
+          node tests/test_logs_page.mjs
