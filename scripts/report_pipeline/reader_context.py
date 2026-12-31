@@ -49,7 +49,7 @@ def _grams(value):
     value=re.sub(r"[^\w]", "", unicodedata.normalize("NFKC",value).casefold())
     return set(zip(value,value[1:]))
 
-def duplicate_pairs(report, threshold=.40):
+def duplicate_pairs(report, threshold=.33):
     """Flag within-section candidate overlap, not an automatic semantic error.
     Keep definitions and terms that must recur across separate sections."""
     rows=[]
@@ -97,7 +97,7 @@ def sentence_overlap_candidates(report):
                     # A joint threshold for the opening catches close
                     # paraphrases in the actual trial; stronger thresholds
                     # elsewhere avoid penalizing common technical vocabulary.
-                    hit=(bi==0 and coverage>=.33 and ratio>=.55) or (coverage>=.68 and ratio>=.63)
+                    hit=(bi==0 and coverage>=.30 and ratio>=.50) or (coverage>=.68 and ratio>=.63)
                     if hit and (best is None or coverage+ratio>best[0]):
                         best=(coverage+ratio,ai,bi,coverage,ratio)
             if best:
@@ -113,19 +113,28 @@ def language_candidates(report):
     out=[]
     def check(field,text):
         if not isinstance(text,str):return
-        if TRANSLATION_CUE.search(text) or DOUBLED_WORD.search(text):
+        from .editorial_quality import BAD_READER_FRAGMENT
+        if TRANSLATION_CUE.search(text) or DOUBLED_WORD.search(text) or BAD_READER_FRAGMENT.search(text):
             out.append({"field":field,"code":"reader_language_advisory"})
     for s in report.get("sections",[]):
         for i,body in enumerate(s.get("body",[])):check(f"section.{s.get('id')}.{i}",body)
     for i,item in enumerate(report.get("term_box",{}).get("items",[])):
         check(f"term.{i}",item.get("description"))
+    flow=report.get("flow_diagram",{})
+    for text in [*flow.get("steps",[]),flow.get("caption","")]:check("flow",text)
+    for i,item in enumerate(report.get("section_notes",[])):check(f"note.{i}",item.get("body"))
+    from .editorial_quality import BAD_READER_FRAGMENT
+    for t in report.get("tables",[]):
+        for i,row in enumerate(t.get("rows",[])):
+            if any(BAD_READER_FRAGMENT.search(v) for v in row if isinstance(v,str)):
+                out.append({"field":f"table.{t.get('id')}.{i}","code":"reader_language_advisory"})
     for t in report.get("tables",[]):
         for i,h in enumerate(t.get("headers",[])):check(f"table.{t.get('id')}.header.{i}",h)
     for i,item in enumerate(report.get("takeaways",[])):
         check(f"takeaway.{i}",item.get("body") if isinstance(item,dict) else item)
     return out
 
-DEFINITION_CUE=re.compile(r"뜻(?:한다|이다)|의미(?:한다|이다)|이라(?:는|고)|란\s|정의|목표\s*상태|가리킨다|지칭한다|말한다|이를\s*통해|작동하는\s*원리")
+DEFINITION_CUE=re.compile(r"뜻(?:한다|이다)|의미(?:한다|이다)|이라(?:는|고)|란\s|정의|목표\s*상태|가리킨다|지칭한다|말한다|작동하는\s*원리|상태를\s*말|목표로\s*한다")
 
 def concept_intro_candidates(report):
     """Flag a missing obvious definition cue at first body mention of a
@@ -148,6 +157,26 @@ def concept_intro_candidates(report):
                     out.append({"field":f"section.{sec['id']}.{j}","glossary_field":f"term.{i}","term":name})
                 found=True;break
             if found:break
+    from .korean_terms import configured_terms
+    for item in configured_terms():
+        if not item.get("explain"):continue
+        term=item["ko"];aliases=[term,item["original"],*item.get("aliases",[])]
+        for sec in report.get("sections",[]):
+            is_02=sec.get("id")=="02"
+            found=False
+            for j,body in enumerate(sec.get("body",[])):
+                if isinstance(body,str) and any(a.casefold() in body.casefold() for a in aliases):
+                    if not DEFINITION_CUE.search(body) and not any(r["term"]==term for r in out):
+                        out.append({"field":f"section.{sec['id']}.{j}","glossary_field":"configured_concept","term":term})
+                    found=True;break
+            if found:break
+            if is_02:
+                flow=report.get("flow_diagram",{})
+                diagram=" ".join([*flow.get("steps",[]),flow.get("caption","")])
+                if any(a.casefold() in diagram.casefold() for a in aliases):
+                    if not DEFINITION_CUE.search(diagram) and not any(r["term"]==term for r in out):
+                        out.append({"field":"flow","glossary_field":"configured_concept","term":term})
+                    break
     return out
 
 def reader_diagnostics(report):
@@ -174,7 +203,7 @@ def paragraph_context(report, group):
     section=next((x for x in sections if x.get("id")==sid),None)
     if not section or i>=len(section.get("body",[])):return None
     body=section["body"]
-    role=(DEEP_ROLES[i] if sid.startswith("03-") and i<len(DEEP_ROLES) else
+    role=(("근거와 비교 및 적용 범위·한계" if len(body)==2 and i==1 else DEEP_ROLES[i]) if sid.startswith("03-") and i<len(DEEP_ROLES) else
           CASE_ROLES[i] if sid=="04" and i<len(CASE_ROLES) else READER_ROLES.get(sid,""))
     return {"section_role":READER_ROLES.get(sid,""),"paragraph_role":role,
             "previous_paragraph":body[i-1] if i else None,

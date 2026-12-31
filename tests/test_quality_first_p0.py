@@ -55,14 +55,17 @@ class QualityFirstTests(unittest.TestCase):
         sid["body"][0]=sid["body"][0][:127].rstrip()
         if len(sid["body"][0])==126:sid["body"][0]+="."
         self.assertEqual(127,len(sid["body"][0]))
-        with self.assertRaises(runner.DeepDiveParagraphsNeedRepair):
-            runner.validate_report_structure(copy.deepcopy(report))
+        # The new planned 120–143 character tolerance makes the 127-char
+        # original incident structurally eligible even before a repair.
+        runner.validate_report_structure(copy.deepcopy(report))
         runner.validate_report_structure(copy.deepcopy(report),semantic_repair_baseline=baseline)
         self.assertNotIn("_claim_audit",report)
         self.assertEqual({("03-1",0)},runner.semantic_repair_short_slots(baseline,report))
-        # No blanket waiver of pre-existing bad structure, empty or duplicate text.
+        shorter=copy.deepcopy(report);shorter["sections"][3]["body"][0]=sid["body"][0][:105]
         with self.assertRaises(runner.DeepDiveParagraphsNeedRepair):
-            runner.validate_report_structure(copy.deepcopy(report),semantic_repair_baseline=report)
+            runner.validate_report_structure(copy.deepcopy(shorter))
+        runner.validate_report_structure(shorter,semantic_repair_baseline=baseline)
+        # No blanket waiver of pre-existing bad structure, empty or duplicate text.
         empty=copy.deepcopy(report);next(s for s in empty["sections"] if s["id"]=="03-1")["body"][0]=""
         with self.assertRaises(runner.DeepDiveParagraphsNeedRepair):
             runner.validate_report_structure(empty,semantic_repair_baseline=baseline)

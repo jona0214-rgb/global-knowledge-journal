@@ -147,6 +147,20 @@ def report_relations(unit):
         for r in extract_sentence(unit["text"][lo:hi],lo):
             rid=f"rr.{r['start']}.{r['end']}.{r['role']}.{r['polarity']}.{sha(r['cue'])[:10]}"
             result.append({**r,"relation_id":rid})
+    # A named target used as an applied "technique" is also a category
+    # assertion even without a copula. Only known, explicitly paired
+    # names are eligible. Exact original-negative proof is still required.
+    from .korean_terms import configured_terms
+    for item in sorted(configured_terms(),key=lambda x:len(x["ko"])):
+        if not re.search(r"[A-Za-z]",item["original"]):continue
+        label=item["ko"];original=item["original"]
+        pattern=re.compile(re.escape(label)+r"(?:\s*\([^()]{1,90}\))?(?:\s*복원)?(?:\s*\([^()]{1,90}\))?['’”]?\s*(?:복원\s*)?(?:기법|공법|방법)(?:이|을|의)?\s*(?:적용|사용|채택|활용)")
+        for m in pattern.finditer(unit["text"]):
+            if any(r["role"]=="method" and m.start()<r["end"] and m.end()>r["start"] for r in result):continue
+            cue=m.group()
+            result.append({"subject":label,"aliases":sorted(set(subject_aliases(label+"("+original+")"))),
+                           "role":"method","polarity":"affirmed","start":m.start(),"end":m.end(),"cue":cue,
+                           "relation_id":f"rr.{m.start()}.{m.end()}.method.affirmed.{sha(cue)[:10]}"})
     return result
 
 def _id(key,slo,lo,hi,role,polarity,h):

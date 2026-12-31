@@ -581,8 +581,8 @@ th {
 }
 
 .final-reference-page {
-  break-before: page;
-  page-break-before: always;
+  break-before: auto;
+  page-break-before: auto;
 }
 
 .sources-title {
@@ -792,8 +792,8 @@ th {
   }
 
   .final-reference-page {
-    break-before: page;
-    page-break-before: always;
+    break-before: auto;
+    page-break-before: auto;
   }
 
   .final-reference-page .reading-block,
@@ -945,7 +945,7 @@ th {
         {% for column_index in range(column_count) %}
         <td>
           {% if reading_number and column_index == 1 %}
-            {{ report.sources[reading_number-1].title }} <a href="#source-{{ reading_number }}" aria-label="출처 {{ reading_number }}">[{{ reading_number }}]</a>
+            <a href="#source-{{ reading_number }}" title="{{ report.sources[reading_number-1].title }}" aria-label="출처 {{ reading_number }}: {{ report.sources[reading_number-1].title }}">원문 [{{ reading_number }}]</a>
           {% elif column_index == column_count - 1 and row|length > column_count %}
             {{ row[column_index:]|select|join(' · ')|replace('**', '')|replace('__', '') }}
           {% elif column_index < row|length %}

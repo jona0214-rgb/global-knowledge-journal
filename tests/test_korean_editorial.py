@@ -100,7 +100,8 @@ class KoreanEditorialTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'preview.html';runner.render_html(full,path);html=path.read_text()
         self.assertEqual(1,html.count('href="#source-2"'))
-        self.assertIn('Regional chronology <a href="#source-2"',html)
+        self.assertIn('href="#source-2" title="Regional chronology"',html)
+        self.assertIn('원문 [2]',html)
         self.assertNotIn('AI made-up title',html)
 
     def test_schema_glossary_wire_only(self):

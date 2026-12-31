@@ -19,8 +19,24 @@ def repair_slots(report, error):
     """
     units = {u["id"]: u for u in collect_units(report)}
     issues = getattr(error, "issues", []) or [{"field": error.field, "code": error.code, "detail": str(error)[:300]}]
-    slots = {}
+    # A comparison conflict originates in the row *and its column labels*.
+    # Derive actual affected header slots from the report, never from model
+    # supplied paths. Re-audit every row through its changed context.
+    expanded=list(issues)
+    from .claim_context import BARE_TIME_HEADER
     for issue in issues:
+        if issue.get("code")!="claim_comparator_header_conflict":continue
+        m=re.match(r"table\.(table_[1-3])\.",str(issue.get("field","")))
+        if not m:continue
+        table=next((t for t in report.get("tables",[]) if t.get("id")==m[1]),None)
+        if not table:continue
+        for i,h in enumerate(table.get("headers",[])):
+            if BARE_TIME_HEADER.search(h):
+                expanded.append({**issue,"field":f"table.{m[1]}.header.{i}"})
+        if "전후" in table.get("title",""):
+            expanded.append({**issue,"field":f"table.{m[1]}.title"})
+    slots = {}
+    for issue in expanded:
         field = issue.get("field")
         unit = units.get(field) or next((u for u in units.values() if u["group"] == field), None)
         if not unit and isinstance(field,str) and (m:=re.fullmatch(r"table\.(table_[1-4])\.header\.(\d+)",field)):

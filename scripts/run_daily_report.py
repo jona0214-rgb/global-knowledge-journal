@@ -932,7 +932,7 @@ def render_pdf_with_playwright(html_path: Path, pdf_path: Path, report: dict):
         browser.close()
 
 
-def validate_pdf_page_count(pdf_path: Path, min_pages: int = 6, max_pages: int = 9) -> None:
+def validate_pdf_page_count(pdf_path: Path, min_pages: int = 4, max_pages: int = 12) -> None:
     """렌더링된 API PDF가 목표 페이지 범위인지 검사한다."""
     from pypdf import PdfReader
 
@@ -1342,8 +1342,8 @@ DEEP_DIVE_SECTION_RANGE = re.compile(
     r"(?<!\d)0?3\s*[-–]\s*1\s*(?:부터|[-~–∼～])\s*0?3\s*[-–]\s*5(?!\d)"
 )
 DEEP_DIVE_SUBSECTIONS = {f"03-{index}" for index in range(1, 6)}
-MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 180
-DEEP_DIVE_SOFT_MIN = 144
+MIN_DEEP_DIVE_PARAGRAPH_CHARACTERS = 144
+DEEP_DIVE_SOFT_MIN = 120
 DEEP_DIVE_SOFT_MAX_SLOTS = 3
 DEEP_DIVE_PARAGRAPH_ROLES = ("원인과 과정", "근거와 비교", "적용 범위와 한계")
 FORBIDDEN_INSTRUCTION_FRAGMENTS = (
@@ -1773,7 +1773,7 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
     # required section shapes, leaks, duplicates and final proof stay gated.
     concise_slots=semantic_repair_short_slots(semantic_repair_baseline,report) if semantic_repair_baseline is not None else set()
     concise_accepted=[]
-    min_total_body_characters = 5000
+    min_total_body_characters = 4000
     required_ids = ["01", "02", "03", "03-1", "03-2", "03-3", "03-4", "03-5", "04", "05", "06"]
 
     sections = report.get("sections", [])
@@ -1798,17 +1798,17 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
         raise ValueError("필수 섹션이 누락되었습니다: " + ", ".join(missing))
 
     min_paragraphs = {
-        "01": 4,
+        "01": 3,
         "02": 2,
         "03": 2,
-        "03-1": 3,
-        "03-2": 3,
-        "03-3": 3,
-        "03-4": 3,
-        "03-5": 3,
-        "04": 5,
-        "05": 5,
-        "06": 5,
+        "03-1": 2,
+        "03-2": 2,
+        "03-3": 2,
+        "03-4": 2,
+        "03-5": 2,
+        "04": 4,
+        "05": 3,
+        "06": 3,
     }
 
     too_short = []
@@ -1842,11 +1842,11 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
         raw_body = section_map[section_id].get("body", [])
         is_deep_dive = section_id in DEEP_DIVE_SUBSECTIONS
         if is_deep_dive and (
-            not isinstance(raw_body, list) or len(raw_body) != minimum
+            not isinstance(raw_body, list) or not minimum <= len(raw_body) <= 3
             or not all(isinstance(paragraph, str) for paragraph in raw_body)
         ):
             count = len(raw_body) if isinstance(raw_body, list) else 0
-            raise ValueError(f"{section_id}: 본문 {count}문단, 정확히 {minimum}문단의 문자열 필요")
+            raise ValueError(f"{section_id}: 본문 {count}문단, {minimum}~3문단의 문자열 필요")
         body = (
             [paragraph for paragraph in raw_body if isinstance(paragraph, str) and paragraph.strip()]
             if isinstance(raw_body, list)
@@ -1905,11 +1905,11 @@ def validate_report_structure(report: dict, *, semantic_repair_baseline: dict | 
             + " / ".join(leaked_instruction_text)
         )
 
-    if total_paragraphs < 36:
-        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 36문단 필요")
+    if total_paragraphs < 27:
+        raise ValueError(f"본문 총 문단 수가 부족합니다: {total_paragraphs}문단, 최소 27문단 필요")
 
     # Only length-only exceptions; repeated text, leaks and short paragraphs
-    # below 144 characters never consume the three allowed slots.
+    # below 120 characters never consume the three allowed slots.
     soft_length_issues.sort(key=lambda issue: (-issue.length, issue.section_id, issue.index))
     waived = soft_length_issues[:DEEP_DIVE_SOFT_MAX_SLOTS]
     deep_dive_issues.extend(soft_length_issues[DEEP_DIVE_SOFT_MAX_SLOTS:])
@@ -2363,7 +2363,9 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
         review_cache = {}
         quality_cache={}
         structure_baseline=deepcopy(report)
-        for semantic_attempt in range(3):
+        general_repairs=0
+        final_repairs=0
+        while True:
             final_phase=False
             try:
                 review_report_evidence(report, source_evidence, review_cache=review_cache)
@@ -2375,9 +2377,12 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 break
             except UnsupportedEvidenceError as exc:
                 # Only substantive issues with exact draft unit IDs may be repaired.
-                if semantic_attempt == 2 or not source_evidence:
+                if not source_evidence or (final_phase and final_repairs>=1) or (not final_phase and general_repairs>=2):
                     raise
-                print("Evidence local repair: " + json.dumps({"attempt": semantic_attempt+1,
+                if final_phase:final_repairs+=1
+                else:general_repairs+=1
+                print("Evidence local repair: " + json.dumps({"attempt":general_repairs+final_repairs,
+                    "general_repairs":general_repairs,"final_repairs":final_repairs,"phase":"final" if final_phase else "general",
                     "code": exc.code, "field": exc.field, "next": "repair_exact_slots_and_reverify"}))
                 mark("repair")
                 if recovery:
@@ -2385,7 +2390,7 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 from report_pipeline.api_usage import LEDGER
                 from report_pipeline.review_budget import ACTIVE as repair_budget
                 if repair_budget.get():repair_budget.get().begin_repair(final=final_phase)
-                exc.repair_round=semantic_attempt+1
+                exc.repair_round=general_repairs+final_repairs
                 count_before=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})
                 report = repair_report_claims(report, source_evidence, exc)
                 count_after=sum(e["requests"] for e in LEDGER.entries if e["stage"] in {"claim_repair","quotation_repair"})

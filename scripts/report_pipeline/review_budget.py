@@ -31,6 +31,9 @@ class RunBudget:
     repair_started: bool = False
     final_repair_started: bool = False
     repair_calls: int = 0
+    final_repair_calls: int = 0
+    max_final_repair_calls: int = 2
+    currently_final_repair: bool = False
 
     @classmethod
     def from_env(cls):
@@ -57,6 +60,7 @@ class RunBudget:
         """Early prose/general repair must not consume the separate final
         repair reserve. Only a final-gate rejection unlocks it for repair."""
         self.repair_started=True
+        self.currently_final_repair=final
         if final:self.final_repair_started=True
 
     def reserved_for(self, stage):
@@ -78,18 +82,20 @@ class RunBudget:
         reason=None
         if time.monotonic()-self.started>=self.time_seconds:
             reason="time_limit"
-        elif is_repair and self.repair_calls>=self.max_repair_calls:
+        elif is_repair and ((self.currently_final_repair and self.final_repair_calls>=self.max_final_repair_calls) or
+                            (not self.currently_final_repair and self.repair_calls>=self.max_repair_calls)):
             reason="repair_call_limit"
         elif used+estimate+reserve>self.limit:
             reason="estimated_token_limit"
         print("Report API budget: "+json.dumps({"stage":stage,"used":used,"request_estimate":estimate,
               "reserved":reserve,"limit":self.limit,"repair_calls":self.repair_calls,
-              "final_repair_started":self.final_repair_started,
+              "final_repair_started":self.final_repair_started,"final_repair_calls":self.final_repair_calls,
               "decision":reason or "allow"}))
         if reason:
             raise BudgetExceeded(reason,stage)
         if is_repair:
-            self.repair_calls+=1
+            if self.currently_final_repair:self.final_repair_calls+=1
+            else:self.repair_calls+=1
             if stage=="claim_repair":self.repair_started=True
 
     def after(self, stage):

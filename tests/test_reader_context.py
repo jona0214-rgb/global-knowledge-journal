@@ -63,7 +63,7 @@ class ReaderContextTests(unittest.TestCase):
         diag=reader_diagnostics(rep)
         self.assertEqual("section.03-2.1",diag["candidate_duplicate_pairs"][0]["field"])
         self.assertEqual("section.04.0",diag["concept_intro_candidates"][0]["field"])
-        self.assertEqual("근거와 비교",paragraph_context(rep,"section.03-2.1")["paragraph_role"])
+        self.assertEqual("근거와 비교 및 적용 범위·한계",paragraph_context(rep,"section.03-2.1")["paragraph_role"])
         self.assertTrue(diag["advisory_not_fact_verdict"])
         fixed=copy.deepcopy(rep);fixed["sections"][0]["body"][1]="평가 지표는 조사 위치와 기간, 측정 조건을 함께 고려하여 해석한다. 구체적인 관측값은 동일한 기준하에서 비교해야 한다."
         fixed["sections"][1]["body"][0]="스테이지 0 복원은 목표 상태를 향한 복원이라는 뜻이다. 여러 접근이 가능하다."

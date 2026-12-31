@@ -248,24 +248,35 @@ def bind_subject_identities(index,cards):
             doc["draft_subject_identity"]=identity
 
 
-def verify_named_claim_scope(text,supporting_keys,documents,passages=None):
+def verify_named_claim_scope(text,supporting_keys,documents,passages=None,*,antecedent=""):
     """Owner title and actual selected anchors, never an unrelated paragraph
     somewhere in the other source. Cross-language aliases are routing cues,
     not permission to infer that a numeric or factual claim is true."""
     claim=norm_name(text)
+    owners={}
     for owner,doc in documents.items():
         card=doc.get("draft_subject_identity",{})
         name=norm_name(card.get("named_subject_original",""))
         ko=norm_name(card.get("named_subject_ko",""))
         aliases=card.get("name_aliases",[])
-        if not mentions_subject(claim,name,ko,aliases):continue
-        if owner in supporting_keys:continue
-        # Other documents may legitimately cover this subject, but the actual
-        # reviewed passage (not a distant incidental mention) must name it.
-        selected=passages or {}
-        if any(mentions_subject(p,name,ko,aliases) for k in supporting_keys for p in selected.get(k,[])):
-            continue
-        return owner
+        if name:owners[owner]=(name,ko,aliases)
+    named={k for k,args in owners.items() if mentions_subject(claim,*args)}
+    if not named and antecedent:
+        inherited={k for k,args in owners.items() if mentions_subject(norm_name(antecedent),*args)}
+        # Multiple possible antecedents are ambiguous; semantic reviewer decides.
+        if len(inherited)==1:named=inherited
+    selected=passages or {}
+    for owner in named:
+        args=owners[owner]
+        if owner not in supporting_keys and not any(mentions_subject(p,*args) for k in supporting_keys for p in selected.get(k,[])):
+            return owner
+    # An anchor from another specifically named project is not automatically
+    # valid just because both projects are in the section candidate pool.
+    if len(named)==1:
+        owner=next(iter(named));args=owners[owner]
+        for key in supporting_keys:
+            if key!=owner and key in owners and not any(mentions_subject(p,*args) for p in selected.get(key,[])):
+                return key
     return ""
 
 

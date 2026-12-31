@@ -83,14 +83,14 @@ class LocalRepairTests(unittest.TestCase):
         base=copy.deepcopy(report)
         slots=[(s,i) for s in report["sections"] if s["id"] in runner.DEEP_DIVE_SUBSECTIONS for i in range(3)]
         for s,i in slots[:3]:
-            s["body"][i]=s["body"][i][:170]
+            s["body"][i]=s["body"][i][:130]
         runner.validate_report_structure(report)
-        s,i=slots[3];s["body"][i]=s["body"][i][:170]
+        s,i=slots[3];s["body"][i]=s["body"][i][:130]
         with self.assertRaises(runner.DeepDiveParagraphsNeedRepair) as err:
             runner.validate_report_structure(report)
         self.assertEqual(1,len(err.exception.issues))
         first,second=[s for s in base["sections"] if s["id"] in ("03-1","03-2")]
-        first["body"][0]=first["body"][0][:170];second["body"][0]=first["body"][0]
+        first["body"][0]=first["body"][0][:130];second["body"][0]=first["body"][0]
         with self.assertRaises(runner.DeepDiveParagraphsNeedRepair):
             runner.validate_report_structure(base)
 

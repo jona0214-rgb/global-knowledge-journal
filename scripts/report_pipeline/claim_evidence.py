@@ -10,6 +10,7 @@ from .source_evidence import EvidenceError
 from .passage_index import ReviewResponseError, UnsupportedEvidenceError
 from .quantity_match import quantities, supported_quantities, missing_quantities
 from .source_fact_cards import verify_named_claim_scope
+from .claim_context import ANAPHOR, reference_context
 
 # Sentence punctuation followed by a space, avoiding decimal points.
 SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
@@ -98,8 +99,19 @@ def collect_units(report: dict) -> list[dict]:
         add(f"heading.{sid}", section.get("title"), keys, split=False)
         if sid=="05" and section.get("title")==editorial_label(report,"heading.05"):
             units[-1]["editorial_label"]=True
+        previous_paragraphs=[]
         for i, paragraph in enumerate(section.get("body", [])):
+            start=len(units)
             add(f"section.{sid}.{i}", paragraph, keys, context=section.get("title", ""))
+            # Only an explicit referential phrase inherits the nearest
+            # preceding sentence/paragraph, never facts from another section.
+            preceding=[]
+            for u in units[start:]:
+                if ANAPHOR.search(u["text"]):
+                    antecedent=" ".join([*previous_paragraphs[-2:],*preceding])
+                    if antecedent:u["antecedent"]=antecedent
+                preceding.append(u["text"])
+            previous_paragraphs.append(paragraph)
     for i, item in enumerate(report.get("term_box", {}).get("items", [])):
         add(f"term.{i}", item.get("description"), context=item.get("term", ""))
     flow = report.get("flow_diagram", {})
@@ -217,7 +229,7 @@ def validate_claim_batch(units: list[dict], documents: list[dict], verdict: dict
             if "passage_id" in link:
                 ref.update({k: link[k] for k in ("passage_id", "start", "end")})
             refs.append(ref)
-        if refs and (wrong:=verify_named_claim_scope(unit["text"],{ref["source_key"] for ref in refs},by_key,named_passages)):
+        if refs and (wrong:=verify_named_claim_scope(unit["text"],{ref["source_key"] for ref in refs},by_key,named_passages,antecedent=reference_context(unit))):
             raise UnsupportedEvidenceError(f"주장 {uid} 명시된 사례·대상이 연결 원문에서 확인되지 않음",
                                            code="claim_named_source_mismatch",field=uid,source_key=wrong)
         if nums - found_nums or percentage_literals(unit["text"]) - found_percents or missing_quantities(unit["text"],exact_passages):

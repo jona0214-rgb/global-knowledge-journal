@@ -17,6 +17,10 @@ KOREAN_PROSE_POLICY=(
     "The code renders verified numeric citations. Do not create a separate evidence-ID column."
 )
 
+WIRE_FOOTNOTE=re.compile(r"\[\^[A-Za-z0-9_-]{1,20}\]")
+# Observed nonsensical translation fragments. Ambiguous meaning is repaired
+# against original evidence rather than guessed.
+BAD_READER_FRAGMENT=re.compile(r"조람\s*습지|댄스\s*서식지|초기사회\s*복구|제품된\s*자연\s*기반")
 ALIAS_LIST=re.compile(r"^\s*p\d{1,4}(?:\s*[,，;/~∼～–—-]\s*p\d{1,4})*\s*$")
 INTERNAL_MARK=re.compile(r"(?<![A-Za-z0-9_])(?:source_\d+|passage_ids?|additional_ref_[123]|source_fact_cards|section\.0\d(?:-\d)?\.\d+)(?![A-Za-z0-9_])",re.I)
 CONTEXT_ALIAS=re.compile(r"(?:근거\s*(?:ID|아이디)?|passage\s*ID|evidence\s*ID)\s*[:：]?\s*p\d{1,4}(?:\s*[,，]\s*p\d{1,4})*",re.I)
@@ -60,7 +64,7 @@ def alias_only(text):
     return isinstance(text,str) and bool(ALIAS_LIST.fullmatch(text))
 
 def visible_internal(text,*,alias_cell=False):
-    return isinstance(text,str) and (bool(INTERNAL_MARK.search(text) or CONTEXT_ALIAS.search(text) or MULTI_ALIAS.search(text) or ALIAS_PROSE.search(text) or PAREN_ALIAS.search(text) and not re.search(r"단백질|유전자|polypeptide|protein|gene",text,re.I)) or
+    return isinstance(text,str) and (bool(WIRE_FOOTNOTE.search(text) or INTERNAL_MARK.search(text) or CONTEXT_ALIAS.search(text) or MULTI_ALIAS.search(text) or ALIAS_PROSE.search(text) or PAREN_ALIAS.search(text) and not re.search(r"단백질|유전자|polypeptide|protein|gene",text,re.I)) or
                                       (alias_cell and alias_only(text)))
 
 def normalized_header(s):
@@ -97,6 +101,7 @@ def slot_text_issues(group,text,context=""):
         if visible_internal(value,alias_cell=evidence_header or (alias_only(value) and bool(re.search(r"[,，;/~∼～–—-]",value)))):
             result.add("visible_internal_evidence_id")
         if reading and isinstance(text,list) and i==1:continue
+        if isinstance(value,str) and BAD_READER_FRAGMENT.search(value):result.add("reader_translation_fragment")
         if unpaired_foreign_script(value) or english_prose(value) or (isinstance(value,str) and any(english_prose(s) for s in re.split(r"(?<=[.!?。！？])\s+",value))):
             result.add("report_language_mismatch")
     return sorted(result)
@@ -123,6 +128,7 @@ def editorial_issues(report):
         for code in slot_text_issues(group,text,ctx):
             out.setdefault(group,{"field":group,"code":code,
                "detail":"독자용 한국어 문장으로 수정하고 사실 및 원문 근거를 유지" if code=="report_language_mismatch"
+                         else "의미가 불명확한 오역·오탈자를 실제 원문과 대조하여 수정" if code=="reader_translation_fragment"
                          else "내부 근거 ID를 제거하고 검증된 출처 표기는 코드에 맡김",
                "classification":"editorial"})
     # Headers are presentation labels, not separately enumerated claim text.
@@ -172,6 +178,7 @@ def remove_wire_range_citations(report):
             # Leave it for targeted review instead of silently altering meaning.
             if re.search(r"유전자|단백질|실험군|표본|샘플|protein|gene|samples?|specimen",text,re.I):continue
             revised=CITATION_RANGE.sub("",text)
+            revised=re.sub(r"\s*\[\^[A-Za-z0-9_-]{1,20}\](?=\s*(?:[.!?。！？]|$))","",revised)
             if revised!=text:
                 sec["body"][i]=revised;changed.append(f"section.{sec['id']}.{i}")
     if changed:
@@ -188,6 +195,7 @@ def correct_known_reader_typos(report):
         old=obj[key] if isinstance(obj,list) else obj.get(key)
         if not isinstance(old,str):return
         new=re.sub(r"(?<![가-힣])습지고\s+기능", "습지 기능",old)
+        new=re.sub(r"제품된(?=\s*자연\s*기반\s*해법)", "적용된",new)
         if new!=old:obj[key]=new;changed.append(field)
     for sec in report.get("sections",[]):
         for i in range(len(sec.get("body",[]))):edit(sec["body"],i,f"section.{sec['id']}.{i}")
@@ -200,12 +208,20 @@ def correct_known_reader_typos(report):
     else:edit(report,"abstract","abstract")
     edit(report.get("summary_note",{}),"body","summary_note")
     for t in report.get("tables",[]):
-        if t.get("id")=="table_4":continue # exact bibliographic cells untouched
+        if t.get("id")=="table_4":
+            for i,row in enumerate(t.get("rows",[])):
+                if len(row)==3:edit(row,0,f"table.table_4.{i}");edit(row,2,f"table.table_4.{i}")
+            continue # exact bibliographic cells untouched
         tid=t.get("id")
         edit(t,"title",f"table.{tid}.title");edit(t,"caption",f"table.{tid}.caption")
         for i in range(len(t.get("headers",[]))):edit(t["headers"],i,f"table.{tid}.header.{i}")
         for i,row in enumerate(t.get("rows",[])):
             for j in range(len(row)):edit(row,j,f"table.{tid}.{i}.{j}")
+    flow=report.get("flow_diagram",{})
+    for i in range(len(flow.get("steps",[]))):edit(flow["steps"],i,"flow")
+    edit(flow,"caption","flow")
+    for i,item in enumerate(report.get("further_reading",[])):
+        edit(item,"reason",f"reading.{i}")
     for i,item in enumerate(report.get("takeaways",[])):
         if isinstance(item,dict):edit(item,"body",f"takeaway.{i}")
     if changed:

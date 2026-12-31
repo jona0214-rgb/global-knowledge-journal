@@ -128,7 +128,13 @@ def normalize_korean_terms(report,evidence):
     def edit(obj,key,field,*,reference=False):
         old=obj[key] if isinstance(obj,list) else obj.get(key)
         if not isinstance(old,str):return
+        # Exact parenthetical originals belong to the reader. A shorter
+        # dictionary entry must never partially translate a longer original
+        # phrase inside parentheses. Complete bilingual pair matches begin
+        # outside the parentheses and are safely canonicalized as a unit.
+        protected=[(m.start()+1,m.end()-1) for m in re.finditer(r"\([^()]*[A-Za-z][^()]*\)",old)]
         def sub(m):
+            if any(lo<=m.start()<hi for lo,hi in protected):return m.group()
             idx=next(i for i in range(len(items)) if m.group(f't{i}') is not None);item=items[idx];first=idx not in seen
             seen.add(idx)
             particle=m.group('josa') or ''

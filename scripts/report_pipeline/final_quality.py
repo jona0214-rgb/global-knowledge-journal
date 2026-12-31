@@ -14,6 +14,7 @@ from .measurement_cards import report_occurrences, approved_rows, candidates as 
 from .source_evidence import EvidenceError
 from .source_documents import normalized_text
 from .reader_context import CASE_CONTEXT_POLICY, comparison_passage_ids
+from .claim_context import enforce_measurement_context,enforce_comparison_context
 from .relation_proof import (INSTRUCTIONS as RELATION_INSTRUCTIONS, report_relations, relation_passage_ids,
     check_relations, verify_relation_proofs)
 
@@ -33,7 +34,7 @@ QUALITY_INSTRUCTIONS=(
     "and whether an observation, goal, prediction, or general explanation is being described. "
     "Distinguish a study's measured variable from a related one (e.g. riparian area is not afforestation area), "
     "a date of groundwater discharge from a date of lake-level rise, and project construction completion from monitoring. "
-    "Check every named case mentioned; do not cite another similar case. Verify Korean technical-term translations against the original phrase. "
+    "Candidate source keys are the pool; previously selected references are preliminary claim-specific anchors, not a requirement to cite every candidate. Select only the original(s) that substantiate the actual claim; a second candidate is not a citation. If prior anchors are wrong, independently choose the correct available exact original or reject. Resolve explicit anaphora against antecedent_not_evidence, which is reader context, not source evidence. Check every named case mentioned; do not cite another similar case. Verify Korean technical-term translations against the original phrase. "
     "For table rows the column headers are part of the claim: a valid original quantity under a different metric or a before/after heading can be false in context. Check every cell including definitions (target versus implementation method), regional scope, and secondary attribution. "
     "Do not accept a report of capacity or an old individual example as a measured improvement; do not accept universal or present-year trends inferred solely from local/older evidence. Explicitly check limitations and unmeasured functions. "
     "For each check use match only when the actual evidence supports it. Use not_applicable only for a genuinely absent dimension. "
@@ -56,7 +57,7 @@ def risk_units(report,audit):
         record=records.get(u["id"],{})
         if record.get("verdict")!="supported":continue
         group=u["group"];text=u["text"]
-        if (measurements(text) or quantities(text) or RISK.search(text) or report_relations(u) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2."))):
+        if (measurements(text) or quantities(text) or RISK.search(text) or report_relations(u) or group.startswith(("section.03.","section.03-","section.04.","section.05.","term.","quotation","table.table_1.","table.table_2.","flow","note.","summary_note","abstract.","takeaway."))):
             answer.append(u)
     return answer
 
@@ -303,6 +304,10 @@ def decode_quality(value,choices,units,documents,prior):
                     binding_hashes[k]=digest(normalized_text(p.text))
                     binding_proofs[k]={"source_key":p.source_key,"passage_id":p.id,"start":p.start,"end":p.end,"sha256":binding_hashes[k]}
             numeric=quantity_proofs(u,choices,selected_aliases,row.get("quantity_bindings",{}),approved)
+            for n in numeric:
+                fixed=inventory(choices.index)[n["occurrence_id"]]
+                enforce_measurement_context(u,n,fixed,report_occurrences(u)[n["report_quantity_id"]],choices.index.resolve(n["source_key"],n["passage_id"]))
+            enforce_comparison_context(u,[choices.resolve(a,uid) for a in selected_aliases])
             # Quantities must be supported by the selected source anchors. The
             # metric-specific source binding must include a relevant quantity
             # when the report claims one; scope and meaning remain AI checks.
@@ -418,7 +423,7 @@ def reconcile_audited_source_scope(report,evidence):
 def quality_manifest(report,audit,records):
     eligible=risk_units(report,audit)
     return {"version":5,"passed":True,"risk_units":len(eligible),"records":[
-        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"relation_proofs":records[u["id"]]["relation_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
+        {"id":u["id"],"text_sha256":digest(u["text"]),"context_sha256":digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "")),"checks":records[u["id"]]["checks"],"binding_hashes":records[u["id"]]["binding_hashes"],"binding_proofs":records[u["id"]]["binding_proofs"],"quantity_proofs":records[u["id"]]["quantity_proofs"],"relation_proofs":records[u["id"]]["relation_proofs"],"anchor_ids":[a["passage_id"] for a in records[u["id"]]["audit"]["anchors"]]}
         for u in eligible]}
 
 
@@ -497,7 +502,7 @@ def verify_quality_manifest(report,audit,quality):
             if temporal and not cl<=ml<mh<=ch:
                 when=qualifiers["time"]
                 if when is None or not when["start"]<=lo<hi<=when["end"]:raise EvidenceError("unbound temporal event")
-        if (row.get("text_sha256")!=digest(u["text"]) or row.get("context_sha256")!=digest(u.get("context","")) or set(checks)!=set(CHECKS)
+        if (row.get("text_sha256")!=digest(u["text"]) or row.get("context_sha256")!=digest(u.get("context","") + ("\n"+u["antecedent"] if u.get("antecedent") else "")) or set(checks)!=set(CHECKS)
             or any(v not in {"match","not_applicable"} or (k in required_checks(u) and v!="match") for k,v in checks.items())
             or row.get("anchor_ids")!=[a["passage_id"] for a in prior[u["id"]]["anchors"]]):
             raise EvidenceError("stale final quality audit or unmatched required check")
