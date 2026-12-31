@@ -232,8 +232,10 @@ def _context_candidates(index, units, *, per_source=4):
                     score=4*len(hits)+2*cue+int(bool(COMPARE.search(p.text)))
                     scored.append((score,p.start,p.id,hits,cue))
             if scored:
+                from .claim_context import comparison_design_passages
+                design=[p.id for p in comparison_design_passages(index,u,{key})]
                 scored.sort(key=lambda row:(-row[0],row[1]))
-                chosen=[]
+                chosen=list(dict.fromkeys(design))[:per_source]
                 # Keep distinct date/duration routes instead of flooding the
                 # packet with several windows for only the first matched year.
                 for date in sorted(dates):

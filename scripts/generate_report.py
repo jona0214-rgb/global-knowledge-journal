@@ -38,13 +38,14 @@ from report_pipeline.api_usage import LEDGER, elapsed
 from report_pipeline.source_registry import SourceRecovery, policy_fingerprint, public_url
 from report_pipeline.cache_url import attempt_key
 from report_pipeline.passage_index import (
-    PassageIndex, ReviewResponseError, UnsupportedEvidenceError, plan_schema,
+    ReviewResponseError, UnsupportedEvidenceError, plan_schema,
     validate_plan, writer_packet, resolve_claim_verdict,
     PassageChoices, decode_plan_fields, plan_sources, PLAN_FIELDS, PLAN_MIN_SOURCE_COVERAGE, PLAN_MIN_FIELDS, PLAN_REQUIRED_FIELDS,
     claim_choice_schema, decode_claim_choices,
 )
 
 
+from report_pipeline.event_cards import ReportPassageIndex as PassageIndex
 from report_pipeline.review_contract import (whole_choice_schema, decode_whole_choices,
     resolve_whole_verdict, planned_writer_packet)
 from report_pipeline.claim_review_contract import (choice_schema as claim_status_schema,
@@ -66,7 +67,7 @@ from report_pipeline.source_fact_cards import (
 from report_pipeline.measurement_cards import (
     INSTRUCTIONS as MEASUREMENT_INSTRUCTIONS, candidates as measurement_candidates,
     measurement_schema, decode_measurements, measurement_diagnostics, wire_rows as measurement_wire_rows,
-    bind_inventory, inventory as measurement_inventory, revalidate_measurements, approved_rows,
+    bind_inventory, inventory as measurement_inventory, revalidate_measurements, approved_rows, seed_explicit_measurements,
 )
 from report_pipeline.source_usage import (
     derive_usage, validate_usage, quotation_key, usage_schema, usage_assignments_schema, decode_usage, replacement_candidates,
@@ -1559,6 +1560,10 @@ def review_final_quality(report, evidence, *, quality_cache=None):
         choices=PassageChoices(index,packet)
         existing=measurement_inventory(index)
         rows=measurement_candidates(choices,numeric_units,limit_per_source=36,preferred_ids={a["passage_id"] for u in numeric_units for a in prior[u["id"]]["anchors"]})
+        existing,seeded=seed_explicit_measurements(choices,rows,existing)
+        if seeded:
+            bind_inventory(index,existing)
+            print("Exact source-only measurement routes: "+json.dumps({"stage":"final","routes":seeded}))
         needed={oid:r for oid,r in rows.items() if oid not in existing and oid not in index.documents[r["source_key"]].get("measurement_attempted",[])}
         # Preserve distinct occurrences even when another measurement has
         # exactly the same value. Never suppress a different metric by value.
@@ -1583,7 +1588,7 @@ def review_final_quality(report, evidence, *, quality_cache=None):
 
     records={};failed=[];format_failed={};pending=[]
     def key(u):
-        return digest(json.dumps(["occurrence-relation-context-link-v6",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
+        return digest(json.dumps(["occurrence-relation-context-link-v7",u,prior[u["id"]]["anchors"],{k:index.documents[k].get("document_sha256",index.documents[k]["url"]) for k in u["source_keys"]},{oid:c for oid,c in measurement_inventory(index).items() if c["source_key"] in u["source_keys"]}],sort_keys=True,ensure_ascii=False))
     for u in units:
         if key(u) in cache:records[u["id"]]=copy.deepcopy(cache[key(u)])
         else:pending.append(u)
@@ -1855,6 +1860,8 @@ def repair_claim_batch_once(report, evidence, slots):
     schema={**strict_object(wire_props),"$defs":choices.defs}
     payload = {"targets":{key:{**{k:v for k,v in slot.items() if k!="path"},"reader_context":paragraph_context(report,key)} for key,slot in slots.items()},
                "originals":choices.packet}
+    precise=approved_rows(choices,units)
+    if precise:payload["source_measurements"]=measurement_wire_rows(dict(list(precise.items())[:24]))
     print("Claim repair input: "+json.dumps({"slots":list(slots),"routing":routed,
         "original_chars":len(json.dumps(choices.packet,ensure_ascii=False))}))
     client = get_openai_client()
@@ -1869,6 +1876,7 @@ def repair_claim_batch_once(report, evidence, slots):
             "Keep established claims, terminology and limitations. Preserve paragraph role and table column count; neighboring draft paragraphs are for context only, never evidence. For an editorial overlap candidate add a distinct, source-supported explanatory role rather than repeating or forcing unfamiliar details. "
             "do not invent content to meet length. If no factual detail is supported, use an honest scope limitation. "
             "Separate observed facts from explicit, tentative interpretation; never hide a factual assertion as opinion. "
+            "When the original explicitly states a dated event, write the actual event directly, not an audit note about what could not be confirmed. Do not speculate that a different associated method occurred at that date. For a comparison table use the actual group/site and period in the corresponding headers. Read exact source_measurements where available, not just review comments. "
             "For each slot return text and up to four passage_ids from the slot's existing source_keys, or [] if no route hint. "
             "Only slots offering additional_ref_1 and additional_ref_2 may add existing qualified sources. "
             "Each is exactly one offered alias or null. Prefer null if current sources support the revised paragraph. "
@@ -2036,6 +2044,12 @@ def ensure_source_usage_plan(client,topic,evidence,plan,pool=None,recovery=None)
     plan["source_usage"]=usage
     plan["source_fact_cards"]=revalidate_cards(index,cards)
     plan["source_measurements"]=revalidate_measurements(index,measurements_plan)
+    # This original-only scan is independent of the planner's selection.
+    # It preserves exact clauses for explicitly stated event dates and lengths.
+    full_choices=PassageChoices(index,index.packet()[0])
+    exact_rows=measurement_candidates(full_choices,limit_per_source=20)
+    plan["source_measurements"],seeded=seed_explicit_measurements(full_choices,exact_rows,plan["source_measurements"])
+    if seeded:print("Exact source-only measurement routes: "+json.dumps({"stage":"planning","routes":seeded}))
     bind_inventory(index,plan["source_measurements"])
     print("Writer original fact cards: "+card_diagnostics(plan["source_fact_cards"],{}))
     print("Source usage plan complete: "+json.dumps({"sources":len(usage),"outline_fields":len(plan.get("fields",{})),

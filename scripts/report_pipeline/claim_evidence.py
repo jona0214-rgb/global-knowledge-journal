@@ -14,7 +14,7 @@ from .claim_context import ANAPHOR, reference_context
 
 # Sentence punctuation followed by a space, avoiding decimal points.
 SENTENCE = re.compile(r"(?<=[.!?。！？])\s+")
-MEASURE = re.compile(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:%|퍼센트|년|개월|일간|시간|분간|초간|명|마리|km\b|kg\b|mg\b|℃|°C|Hz\b)", re.I)
+MEASURE = re.compile(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:%|퍼센트|년|개월|일간|시간|분간|초간|명|마리|제곱마일|마일|square miles?\b|miles?\b|km\b|kg\b|mg\b|℃|°C|Hz\b)", re.I)
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 PERCENT = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:%|퍼센트|percent\b|per cent\b)", re.I)
 KINDS = {"fact", "interpretation", "hypothesis", "nonclaim"}

@@ -4,7 +4,7 @@ object, translated term, time or claim scope."""
 from __future__ import annotations
 import copy,json,re
 from collections import defaultdict
-from .passage_index import PassageChoices,PassageIndex,ReviewResponseError,UnsupportedEvidenceError,strict_object
+from .passage_index import PassageChoices,ReviewResponseError,UnsupportedEvidenceError,strict_object
 from .claim_evidence import (collect_units,measurements,digest,validate_claim_batch,
     citation_groups,refresh_source_usage_notes,verify_claim_coverage)
 from .source_usage import require_draft_coverage
@@ -14,6 +14,7 @@ from .measurement_cards import report_occurrences, approved_rows, candidates as 
 from .source_evidence import EvidenceError
 from .source_documents import normalized_text
 from .reader_context import CASE_CONTEXT_POLICY, comparison_passage_ids
+from .event_cards import ReportPassageIndex as PassageIndex
 from .claim_context import enforce_measurement_context,enforce_comparison_context
 from .relation_proof import (INSTRUCTIONS as RELATION_INSTRUCTIONS, report_relations, relation_passage_ids,
     check_relations, verify_relation_proofs)
@@ -35,7 +36,7 @@ QUALITY_INSTRUCTIONS=(
     "Distinguish a study's measured variable from a related one (e.g. riparian area is not afforestation area), "
     "a date of groundwater discharge from a date of lake-level rise, and project construction completion from monitoring. "
     "Candidate source keys are the pool; previously selected references are preliminary claim-specific anchors, not a requirement to cite every candidate. Select only the original(s) that substantiate the actual claim; a second candidate is not a citation. If prior anchors are wrong, independently choose the correct available exact original or reject. Resolve explicit anaphora against antecedent_not_evidence, which is reader context, not source evidence. Check every named case mentioned; do not cite another similar case. Verify Korean technical-term translations against the original phrase. "
-    "For table rows the column headers are part of the claim: a valid original quantity under a different metric or a before/after heading can be false in context. Check every cell including definitions (target versus implementation method), regional scope, and secondary attribution. "
+    "For table rows the column headers are part of the claim: a title saying one site and two elapsed years is not evidence of a longitudinal study. Check explicit distinct-site comparison passages in comparison_context_refs even if your own preferred result anchor omits the design. For event dates attach the actual date and phase of the project; authorization is not construction start, completion is not ongoing monitoring. A dated start by backfilling is not a dated start by another associated method. Mile and square mile are different units.  a valid original quantity under a different metric or a before/after heading can be false in context. Check every cell including definitions (target versus implementation method), regional scope, and secondary attribution. "
     "Do not accept a report of capacity or an old individual example as a measured improvement; do not accept universal or present-year trends inferred solely from local/older evidence. Explicitly check limitations and unmeasured functions. "
     "For each check use match only when the actual evidence supports it. Use not_applicable only for a genuinely absent dimension. "
     "If any relevant dimension cannot be supported, return revise with precise code and a concise Korean explanation; never force a pass. "
@@ -307,7 +308,7 @@ def decode_quality(value,choices,units,documents,prior):
             for n in numeric:
                 fixed=inventory(choices.index)[n["occurrence_id"]]
                 enforce_measurement_context(u,n,fixed,report_occurrences(u)[n["report_quantity_id"]],choices.index.resolve(n["source_key"],n["passage_id"]))
-            enforce_comparison_context(u,[choices.resolve(a,uid) for a in selected_aliases])
+            enforce_comparison_context(u,[choices.resolve(a,uid) for a in selected_aliases],choices.index)
             # Quantities must be supported by the selected source anchors. The
             # metric-specific source binding must include a relevant quantity
             # when the report claims one; scope and meaning remain AI checks.

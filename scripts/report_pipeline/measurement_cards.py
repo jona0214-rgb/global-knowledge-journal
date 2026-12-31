@@ -23,6 +23,8 @@ INSTRUCTIONS=(
     "Do not quote or paraphrase original strings in these ID fields. Do not invent a timeframe, comparator, condition or outcome. "
     "Classify result_status: observed, estimated, expected, target, baseline, general, date_or_duration, or unclear. "
     "An unknown optional condition or status does not invalidate the original numeric clause; do not present it as established. "
+    "Prioritize an explicit past date and its actual event clause (authorization, construction start, completion or observation), not a neighboring date or method. "
+    "For lengths use the literal unit and attached measured object; mile and square mile are different. "
     "Omit candidates whose measured object/event cannot be established from the offered original. No forced coverage of every candidate."
 )
 
@@ -127,7 +129,12 @@ def report_occurrences(unit):
 def candidates(choices,units=None,limit_per_source=24,preferred_ids=None):
     targets=None if units is None else {k:{(o["kind"],o["value"]) for u in units if k in u["source_keys"] for o in report_occurrences(u).values()} for k in choices.packet}
     rows={};counts=defaultdict(int);preferred=set(preferred_ids or ())
-    for alias,(key,pid) in sorted(choices.lookup.items(),key=lambda x:x[1][1] not in preferred):
+    from .event_cards import PHASES,has_length_object
+    def priority(item):
+        key,pid=item[1];text=choices.index.by_id[pid].text
+        explicit=any(pat.search(text) for _,pat in PHASES) or has_length_object(text)
+        return (not explicit,pid not in preferred)
+    for alias,(key,pid) in sorted(choices.lookup.items(),key=priority):
         p=choices.resolve(alias)
         for q in quantity_occurrences(p.text,include_bare_dates=True):
             if targets is not None and (q["kind"],q["value"]) not in targets[key]:continue
@@ -245,6 +252,32 @@ def decode_measurements(value,choices,rows):
                    "metric_start":metric["start"],"metric_end":metric["end"],**qualifier_proofs,"result_status":status}
         if warn:issues[oid]=warn
     return good,issues
+
+
+def seed_explicit_measurements(choices,rows,approved=None):
+    """Source-only exact literal routing, never a semantic claim approval.
+    Preserve ordinary AI-approved cards. For a clear event use the actual
+    date-containing clause rather than an unrelated neighboring metric.
+    For a literal length/object keep status unknown unless already established.
+    """
+    from .event_cards import explicit_event_role,has_length_object
+    out=dict(approved or {});added=[]
+    for oid,c in rows.items():
+        own=c["numeric_clause_id"]
+        if own not in c["metric_clause_ids"]:continue
+        clause=c["clause_choices"][own]["text"]
+        event=explicit_event_role(clause,c["value"]) if c["quantity_type"]=="calendar_year" else ""
+        length=c["quantity_type"] in {"mile","mile2"} and has_length_object(clause)
+        if not (event or length):continue
+        if oid in out:
+            if not event or out[oid]["metric_original"]==clause:continue
+        row={"occurrence_id":oid,"metric_clause_id":own,"metric_ko":None,
+             "context_clause_id":None,"time_clause_id":own if event else None,
+             "comparator_clause_id":None,"result_status":"date_or_duration" if event else "unclear"}
+        accepted,_=decode_measurements([row],choices,rows)
+        if oid in accepted:
+            out[oid]=accepted[oid];added.append({"source_key":c["source_key"],"occurrence_id":oid,"role":event or "literal_length"})
+    return out,added
 
 
 def measurement_diagnostics(cards,issues,rows):

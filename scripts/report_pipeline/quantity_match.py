@@ -22,6 +22,8 @@ UNITS={
  "초간":"second","second":"second","seconds":"second","sec":"second",
  "명":"people","person":"people","persons":"people","people":"people","participants":"people","individuals":"people",
  "마리":"animals","animals":"animals",
+ "mile":"mile","miles":"mile","마일":"mile",
+ "square mile":"mile2","square miles":"mile2","제곱마일":"mile2",
  "km":"km","킬로미터":"km","kilometers":"km","kilometres":"km",
  "m":"m","미터":"m","meters":"m","metres":"m",
  "cm":"cm","센티미터":"cm","centimeters":"cm","centimetres":"cm",

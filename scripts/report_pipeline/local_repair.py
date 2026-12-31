@@ -33,7 +33,8 @@ def repair_slots(report, error):
         for i,h in enumerate(table.get("headers",[])):
             if BARE_TIME_HEADER.search(h):
                 expanded.append({**issue,"field":f"table.{m[1]}.header.{i}"})
-        if "전후" in table.get("title",""):
+        from .claim_context import SAME_TITLE
+        if "전후" in table.get("title","") or SAME_TITLE.search(table.get("title","")):
             expanded.append({**issue,"field":f"table.{m[1]}.title"})
     slots = {}
     for issue in expanded:
@@ -123,7 +124,7 @@ def can_route(slot):
 
 def repair_priority(group, slot):
     codes={i["code"] for i in slot["issues"]}
-    if group.startswith("section.04.") or codes & {"claim_numeric_mismatch","wrong_number","overstated_causality","translation_mismatch","metric_meaning_mismatch","status_mismatch"}:
+    if group.startswith("section.04.") or codes & {"claim_numeric_mismatch","wrong_number","overstated_causality","translation_mismatch","metric_meaning_mismatch","status_mismatch","claim_event_phase_conflict","claim_event_method_conflict","claim_comparator_header_conflict"}:
         return 0
     if not group.startswith(("heading.","source.")) and not group.endswith(".title"):
         return 1 if codes & {"unsupported_claim","missing_evidence","insufficient_context"} else 2

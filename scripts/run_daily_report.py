@@ -1533,7 +1533,8 @@ def repair_deep_dive_paragraphs(
             context["repair_round"] = round_index + 1
             choices=None
             if source_evidence:
-                from report_pipeline.passage_index import writer_packet, PassageIndex, PassageChoices, strict_object
+                from report_pipeline.passage_index import writer_packet, PassageChoices, strict_object
+                from report_pipeline.event_cards import ReportPassageIndex as PassageIndex
                 from report_pipeline.claim_review_contract import claim_packet
                 from report_pipeline.draft_routes import embedded_text_schema
                 full = writer_packet(source_evidence)
