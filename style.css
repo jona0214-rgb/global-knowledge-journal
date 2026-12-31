@@ -1111,3 +1111,24 @@ h1 {
     font-size: 26px;
   }
 }
+
+/* Operation cards: preserve readable status contrast, including in mobile view. */
+.timeline-card-failed {
+  border-color: #cd9b8c;
+}
+.timeline-state.timeline-state-failed {
+  color: #8b2822;
+  background: #fceae4;
+  border-color: #e7b8ad;
+}
+.timeline-failure-reason {
+  color: #7f3028;
+  margin: 12px 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.timeline-failure-reason code {
+  font-size: 0.85em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
