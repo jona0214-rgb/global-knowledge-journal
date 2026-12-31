@@ -1,0 +1,156 @@
+name: Journal reader fact consistency limited API test
+on:
+  push:
+    branches:
+      - codex/reader-fact-consistency-live-20261231
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      REPORT_TIMEZONE: Asia/Seoul
+      REPORT_LANGUAGE: ko
+      REPORT_MIN_PAGES: "6"
+      REPORT_TARGET_PAGES: "7-9"
+      REPORT_MODE: api
+      REPORT_DATE: "2026-12-29"
+      REPORT_SKIP_EXISTING_DATE: "0"
+      REPORT_SCHEDULE_SLOT: manual
+      SITE_BASE_URL: https://jona0214-rgb.github.io/global-knowledge-journal/
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_TIMEOUT_SECONDS: "600"
+      OPENAI_MAX_OUTPUT_TOKENS: "24000"
+      OPENAI_MAX_RETRIES: "0"
+      OPENAI_CONNECTION_RETRIES: "0"
+      REPORT_VALIDATION_RETRIES: "0"
+      REPORT_API_TOKEN_BUDGET: "800000"
+      REPORT_API_REPAIR_RESERVE: "60000"
+      REPORT_API_TIME_BUDGET_SECONDS: "2100"
+      REPORT_API_CLAIM_REPAIR_CALLS: "6"
+      REPORT_PARAGRAPH_REPAIR_RETRIES: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Revalidate actual scheduled checkpoint and select six originals (no OpenAI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          from restore_source_checkpoint import GitHubArtifacts, restore_archive, trusted_run, artifact_candidate
+          from report_pipeline.source_registry import load_pair, reuse_entry, utcnow
+          from report_pipeline.source_documents import retrieve_document, finalize_verified_documents
+          from report_pipeline.source_search_policy import language_counts
+          from report_pipeline.case_evidence import has_case
+          from generate_report import source_recovery_policy
+          repo=os.environ["GITHUB_REPOSITORY"]
+          assert repo=="jona0214-rgb/global-knowledge-journal"
+          assert os.environ["GITHUB_REF_NAME"]=="codex/reader-fact-consistency-live-20261231"
+          assert os.environ["GITHUB_EVENT_NAME"]=="push" and os.environ["GITHUB_RUN_ATTEMPT"]=="1"
+          client=GitHubArtifacts(repo,os.environ["GH_TOKEN"])
+          run=client.get("/actions/runs/52618914337")
+          assert trusted_run(run,repo,316852205,int(os.environ["GITHUB_RUN_ID"]))
+          art=next(a for a in client.get("/actions/runs/52618914337/artifacts")["artifacts"] if a["id"]==18185343769)
+          attempt,digest=artifact_candidate(art,run,int(os.environ["GITHUB_RUN_ID"]),1)
+          assert digest=="a3c141a49d773ee06f1ad0d7e5b15b83a2255d30524b82ab86f02cee7aeb1533"
+          root=Path(os.environ["RUNNER_TEMP"])/"journal-controlled-replay"
+          restore_archive(client.download(art["id"]),digest,root,run["id"],attempt)
+          registry,state=load_pair(root,utcnow())
+          assert registry["report_date"]=="2026-12-29"
+          assert registry["policy_sha256"]==source_recovery_policy()
+          def read(entry):
+              import time
+              from report_pipeline.source_registry import identity_digest,sha,public_url
+              outcome="unavailable"
+              for retry in range(3):
+                  if retry: time.sleep(3*retry)
+                  try:
+                      fresh=retrieve_document({"url":entry["url"],"title":""})
+                      doc=reuse_entry(entry,fresh)
+                      if doc: return doc,"exact_revalidated"
+                      checks={"title":fresh.get("title")==entry["title"],
+                              "document_sha":sha(fresh.get("document_text",""))==entry["document_sha256"],
+                              "identity_sha":identity_digest(fresh)==entry["identity_sha256"],
+                              "url":public_url(fresh.get("url"))==entry["url"],
+                              "document_url":public_url(fresh.get("document_url"))==entry["document_url"],
+                              "doi":fresh.get("doi_check",{}).get("status")==entry["doi_status"]}
+                      print("Exact original retry:",urlsplit(entry["url"]).hostname,retry+1,json.dumps(checks))
+                      outcome="identity_or_original_changed"
+                  except Exception as exc:
+                      outcome=type(exc).__name__
+              return None,outcome
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(read,registry["entries"]))
+          docs=[]
+          for entry,(doc,status) in zip(registry["entries"],results):
+              print("Checkpoint original:",urlsplit(entry["url"]).hostname,status)
+              if doc: docs.append(doc)
+          assert len(docs)>=6, "fewer than six exact qualified original documents"
+          print("ISOLATED CACHE VALIDATION: "+json.dumps({"stored":len(registry["entries"]),"revalidated":len(docs),"case_ready":has_case(docs),"qualified_languages":language_counts(docs),"source_search_calls":0,"api_assessment_calls":0},ensure_ascii=False))
+          # Runner-local only; never committed, uploaded, or reused as a production checkpoint.
+          (root/"selected_verified_originals.json").write_text(json.dumps(docs,ensure_ascii=False),encoding="utf-8")
+          PY
+      - name: Run bounded source measurement, final review, local repair, final recheck
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: scripts
+        run: python -u scripts/probe_reader_fact_consistency_live.py
+      - name: Secure private probe details
+        if: always()
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/reader-fact-probe-private.json"
+          if [ ! -f "$p" ]; then exit 0; fi
+          cat > "$RUNNER_TEMP/probe-recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEPTCCAqWgAwIBAgIUXI0omlLArttdPVhp6w/q6+HXytcwDQYJKoZIhvcNAQEL
+          BQAwLjEsMCoGA1UEAwwjSm91cm5hbCBwbGFuIGxpbmthZ2UgcHJpdmF0ZSByZXZp
+          ZXcwHhcNMjYxMjMxMDExMDA1WhcNMjcwMTAzMDExMDA1WjAuMSwwKgYDVQQDDCNK
+          b3VybmFsIHBsYW4gbGlua2FnZSBwcml2YXRlIHJldmlldzCCAaIwDQYJKoZIhvcN
+          AQEBBQADggGPADCCAYoCggGBANfGpCv8x4sS9O4w0NMmozK7PY5EvLEUxiyNOuDJ
+          IDGYMCgEsoYkPNeE6lLb3A5lg3t56TwUWOYZGFOWLVNyfHj/rOHGhi7EHVYyvAAr
+          yuXseuTVgrjVwNgCcCpM3LWkOfsmunIF/grfzg1SK5Zqf5l3IPe1AfCYjcS0YFlT
+          qKg1/jmTSYayUr+Atg4oppn0AhqCEC748CaXsH5Mv5SmDaEhN+fvy2begWKHX+E7
+          ROJPHp7ujVMNqLsYdUYacEUiYkrhyUlp5XF+lvjzwJClhl8p10shjIrVnHZjMxaM
+          lh6niTaF9Kxha8QMlCN/vCFWJwxs1yKIF2kAkMnDfsAAdNJ5DRMzfHkSWLFnv/zl
+          bi6bc/YN6+cx38QYP6IubV4EKLZCv4ehTT4iQOBeIg7SR2Jmg2Dwu1+8LcosSgcY
+          TR2C2YKDZDeu17QIreciX/Unb0DJwxNx7+adGDZvue6003U26GHvaD3+tMPpvQE6
+          DXsP4lfepiXxssgPY/smF766QQIDAQABo1MwUTAdBgNVHQ4EFgQUF7BHGNX4RhY5
+          zzltyhKhKul6CkAwHwYDVR0jBBgwFoAUF7BHGNX4RhY5zzltyhKhKul6CkAwDwYD
+          VR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAaEF+jJgiFfbJRVdumynw
+          ombF5xJR7FyBQ48lNjM7MEuh3gRL1SoW1FAigfe86BFWHRC4GXn0yYcjElIGhqku
+          92Mx85XmVchLEbK1MBJjrKiG+vSA0SbPx3P9287QQDMnLroZsYannyDq/b+jRDgi
+          6YP9hCU6O698E1q+zUnQ2ybNYUHwr1nfIZedn6O32JdXoRy66/XcZrJ9vpf4Plvy
+          1aQ5OYLjsRxsx2n3ECALv4gIC6lhdmjgaU3I0C3pfADnEhnCjGN5EzySH8lFAIhx
+          eT/bjD2h8a2sCsk8Ws6czEkUeL1aW5EJLTVt2y0yZLqFHJc7DLg61Ni59mIRw0d+
+          rBLVRQ51RvWZIWd0RUO+fr8AYZxv5vuxajnVWbQfPWnxr2TaNp0e3hECS6VL0GiA
+          4Lb8lFSRfI5K3PAQ9mrcbhT6OX6kgDZtq1U2ngncaP7Z8vLJjwH1TDlWTEWJY+GI
+          UuUWYkho4yyDfgZm3UsAOQjqefOamZrfyAFOLj9N/H1e
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -aes-256-gcm -binary -in "$p" -outform DER -out "$RUNNER_TEMP/reader-fact-probe.cms" "$RUNNER_TEMP/probe-recipient.pem"
+          python - <<'PY'
+          import os,base64
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"reader-fact-probe.cms"
+          b=base64.b64encode(p.read_bytes()).decode()
+          chunks=[b[i:i+8000] for i in range(0,len(b),8000)]
+          for i,c in enumerate(chunks,1):print(f"ENCRYPTED_READER_PROBE {i}/{len(chunks)} {c}")
+          PY
+      - name: Verify repository worktree unchanged
+        if: always()
+        run: git diff --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
