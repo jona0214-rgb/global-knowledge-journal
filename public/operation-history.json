@@ -1,5 +1,208 @@
 [
   {
+    "run_id": "53217224111",
+    "run_attempt": "1",
+    "run_number": "328",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/53217224111",
+    "kind": "generation",
+    "status": "failed",
+    "origin": "operation_artifact",
+    "event": "schedule",
+    "slot": "recovery",
+    "scheduled_date": "2027-01-02",
+    "selected_date": "2026-12-30",
+    "selected_dates": [
+      "2026-12-30"
+    ],
+    "topic": "원예와 정원의 사회문화사: 인간은 어떻게 식물과 함께 공간을 가꾸어왔나",
+    "category": "역사·문화",
+    "started_at_utc": "2027-01-01T23:36:11+00:00",
+    "decision_at_utc": "2027-01-01T23:38:34.276487+00:00",
+    "decision_time_basis": "python_exception",
+    "observed_at_utc": "2027-01-01T23:38:36.092008+00:00",
+    "completed_at_utc": "2027-01-01T23:38:42+00:00",
+    "failure_stage": "repair",
+    "reason_code": "choice_no_allowed_source",
+    "reason": "부분 보완 및 재검증 실패",
+    "failure_field": "",
+    "main_push_completed_at_utc": null,
+    "pages_verified_at_utc": null,
+    "api_usage": {
+      "totals": {
+        "requests": 13,
+        "responses": 13,
+        "failed_requests": 0,
+        "unmetered_responses": 0,
+        "incomplete_responses": 0,
+        "input_tokens": 114970,
+        "output_tokens": 8865,
+        "total_tokens": 123835,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "web_search_calls": 2,
+        "duration_seconds": 97.103,
+        "complete_response_usage": true
+      },
+      "stages": {
+        "case_reassessment": {
+          "requests": 1,
+          "responses": 1,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 4294,
+          "output_tokens": 24,
+          "total_tokens": 4318,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 1.189
+        },
+        "claim_repair": {
+          "requests": 1,
+          "responses": 1,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 4604,
+          "output_tokens": 480,
+          "total_tokens": 5084,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 4.877
+        },
+        "evidence_plan": {
+          "requests": 2,
+          "responses": 2,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 17392,
+          "output_tokens": 790,
+          "total_tokens": 18182,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 9.424
+        },
+        "repair": {
+          "requests": 4,
+          "responses": 4,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 14680,
+          "output_tokens": 1643,
+          "total_tokens": 16323,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 17.126
+        },
+        "research": {
+          "requests": 2,
+          "responses": 2,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 19361,
+          "output_tokens": 949,
+          "total_tokens": 20310,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 2,
+          "duration_seconds": 15.743
+        },
+        "source_assessment": {
+          "requests": 1,
+          "responses": 1,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 3357,
+          "output_tokens": 119,
+          "total_tokens": 3476,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 2.043
+        },
+        "whole_review": {
+          "requests": 1,
+          "responses": 1,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 19543,
+          "output_tokens": 297,
+          "total_tokens": 19840,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 4.236
+        },
+        "writing": {
+          "requests": 1,
+          "responses": 1,
+          "failed_requests": 0,
+          "unmetered_responses": 0,
+          "incomplete_responses": 0,
+          "input_tokens": 31739,
+          "output_tokens": 4563,
+          "total_tokens": 36302,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "web_search_calls": 0,
+          "duration_seconds": 42.465
+        }
+      },
+      "new_verification_stages": {
+        "requests": 4,
+        "responses": 4,
+        "failed_requests": 0,
+        "unmetered_responses": 0,
+        "incomplete_responses": 0,
+        "input_tokens": 25043,
+        "output_tokens": 933,
+        "total_tokens": 25976,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "web_search_calls": 0,
+        "duration_seconds": 12.656
+      }
+    },
+    "source_quality": {
+      "result": "PASS_WITH_WARNINGS",
+      "strict_result": "FAIL",
+      "warning_codes": [
+        "case_binding_missing",
+        "case_omitted",
+        "direct_case_missing",
+        "plan_required_field_missing",
+        "source_count_below_six"
+      ],
+      "language_diversity": {
+        "korean": 1,
+        "foreign": 0,
+        "unknown": 0
+      },
+      "legacy_language_observation": false
+    },
+    "details_artifact": {
+      "id": "18433130104",
+      "expires_at": "2027-04-01T23:36:07+00:00"
+    },
+    "error_review_artifact": {
+      "id": "18431413899",
+      "expires_at": "2027-04-01T23:36:07+00:00"
+    },
+    "human_review_artifact": {
+      "id": "18432701104",
+      "expires_at": "2027-04-01T23:36:07+00:00"
+    }
+  },
+  {
     "run_id": "53202396569",
     "run_attempt": "1",
     "run_number": "327",
