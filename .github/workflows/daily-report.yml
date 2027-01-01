@@ -332,6 +332,27 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
+      - name: Prepare human review packet (observation only)
+        if: always() && env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          HUMAN_REVIEW_RECIPIENT_CERT: ${{ vars.JOURNAL_HUMAN_REVIEW_CERT }}
+        run: |
+          PYTHONPATH=scripts python3 -m report_pipeline.human_review "${REPORT_ERROR_REVIEW_DIR:-$RUNNER_TEMP/journal-error-review}" "${REPORT_OPERATION_LOG_PATH:-$RUNNER_TEMP/journal-generation-operation/attempt.json}"
+
+      - name: Preserve human review (metadata and optional encrypted detail)
+        if: always() && env.REPORT_MODE == 'api' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-human-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journal-error-review/human-review-public/review.html
+            ${{ runner.temp }}/journal-error-review/human-review-public/manifest.json
+            ${{ runner.temp }}/journal-error-review/human-review-public/review-private.cms
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Show recovery procedure
         if: failure()
         run: |

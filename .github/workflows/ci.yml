@@ -36,6 +36,8 @@ jobs:
           scripts/audit_project.py
           scripts/report_pipeline/concept_extractor.py
           scripts/report_pipeline/knowledge_graph.py
+      - name: Install browser for offline reviewer test
+        run: python -m playwright install chromium
       - name: Run Python tests
         run: python -m unittest discover -s tests -p "test_*.py"
       - name: Audit project data
@@ -90,6 +92,39 @@ jobs:
           assert load_pair(root, utcnow()) is not None
           print("checkpoint_transport_test=ok")
           PYTEST
+
+      - name: Verify configured recipient certificate (synthetic review only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/human-review-labeling-20270101'
+        env:
+          HUMAN_REVIEW_RECIPIENT_CERT: ${{ vars.JOURNAL_HUMAN_REVIEW_CERT }}
+        run: |
+          PYTHONPATH=scripts:tests python - <<'PYTEST'
+          import os
+          from pathlib import Path
+          from test_human_review import fixture
+          cert = os.environ.get("HUMAN_REVIEW_RECIPIENT_CERT", "")
+          assert cert.startswith("-----BEGIN CERTIFICATE-----"), "Recipient certificate missing"
+          assert "PRIVATE KEY" not in cert
+          root = Path(os.environ["RUNNER_TEMP"]) / "human-review-recipient-fixture"
+          packet = fixture(root, encrypt=cert)
+          assert packet["private_encrypted"] is True
+          public = root / "human-review-public"
+          assert (public / "review-private.cms").stat().st_size > 0
+          assert "Synthetic private excerpt" not in (public / "review.html").read_text()
+          assert "Private reviewer detail" not in (public / "manifest.json").read_text()
+          print("configured_recipient_encryption=ok")
+          PYTEST
+
+      - name: Upload encrypted synthetic review fixture
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/human-review-labeling-20270101'
+        uses: actions/upload-artifact@v4
+        with:
+          name: human-review-recipient-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/human-review-recipient-fixture/human-review-public/manifest.json
+            ${{ runner.temp }}/human-review-recipient-fixture/human-review-public/review-private.cms
+          if-no-files-found: error
+          retention-days: 1
 
   frontend-tests:
     runs-on: ubuntu-latest

@@ -201,3 +201,21 @@ jobs:
           path: ${{ runner.temp }}/journal-error-review/error-review.html
           if-no-files-found: ignore
           retention-days: 90
+
+      - name: Prepare publication human review (operation only)
+        if: failure() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          PYTHONPATH=scripts python3 -m report_pipeline.human_review "$RUNNER_TEMP/journal-error-review" "$RUNNER_TEMP/journal-publication-operation/attempt.json"
+
+      - name: Preserve publication human review metadata
+        if: failure() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-human-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journal-error-review/human-review-public/review.html
+            ${{ runner.temp }}/journal-error-review/human-review-public/manifest.json
+          if-no-files-found: ignore
+          retention-days: 90

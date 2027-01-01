@@ -94,7 +94,7 @@ function renderApiUsage(usage) {
     </div>`;
 }
 
-function renderPublishedEntry(entry) {
+function renderPublishedEntry(entry, reviewOperation) {
   const scheduleLabel = entry.scheduled_for_kst
         ? formatKstTimestamp(entry.scheduled_for_kst)
         : "수동 실행";
@@ -111,6 +111,7 @@ function renderPublishedEntry(entry) {
           <div class="timeline-links">
             ${actionLink(entry.run_url, "생성 Actions 로그")}
             ${actionLink(entry.publication_run_url, "공개 Actions 로그")}
+            ${reviewOperation ? artifactLink(reviewOperation, reviewOperation.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)") : ""}
           </div>
           <dl class="timeline-grid">
             <div><dt>생성 예약</dt><dd>${escapeHtml(scheduleLabel)}</dd></div>
@@ -200,6 +201,7 @@ function renderOperation(entry) {
       ${entry.reason_code ? `<code>${escapeHtml(entry.reason_code)}</code>` : ""}
       ${entry.failure_field ? ` · 검증 위치: <code>${escapeHtml(entry.failure_field)}</code>` : ""}</p>` : ""}
     ${failed ? `<div class="timeline-links">${artifactLink(entry, entry.details_artifact, "실패 상세 기록(JSON)")}${artifactLink(entry, entry.error_review_artifact, "오류 리포트 검토본(HTML ZIP)") || '<span>오류 리포트: 보존본 없음 또는 미확인</span>'}</div>` : ""}
+    ${entry.human_review_artifact ? `<div class="timeline-links">${artifactLink(entry, entry.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)")}</div>` : ""}
     ${quality ? renderQuality(quality) : ""}
     ${entry.kind === "publication" && !entry.api_usage ? '<p class="timeline-description">API 사용량: 생성 작업에서 별도 집계</p>' : entry.api_usage ? renderApiUsage(entry.api_usage) : '<p class="timeline-description">API 사용량: 미확인(집계 기록 없음)</p>'}
     ${entry.origin === "actions_log" ? '<p class="timeline-description">기존 Actions 실행 로그에서 확인한 기록입니다. 정확한 중단 결정 시각은 별도 저장되지 않았습니다.</p>' : ""}
@@ -213,6 +215,9 @@ function timeValue(entry, operation) {
 function renderGenerationHistory(history, operations = [], liveUnavailable = false) {
   const published = Array.isArray(history) ? history.filter(x => x && typeof x === "object") : [];
   const publishedRuns = new Set(published.flatMap(x => [x.run_id ? `${x.run_id}:${x.run_attempt || 1}` : "", x.publication_run_id ? `${x.publication_run_id}:${x.publication_run_attempt || 1}` : ""]).filter(Boolean));
+  const reviewOperations = new Map((Array.isArray(operations) ? operations : [])
+    .filter(x => x?.run_id && x.kind === "generation" && x.human_review_artifact && !["failed","cancelled","timed_out"].includes(x.status))
+    .map(x => [`${x.run_id}:${x.run_attempt || 1}`,x]));
   const unique = new Set();
   const attempts = (Array.isArray(operations) ? operations : []).filter(x => {
     if (!x || typeof x !== "object" || !x.run_id) return false;
@@ -226,7 +231,7 @@ function renderGenerationHistory(history, operations = [], liveUnavailable = fal
     .sort((a,b)=>timeValue(b.entry,b.operation)-timeValue(a.entry,a.operation)).slice(0,60);
   generationHistoryEl.classList.remove("loading-card");
   const note=liveUnavailable ? '<p class="timeline-description">최신 실행 이력을 불러오지 못해 저장된 기록을 표시합니다.</p>' : "";
-  generationHistoryEl.innerHTML = note + (entries.length ? entries.map(({entry,operation})=>operation?renderOperation(entry):renderPublishedEntry(entry)).join("") : '<div class="empty">생성·공개 기록이 아직 없습니다.</div>');
+  generationHistoryEl.innerHTML = note + (entries.length ? entries.map(({entry,operation})=>operation?renderOperation(entry):renderPublishedEntry(entry, reviewOperations.get(`${entry.run_id}:${entry.run_attempt || 1}`))).join("") : '<div class="empty">생성·공개 기록이 아직 없습니다.</div>');
 }
 async function jsonFrom(url) {
   const signal = globalThis.AbortSignal?.timeout?.(7000);

@@ -122,3 +122,10 @@ assert.match(historyElement.innerHTML,/실패 상세 기록\(JSON\)/);
 assert.match(historyElement.innerHTML,/외국어 0개/);
 assert.match(historyElement.innerHTML,/출처 품질:<\/strong> PASS · 기존 기준 PASS/);
 assert.doesNotMatch(historyElement.innerHTML,/원문 언어 다양성 부족/);
+
+// Published generation card still exposes reviewer after operation deduplication.
+context.renderGenerationHistory([{...history[0],run_id:"1234",run_attempt:"1"}],
+  [{run_id:"1234",run_attempt:"1",kind:"generation",status:"staged",human_review_artifact:{id:"5555",expires_at:"2099-01-01T00:00:00Z"}}]);
+assert.match(historyElement.innerHTML,/휴먼 리뷰 파일\(HTML ZIP\)/);
+assert.match(historyElement.innerHTML,/actions\/runs\/1234\/artifacts\/5555/);
+assert.equal((historyElement.innerHTML.match(/class="timeline-card"/g)||[]).length,1);
