@@ -1,5 +1,42 @@
 [
   {
+    "run_id": "53073908906",
+    "run_attempt": "1",
+    "run_number": "87",
+    "run_url": "https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/53073908906",
+    "kind": "publication",
+    "status": "failed",
+    "origin": "operation_artifact",
+    "event": "schedule",
+    "slot": "manual",
+    "scheduled_date": "2027-01-01",
+    "selected_date": null,
+    "selected_dates": [],
+    "topic": "",
+    "category": "",
+    "started_at_utc": "2027-01-01T02:10:12.717141+00:00",
+    "decision_at_utc": "2027-01-01T03:25:22+00:00",
+    "decision_time_basis": "actions_step_completed",
+    "observed_at_utc": "2027-01-01T03:25:22.785153+00:00",
+    "completed_at_utc": "2027-01-01T03:25:26+00:00",
+    "failure_stage": "missing_staged",
+    "reason_code": "missing_staged_failure",
+    "reason": "게시 대기 한도까지 스테이징 리포트 없음",
+    "failure_field": "",
+    "main_push_completed_at_utc": null,
+    "pages_verified_at_utc": null,
+    "api_usage": null,
+    "source_quality": null,
+    "details_artifact": {
+      "id": "18377444298",
+      "expires_at": "2027-04-01T02:10:05+00:00"
+    },
+    "error_review_artifact": {
+      "id": "18378466802",
+      "expires_at": "2027-04-01T02:10:05+00:00"
+    }
+  },
+  {
     "run_id": "53056384776",
     "run_attempt": "1",
     "run_number": "326",
