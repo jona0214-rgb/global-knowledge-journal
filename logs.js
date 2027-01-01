@@ -200,6 +200,7 @@ function renderOperation(entry) {
       ${entry.reason_code ? `<code>${escapeHtml(entry.reason_code)}</code>` : ""}
       ${entry.failure_field ? ` · 검증 위치: <code>${escapeHtml(entry.failure_field)}</code>` : ""}</p>` : ""}
     ${failed ? `<div class="timeline-links">${artifactLink(entry, entry.details_artifact, "실패 상세 기록(JSON)")}${artifactLink(entry, entry.error_review_artifact, "오류 리포트 검토본(HTML ZIP)") || '<span>오류 리포트: 보존본 없음 또는 미확인</span>'}</div>` : ""}
+    ${entry.human_review_artifact ? `<div class="timeline-links">${artifactLink(entry, entry.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)")}</div>` : ""}
     ${quality ? renderQuality(quality) : ""}
     ${entry.kind === "publication" && !entry.api_usage ? '<p class="timeline-description">API 사용량: 생성 작업에서 별도 집계</p>' : entry.api_usage ? renderApiUsage(entry.api_usage) : '<p class="timeline-description">API 사용량: 미확인(집계 기록 없음)</p>'}
     ${entry.origin === "actions_log" ? '<p class="timeline-description">기존 Actions 실행 로그에서 확인한 기록입니다. 정확한 중단 결정 시각은 별도 저장되지 않았습니다.</p>' : ""}

@@ -212,6 +212,7 @@ def fetch_record(client,rid):
             result=summarize(raw,rid,attempt,run.get("run_number"))
             result["details_artifact"]=artifact_ref(artifacts,name)
             result["error_review_artifact"]=artifact_ref(artifacts,f"journal-error-review-{rid}-{attempt}")
+            result["human_review_artifact"]=artifact_ref(artifacts,f"journal-human-review-{rid}-{attempt}")
             return result
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,zipfile.BadZipFile) as exc:
         print("Operation artifact unavailable:",rid,type(exc).__name__)

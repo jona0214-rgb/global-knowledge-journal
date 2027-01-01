@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Journal 휴먼 리뷰</title>
+<style>
+:root{color-scheme:light;--ink:#23231e;--sub:#625b50;--line:#d8cabc;--paper:#fcfaf5;--accent:#8a4d24}
+*{box-sizing:border-box}body{margin:0;background:#f2eee7;color:var(--ink);font:15px/1.6 system-ui,sans-serif}header{padding:18px 22px;background:var(--paper);border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0 0 10px}h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}.kicker{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:12px}button,select,input,textarea{font:inherit;color:inherit}button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 11px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #bd743b;outline-offset:2px}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sub{font-size:13px;color:var(--sub)}main{display:grid;grid-template-columns:minmax(230px,1.1fr) minmax(280px,1.2fr) minmax(245px,.95fr);gap:14px;padding:14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:15px;min-width:0;max-height:calc(100vh - 220px);overflow:auto}.issue-nav{display:grid;gap:5px;max-height:240px;overflow:auto;margin-bottom:12px}.issue-nav button{text-align:left;overflow-wrap:anywhere}.issue-nav .active{border:2px solid var(--accent);background:#fff3df}.block{border-left:3px solid var(--line);padding:8px 10px;margin:8px 0;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}.claim{border-color:#bd743b;background:#fff4d9}.warning{background:#fff0e4;border:1px solid #cf926b;padding:9px;border-radius:5px;margin:8px 0}.item{padding:9px 0;border-top:1px solid var(--line)}label{display:block;font-weight:650;margin-top:11px}select,textarea{width:100%;background:white;border:1px solid var(--line);border-radius:5px;padding:7px}textarea{min-height:88px;resize:vertical}a{color:#764219;overflow-wrap:anywhere}code{overflow-wrap:anywhere;font-size:12px}mark{background:#ffe0a0}table{border-collapse:collapse;max-width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px}.scroll{overflow:auto}.controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.pill{display:inline-block;background:#eee1d1;border-radius:12px;padding:2px 8px;font-size:12px}#article p,#article h2,#article h3{margin-bottom:10px}#message{min-height:24px;font-weight:600;color:#744b2b}.tiny{font-size:12px}details{margin:8px 0}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel{max-height:none}#reviewpanel{grid-column:span 2}}@media(max-width:650px){main{display:block;padding:8px}.panel{margin:8px 0}header{padding:12px}.tools{gap:4px}}
+</style></head><body>
+<header><div class="kicker">GLOBAL KNOWLEDGE JOURNAL · HUMAN REVIEW</div>
+<h1 id="head"></h1><p id="meta" class="sub"></p>
+<div class="warning" id="mode"></div>
+<div class="tools"><button id="prev">이전</button><button id="next">다음</button><button id="focus">본문 위치 찾기</button>
+<button id="export" class="primary">JSON 내보내기 / 임시 저장</button>
+<button id="import">이전 리뷰 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden>
+<span class="pill" id="progress"></span></div><div role="status" id="message"></div></header>
+<main>
+<section class="panel"><h2>1. 리포트 및 항목</h2><div class="issue-nav" id="nav"></div>
+<h3>마지막 저장 초안</h3><p class="sub">이전 버전에서 발생한 오류는 아래 최종 본문에 없을 수 있습니다. 검토 대상 원문은 중앙에 그대로 별도 표시합니다.</p>
+<article id="article">__REPORT_BODY__</article>
+</section>
+<section class="panel"><h2>2. 문장·원문 근거·AI 판단</h2><p class="sub" id="location"></p>
+<h3>판정 당시 문장</h3><div id="claim" class="block claim"></div>
+<h3>앞뒤 문맥 / 상황</h3><div id="context" class="block"></div>
+<div id="afterbox" hidden><h3>수정 후 문장</h3><div id="after" class="block"></div></div>
+<h3>연결 출처 및 근거</h3><div id="sources"></div><div id="passages"></div>
+<details><summary>제공된 근거 ID 전체 / 선택된 ID</summary><pre class="block" id="roster"></pre></details>
+<h3>AI 및 시스템 결과</h3><div class="block" id="decision"></div>
+<div class="block" id="detail"></div>
+</section>
+<section class="panel" id="reviewpanel"><h2>3. 사용자 판단</h2><p class="sub">AI 원본은 편집하지 않습니다. 판정만 필수이며, 미검토는 비워 둡니다.</p>
+<form id="form">
+<label for="verdict">사용자 판정</label><select id="verdict"><option value="">미검토</option><option value="PASS">통과</option><option value="PASS_WITH_WARNING">경고 통과</option><option value="REVISE">수정 필요</option><option value="FAIL">실패</option><option value="UNVERIFIABLE">판단 보류</option><option value="SYSTEM_ERROR">시스템 오류</option></select>
+<label for="error_type">오류 유형 (선택)</label><select id="error_type"><option value="">미선택</option><option value="FALSE_POSITIVE">과잉 판정</option><option value="FACT_ERROR">실제 사실 오류</option><option value="EVIDENCE_LINK">근거 연결 누락</option><option value="CONTEXT">문맥·조건 부족</option><option value="TRANSLATION">번역 오류</option><option value="NUMERIC">수치 오류</option><option value="WRITING">문체·가독성</option><option value="SYSTEM">시스템 오류</option><option value="OTHER">기타</option></select>
+<label for="severity">심각도 (선택)</label><select id="severity"><option value="">미선택</option><option value="MINOR">경미</option><option value="MAJOR">중요</option><option value="CRITICAL">치명적</option></select>
+<label for="action">권장 대응 (선택)</label><select id="action"><option value="">미선택</option><option value="KEEP">유지</option><option value="REWRITE">표현 수정</option><option value="CHANGE_SOURCE">출처 변경</option><option value="REMOVE">내용 삭제</option><option value="FIX_SYSTEM">시스템 수정</option><option value="DEFER">판단 보류</option></select>
+<label for="comment">검토 의견</label><textarea id="comment" maxlength="4000" placeholder="선택 사항"></textarea>
+<label for="suggested_text">수정 제안 문장</label><textarea id="suggested_text" maxlength="8000" placeholder="선택 사항"></textarea>
+</form><p class="sub">수정 내용은 화면에 임시 보관됩니다. 종료 전 JSON 파일을 저장하세요. 이름이 같은 파일은 새 버전으로 저장하거나 덮어쓸 수 있습니다.</p>
+</section></main>
+<script id="packet" type="application/json">__PACKET_JSON__</script>
+<script>
+"use strict";
+const packet=JSON.parse(document.getElementById("packet").textContent);
+const $=id=>document.getElementById(id);
+const cases=packet.cases;
+const fields=["verdict","error_type","severity","action","comment","suggested_text"];
+const choices={
+verdict:["","PASS","PASS_WITH_WARNING","REVISE","FAIL","UNVERIFIABLE","SYSTEM_ERROR"],
+error_type:["","FALSE_POSITIVE","FACT_ERROR","EVIDENCE_LINK","CONTEXT","TRANSLATION","NUMERIC","WRITING","SYSTEM","OTHER"],
+severity:["","MINOR","MAJOR","CRITICAL"],
+action:["","KEEP","REWRITE","CHANGE_SOURCE","REMOVE","FIX_SYSTEM","DEFER"]};
+const state=Object.create(null); let current=0;
+const set=(id,v)=>{$(id).textContent=v||"미기록"};
+const blank=()=>({verdict:"",error_type:"",severity:"",action:"",comment:"",suggested_text:"",reviewed_at:""});
+const known=new Set(cases.map(c=>c.case_id));
+function human(c){return state[c.case_id]||blank()}
+function message(v){$("message").textContent=v}
+function safeUrl(url){try{const u=new URL(url);return u.protocol==="https:"&&!u.search&&!u.hash&&!u.username&&!u.password?u.href:null}catch{return null}}
+function element(tag,value,klass){const e=document.createElement(tag);if(value)e.textContent=value;if(klass)e.className=klass;return e}
+function nav(){
+  $("nav").replaceChildren();
+  cases.forEach((c,i)=>{const b=element("button",(human(c).verdict?"✓ ":"○ ")+(i+1)+". "+(c.field||"운영")+" · "+c.reason_code+(c.status==="supported"?" (통과 표본)":""),i===current?"active":"");b.type="button";b.onclick=()=>show(i);$("nav").append(b)});
+  const count=cases.filter(c=>human(c).verdict).length;
+  $("progress").textContent=count+"/"+cases.length+" 검토 완료";
+}
+function renderSources(c){
+  $("sources").replaceChildren();$("passages").replaceChildren();
+  for(const s of c.sources||[]){
+    const div=element("div",null,"item");div.append(element("strong",s.source_key+" · "+(s.title||"제목 미기록")),element("p",s.publisher||"기관 미기록","sub"));
+    const url=safeUrl(s.url);if(url){const a=element("a","원문 열기 ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";div.append(a)}
+    else div.append(element("p","안전한 원문 URL 미확인","sub"));
+    if(s.document_sha256)div.append(element("p","문서 SHA256: "+s.document_sha256,"tiny"));
+    $("sources").append(div);
+  }
+  if(!(c.sources||[]).length)$("sources").append(element("p","연결된 원문 기록 없음. 사실 오류라고 단정하지 마세요.","sub"));
+  const e=c.evidence||{};
+  for(const p of e.passage_previews||[]){
+    const box=element("div",null,"block");box.append(element("strong",p.role==="selected"?"AI 선택 근거":p.role==="verified"?"코드 확인 연결":"제공 후보 (채택 근거 아님)"),element("p",p.passage_id+" · 오프셋 "+p.start+"–"+p.end,"tiny"),element("p",p.excerpt||"발췌는 공개 메타데이터에 포함되지 않음. 원문 또는 비공개 검토본을 확인하세요."));
+    box.append(element("p","한국어 번역: 별도 검증 번역 미수집. 원문을 통해 판단.","sub"));$("passages").append(box)
+  }
+  if(!(e.passage_previews||[]).length)$("passages").append(element("p","확인 가능한 발췌 없음.","sub"));
+  $("roster").textContent="제공 "+(e.offered_passage_ids||[]).length+"개\n"+(e.offered_passage_ids||[]).join("\n")+"\n\n선택 "+(e.selected_passage_ids||[]).length+"개\n"+(e.selected_passage_ids||[]).join("\n")+"\n\n검증 연결 "+(e.verified_passage_ids||[]).length+"개\n"+(e.verified_passage_ids||[]).join("\n");
+}
+function show(n){
+  current=n;const c=cases[n];nav();
+  $("prev").disabled=n<=0;$("next").disabled=n>=cases.length-1;
+  $("focus").disabled=!c?.claim;
+  $("form").querySelectorAll("select,textarea").forEach(x=>x.disabled=!c);
+  if(!c){set("location","검토 가능한 기록 없음");return}
+  set("location",c.stage+" / "+(c.field||"정확한 위치 미확인")+(c.repeat_count>1?" · 반복 "+c.repeat_count+"회":"")+(c.snapshot_phase?" · 초안 단계 "+c.snapshot_phase:""));
+  set("claim",c.claim||"판정 대상 문장 미확인");
+  set("context",c.context||"연결 문맥 미기록");
+  $("afterbox").hidden=!c.after_text;if(c.after_text)set("after",c.after_text);
+  renderSources(c);
+  set("decision",["AI 상태: "+(c.ai_status||"미기록/해당 없음"),"AI 오류 코드: "+(c.ai_reason||"미기록"),"시스템 결과: "+c.status,"실패 코드: "+c.reason_code,"판정 출처: "+c.origin,"유형: "+c.classification,c.model?"모델: "+c.model:"",c.action_taken?"실제 대응: "+c.action_taken:""].filter(Boolean).join("\n"));
+  set("detail",[c.private_ai_detail?"AI 상세 사유: "+c.private_ai_detail:"",c.private_detail?"검증 처리 사유: "+c.private_detail:""].filter(Boolean).join("\n")|| (c.private_detail_available?"AI 상세 사유는 공개 파일에 포함되지 않음.":"AI 상세 사유 미기록 또는 해당 없음."));
+  const h=human(c);fields.forEach(f=>{$(f).value=h[f]||""});
+}
+function update(){
+  const c=cases[current];if(!c)return;const before=human(c);
+  const h=Object.fromEntries(fields.map(f=>[f,$(f).value]));
+  if(fields.every(f=>h[f]===before[f]))return;
+  state[c.case_id]={...h,reviewed_at:new Date().toISOString()};nav();message("화면에 임시 반영했습니다. 종료 전 JSON 내보내기를 눌러주세요.")
+}
+function exportObject(){
+  const labels=cases.filter(c=>state[c.case_id]).map(c=>({case_id:c.case_id,field:c.field||"",stage:c.stage,claim:c.claim||"",
+    ai_status:c.ai_status||"",system_status:c.status,reason_code:c.reason_code,
+    source_keys:c.source_keys||[],selected_passage_ids:c.evidence?.selected_passage_ids||[],human:state[c.case_id]}));
+  return {schema:"journal-human-labels-v1",packet_id:packet.packet_id,run_id:packet.run_id,run_attempt:packet.run_attempt,exported_at:new Date().toISOString(),labels};
+}
+function validateHuman(h){
+  if(!h||Object.keys(h).sort().join(",")!==[...fields,"reviewed_at"].sort().join(","))throw Error("입력 항목 구조 오류");
+  for(const f of fields){if(typeof h[f]!=="string"||(choices[f]&&!choices[f].includes(h[f])))throw Error("허용되지 않은 라벨");}
+  if(h.comment.length>4000||h.suggested_text.length>8000||typeof h.reviewed_at!=="string"||!Number.isFinite(Date.parse(h.reviewed_at)))throw Error("라벨 값 오류");
+  return {...h};
+}
+function importObject(v){
+  if(v.schema!=="journal-human-labels-v1"||v.packet_id!==packet.packet_id||v.run_id!==packet.run_id||v.run_attempt!==packet.run_attempt||!Array.isArray(v.labels)||v.labels.length>cases.length)throw Error("이 리포트의 리뷰 파일이 아닙니다.");
+  const incoming=Object.create(null);
+  for(const row of v.labels){
+    if(!known.has(row.case_id)||Object.hasOwn(incoming,row.case_id))throw Error("잘못되거나 중복된 항목 ID");
+    const c=cases.find(x=>x.case_id===row.case_id);
+    if(row.field!==(c.field||"")||row.stage!==c.stage||row.claim!==(c.claim||"")||
+       row.ai_status!==(c.ai_status||"")||row.system_status!==c.status||row.reason_code!==c.reason_code||
+       JSON.stringify(row.source_keys)!==JSON.stringify(c.source_keys||[])||
+       JSON.stringify(row.selected_passage_ids)!==JSON.stringify(c.evidence?.selected_passage_ids||[]))throw Error("원래 판정 데이터가 변경된 파일입니다.");
+    incoming[row.case_id]=validateHuman(row.human)
+  }
+  Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,incoming);show(current)
+}
+$("form").addEventListener("submit",e=>e.preventDefault());
+fields.forEach(f=>$(f).addEventListener("input",update));
+$("prev").onclick=()=>show(Math.max(0,current-1));$("next").onclick=()=>show(Math.min(cases.length-1,current+1));
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(exportObject(),null,2)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=(packet.target_date||"undated").replaceAll("-","")+"_run"+packet.run_id+"_attempt"+packet.run_attempt+"_human_review.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),500);message("JSON 파일을 다운로드 폴더에 저장했습니다.")}
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{if(f.size>12_000_000)throw Error("파일 크기 초과");importObject(JSON.parse(await f.text()));message("이전 리뷰를 불러왔습니다.")}catch(e){message(e.message)}finally{$("file").value=""}};
+$("focus").onclick=()=>{
+  const c=cases[current]; if(!c?.claim)return;
+  const article=$("article");article.querySelectorAll("mark[data-review]").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+  const walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT);let node,found=false;
+  while(node=walker.nextNode()){
+    const pos=node.textContent.indexOf(c.claim);if(pos<0)continue;
+    const range=document.createRange();range.setStart(node,pos);range.setEnd(node,pos+c.claim.length);
+    const mark=element("mark");mark.dataset.review="";range.surroundContents(mark);mark.scrollIntoView({block:"center"});found=true;break;
+  }
+  message(found?"최종 초안에서 일치 문장을 강조했습니다.":"최종 초안에 정확히 일치하는 문장 없음. 중간 버전/그룹일 수 있습니다.")
+};
+set("head",packet.title||"생성 기록");
+set("meta",packet.target_date+" · 실행 "+packet.run_id+"/"+packet.run_attempt+" · "+packet.status+" · API "+(packet.tokens??"미집계")+" 토큰 · 통과 표본 "+packet.control_count+"개"+(packet.trace_limit_reached?" · 기록 일부 제한됨":""));
+set("mode",packet.capture_mode==="private"?"비공개 검토본 · 원문 발췌는 제공된 제한 범위만 보존. 사용자 판단은 자동 발행하거나 서버에 전송하지 않습니다.":"공개 메타데이터 검토본 · 원문 발췌 및 상세 AI 자유서술은 포함하지 않습니다. 원문 링크를 열거나 비공개 검토본을 사용하세요. 입력한 의견은 로컬 JSON으로만 저장됩니다. "+(packet.private_encrypted?"암호화 비공개 파일 포함.":"암호화 미설정: 상세 근거 보존본 없음."));
+show(0);
+</script></body></html>

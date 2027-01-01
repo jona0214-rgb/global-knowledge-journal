@@ -25,6 +25,7 @@ from report_pipeline.source_assessment import (
 )
 from report_pipeline.case_evidence import CASE_POLICY, case_candidates, qualified_case, has_case
 from report_pipeline import source_observation as obs
+from report_pipeline import human_review as human_trace
 from report_pipeline.source_qualification import QualificationIndex, qualification_schema, unique_object, RECOVERY_CHARS
 from report_pipeline.external_discovery import discover_external_candidates
 from report_pipeline.official_sources import official_candidates, facet_queries, official_guidance
@@ -1448,6 +1449,7 @@ def review_report_evidence(report: dict, evidence: list[dict], *, review_cache=N
     choices=PassageChoices(index,research)
     schema=whole_choice_schema(choices,report)
     def check_whole(value):
+        human_trace.whole_issues(report, choices, value, os.getenv("OPENAI_REVIEW_MODEL", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")).strip())
         verdict = resolve_whole_verdict(report, index, decode_whole_choices(value,choices,report), shown)
         validate_review_anchors(report, evidence, verdict)
         if not obs.enabled() and any(not doc.get("review_anchors") for doc in evidence):
@@ -1554,7 +1556,11 @@ def review_claim_units(client, report, evidence, index, *, review_cache=None):
         if actual_full and not expanded:
             packet = full
         choices=PassageChoices(index,packet)
-        schema=claim_status_schema(choices,batch)
+        try:
+            schema=claim_status_schema(choices,batch)
+        except Exception as exc:
+            human_trace.claim_schema_error(batch,choices,exc)
+            raise
         # Routing hints affect input selection only. Do not send raw ID hints
         # in a second representation or ask the verifier to trust writer proof.
         payload={"units":[{**{k:v for k,v in u.items() if k not in {"route_passage_ids","numeric_passage_ids"}},
@@ -1575,6 +1581,7 @@ def review_claim_units(client, report, evidence, index, *, review_cache=None):
         except RetryableReportGenerationError:
             parsed={}
         outcome=evaluate_claim_rows(parsed,choices,batch,evidence,expanded=actual_full)
+        human_trace.claim_batch(batch, choices, parsed, outcome, stage="claim_review", model=model, expanded=actual_full, all_units=units)
         for uid,record in outcome.passed.items():
             audit[uid]=record
             cache[cache_key(by_id[uid])]=copy.deepcopy(record)
@@ -1714,6 +1721,7 @@ def review_final_quality(report, evidence, *, quality_cache=None):
         try:value=parse_completed_json(response,object_pairs_hook=unique_object,metadata_only=True)
         except RetryableReportGenerationError:value={}
         good,bad,invalid=decode_quality(value,choices,batch,evidence,prior)
+        human_trace.final_batch(batch, choices, value, good, bad, invalid, os.getenv("OPENAI_REVIEW_MODEL",os.getenv("OPENAI_MODEL","gpt-4.1-mini")).strip())
         for u in batch:
             if u["id"] in good:
                 records[u["id"]]=good[u["id"]]
@@ -1959,7 +1967,13 @@ def repair_claim_batch_once(report, evidence, slots):
         primary,_=index.packet(keys=allowed)
         packet.update(primary)
     choices=PassageChoices(index,packet)
-    props={key:repair_wire_property(slot,choices,routed=routed) for key,slot in slots.items()}
+    props={}
+    for key,slot in slots.items():
+        try:
+            props[key]=repair_wire_property(slot,choices,routed=routed)
+        except Exception as exc:
+            human_trace.repair_schema_error(key,slot,choices,exc)
+            raise
     # Only editorial or terminology repair requests use the bounded extra
     # glossary field. Ordinary semantic-repair wire contracts are unchanged.
     wants_glossary=any(i["code"] in advisory_codes|{"report_language_mismatch","comparison_header_context"} for slot in slots.values() for i in slot["issues"])
@@ -2011,6 +2025,7 @@ def repair_claim_batch_once(report, evidence, slots):
         try:
             text,refs,new_keys=decode_repair_row(key,slot,value.get(key),props[key],choices)
             if text==slot["value"]:
+                human_trace.repair_change(key,slot,choices,text,"unchanged_deferred",value.get(key))
                 outcomes[key]="unchanged_deferred";continue
             candidate=apply_slots(repaired,{key:slot},{key:text})
             if new_keys:
@@ -2019,9 +2034,11 @@ def repair_claim_batch_once(report, evidence, slots):
             repaired=candidate
             group_refs[key]=refs
             outcomes[key]="applied_pending_review"
+            human_trace.repair_change(key,slot,choices,text,"applied_pending_review",value.get(key),added_sources=new_keys)
         except (UnsupportedEvidenceError,ReviewResponseError,ValueError,TypeError,KeyError) as exc:
             pending[key]=slot
             outcomes[key]=getattr(exc,"code","repair_row_invalid")
+            human_trace.repair_change(key,slot,choices,"",outcomes[key])
     refresh_group_routes(repaired,evidence,group_refs)
     print("Claim repair row outcomes: "+json.dumps({"rows":outcomes,"extra_unknown_rows":len(set(value)-set(slots)),
         "applied":len(group_refs),"retry":len(pending)}))

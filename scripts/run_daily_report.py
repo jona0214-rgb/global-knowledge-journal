@@ -2429,6 +2429,8 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                     review_final_quality(report,source_evidence,quality_cache=quality_cache)
                 break
             except UnsupportedEvidenceError as exc:
+                from report_pipeline.human_review import local_error
+                local_error(report,exc,"final_review" if final_phase else "whole_or_claim_review")
                 # Only substantive issues with exact draft unit IDs may be repaired.
                 if not source_evidence or (final_phase and final_repairs>=1) or (not final_phase and general_repairs>=2):
                     raise
@@ -2458,6 +2460,8 @@ def _run_api_impl(report_date: str | None = None, *, recovery_holder: dict | Non
                 if recovery:
                     recovery.set_phase("review")
             except (ValueError, RetryableReportGenerationError) as exc:
+                from report_pipeline.human_review import local_error
+                local_error(report,exc,"final_review" if final_phase else "whole_or_claim_review")
                 print("Evidence validation blocked: " + json.dumps({
                     "error_type": type(exc).__name__, "code": getattr(exc, "code", "evidence_validation_failed"),
                     "field": getattr(exc, "field", ""), "source_key": getattr(exc, "source_key", ""),
