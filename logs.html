@@ -31,6 +31,13 @@
           GitHub Actions 예약 실행은 플랫폼 상황에 따라 늦게 시작될 수 있습니다. 실패한 실행도 별도 카드로 표시되며, 중단 시각이나 API 사용량이 기록되지 않은 항목은 미확인으로 구분합니다. 최근 60건을 실행 시각 순서로 표시합니다.
         </p>
 
+        <p class="timeline-description">
+          검토·실패 기록 파일은 GitHub Actions의 Artifacts 목록에서 받습니다.
+          GitHub 로그인 후 휴먼 리뷰(journal-human-review), 오류 검토본(journal-error-review),
+          상세 기록(journal-operation) 중 필요한 파일을 선택하세요. 직접 ZIP 주소는 로그인하지 않으면 404가 표시될 수 있습니다.
+          보존 기간이 끝난 파일은 다운로드할 수 없습니다.
+        </p>
+
         <div id="generation-history" class="timeline-list loading-card" aria-live="polite">
           자동 생성 기록을 불러오는 중입니다.
         </div>
@@ -41,6 +48,6 @@
       </footer>
     </main>
 
-    <script src="logs.js?v=20270101-human-review"></script>
+    <script src="logs.js?v=20270102-artifact-access"></script>
   </body>
 </html>

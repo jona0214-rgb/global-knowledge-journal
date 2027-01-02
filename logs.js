@@ -111,7 +111,7 @@ function renderPublishedEntry(entry, reviewOperation) {
           <div class="timeline-links">
             ${actionLink(entry.run_url, "생성 Actions 로그")}
             ${actionLink(entry.publication_run_url, "공개 Actions 로그")}
-            ${reviewOperation ? artifactLink(reviewOperation, reviewOperation.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)") : ""}
+            ${reviewOperation ? artifactLink(reviewOperation, reviewOperation.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)", "journal-human-review") : ""}
           </div>
           <dl class="timeline-grid">
             <div><dt>생성 예약</dt><dd>${escapeHtml(scheduleLabel)}</dd></div>
@@ -165,12 +165,17 @@ function renderQuality(quality) {
     : legacy ? "한 언어권 미확보(기존 관찰 기록)" : "미집계";
   return `<p class="timeline-description"><strong>출처 품질:</strong> ${escapeHtml(result)} · 기존 기준 ${escapeHtml(quality.strict_result)}${labels.length ? " · " + escapeHtml(labels.join(", ")) : ""}</p><p class="timeline-description"><strong>언어 다양성(참고 지표):</strong> ${escapeHtml(diversityText)} · 실패 판정 제외</p>`;
 }
-function artifactLink(entry, artifact, label) {
+function artifactLink(entry, artifact, label, namePrefix) {
   if (!artifact || !/^\d{1,20}$/.test(String(entry.run_id)) || !/^\d{1,20}$/.test(String(artifact.id))) return "";
   const expiry = artifact.expires_at ? Date.parse(artifact.expires_at) : NaN;
   if (Number.isFinite(expiry) && expiry <= Date.now()) return `<span>${escapeHtml(label)} (보존 기간 만료)</span>`;
-  return `<a href="https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/${entry.run_id}/artifacts/${artifact.id}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-
+  // Artifact download URLs are authentication-dependent (anonymous requests return
+  // 404). The public run summary is a stable entry point to the Artifacts section.
+  const attempt = String(entry.run_attempt || "");
+  const name = /^\d{1,10}$/.test(attempt) && namePrefix
+    ? `${namePrefix}-${entry.run_id}-${attempt}` : "";
+  const hint = name ? `GitHub 로그인 후 Artifacts에서 ${name} 선택` : "GitHub 로그인 후 Artifacts에서 해당 파일 선택";
+  return `<a href="https://github.com/jona0214-rgb/global-knowledge-journal/actions/runs/${entry.run_id}#artifacts" target="_blank" rel="noopener" title="${escapeHtml(hint)}" aria-label="${escapeHtml(label + ": " + hint)}">${escapeHtml(label)} (Artifacts)</a>`;
 }
 function renderOperation(entry) {
   const failed = ["failed", "cancelled", "timed_out"].includes(entry.status);
@@ -200,8 +205,8 @@ function renderOperation(entry) {
     ${failed || entry.reason_code ? `<p class="timeline-failure-reason"><strong>원인:</strong> ${escapeHtml(entry.reason || "미확인")}
       ${entry.reason_code ? `<code>${escapeHtml(entry.reason_code)}</code>` : ""}
       ${entry.failure_field ? ` · 검증 위치: <code>${escapeHtml(entry.failure_field)}</code>` : ""}</p>` : ""}
-    ${failed ? `<div class="timeline-links">${artifactLink(entry, entry.details_artifact, "실패 상세 기록(JSON)")}${artifactLink(entry, entry.error_review_artifact, "오류 리포트 검토본(HTML ZIP)") || '<span>오류 리포트: 보존본 없음 또는 미확인</span>'}</div>` : ""}
-    ${entry.human_review_artifact ? `<div class="timeline-links">${artifactLink(entry, entry.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)")}</div>` : ""}
+    ${failed ? `<div class="timeline-links">${artifactLink(entry, entry.details_artifact, "실패 상세 기록(JSON)", entry.kind === "publication" ? "journal-operation-publication" : "journal-operation-generation")}${artifactLink(entry, entry.error_review_artifact, "오류 리포트 검토본(HTML ZIP)", "journal-error-review") || '<span>오류 리포트: 보존본 없음 또는 미확인</span>'}</div>` : ""}
+    ${entry.human_review_artifact ? `<div class="timeline-links">${artifactLink(entry, entry.human_review_artifact, "휴먼 리뷰 파일(HTML ZIP)", "journal-human-review")}</div>` : ""}
     ${quality ? renderQuality(quality) : ""}
     ${entry.kind === "publication" && !entry.api_usage ? '<p class="timeline-description">API 사용량: 생성 작업에서 별도 집계</p>' : entry.api_usage ? renderApiUsage(entry.api_usage) : '<p class="timeline-description">API 사용량: 미확인(집계 기록 없음)</p>'}
     ${entry.origin === "actions_log" ? '<p class="timeline-description">기존 Actions 실행 로그에서 확인한 기록입니다. 정확한 중단 결정 시각은 별도 저장되지 않았습니다.</p>' : ""}
