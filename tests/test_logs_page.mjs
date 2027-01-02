@@ -117,7 +117,9 @@ console.log("operation_timeline_test=ok");
 context.renderGenerationHistory([], [{...failure, error_review_artifact:{id:"8888",expires_at:"2099-01-01T00:00:00Z"},details_artifact:{id:"7777",expires_at:"2099-01-01T00:00:00Z"},
   source_quality:{result:"PASS_WITH_WARNINGS",strict_result:"PASS",warning_codes:["source_language_group_missing"],language_diversity:{korean:3,foreign:0,unknown:0}}}]);
 assert.match(historyElement.innerHTML,/오류 리포트 검토본\(HTML ZIP\)/);
-assert.match(historyElement.innerHTML,/actions\/runs\/52913527291\/artifacts\/8888/);
+assert.match(historyElement.innerHTML,/actions\/runs\/52913527291#artifacts/);
+assert.match(historyElement.innerHTML,/journal-error-review-52913527291-1/);
+assert.doesNotMatch(historyElement.innerHTML,/\/artifacts\/8888/);
 assert.match(historyElement.innerHTML,/실패 상세 기록\(JSON\)/);
 assert.match(historyElement.innerHTML,/외국어 0개/);
 assert.match(historyElement.innerHTML,/출처 품질:<\/strong> PASS · 기존 기준 PASS/);
@@ -127,5 +129,15 @@ assert.doesNotMatch(historyElement.innerHTML,/원문 언어 다양성 부족/);
 context.renderGenerationHistory([{...history[0],run_id:"1234",run_attempt:"1"}],
   [{run_id:"1234",run_attempt:"1",kind:"generation",status:"staged",human_review_artifact:{id:"5555",expires_at:"2099-01-01T00:00:00Z"}}]);
 assert.match(historyElement.innerHTML,/휴먼 리뷰 파일\(HTML ZIP\)/);
-assert.match(historyElement.innerHTML,/actions\/runs\/1234\/artifacts\/5555/);
+assert.match(historyElement.innerHTML,/actions\/runs\/1234#artifacts/);
+assert.match(historyElement.innerHTML,/journal-human-review-1234-1/);
+assert.doesNotMatch(historyElement.innerHTML,/\/artifacts\/5555/);
 assert.equal((historyElement.innerHTML.match(/class="timeline-card"/g)||[]).length,1);
+
+// Missing and expired artifacts never produce download links. Invalid IDs cannot
+// inject an arbitrary URL into the public Logs page.
+assert.equal(context.artifactLink({run_id:"1234",run_attempt:"1"},null,"review","journal-human-review"),"");
+assert.match(context.artifactLink({run_id:"1234",run_attempt:"1"},{id:"5555",expires_at:"2000-01-01T00:00:00Z"},"review","journal-human-review"),/보존 기간 만료/);
+assert.doesNotMatch(context.artifactLink({run_id:"1234",run_attempt:"1"},{id:"5555",expires_at:"2000-01-01T00:00:00Z"},"review","journal-human-review"),/href=/);
+assert.equal(context.artifactLink({run_id:"1234/evil",run_attempt:"1"},{id:"5555"},"review","journal-human-review"),"");
+console.log("artifact_access_test=ok");

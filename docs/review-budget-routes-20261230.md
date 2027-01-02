@@ -21,3 +21,6 @@
 - 202 synthetic units all assessed, 183 unchanged audit records reused, 19 corrected independently in mock replay.
 - Regression: budget reservation and call limit prevent dispatch; matching table ordinal versus factual title; actual alias scope and stale routes; rejected narrow route expands; full numeric proof and no numeric auto-approval; optional pruning/flow repair; existing tests and CI.
 - No paid model calls, no main or historical report modifications.
+
+## 2027-01-02 운영 임시 상향
+- 검증 안정화 및 실제 발행 표본 확보를 우선하여 daily-report.yml의 REPORT_API_TOKEN_BUDGET을 800000으로 명시한다(실행별 추정/실측 안전 한도, 40만→80만). 로컬 기본값 40만, 기존 6만 토큰/35분/부분 보완 호출 제한 및 모든 검증·발행 게이트는 유지한다. 실제 사용량과 실패·성공을 계속 기록하고, 운영 안정화 이후 단계별 토큰 최적화 및 한도 하향을 검토한다. 예산 상한은 청구액 보장 또는 목표 사용량이 아니다.
